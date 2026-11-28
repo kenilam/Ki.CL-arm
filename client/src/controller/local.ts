@@ -20,20 +20,33 @@ const local = (
   let owed = 0;
   let since = 0;
 
-  const deliver = (reports: Report[]) =>
-    reports.forEach((report) => handlers.forEach((handler) => handler(report)));
+  const deliver = (reports: Report[]) => {
+    return reports.forEach((report) => {
+      return handlers.forEach((handler) => {
+        return handler(report);
+      });
+    });
+  };
 
   return {
     arm,
     where: 'worker',
-    send: (command) => controller.command(command),
-    feed: (boxes) => controller.feed(boxes),
+    send: (command) => {
+      return controller.command(command);
+    },
+    feed: (boxes) => {
+      return controller.feed(boxes);
+    },
     listen: (handler) => {
       handlers.add(handler);
 
-      return () => handlers.delete(handler);
+      return () => {
+        return handlers.delete(handler);
+      };
     },
-    close: () => handlers.clear(),
+    close: () => {
+      return handlers.clear();
+    },
     tick: (dt) => {
       owed += dt;
 

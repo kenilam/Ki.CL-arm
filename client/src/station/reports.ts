@@ -75,7 +75,9 @@ const handle = (station: Station, report: Report) => {
           return;
         }
 
-        report.seen.forEach((id) => station.sensed.add(id));
+        report.seen.forEach((id) => {
+          return station.sensed.add(id);
+        });
         station.dirty = true;
       }
 
@@ -194,7 +196,9 @@ const progress = (
   }
 
   const done = job.steps[step];
-  const act = job.acts.find((one) => one.step === step);
+  const act = job.acts.find((one) => {
+    return one.step === step;
+  });
 
   // Off on a swing: the pad has left the stack's column.
   if (done?.do === 'move' && done.ease === 'swing') {
@@ -234,7 +238,9 @@ const progress = (
         move.facing
       ).cases;
     } else {
-      const belt = station.layout.belts.find((one) => one.id === move.to);
+      const belt = station.layout.belts.find((one) => {
+        return one.id === move.to;
+      });
 
       say(station, {
         type: 'placed',

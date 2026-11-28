@@ -84,14 +84,23 @@ const create = ({
     }
   });
 
-  const floor = lines.map(({ cells: along, id }) => geometry(id, along));
+  const floor = lines.map(({ cells: along, id }) => {
+    return geometry(id, along);
+  });
 
   /** The arms that work a line, nearest its origin first. */
-  const worked = (found: Geometry) =>
-    cells
-      .filter(({ hex }) => reaches(found, hex))
-      .map((cell) => ({ ...cell, ...beside(found, cell.hex) }))
-      .sort((a, b) => a.along - b.along);
+  const worked = (found: Geometry) => {
+    return cells
+      .filter(({ hex }) => {
+        return reaches(found, hex);
+      })
+      .map((cell) => {
+        return { ...cell, ...beside(found, cell.hex) };
+      })
+      .sort((a, b) => {
+        return a.along - b.along;
+      });
+  };
 
   floor.forEach((found) => {
     const arms = worked(found);
@@ -103,65 +112,85 @@ const create = ({
     // The belt runs on to the furthest arm that works it, whichever side of the line it stands on.
     found.end = extended(
       found,
-      cells.map(({ hex }) => hex)
+      cells.map(({ hex }) => {
+        return hex;
+      })
     ).end;
     riders.set(found.id, []);
   });
 
   // Belts never cross: a case on one would meet a case on the other.
-  floor.forEach((a, first) =>
-    floor.slice(first + 1).forEach((b) => {
+  floor.forEach((a, first) => {
+    return floor.slice(first + 1).forEach((b) => {
       if (!apart(a, b)) {
         throw new Error(`lines ${a.id} and ${b.id} cross`);
       }
-    })
-  );
+    });
+  });
 
   /** The arms at the end of a line, from its last cell on, on either side of it: they all take cases off it. */
-  const last = (found: Geometry) =>
-    worked(found).filter(({ along }) => along >= found.span - 1e-6);
+  const last = (found: Geometry) => {
+    return worked(found).filter(({ along }) => {
+      return along >= found.span - 1e-6;
+    });
+  };
 
-  cells.forEach(({ hex, arm }) =>
-    stations.set(
+  cells.forEach(({ hex, arm }) => {
+    return stations.set(
       index(hex),
       station({
         id: arm,
         hex,
         layout: layout({
-          shared: SIDES.filter((side) =>
-            cells.some(
-              (other) => index(other.hex) === index(neighbour(hex, side))
-            )
-          ),
+          shared: SIDES.filter((side) => {
+            return cells.some((other) => {
+              return index(other.hex) === index(neighbour(hex, side));
+            });
+          }),
           belts: floor
-            .filter((found) => reaches(found, hex))
+            .filter((found) => {
+              return reaches(found, hex);
+            })
             .map((found) => {
               const arms = worked(found);
-              const here = arms.find((one) => index(one.hex) === index(hex))!;
+              const here = arms.find((one) => {
+                return index(one.hex) === index(hex);
+              })!;
 
               return stretch(found, hex, {
-                end: last(found).some((one) => index(one.hex) === index(hex)),
+                end: last(found).some((one) => {
+                  return index(one.hex) === index(hex);
+                }),
                 downstream: arms
-                  .filter((one) => one.along > here.along + 1e-6)
-                  .map((one) => one.hex),
+                  .filter((one) => {
+                    return one.along > here.along + 1e-6;
+                  })
+                  .map((one) => {
+                    return one.hex;
+                  }),
               });
             }),
         }),
         link: connect(arm),
       })
-    )
-  );
+    );
+  });
 
   /** The pick zones at the end of a line, nearest first: each end arm's station and how far along the line it picks. */
-  const ending = (found: Geometry) =>
-    last(found).map(({ along, hex }) => ({
-      station: stations.get(index(hex))!,
-      at: along,
-    }));
+  const ending = (found: Geometry) => {
+    return last(found).map(({ along, hex }) => {
+      return {
+        station: stations.get(index(hex))!,
+        at: along,
+      };
+    });
+  };
 
   /** What the arms read and write. */
   const board: Board = {
-    targets: () => [...targets.values()],
+    targets: () => {
+      return [...targets.values()];
+    },
     claim: (id, arm) => {
       const target = targets.get(id);
 
@@ -193,9 +222,9 @@ const create = ({
     }
 
     return (
-      found.layout.pallets.some(
-        (pallet) => pallet.id !== except && pallet.side === place.slot
-      ) || on(found.layout.buffer, place.slot)
+      found.layout.pallets.some((pallet) => {
+        return pallet.id !== except && pallet.side === place.slot;
+      }) || on(found.layout.buffer, place.slot)
     );
   };
 
@@ -210,15 +239,17 @@ const create = ({
       { parent: neighbour(at.parent, at.slot), slot: opposite(at.slot) },
     ];
 
-    return places.some(
-      (place) =>
-        [...targets.values()].some(
-          (target) =>
+    return places.some((place) => {
+      return (
+        [...targets.values()].some((target) => {
+          return (
             target.id !== except &&
             index(target.at.parent) === index(place.parent) &&
             target.at.slot === place.slot
-        ) || standing(place, except)
-    );
+          );
+        }) || standing(place, except)
+      );
+    });
   };
 
   /** Puts a pallet on the floor, with its cases and the order they go in, unless something stands there already. */
@@ -268,45 +299,59 @@ const create = ({
   };
 
   /** Sets how many pallets `arm` may pick up per period. */
-  const configure = (arm: string, capacity: Capacity) =>
-    [...stations.values()].find((one) => one.id === arm)?.configure(capacity);
+  const configure = (arm: string, capacity: Capacity) => {
+    return [...stations.values()]
+      .find((one) => {
+        return one.id === arm;
+      })
+      ?.configure(capacity);
+  };
 
   /** The obstacles as the arm in `hex` sees them: from its base, which only shifts them. */
   const shifted = (hex: Hex) => {
     const { x, z } = centre(hex);
 
-    return blocks.map(({ id, min, max }) => ({
-      id,
-      min: { x: min.x - x, y: min.y, z: min.z - z },
-      max: { x: max.x - x, y: max.y, z: max.z - z },
-    }));
+    return blocks.map(({ id, min, max }) => {
+      return {
+        id,
+        min: { x: min.x - x, y: min.y, z: min.z - z },
+        max: { x: max.x - x, y: max.y, z: max.z - z },
+      };
+    });
   };
 
   /** Every pallet in a layout as a box in the arm's frame, deck included: the buffer and the ones on slots. */
-  const pallets = ({ buffer, pallets: standing }: Layout): Box[] =>
-    [
-      ...standing.map(({ id, at }) => ({ id, at })),
+  const pallets = ({ buffer, pallets: standing }: Layout): Box[] => {
+    return [
+      ...standing.map(({ id, at }) => {
+        return { id, at };
+      }),
       ...(buffer ? [{ id: 'buffer', at: buffer }] : []),
-    ].map(({ id, at: [x, y, z] }) => ({
-      id: `pallet:${id}`,
-      min: { x: x - PALLET.size[0] / 2, y, z: z - PALLET.size[2] / 2 },
-      max: {
-        x: x + PALLET.size[0] / 2,
-        y: y + DECK,
-        z: z + PALLET.size[2] / 2,
-      },
-    }));
+    ].map(({ id, at: [x, y, z] }) => {
+      return {
+        id: `pallet:${id}`,
+        min: { x: x - PALLET.size[0] / 2, y, z: z - PALLET.size[2] / 2 },
+        max: {
+          x: x + PALLET.size[0] / 2,
+          y: y + DECK,
+          z: z + PALLET.size[2] / 2,
+        },
+      };
+    });
+  };
 
   /**
    * The belt under each spot in the arm's cell where a case stands on it: the pick zone at the end of a
    * line, and this arm's drops. A square of the belt's width there, its top at the belt's height. The
    * whole run is not sent: a straight belt on a slant would be a box across half the cell.
    */
-  const belts = ({ belts: lines }: Layout): Box[] =>
-    lines.flatMap((belt) =>
-      [
+  const belts = ({ belts: lines }: Layout): Box[] => {
+    return lines.flatMap((belt) => {
+      return [
         ...(belt.end ? [['pick', belt.pick]] : []),
-        ...belt.drops.map((at, index) => [`drop-${index}`, at]),
+        ...belt.drops.map((at, index) => {
+          return [`drop-${index}`, at];
+        }),
       ].map(([name, distance]) => {
         const { x, z } = onBelt(belt, distance as number);
         const half = belt.width / 2;
@@ -316,16 +361,22 @@ const create = ({
           min: { x: x - half, y: belt.height - DECK, z: z - half },
           max: { x: x + half, y: belt.height, z: z + half },
         };
-      })
-    );
+      });
+    });
+  };
 
   /** The obstacles standing on a line's belt. */
-  const blocking = (found: Geometry) =>
-    blocks.filter((box) => covers(found, box));
+  const blocking = (found: Geometry) => {
+    return blocks.filter((box) => {
+      return covers(found, box);
+    });
+  };
 
   /** Puts `arm` on `to` instead of the link it has now, at once. The new arm hears of the cell's obstacles first. */
   const relink = (arm: string, to: Link) => {
-    const found = [...stations.values()].find(({ id }) => id === arm);
+    const found = [...stations.values()].find(({ id }) => {
+      return id === arm;
+    });
 
     if (!found) {
       return;
@@ -337,16 +388,20 @@ const create = ({
 
   /** Greets `arm` again, as at load: its scene, then stop, reset and rest. For an arm that restarted under a running hub. */
   const wake = (arm: string) => {
-    const found = [...stations.values()].find(({ id }) => id === arm);
+    const found = [...stations.values()].find(({ id }) => {
+      return id === arm;
+    });
 
     if (!found) {
       return;
     }
 
-    const cases = Object.values(found.snapshot().cases).map((one) => ({
-      id: one.id,
-      ...extent(one),
-    }));
+    const cases = Object.values(found.snapshot().cases).map((one) => {
+      return {
+        id: one.id,
+        ...extent(one),
+      };
+    });
 
     feed(
       arm,
@@ -385,7 +440,14 @@ const create = ({
    */
   const block = (boxes: Box[], moved: boolean) => {
     const before = new Map(
-      floor.map((found) => [found.id, blocking(found).map(({ id }) => id)])
+      floor.map((found) => {
+        return [
+          found.id,
+          blocking(found).map(({ id }) => {
+            return id;
+          }),
+        ];
+      })
     );
 
     blocks = boxes;
@@ -397,7 +459,9 @@ const create = ({
 
     floor.forEach((found, order) => {
       const was = before.get(found.id) ?? [];
-      const now = blocking(found).map(({ id }) => id);
+      const now = blocking(found).map(({ id }) => {
+        return id;
+      });
       const hex = lines[order].cells[0];
 
       if (now.length && !was.length) {
@@ -435,7 +499,9 @@ const create = ({
    * in it, and of the last one.
    */
   const carry = (found: Geometry, dt: number) => {
-    const riding = riders.get(found.id)!.sort((a, b) => b.at - a.at);
+    const riding = riders.get(found.id)!.sort((a, b) => {
+      return b.at - a.at;
+    });
     const zones = ending(found);
 
     // Nothing moves while an arm's alarm is on, or while an obstacle stands on this belt.
@@ -448,7 +514,9 @@ const create = ({
     // Whatever sits on a zone whose arm is ready comes off first.
     for (let order = riding.length - 1; order >= 0; order--) {
       const rider = riding[order];
-      const zone = zones.find(({ at }) => Math.abs(at - rider.at) < 1e-6);
+      const zone = zones.find(({ at }) => {
+        return Math.abs(at - rider.at) < 1e-6;
+      });
 
       if (zone && zone.station.receive({ ...rider, distance: 0 })) {
         riding.splice(order, 1);
@@ -457,7 +525,9 @@ const create = ({
 
     /** How far a rider may go before a pick zone stops it. */
     const bound = (rider: Riding) => {
-      const coming = zones.filter(({ at }) => at >= rider.at - 1e-6);
+      const coming = zones.filter(({ at }) => {
+        return at >= rider.at - 1e-6;
+      });
       let limit = rider.at;
 
       for (const [step, each] of coming.entries()) {
@@ -485,8 +555,12 @@ const create = ({
     // One belt: it stands still while a case waits in any pick zone, or while a rider is held by
     // one; otherwise every case on it moves the same way, keeping its room behind the one ahead.
     const free =
-      zones.every(({ station: one }) => one.clear(found.id)) &&
-      riding.every((rider) => bound(rider) > rider.at + 1e-9);
+      zones.every(({ station: one }) => {
+        return one.clear(found.id);
+      }) &&
+      riding.every((rider) => {
+        return bound(rider) > rider.at + 1e-9;
+      });
 
     running.set(found.id, riding.length > 0 && free);
 
@@ -508,22 +582,30 @@ const create = ({
   };
 
   /** What rides a line as the arm in `hex` sees it: distances from that arm. */
-  const view = (hex: Hex) =>
-    floor
-      .filter((found) => reaches(found, hex))
+  const view = (hex: Hex) => {
+    return floor
+      .filter((found) => {
+        return reaches(found, hex);
+      })
       .flatMap((found) => {
         const { along } = beside(found, hex);
 
-        return riders
-          .get(found.id)!
-          .map(({ at, ...rider }) => ({ ...rider, distance: at - along }));
+        return riders.get(found.id)!.map(({ at, ...rider }) => {
+          return { ...rider, distance: at - along };
+        });
       });
+  };
 
   /** The lines past `hex` whose belts run. */
-  const moving = (hex: Hex) =>
-    floor
-      .filter((found) => reaches(found, hex) && running.get(found.id))
-      .map(({ id }) => id);
+  const moving = (hex: Hex) => {
+    return floor
+      .filter((found) => {
+        return reaches(found, hex) && running.get(found.id);
+      })
+      .map(({ id }) => {
+        return id;
+      });
+  };
 
   /**
    * Runs the lines, then every station with what rides past it, and takes
@@ -533,11 +615,17 @@ const create = ({
   const tick = (dt: number) => {
     // While any arm is between links, the whole floor waits: belts and arms alike, so nothing moves on
     // without the arm that was working it, and the switch is one pause rather than a scramble.
-    if ([...stations.values()].some((one) => one.switching())) {
+    if (
+      [...stations.values()].some((one) => {
+        return one.switching();
+      })
+    ) {
       return;
     }
 
-    floor.forEach((found) => carry(found, dt));
+    floor.forEach((found) => {
+      return carry(found, dt);
+    });
 
     stations.forEach((one, key) => {
       const hex = parse(key);
@@ -554,7 +642,9 @@ const create = ({
           feed(
             one.id,
             shifted(hex),
-            event.cases.map((one) => ({ id: one.id, ...extent(one) })),
+            event.cases.map((one) => {
+              return { id: one.id, ...extent(one) };
+            }),
             pallets(one.layout),
             belts(one.layout)
           );
@@ -565,7 +655,9 @@ const create = ({
         }
 
         if (event.type === 'placed') {
-          const found = floor.find((each) => each.id === event.rider.belt);
+          const found = floor.find((each) => {
+            return each.id === event.rider.belt;
+          });
 
           if (found) {
             const { distance, ...rider } = event.rider;
@@ -585,10 +677,12 @@ const create = ({
 
           // Off its pallet for good: no plan lists it any more.
           targets.forEach((target) => {
-            target.queue = target.queue.filter((id) => id !== event.rider.id);
-            target.cases = target.cases.filter(
-              ({ id }) => id !== event.rider.id
-            );
+            target.queue = target.queue.filter((id) => {
+              return id !== event.rider.id;
+            });
+            target.cases = target.cases.filter(({ id }) => {
+              return id !== event.rider.id;
+            });
           });
         }
 
@@ -596,7 +690,9 @@ const create = ({
       }
     });
 
-    stations.forEach((one) => one.pause(alarms.size > 0));
+    stations.forEach((one) => {
+      return one.pause(alarms.size > 0);
+    });
   };
 
   const drain = () => {
@@ -607,7 +703,11 @@ const create = ({
     return out;
   };
 
-  const close = () => stations.forEach((one) => one.close());
+  const close = () => {
+    return stations.forEach((one) => {
+      return one.close();
+    });
+  };
 
   return {
     stations,

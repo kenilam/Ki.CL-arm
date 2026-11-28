@@ -31,7 +31,9 @@ const STEPS: Hex[] = [
 
 const SIDES: Side[] = [0, 1, 2, 3, 4, 5];
 
-const index = ({ q, r }: Hex) => `${q},${r}`;
+const index = ({ q, r }: Hex) => {
+  return `${q},${r}`;
+};
 
 const parse = (key: string): Hex => {
   const [q, r] = key.split(',').map(Number);
@@ -40,15 +42,19 @@ const parse = (key: string): Hex => {
 };
 
 /** Where a cell's centre is on the floor, in metres. */
-const centre = ({ q, r }: Hex) => ({
-  x: RADIUS * 1.5 * q,
-  z: RADIUS * Math.sqrt(3) * (r + q / 2),
-});
+const centre = ({ q, r }: Hex) => {
+  return {
+    x: RADIUS * 1.5 * q,
+    z: RADIUS * Math.sqrt(3) * (r + q / 2),
+  };
+};
 
-const neighbour = ({ q, r }: Hex, side: Side): Hex => ({
-  q: q + STEPS[side].q,
-  r: r + STEPS[side].r,
-});
+const neighbour = ({ q, r }: Hex, side: Side): Hex => {
+  return {
+    q: q + STEPS[side].q,
+    r: r + STEPS[side].r,
+  };
+};
 
 /** The heading from a cell's centre out through a side, in radians from +x toward +z. */
 const heading = (side: Side) => {
@@ -80,13 +86,16 @@ const at = ({ x, z }: { x: number; z: number }): Hex => {
 };
 
 /** The side of the neighbour that faces back. */
-const opposite = (side: Side): Side => ((side + 3) % 6) as Side;
+const opposite = (side: Side): Side => {
+  return ((side + 3) % 6) as Side;
+};
 
 /** Which side of `from` faces `to`, if they touch. */
-const facing = (from: Hex, to: Hex) =>
-  SIDES.find(
-    (side) => from.q + STEPS[side].q === to.q && from.r + STEPS[side].r === to.r
-  );
+const facing = (from: Hex, to: Hex) => {
+  return SIDES.find((side) => {
+    return from.q + STEPS[side].q === to.q && from.r + STEPS[side].r === to.r;
+  });
+};
 
 export {
   INRADIUS,

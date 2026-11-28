@@ -17,20 +17,24 @@ const ARM = 'arm-1';
 const planned = (
   instructions: Instruction[],
   over: Partial<Plan> = {}
-): Plan => ({
-  arm: ARM,
-  revision: 1,
-  holding: null,
-  known: [],
-  instructions,
-  ...over,
-});
+): Plan => {
+  return {
+    arm: ARM,
+    revision: 1,
+    holding: null,
+    known: [],
+    instructions,
+    ...over,
+  };
+};
 
-const move = (at: Point, facing = 0): Instruction => ({
-  do: 'move',
-  to: { at, facing },
-  ease: 'swing',
-});
+const move = (at: Point, facing = 0): Instruction => {
+  return {
+    do: 'move',
+    to: { at, facing },
+    ease: 'swing',
+  };
+};
 
 /** Ticks until the arm goes idle or `seconds` pass, collecting every report. */
 const run = (
@@ -53,10 +57,15 @@ const run = (
   return reports;
 };
 
-const kinds = (reports: Report[]) => reports.map(({ type }) => type);
+const kinds = (reports: Report[]) => {
+  return reports.map(({ type }) => {
+    return type;
+  });
+};
 
-const far = (a: { x: number; y: number; z: number }, b: typeof a) =>
-  Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const far = (a: { x: number; y: number; z: number }, b: typeof a) => {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+};
 
 describe('a plan', () => {
   test('runs its moves in order and reports each', () => {
@@ -101,9 +110,9 @@ describe('a plan', () => {
       plan: planned([], { revision: 3, holding: 'c1' }),
     });
 
-    const rejected = controller
-      .drain()
-      .filter(({ type }) => type === 'rejected');
+    const rejected = controller.drain().filter(({ type }) => {
+      return type === 'rejected';
+    });
 
     assert.equal(rejected.length, 3);
   });
@@ -157,7 +166,12 @@ describe('a newer plan', () => {
     const reports = run(controller);
 
     assert.ok(far(controller.telemetry().pad.at, second) < 0.01);
-    assert.equal(reports.filter(({ type }) => type === 'done').length, 1);
+    assert.equal(
+      reports.filter(({ type }) => {
+        return type === 'done';
+      }).length,
+      1
+    );
     assert.equal(controller.telemetry().revision, 2);
   });
 
@@ -208,7 +222,9 @@ describe('the sensors', () => {
       plan: planned([move({ x: 0, y: 1.4, z: 2.4 })]),
     });
 
-    const held = run(controller).find((report) => report.type === 'held');
+    const held = run(controller).find((report) => {
+      return report.type === 'held';
+    });
 
     assert.ok(held);
     assert.deepEqual(held.seen, ['beam']);

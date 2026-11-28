@@ -22,30 +22,35 @@ const ZERO: Joints = {
 };
 
 /** Each joint's speed and acceleration caps. The vacuum has no inertia. */
-const limits = (name: keyof Joints) =>
-  name === 'yaw'
+const limits = (name: keyof Joints) => {
+  return name === 'yaw'
     ? { speed: SPEED.yaw, accel: ACCEL.yaw }
     : name === 'grip'
       ? { speed: SPEED.grip, accel: Infinity }
       : { speed: SPEED.joint, accel: ACCEL.joint };
+};
 
-const clamp = (value: number, limit: number) =>
-  Math.min(limit, Math.max(-limit, value));
+const clamp = (value: number, limit: number) => {
+  return Math.min(limit, Math.max(-limit, value));
+};
 
 /** The turn from `from` to `to` for a joint: the short way round for the turret, and for the pad's roll, which lines up the same either way round. */
-const gap = (name: keyof Joints, from: number, to: number) =>
-  name === 'yaw'
+const gap = (name: keyof Joints, from: number, to: number) => {
+  return name === 'yaw'
     ? shortest(from, to)
     : name === 'roll'
       ? nearest(from, to)
       : to - from;
+};
 
 /** Motors at rest at `joints`. */
-const rest = (joints: Joints): Drive => ({
-  joints,
-  velocity: ZERO,
-  goal: null,
-});
+const rest = (joints: Joints): Drive => {
+  return {
+    joints,
+    velocity: ZERO,
+    goal: null,
+  };
+};
 
 /**
  * One servo step: each joint moves toward `goal` within its speed and
@@ -101,8 +106,11 @@ const brake = (drive: Drive, dt: number): Drive => {
 };
 
 /** Whether every joint is at its goal, to within `within` radians. */
-const settled = (joints: Joints, goal: Joints, within = SETTLED) =>
-  NAMES.every((name) => Math.abs(gap(name, joints[name], goal[name])) < within);
+const settled = (joints: Joints, goal: Joints, within = SETTLED) => {
+  return NAMES.every((name) => {
+    return Math.abs(gap(name, joints[name], goal[name])) < within;
+  });
+};
 
 export { brake, rest, servo, settled };
 export type { Drive };

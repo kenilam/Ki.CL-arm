@@ -62,7 +62,9 @@ const BUFFER = 'buffer';
 const HERE = 'pallet';
 
 /** Whether a move sets its case down in this cell rather than on a belt. */
-const stays = (to: string) => to === BUFFER || to === HERE;
+const stays = (to: string) => {
+  return to === BUFFER || to === HERE;
+};
 
 export { BUFFER, HERE, stays };
 export type { Case, Extent, Move, Refusal, Spot, Waypoint, World };

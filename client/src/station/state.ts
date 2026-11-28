@@ -99,44 +99,54 @@ type Station = {
   unsettled: boolean;
 };
 
-const boot = (id: string, layout: Layout, link: Link): Station => ({
-  id,
-  layout,
-  link,
-  telemetry: null,
-  cases: {},
-  catalogue: [],
-  sensed: new Set(),
-  strayed: new Set(),
-  riders: new Map(),
-  moving: new Set(),
-  queue: [],
-  outbound: [],
-  taken: new Set(),
-  job: null,
-  holding: null,
-  touching: false,
-  halted: false,
-  struck: [],
-  paused: false,
-  parked: new Map(),
-  waiting: new Set(),
-  stalled: 0,
-  revision: 0,
-  homing: false,
-  dirty: false,
-  resend: false,
-  resendAt: 0,
-  events: [],
-  clock: 0,
-  moved: 0,
-  unsettled: false,
-});
+const boot = (id: string, layout: Layout, link: Link): Station => {
+  return {
+    id,
+    layout,
+    link,
+    telemetry: null,
+    cases: {},
+    catalogue: [],
+    sensed: new Set(),
+    strayed: new Set(),
+    riders: new Map(),
+    moving: new Set(),
+    queue: [],
+    outbound: [],
+    taken: new Set(),
+    job: null,
+    holding: null,
+    touching: false,
+    halted: false,
+    struck: [],
+    paused: false,
+    parked: new Map(),
+    waiting: new Set(),
+    stalled: 0,
+    revision: 0,
+    homing: false,
+    dirty: false,
+    resend: false,
+    resendAt: 0,
+    events: [],
+    clock: 0,
+    moved: 0,
+    unsettled: false,
+  };
+};
 
-const say = (station: Station, event: Event) => station.events.push(event);
+const say = (station: Station, event: Event) => {
+  return station.events.push(event);
+};
 
-const note = (station: Station, text: string, level: Level, detail?: string) =>
-  say(station, { type: 'note', text, level, detail });
+const note = (
+  station: Station,
+  text: string,
+  level: Level,
+  detail?: string
+) => {
+  return say(station, { type: 'note', text, level, detail });
+};
 
 /** The obstacles the station knows of: what the camera sees, and what the arm has found. */
 const known = (station: Station) => {
@@ -145,24 +155,29 @@ const known = (station: Station) => {
     ...station.sensed,
   ]);
 
-  return station.catalogue.filter(({ id }) => seen.has(id));
+  return station.catalogue.filter(({ id }) => {
+    return seen.has(id);
+  });
 };
 
 /** The cell as the planner takes it. */
-const world = (station: Station): World => ({
-  cases: station.cases,
-  obstacles: known(station),
-  headroom: headroom(station),
-});
+const world = (station: Station): World => {
+  return {
+    cases: station.cases,
+    obstacles: known(station),
+    headroom: headroom(station),
+  };
+};
 
 /** Tells the watchers where every case is now. */
-const show = (station: Station) =>
-  say(station, {
+const show = (station: Station) => {
+  return say(station, {
     type: 'cell',
     cases: Object.values(station.cases),
     holding: station.holding,
     riders: [...station.riders.values()],
   });
+};
 
 /** Sends the arm `steps` as the next revision, with what it holds and what the station knows. */
 const send = (station: Station, steps: Instruction[]) => {
@@ -174,7 +189,9 @@ const send = (station: Station, steps: Instruction[]) => {
       arm: station.id,
       revision: station.revision,
       holding: station.holding?.id ?? null,
-      known: known(station).map(({ id }) => id),
+      known: known(station).map(({ id }) => {
+        return id;
+      }),
       instructions: steps,
     },
   });
@@ -183,9 +200,13 @@ const send = (station: Station, steps: Instruction[]) => {
 };
 
 /** How much higher this arm's swings go: `SAG` for an arm with a body behind its telemetry, nothing for a model. */
-const headroom = (station: Station) => (station.telemetry?.target ? SAG : 0);
+const headroom = (station: Station) => {
+  return station.telemetry?.target ? SAG : 0;
+};
 
 /** How a case reads in the log: its id alone, which says what it is. */
-const label = (id: string) => id;
+const label = (id: string) => {
+  return id;
+};
 export { boot, headroom, known, label, note, say, send, show, world };
 export type { Job, Order, Station };

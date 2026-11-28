@@ -47,29 +47,48 @@ const inward = (point: Point): Point => {
 };
 
 /** The height a swing must clear round `layout`: what rides its belts, whatever stands on its pallets. */
-const envelope = (layout: Layout) =>
-  Math.max(0, ...layout.belts.map(({ height }) => height + TALLEST));
+const envelope = (layout: Layout) => {
+  return Math.max(
+    0,
+    ...layout.belts.map(({ height }) => {
+      return height + TALLEST;
+    })
+  );
+};
 
 type Plan = { moves: Move[]; world: World } | { refused: Refusal };
 
 /** What the arm keeps clear of, the case `except` aside: the obstacles and every other case. */
-const surroundings = (state: World, except: string): Surroundings => ({
-  cases: cases(state)
-    .filter(({ id }) => id !== except)
-    .map((one) => ({ id: one.id, ...extent(one) })),
-  obstacles: state.obstacles,
-});
+const surroundings = (state: World, except: string): Surroundings => {
+  return {
+    cases: cases(state)
+      .filter(({ id }) => {
+        return id !== except;
+      })
+      .map((one) => {
+        return { id: one.id, ...extent(one) };
+      }),
+    obstacles: state.obstacles,
+  };
+};
 
-const highest = (state: World, except: string) =>
-  Math.max(
+const highest = (state: World, except: string) => {
+  return Math.max(
     0,
     ...cases(state)
-      .filter(({ id }) => id !== except)
-      .map((one) => extent(one).max.y)
+      .filter(({ id }) => {
+        return id !== except;
+      })
+      .map((one) => {
+        return extent(one).max.y;
+      })
   );
+};
 
 /** The middle of a case's top face, where the pad takes it. */
-const top = (one: Case): Point => ({ ...one.at, y: extent(one).max.y });
+const top = (one: Case): Point => {
+  return { ...one.at, y: extent(one).max.y };
+};
 
 /** The cases the arm's links would reach through, coming down onto `id`. */
 const overreached = (state: World, id: string) => {
@@ -78,12 +97,14 @@ const overreached = (state: World, id: string) => {
 
   return [
     ...new Set(
-      REACH.flatMap((up) =>
-        grazes(
+      REACH.flatMap((up) => {
+        return grazes(
           solve({ ...top(own), y: top(own).y + up }, 0, own.yaw),
           others
-        ).map(({ id: other }) => other)
-      )
+        ).map(({ id: other }) => {
+          return other;
+        });
+      })
     ),
   ];
 };
@@ -106,10 +127,14 @@ const order = (state: World, id: string): string[] => {
 
     const inWay = [
       ...new Set([
-        ...over(state, current).map(({ id: other }) => other),
+        ...over(state, current).map(({ id: other }) => {
+          return other;
+        }),
         ...overreached(state, current),
       ]),
-    ].sort((a, b) => state.cases[b].at.y - state.cases[a].at.y);
+    ].sort((a, b) => {
+      return state.cases[b].at.y - state.cases[a].at.y;
+    });
 
     inWay.forEach(visit);
     chain.push(current);
@@ -124,16 +149,20 @@ const order = (state: World, id: string): string[] => {
  * The pad's heading that lays a case's long side along a belt. The pad
  * faces the way `rotation.y` turns, from +z; a belt's heading runs from +x.
  */
-const lengthways = (one: Case, belt: Belt) =>
-  one.size[0] > one.size[2] ? -belt.heading : Math.PI / 2 - belt.heading;
+const lengthways = (one: Case, belt: Belt) => {
+  return one.size[0] > one.size[2] ? -belt.heading : Math.PI / 2 - belt.heading;
+};
 
 /** Places along a belt, best first, each with the case's long side along it. */
-const drops = (belt: Belt, one: Case): Spot[] =>
-  belt.drops.map((distance) => ({
-    at: { ...onBelt(belt, distance), y: belt.height + one.size[1] / 2 },
-    facing: lengthways(one, belt),
-    buries: [],
-  }));
+const drops = (belt: Belt, one: Case): Spot[] => {
+  return belt.drops.map((distance) => {
+    return {
+      at: { ...onBelt(belt, distance), y: belt.height + one.size[1] / 2 },
+      facing: lengthways(one, belt),
+      buries: [],
+    };
+  });
+};
 
 /** Where a case goes: a belt out, the buffer, or pallets of this cell's own to stack on. */
 type Bound = Belt | typeof BUFFER | Vector[];
@@ -164,8 +193,11 @@ const carry = (
   };
   const lifted = remove(cell, own.id);
   const back = { ...cell, cases: { ...cell.cases, [own.id]: own } };
-  const clear = (spot: Spot) =>
-    !order(place(back, own.id, spot.at, spot.facing), target).includes(own.id);
+  const clear = (spot: Spot) => {
+    return !order(place(back, own.id, spot.at, spot.facing), target).includes(
+      own.id
+    );
+  };
   const places: Spot[] = [];
 
   const onto =
@@ -181,8 +213,12 @@ const carry = (
   for (const spot of onto
     ? spots(layout, back, own.id, later, onto)
     : drops(to as Belt, own)) {
-    if (places.length === TRIES) break;
-    if (to !== BUFFER || clear(spot)) places.push(spot);
+    if (places.length === TRIES) {
+      break;
+    }
+    if (to !== BUFFER || clear(spot)) {
+      places.push(spot);
+    }
   }
 
   const blocked: (() => string[])[] = [];
@@ -211,16 +247,23 @@ const carry = (
     refused: {
       id: own.id,
       reason: onto && !places.length ? 'room' : 'way',
-      across: [...new Set(blocked.flatMap((find) => find()))],
+      across: [
+        ...new Set(
+          blocked.flatMap((find) => {
+            return find();
+          })
+        ),
+      ],
     },
   };
 };
 
 /** Marks the last of `waypoints` with `action`. */
-const ending = (waypoints: Waypoint[], action: Waypoint['action']) =>
-  waypoints.map((waypoint, step) =>
-    step === waypoints.length - 1 ? { ...waypoint, action } : waypoint
-  );
+const ending = (waypoints: Waypoint[], action: Waypoint['action']) => {
+  return waypoints.map((waypoint, step) => {
+    return step === waypoints.length - 1 ? { ...waypoint, action } : waypoint;
+  });
+};
 
 /**
  * The whole job for `target` bound for `belt`, or for pallets here when it
@@ -302,8 +345,9 @@ const plan = (
     return null;
   };
 
-  const bound = (id: string): Bound =>
-    id === target ? (belt ?? onto) : (reserved[id] ?? BUFFER);
+  const bound = (id: string): Bound => {
+    return id === target ? (belt ?? onto) : (reserved[id] ?? BUFFER);
+  };
 
   // A case already on the pad goes first: its belt if it's asked for.
   if (holding) {
@@ -380,21 +424,20 @@ const clears = (
   let from = pad;
   let own = holding;
 
-  return moves.slice(move).every((next, index) =>
-    next.waypoints.slice(index ? 0 : step).every((waypoint) => {
+  return moves.slice(move).every((next, index) => {
+    return next.waypoints.slice(index ? 0 : step).every((waypoint) => {
       const carried: Carried | undefined = own && {
         size: own.size,
         yaw: 0,
         offset: { x: 0, y: -own.size[1] / 2, z: 0 },
       };
-      const ok = line(from, waypoint.target).every(
-        (point) =>
-          !collides(
-            solve(point, own ? 1 : 0, waypoint.facing),
-            carried,
-            obstacles
-          )
-      );
+      const ok = line(from, waypoint.target).every((point) => {
+        return !collides(
+          solve(point, own ? 1 : 0, waypoint.facing),
+          carried,
+          obstacles
+        );
+      });
 
       from = waypoint.target;
       own =
@@ -405,12 +448,14 @@ const clears = (
             : own;
 
       return ok;
-    })
-  );
+    });
+  });
 };
 
 /** The gate a belt move waits at. */
-const gate = (move: Move) => `${move.to}-${move.id}`;
+const gate = (move: Move) => {
+  return `${move.to}-${move.id}`;
+};
 
 /**
  * A job as the arm takes it: each waypoint a move, and a pick or place after
@@ -436,8 +481,8 @@ const instructions = (moves: Move[]) => {
     return steps.length - 1;
   };
 
-  moves.forEach((move, index) =>
-    move.waypoints.forEach(({ action, ease, facing, target }, step) => {
+  moves.forEach((move, index) => {
+    return move.waypoints.forEach(({ action, ease, facing, target }, step) => {
       const owner = { move: index, step };
 
       // Onto a belt, the arm waits above it for the hub's arm to say the belt is clear, then comes down.
@@ -468,8 +513,8 @@ const instructions = (moves: Move[]) => {
           owner
         );
       }
-    })
-  );
+    });
+  });
 
   return { steps, acts, owners };
 };

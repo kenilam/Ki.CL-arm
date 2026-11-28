@@ -60,16 +60,21 @@ describe('the grid', () => {
 });
 
 describe('a station layout', () => {
-  const footprint = ([x, , z]: [number, number, number]) => ({
-    min: { x: x - PALLET.size[0] / 2, z: z - PALLET.size[2] / 2 },
-    max: { x: x + PALLET.size[0] / 2, z: z + PALLET.size[2] / 2 },
-  });
+  const footprint = ([x, , z]: [number, number, number]) => {
+    return {
+      min: { x: x - PALLET.size[0] / 2, z: z - PALLET.size[2] / 2 },
+      max: { x: x + PALLET.size[0] / 2, z: z + PALLET.size[2] / 2 },
+    };
+  };
 
-  const apart = (a: ReturnType<typeof footprint>, b: typeof a) =>
-    a.max.x <= b.min.x ||
-    b.max.x <= a.min.x ||
-    a.max.z <= b.min.z ||
-    b.max.z <= a.min.z;
+  const apart = (a: ReturnType<typeof footprint>, b: typeof a) => {
+    return (
+      a.max.x <= b.min.x ||
+      b.max.x <= a.min.x ||
+      a.max.z <= b.min.z ||
+      b.max.z <= a.min.z
+    );
+  };
 
   test('keeps the buffer and every free slot off one another and off the line', () => {
     for (const side of SIDES) {
@@ -85,28 +90,30 @@ describe('a station layout', () => {
       const [belt] = made.belts;
       const boards = [
         ...(made.buffer ? [made.buffer] : []),
-        ...SIDES.filter((each) => free(made, each)).map(slot),
+        ...SIDES.filter((each) => {
+          return free(made, each);
+        }).map(slot),
       ].map(footprint);
 
       assert.ok(boards.length >= 4, `side ${side}: ${boards.length} slots`);
-      boards.forEach((a, i) =>
-        boards
-          .slice(i + 1)
-          .forEach((b) => assert.ok(apart(a, b), `side ${side}: slots overlap`))
-      );
+      boards.forEach((a, i) => {
+        return boards.slice(i + 1).forEach((b) => {
+          return assert.ok(apart(a, b), `side ${side}: slots overlap`);
+        });
+      });
 
       for (const distance of [belt.zone[0], ...belt.drops, belt.zone[1]]) {
         const { x, z } = onBelt(belt, distance);
 
-        boards.forEach((board) =>
-          assert.ok(
+        boards.forEach((board) => {
+          return assert.ok(
             x < board.min.x - belt.width / 2 ||
               x > board.max.x + belt.width / 2 ||
               z < board.min.z - belt.width / 2 ||
               z > board.max.z + belt.width / 2,
             `line at ${heading(side)} crosses a pallet at ${distance} m`
-          )
-        );
+          );
+        });
       }
 
       belt.drops.forEach((distance) => {

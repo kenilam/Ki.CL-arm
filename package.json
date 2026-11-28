@@ -15,7 +15,7 @@
     "codegen": "buf generate",
     "development": "concurrently -k -n client,server \"yarn workspace @ki-cl/arm run dev\" \"tsx watch server/index.ts\"",
     "format": "buf format -w",
-    "lint": "buf lint",
+    "lint": "buf lint && oxlint",
     "serve": "tsx server/index.ts",
     "test": "yarn workspace @ki-cl/arm run test",
     "typecheck": "yarn workspace @ki-cl/arm run typecheck"
@@ -38,6 +38,8 @@
     "@types/node": "26",
     "@types/ws": "8.18.1",
     "concurrently": "9.2.1",
+    "oxlint": "^1.76.0",
+    "prettier": "3.9.9",
     "tsx": "4.23.15",
     "typescript": "7"
   },

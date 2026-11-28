@@ -43,8 +43,12 @@ const dial = (address: string, reopened: () => void = () => {}) => {
     }
 
     // Copied: the socket wants a view on a plain ArrayBuffer, and the encoder's type doesn't promise one.
-    commands.splice(0).forEach((bytes) => socket?.send(new Uint8Array(bytes)));
-    scenes.forEach((bytes) => socket?.send(new Uint8Array(bytes)));
+    commands.splice(0).forEach((bytes) => {
+      return socket?.send(new Uint8Array(bytes));
+    });
+    scenes.forEach((bytes) => {
+      return socket?.send(new Uint8Array(bytes));
+    });
     scenes.clear();
   };
 
@@ -64,12 +68,16 @@ const dial = (address: string, reopened: () => void = () => {}) => {
       try {
         const report = decodeReport(new Uint8Array(data));
 
-        handlers.get(report.arm)?.forEach((handler) => handler(report));
+        handlers.get(report.arm)?.forEach((handler) => {
+          return handler(report);
+        });
       } catch (error) {
         console.warn(`Dropped a frame from ${url}`, error);
       }
     };
-    socket.onerror = () => socket?.close();
+    socket.onerror = () => {
+      return socket?.close();
+    };
     socket.onclose = () => {
       socket = null;
 
@@ -115,12 +123,15 @@ const dial = (address: string, reopened: () => void = () => {}) => {
         arm,
         where: address,
         send,
-        feed: (boxes, cases, pallets, belts) =>
-          send({ type: 'scene', arm, boxes, cases, pallets, belts }),
+        feed: (boxes, cases, pallets, belts) => {
+          return send({ type: 'scene', arm, boxes, cases, pallets, belts });
+        },
         listen: (handler) => {
           own.add(handler);
 
-          return () => own.delete(handler);
+          return () => {
+            return own.delete(handler);
+          };
         },
         // Only this arm's ear comes off the wire: the socket stays up for the next link, so putting the
         // arms back on the bridge costs nothing. The hub closes the wire itself when it is done with it.

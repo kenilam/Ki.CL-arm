@@ -55,9 +55,11 @@ const watch = (arm: Arm) => {
   const known = new Set(arm.plan?.known);
   const seen = new Set<string>();
 
-  sense(arm.drive.joints, arm.boxes).forEach((ids) =>
-    ids.forEach((id) => known.has(id) || seen.add(id))
-  );
+  sense(arm.drive.joints, arm.boxes).forEach((ids) => {
+    return ids.forEach((id) => {
+      return known.has(id) || seen.add(id);
+    });
+  });
 
   if (seen.size) {
     arm.state = 'held';
