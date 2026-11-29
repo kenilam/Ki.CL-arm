@@ -4,3 +4,5 @@ dist/
 !.yarn/releases
 .DS_Store
 .history/
+
+.claude/
