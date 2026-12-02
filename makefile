@@ -1,41 +1,64 @@
+# A value from .env, read when a target needs it.
+env = $(or $(shell grep -E '^$(1)=' .env 2>/dev/null | cut -d= -f2-),$(error $(1) is not set in .env))
+
+build:
+	@echo ⌛ building...
+	yarn run build
+	@echo done
+
 install:
 	@echo ⌛ installing...
 	yarn
 	@echo done
 
-# Rebuilds the remote as it changes and serves it with the simulated arms on :3200.
-run:
-	@echo ⌛ running development...
-	yarn run development
-
-build:
-	@echo ⌛ building the remote...
-	yarn run build
+lint:
+	@echo ⌛ linting...
+	yarn run lint
 	@echo done
 
-# The remote as last built, and the simulated arms, without watching.
-serve:
-	@echo ⌛ serving...
+# Whatever already holds a port is stopped first.
+run:
+	@scripts/free-port.sh $(call env,PORT)
+	@scripts/free-port.sh $(call env,ARM_SERVER_PORT)
+	@echo ⌛ running development...
+	yarn run serve & yarn run build:watch & yarn run development
+
+run.production:
+	@scripts/free-port.sh $(call env,PORT)
+	@echo ⌛ running production...
+	yarn run build && yarn run build:server && NODE_ENV=production node Server/dist/index.js
+
+run.server:
+	@echo ⌛ running the server...
 	yarn run serve
 
+start:
+	@echo ⌛ starting...
+	@test -f .env || { cp .env.template .env; echo "Fill in every value in .env, then run make start again."; exit 1; }
+	yarn install
+	@$(MAKE) run
+
 test:
-	@echo ⌛ running tests...
+	@echo ⌛ testing...
 	yarn run test
+	@echo done
 
 typecheck:
 	@echo ⌛ type checking...
 	yarn run typecheck
 	@echo done
 
+# This repo's English, sent to KICL_I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
+words:
+	@node --env-file-if-exists=.env scripts/words.mjs Client/src/locales
+
+words.prune:
+	@node --env-file-if-exists=.env scripts/words.mjs Client/src/locales prune
+
 # TypeScript for the wire, from proto/.
 codegen:
 	@echo ⌛ generating...
 	yarn run codegen
-	@echo done
-
-lint:
-	@echo ⌛ linting the schema and the code...
-	yarn run lint
 	@echo done
 
 # Fails on a change to the schema that an arm built against main could not read.

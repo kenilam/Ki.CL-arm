@@ -1,2 +1,5 @@
-client/dist/
-client/src/protocol/wire/gen/
+Client/dist/
+Client/@mf-types/
+.__mf__temp/
+.history/
+Client/src/protocol/wire/gen/

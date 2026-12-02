@@ -1,47 +1,44 @@
 {
-  "name": "kicl-arm",
-  "version": "0.0.1",
+  "name": "ki-cl-arm",
+  "version": "0.1.0",
+  "description": "Ki.CL arm: the factory floor where a hub drives its arms, the wire between them, and the bridge on the far end of it",
+  "type": "module",
   "private": true,
-  "description": "The Ki.CL factory-arm business logic as a federated remote, the wire between its hub and its arms, and the bridge on the far end of it.",
+  "packageManager": "yarn@4.17.1",
   "engines": {
     "node": ">=24"
   },
   "workspaces": [
-    "client"
+    "Client",
+    "Server"
   ],
   "scripts": {
     "breaking": "buf breaking --against '.git#branch=main'",
-    "build": "yarn workspace @ki-cl/arm run build",
+    "build": "yarn workspace client run build",
+    "build:server": "esbuild Server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=Server/dist/index.js",
+    "build:watch": "yarn workspace client run build --watch",
     "codegen": "buf generate",
-    "development": "concurrently -k -n client,server \"yarn workspace @ki-cl/arm run dev\" \"tsx watch server/index.ts\"",
+    "development": "yarn workspace client run dev",
     "format": "buf format -w",
     "lint": "buf lint && oxlint",
-    "serve": "tsx server/index.ts",
-    "test": "yarn workspace @ki-cl/arm run test",
-    "typecheck": "yarn workspace @ki-cl/arm run typecheck"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/kenilam/Ki.CL-arm"
+    "serve": "tsx --tsconfig Server/tsconfig.json Server/index.ts",
+    "test": "yarn workspace client run test",
+    "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck"
   },
   "author": "hello@ki-cl.com",
   "license": "ISC",
-  "dependencies": {
-    "cors": "2.8.5",
-    "express": "5.1.0",
-    "ws": "8.22.0"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kenilam/Ki.CL-arm.git"
   },
   "devDependencies": {
     "@bufbuild/buf": "1.66.0",
-    "@types/cors": "2.8.19",
-    "@types/express": "5.0.3",
-    "@types/node": "26",
-    "@types/ws": "8.18.1",
-    "concurrently": "9.2.1",
+    "esbuild": "~0.28.2",
     "oxlint": "^1.76.0",
     "prettier": "3.9.9",
-    "tsx": "4.23.15",
-    "typescript": "7"
+    "tsx": "^4.23.1"
   },
-  "packageManager": "yarn@4.17.1"
+  "resolutions": {
+    "@module-federation/dts-plugin@npm:2.9.4": "patch:@module-federation/dts-plugin@npm%3A2.9.4#~/.yarn/patches/@module-federation-dts-plugin-npm-2.9.4-634114a801.patch"
+  }
 }

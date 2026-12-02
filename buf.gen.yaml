@@ -4,7 +4,7 @@ inputs:
   - directory: proto
 plugins:
   - remote: buf.build/bufbuild/es
-    out: client/src/protocol/wire/gen
+    out: Client/src/protocol/wire/gen
     opt:
       - target=ts
     include_imports: false
