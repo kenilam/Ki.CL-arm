@@ -1,0 +1,12 @@
+import type { Box } from 'arm/protocol';
+import * as commands from 'arm/station/commands';
+import type { Station } from 'arm/station/state';
+
+/** Starts over with `catalogue` the obstacles the cell may hold. */
+const load = (station: Station) => {
+  return (catalogue: Box[]) => {
+    return commands.load(station, catalogue);
+  };
+};
+
+export { load };
