@@ -1,0 +1,43 @@
+import React from 'react';
+
+import classNames from 'classnames';
+
+import { Frame } from 'design/components';
+import { useTranslation } from 'design/hooks';
+
+import { CLASS_NAME } from 'arm/constants';
+import { Canvas } from 'arm/three';
+
+import { Scene } from './scene';
+
+const Stage: React.FunctionComponent = () => {
+  const { t } = useTranslation('arm');
+
+  return (
+    <Frame>
+      {/* The frame's own element: the canvas sizes itself to fill it. */}
+      <figure
+        className={classNames(
+          CLASS_NAME,
+          // Dragging turns the view and pinching zooms it, so the page must not.
+          'kicl-overscroll-behavior-none',
+          'kicl-position-relative',
+          'kicl-touch-action-none',
+          'kicl-user-select-none'
+        )}
+      >
+        <Canvas
+          aria-label={t('scene')}
+          dpr={[1, 2]}
+          gl={{ antialias: true, alpha: true }}
+          role='img'
+          shadows='variance'
+        >
+          <Scene />
+        </Canvas>
+      </figure>
+    </Frame>
+  );
+};
+
+export { Stage };

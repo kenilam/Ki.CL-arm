@@ -27,7 +27,7 @@ const open = () => {
       handlers.add(handler);
 
       return () => {
-        return handlers.delete(handler);
+        handlers.delete(handler);
       };
     },
     close: () => {
