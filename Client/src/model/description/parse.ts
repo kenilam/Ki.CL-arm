@@ -1,14 +1,22 @@
 import { XMLParser } from 'fast-xml-parser';
 
-import type { Description, Joint, Vector } from 'arm/model/description';
+import type { Description, Joint, Shape, Vector } from 'arm/model/description';
 
-type Sidecar = Pick<Description, 'tool' | 'solver'>;
+type Sidecar = Pick<
+  Description,
+  'tool' | 'solver' | 'reach' | 'rest' | 'sensors'
+>;
 
 type Element = Record<string, string | undefined>;
 
+type Collision = {
+  origin?: Element;
+  geometry: { box?: Element; cylinder?: Element };
+};
+
 type Robot = {
   name: string;
-  link: Element[];
+  link: (Element & { collision?: Collision[] })[];
   joint: (Element & {
     parent: Element;
     child: Element;
@@ -66,21 +74,62 @@ const joint = ({
   };
 };
 
+const shape = ({ origin, geometry }: Collision): Shape => {
+  const placed = {
+    origin: { xyz: vector(origin?.xyz), rpy: vector(origin?.rpy) },
+  };
+
+  if (geometry.box) {
+    return { ...placed, type: 'box', size: vector(geometry.box.size) };
+  }
+
+  if (geometry.cylinder) {
+    return {
+      ...placed,
+      type: 'cylinder',
+      radius: Number(geometry.cylinder.radius),
+      length: Number(geometry.cylinder.length),
+    };
+  }
+
+  throw new Error(
+    `Collision geometry ${Object.keys(geometry).join(', ')} isn't supported`
+  );
+};
+
 const parse = (urdf: string, sidecar: Sidecar): Description => {
   const { robot } = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '',
     isArray: (_name, path) => {
-      return path === 'robot.link' || path === 'robot.joint';
+      return (
+        path === 'robot.link' ||
+        path === 'robot.joint' ||
+        path === 'robot.link.collision'
+      );
     },
   }).parse(urdf) as { robot: Robot };
-  const links = robot.link.map(({ name }) => {
-    return name ?? '';
+  const links = robot.link.map(({ name, collision = [] }) => {
+    return { name: name ?? '', collision: collision.map(shape) };
   });
+  const named = [
+    sidecar.tool.link,
+    ...sidecar.sensors.map(({ link }) => {
+      return link;
+    }),
+  ];
 
-  if (!links.includes(sidecar.tool.link)) {
-    throw new Error(`The tool's link ${sidecar.tool.link} isn't in the URDF`);
-  }
+  named.forEach((name) => {
+    if (
+      !links.some((link) => {
+        return link.name === name;
+      })
+    ) {
+      throw new Error(
+        `The sidecar names the link ${name}, which isn't in the URDF`
+      );
+    }
+  });
 
   return {
     id: robot.name,
@@ -88,6 +137,9 @@ const parse = (urdf: string, sidecar: Sidecar): Description => {
     joints: robot.joint.map(joint),
     tool: sidecar.tool,
     solver: sidecar.solver,
+    reach: sidecar.reach,
+    rest: sidecar.rest,
+    sensors: sidecar.sensors,
   };
 };
 

@@ -1,8 +1,6 @@
 import { within, type Description } from 'arm/model/description';
 import type { Solver } from 'arm/model/solvers';
 
-import { REACH } from 'arm/model/constants';
-
 const quarter = (angle: number) => {
   return angle - Math.PI * Math.round(angle / Math.PI);
 };
@@ -32,13 +30,10 @@ const arm: Solver = (description, { at, facing }) => {
   const link = lengths(description);
   const radius = Math.hypot(at.x, at.z);
   const height = at.y + link.hand - link.base;
-  const reach = link.upper + link.fore - REACH.slack;
+  const { floor, min, slack } = description.reach;
+  const reach = link.upper + link.fore - slack;
 
-  if (
-    radius < REACH.min ||
-    at.y < REACH.floor ||
-    Math.hypot(radius, height) > reach
-  ) {
+  if (radius < min || at.y < floor || Math.hypot(radius, height) > reach) {
     return null;
   }
 
@@ -64,4 +59,4 @@ const arm: Solver = (description, { at, facing }) => {
   return within(description, values) ? values : null;
 };
 
-export { arm };
+export { arm, lengths };

@@ -13,9 +13,12 @@
   so here X is the controller's z (out), Y its x (across), Z its y (up). Each
   link's own X runs along the link.
 
-  Signs, from Client/src/model/frames.ts: the shoulder pitches up from level
-  and the wrist with it, so both turn about -Y; the elbow bends down from
-  straight, so it turns about +Y; the pad rolls against the hand's axis, -X.
+  Signs: the shoulder pitches up from level and the wrist with it, so both
+  turn about -Y; the elbow bends down from straight, so it turns about +Y;
+  the pad rolls against the hand's axis, -X.
+
+  Collision shapes are the planner's: it checks each cylinder as a capsule
+  and the gripper's box as the housing round the pad.
 -->
 <robot name="arm">
   <material name="body"><color rgba="0.92 0.45 0.12 1"/></material>
@@ -39,18 +42,18 @@
     <collision><origin xyz="0 0 0.26"/><geometry><cylinder radius="0.2" length="0.52"/></geometry></collision>
   </link>
 
-  <!-- LINK.base: the shoulder's height off the floor. -->
+  <!-- The shoulder's height off the floor is the yaw's 0.2 and this 0.52. -->
   <joint name="shoulder" type="revolute">
     <parent link="turret"/><child link="upper"/>
     <origin xyz="0 0 0.52"/><axis xyz="0 -1 0"/>
     <limit lower="-1.6" upper="3.2" effort="20000" velocity="2"/>
   </joint>
 
-  <!-- LINK.upper. It sits SIDE to one side of the turret, for the look; the chain itself is in one plane. -->
+  <!-- The upper arm sits 0.17 to one side of the turret, for the look; the chain itself is in one plane. -->
   <link name="upper">
     <inertial><origin xyz="0.625 0 0"/><mass value="60"/><inertia ixx="0.5" iyy="8" izz="8" ixy="0" ixz="0" iyz="0"/></inertial>
     <visual><origin xyz="0.625 0.17 0"/><geometry><box size="1.25 0.17 0.2"/></geometry><material name="body"/></visual>
-    <collision><origin xyz="0.625 0.17 0"/><geometry><box size="1.25 0.17 0.2"/></geometry></collision>
+    <collision><origin xyz="0.625 0.17 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.13" length="1.25"/></geometry></collision>
   </link>
 
   <joint name="elbow" type="revolute">
@@ -59,11 +62,11 @@
     <limit lower="-0.2" upper="3.3" effort="20000" velocity="2"/>
   </joint>
 
-  <!-- LINK.fore -->
   <link name="fore">
     <inertial><origin xyz="0.55 0 0"/><mass value="40"/><inertia ixx="0.3" iyy="4" izz="4" ixy="0" ixz="0" iyz="0"/></inertial>
     <visual><origin xyz="0.55 0 0"/><geometry><box size="1.1 0.19 0.18"/></geometry><material name="body"/></visual>
-    <collision><origin xyz="0.55 0 0"/><geometry><box size="1.1 0.19 0.18"/></geometry></collision>
+    <collision><origin xyz="-0.15 0 0.015" rpy="0 1.6704649792860586 0"/><geometry><cylinder radius="0.15" length="0.3014962686336267"/></geometry></collision>
+    <collision><origin xyz="0.55 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.11" length="1.1"/></geometry></collision>
   </link>
 
   <joint name="wrist" type="revolute">
@@ -83,11 +86,11 @@
     <limit effort="5000" velocity="2"/>
   </joint>
 
-  <!-- LINK.hand from the wrist to the face of the suction pad; GRIPPER width by depth. -->
+  <!-- 0.5 from the wrist to the face of the suction pad: the tool point in sidecar.json. -->
   <link name="gripper">
     <inertial><origin xyz="0.25 0 0"/><mass value="10"/><inertia ixx="0.1" iyy="0.3" izz="0.3" ixy="0" ixz="0" iyz="0"/></inertial>
     <visual><origin xyz="0.23 0 0"/><geometry><box size="0.46 0.1 0.1"/></geometry><material name="dark"/></visual>
     <visual><origin xyz="0.48 0 0"/><geometry><box size="0.04 0.26 0.18"/></geometry><material name="dark"/></visual>
-    <collision><origin xyz="0.25 0 0"/><geometry><box size="0.5 0.26 0.18"/></geometry></collision>
+    <collision><origin xyz="0.29 0 0"/><geometry><box size="0.42 0.28 0.2"/></geometry></collision>
   </link>
 </robot>

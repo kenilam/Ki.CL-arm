@@ -2,7 +2,7 @@
 import type { Report } from 'arm/protocol';
 
 // Model
-import { REST } from 'arm/model/constants';
+import { REST } from 'arm/model/kinematics';
 
 // Grid
 import { alongBelt } from 'arm/grid/layout';

@@ -10,9 +10,21 @@ type Joint = {
   limit?: { lower?: number; upper?: number; velocity: number };
 };
 
+type Shape = { origin: { xyz: Vector; rpy: Vector } } & (
+  | { type: 'box'; size: Vector }
+  | { type: 'cylinder'; radius: number; length: number }
+);
+
+type Sensor = {
+  id: string;
+  link: string;
+  position: Vector;
+  direction: Vector;
+};
+
 type Description = {
   id: string;
-  links: string[];
+  links: { name: string; collision: Shape[] }[];
   joints: Joint[];
   tool: {
     link: string;
@@ -22,6 +34,9 @@ type Description = {
     symmetry: number;
   };
   solver: string;
+  reach: { floor: number; min: number; slack: number };
+  rest: Vector;
+  sensors: Sensor[];
 };
 
 const movable = ({ joints }: Pick<Description, 'joints'>) => {
@@ -43,4 +58,4 @@ const within = (description: Description, values: number[]) => {
 };
 
 export { movable, within };
-export type { Description, Joint, Vector };
+export type { Description, Joint, Sensor, Shape, Vector };

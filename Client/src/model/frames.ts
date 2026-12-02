@@ -1,13 +1,13 @@
 // Protocol
 import type { Joints, Point } from 'arm/protocol';
 
-// Constants
-import { LINK } from './constants';
+// Model
+import { MODEL, values } from 'arm/model/arm';
+import type { Vector } from 'arm/model/description';
+import { frames as placed, toArm } from 'arm/model/description/forward';
 
-/** A link's origin and its x, y and z directions, in the arm's frame. */
+/** A link's origin and its URDF x, y and z directions, in the arm's frame. */
 type Frame = { origin: Point; x: Point; y: Point; z: Point };
-
-type Vector = [number, number, number];
 
 const add = (a: Point, b: Point, scale = 1): Point => {
   return {
@@ -17,70 +17,21 @@ const add = (a: Point, b: Point, scale = 1): Point => {
   };
 };
 
-/** A frame pitched by `angle` about its x. */
-const pitched = (
-  origin: Point,
-  across: Point,
-  out: Point,
-  angle: number
-): Frame => {
-  return {
-    origin,
-    x: across,
-    y: add({ x: 0, y: Math.cos(angle), z: 0 }, out, -Math.sin(angle)),
-    z: add({ x: 0, y: Math.sin(angle), z: 0 }, out, Math.cos(angle)),
-  };
-};
-
-/** Every link's frame for a set of joint angles. The sensors read these. */
+/** Every link's frame for a set of joint angles, by the URDF's link names. */
 const frames = (joints: Joints) => {
-  const out = { x: Math.sin(joints.yaw), y: 0, z: Math.cos(joints.yaw) };
-  const across = { x: Math.cos(joints.yaw), y: 0, z: -Math.sin(joints.yaw) };
-  const turret: Frame = {
-    origin: { x: 0, y: 0, z: 0 },
-    x: across,
-    y: { x: 0, y: 1, z: 0 },
-    z: out,
-  };
-
-  const upper = pitched(
-    { x: 0, y: LINK.base, z: 0 },
-    across,
-    out,
-    joints.shoulder
-  );
-  const fore = pitched(
-    add(upper.origin, upper.z, LINK.upper),
-    across,
-    out,
-    joints.shoulder - joints.elbow
-  );
-  const wrist = pitched(
-    add(fore.origin, fore.z, LINK.fore),
-    across,
-    out,
-    joints.shoulder - joints.elbow + joints.wrist
-  );
-
-  // The gripper turns about the wrist's z by `-roll`.
-  const cos = Math.cos(-joints.roll);
-  const sin = Math.sin(-joints.roll);
-  const gripper: Frame = {
-    origin: wrist.origin,
-    x: add(
-      { x: wrist.x.x * cos, y: wrist.x.y * cos, z: wrist.x.z * cos },
-      wrist.y,
-      sin
-    ),
-    y: add(
-      { x: wrist.y.x * cos, y: wrist.y.y * cos, z: wrist.y.z * cos },
-      wrist.x,
-      -sin
-    ),
-    z: wrist.z,
-  };
-
-  return { fore, gripper, turret, upper, wrist };
+  return Object.fromEntries(
+    Object.entries(placed(MODEL, values(joints))).map(([name, matrix]) => {
+      return [
+        name,
+        {
+          origin: toArm([matrix[3], matrix[7], matrix[11]]),
+          x: toArm([matrix[0], matrix[4], matrix[8]]),
+          y: toArm([matrix[1], matrix[5], matrix[9]]),
+          z: toArm([matrix[2], matrix[6], matrix[10]]),
+        },
+      ];
+    })
+  ) as Record<string, Frame>;
 };
 
 /** A point given in a frame's own axes, in the arm's frame. */

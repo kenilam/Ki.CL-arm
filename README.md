@@ -94,7 +94,7 @@ The controller is told where the arm's joints physically are before every tick, 
 
 ## The arm in Isaac Sim
 
-`Client/src/model/arm/robot.urdf` is the controller's arm, and `make gcp.sim` puts it on the machine as `sim/arm.urdf`. Its test checks it against `LINK` in `Client/src/model/constants.ts`; `bridge/controller/src/constants.rs` still keeps its own copy. Its joints are named and signed as the controller's own, `yaw`, `shoulder`, `elbow`, `wrist`, `roll`, so a joint target goes to the simulator as computed and a joint state comes back the same way. The URDF's frame is z up; the file's header says how it maps to the controller's.
+`Client/src/model/arm/robot.urdf` is the controller's arm, and `make gcp.sim` puts it on the machine as `sim/arm.urdf`. The TypeScript reads it through `description.json`; `bridge/controller/src/constants.rs` still keeps its own copy. Its joints are named and signed as the controller's own, `yaw`, `shoulder`, `elbow`, `wrist`, `roll`, so a joint target goes to the simulator as computed and a joint state comes back the same way. The URDF's frame is z up; the file's header says how it maps to the controller's.
 
 `sim/scene.py` runs inside Isaac Sim on the machine: it imports the URDF with acceleration drives (a spring of 30 rad/s, a little over critically damped), spawns one arm per id, and wires each to its two topics, with one `/clock`. `make gcp.sim` ships `sim/` and starts it; `ARMS=arm-a,arm-b make gcp.sim` spawns more, 4 m apart. Verified: joint states at 62 Hz, and a held target reached to within gravity sag. Why our arm and not the Franka from the shipped MoveIt example: the hub plans for an arm that reaches 2.3 m, and a Franka reaches 0.85 m.
 

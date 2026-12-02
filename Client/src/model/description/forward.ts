@@ -57,11 +57,15 @@ const orient = ([roll, pitch, yaw]: Vector): Matrix => {
 
 const frames = (description: Description, values: number[]) => {
   const placed: Record<string, Matrix> = {};
-  const root = description.links.find((link) => {
-    return !description.joints.some(({ child }) => {
-      return child === link;
+  const root = description.links
+    .map(({ name }) => {
+      return name;
+    })
+    .find((link) => {
+      return !description.joints.some(({ child }) => {
+        return child === link;
+      });
     });
-  });
 
   if (!root) {
     throw new Error(`${description.id} has no root link`);
@@ -124,5 +128,5 @@ const pad = (description: Description, values: number[]): Point => {
   return toArm(apply(frames(description, values)[link], xyz));
 };
 
-export { apply, frames, pad, toArm };
+export { apply, frames, multiply, orient, pad, toArm, translate };
 export type { Matrix };

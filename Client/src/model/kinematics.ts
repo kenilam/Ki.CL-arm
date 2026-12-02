@@ -1,15 +1,17 @@
 // Protocol
 import type { Joints, Point } from 'arm/protocol';
 
-// Constants
-import { LINK, REACH, REST } from './constants';
-
 // Model
-import description from 'arm/model/arm/description.json';
-import type { Description } from 'arm/model/description';
+import { MODEL, values } from 'arm/model/arm';
+import { pad, toArm } from 'arm/model/description/forward';
 import { solve as solver } from 'arm/model/solvers';
+import { lengths } from 'arm/model/solvers/arm';
 
-const MODEL = description as Description;
+const LINK = lengths(MODEL);
+const REACH = MODEL.reach;
+
+/** Where the pad waits between jobs. */
+const REST = toArm(MODEL.rest);
 
 /** The pad's heading on the floor plan, the way `rotation.y` turns. */
 const bearing = ({ yaw, roll }: Joints) => {
@@ -44,23 +46,8 @@ const solve = (target: Point, grip: number, facing: number): Joints | null => {
 };
 
 /** Where the suction pad is for a set of joint angles. */
-const forward = ({ yaw, shoulder, elbow, wrist }: Joints): Point => {
-  const fore = shoulder - elbow;
-  const hand = fore + wrist;
-  const radius =
-    LINK.upper * Math.cos(shoulder) +
-    LINK.fore * Math.cos(fore) +
-    LINK.hand * Math.cos(hand);
-
-  return {
-    x: radius * Math.sin(yaw),
-    y:
-      LINK.base +
-      LINK.upper * Math.sin(shoulder) +
-      LINK.fore * Math.sin(fore) +
-      LINK.hand * Math.sin(hand),
-    z: radius * Math.cos(yaw),
-  };
+const forward = (joints: Joints): Point => {
+  return pad(MODEL, values(joints));
 };
 
 /**
@@ -122,6 +109,7 @@ const HOME = rest;
 
 export {
   HOME,
+  REST,
   bearing,
   ceiling,
   forward,

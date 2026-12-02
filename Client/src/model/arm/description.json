@@ -1,12 +1,143 @@
 {
   "id": "arm",
   "links": [
-    "base",
-    "turret",
-    "upper",
-    "fore",
-    "hand",
-    "gripper"
+    {
+      "name": "base",
+      "collision": [
+        {
+          "origin": {
+            "xyz": [
+              0,
+              0,
+              0.1
+            ],
+            "rpy": [
+              0,
+              0,
+              0
+            ]
+          },
+          "type": "box",
+          "size": [
+            0.6,
+            0.6,
+            0.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "turret",
+      "collision": [
+        {
+          "origin": {
+            "xyz": [
+              0,
+              0,
+              0.26
+            ],
+            "rpy": [
+              0,
+              0,
+              0
+            ]
+          },
+          "type": "cylinder",
+          "radius": 0.2,
+          "length": 0.52
+        }
+      ]
+    },
+    {
+      "name": "upper",
+      "collision": [
+        {
+          "origin": {
+            "xyz": [
+              0.625,
+              0.17,
+              0
+            ],
+            "rpy": [
+              0,
+              1.5707963267948966,
+              0
+            ]
+          },
+          "type": "cylinder",
+          "radius": 0.13,
+          "length": 1.25
+        }
+      ]
+    },
+    {
+      "name": "fore",
+      "collision": [
+        {
+          "origin": {
+            "xyz": [
+              -0.15,
+              0,
+              0.015
+            ],
+            "rpy": [
+              0,
+              1.6704649792860586,
+              0
+            ]
+          },
+          "type": "cylinder",
+          "radius": 0.15,
+          "length": 0.3014962686336267
+        },
+        {
+          "origin": {
+            "xyz": [
+              0.55,
+              0,
+              0
+            ],
+            "rpy": [
+              0,
+              1.5707963267948966,
+              0
+            ]
+          },
+          "type": "cylinder",
+          "radius": 0.11,
+          "length": 1.1
+        }
+      ]
+    },
+    {
+      "name": "hand",
+      "collision": []
+    },
+    {
+      "name": "gripper",
+      "collision": [
+        {
+          "origin": {
+            "xyz": [
+              0.29,
+              0,
+              0
+            ],
+            "rpy": [
+              0,
+              0,
+              0
+            ]
+          },
+          "type": "box",
+          "size": [
+            0.42,
+            0.28,
+            0.2
+          ]
+        }
+      ]
+    }
   ],
   "joints": [
     {
@@ -165,5 +296,129 @@
     ],
     "symmetry": 2
   },
-  "solver": "arm"
+  "solver": "arm",
+  "reach": {
+    "floor": 0.02,
+    "min": 0.7,
+    "slack": 0.01
+  },
+  "rest": [
+    1,
+    0.2,
+    1.6
+  ],
+  "sensors": [
+    {
+      "id": "upper-left",
+      "link": "upper",
+      "position": [
+        0.6875,
+        0.255,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "upper-right",
+      "link": "upper",
+      "position": [
+        0.6875,
+        0.085,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "fore-left",
+      "link": "fore",
+      "position": [
+        0.55,
+        0.095,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "fore-right",
+      "link": "fore",
+      "position": [
+        0.55,
+        -0.095,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "fore-top",
+      "link": "fore",
+      "position": [
+        0.33,
+        0,
+        0.095
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "fore-under",
+      "link": "fore",
+      "position": [
+        0.77,
+        0,
+        -0.085
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "wrist",
+      "link": "hand",
+      "position": [
+        0,
+        0,
+        0.09
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "gripper",
+      "link": "gripper",
+      "position": [
+        0.5,
+        0,
+        0
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
 }
