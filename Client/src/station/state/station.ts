@@ -1,0 +1,88 @@
+import type { Box, Link, Telemetry } from 'arm/protocol';
+import type { Hex, Side } from 'arm/grid/hex';
+import type { Capacity } from 'arm/hub/board';
+import type { Belt, Layout, Vector } from 'arm/grid/layout';
+import type { Event, Rider } from 'arm/station/events';
+import type { Case } from 'arm/station/spec';
+
+import type { Job, Order } from './job';
+
+/** A pallet this arm is working: its slot, and the plan version it last read. */
+type Claim = { side: Side; version: number };
+
+/** Everything the station keeps between ticks. */
+type Station = {
+  id: string;
+  hex: Hex;
+  layout: Layout;
+  link: Link;
+  /** Stops listening to the link the arm is on. */
+  unlisten: () => void;
+  /** A link dialled but not yet taken over: closed if another comes first. */
+  dialling: { link: Link; stop: () => void } | null;
+  /** The pallets this arm is working, by id. */
+  claims: Map<string, Claim>;
+  /** When each pallet was picked up, on the station's clock. */
+  pickups: number[];
+  /** How many pallets this arm may pick up per period. */
+  limit: Capacity;
+  /** Pallets left where they are for want of a belt, so the log says so once. */
+  stuck: Set<string>;
+  /** Whether the arm has been sent over the pick zone to meet what's coming. */
+  staged: boolean;
+  /** Whether the arm had nothing to do, as last said. */
+  idled: boolean;
+  telemetry: Telemetry | null;
+  cases: Record<string, Case>;
+  /** Every obstacle the cell may hold, whether or not the station knows of it yet. */
+  catalogue: Box[];
+  /** Obstacles the arm's sensors have found. The overhead camera's are worked out as needed. */
+  sensed: Set<string>;
+  /** Cases perception has seen standing well away from where the station had them, so it is said once each. */
+  strayed: Set<string>;
+  /** What rides the belts past here, as the hub last said, distances from this arm. */
+  riders: Map<string, Rider>;
+  /** The belts past here that are running, as the hub last said. */
+  moving: Set<string>;
+  /** Orders waiting their turn. */
+  queue: Order[];
+  /** Pallets of this cell's own, where cases that arrive here are stacked. */
+  outbound: Vector[];
+  /** The slots the board has pallets on, claimed or not, so nothing of the cell's own goes there. */
+  taken: Set<Side>;
+  job: Job | null;
+  holding: Case | null;
+  /** Whether the pad is on a case, so a plan from here rises straight out. */
+  touching: boolean;
+  /** Stopped with the alarm on: holding a case with nowhere to take it, till the cell changes; or no slot left for another pallet, for good. */
+  halted: boolean;
+  /** Held by the hub while an arm somewhere on the floor has its alarm on. */
+  paused: boolean;
+  /** Obstacles standing in the arm as it is posed: the alarm is on till they are moved clear. */
+  struck: string[];
+  /** Refused cases, each with the obstacles in its way and the belt it was bound for. */
+  parked: Map<
+    string,
+    { across: string[]; belt: Belt | null; of: string | null; to: Hex | null }
+  >;
+  /** Cases sent back in the queue for want of room, and how many turns in a row went that way. */
+  waiting: Set<string>;
+  stalled: number;
+  /** The last revision sent; every plan goes out as the next one. */
+  revision: number;
+  /** The arm is to go to rest once it has said where it is. */
+  homing: boolean;
+  /** Something changed that the job under way should be checked against. */
+  dirty: boolean;
+  /** The arm refused the last plan: it's planned again from where the arm is. */
+  resend: boolean;
+  /** When the next plan may go after a refusal, on the station's clock. */
+  resendAt: number;
+  events: Event[];
+  clock: number;
+  /** When the operator last moved an obstacle, and whether refused cases have been tried since. */
+  moved: number;
+  unsettled: boolean;
+};
+
+export type { Claim, Station };
