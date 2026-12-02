@@ -5,7 +5,7 @@ import * as vector from './vector';
 
 type Read = {
   origin?: Element;
-  geometry: { box?: Element; cylinder?: Element };
+  geometry: { box?: Element; cylinder?: Element; sphere?: Element };
 };
 
 const read = ({ origin, geometry }: Read): Shape => {
@@ -23,6 +23,14 @@ const read = ({ origin, geometry }: Read): Shape => {
       type: 'cylinder',
       radius: Number(geometry.cylinder.radius),
       length: Number(geometry.cylinder.length),
+    };
+  }
+
+  if (geometry.sphere) {
+    return {
+      ...placed,
+      type: 'sphere',
+      radius: Number(geometry.sphere.radius),
     };
   }
 

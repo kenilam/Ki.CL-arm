@@ -1,0 +1,58 @@
+import React, {
+  createContext,
+  useContext,
+  type PropsWithChildren,
+} from 'react';
+
+import { useAlarmsContext } from './alarms-context';
+import { useBoardContext } from './board-context';
+import { useCellsContext } from './cells-context';
+import { useConsoleContext } from './console-context';
+import { useLayoutContext } from './layout-context';
+import { usePalletsContext } from './pallets-context';
+import { useRidersContext } from './riders-context';
+import { useSetupContext } from './setup-context';
+import { useTelemetryContext } from './telemetry-context';
+
+type ContextValue = ReturnType<typeof useConsoleContext> &
+  ReturnType<typeof useSetupContext> &
+  ReturnType<typeof useLayoutContext> &
+  ReturnType<typeof useBoardContext> &
+  ReturnType<typeof usePalletsContext> &
+  ReturnType<typeof useCellsContext> &
+  ReturnType<typeof useRidersContext> &
+  ReturnType<typeof useTelemetryContext> &
+  ReturnType<typeof useAlarmsContext>;
+
+const Context = createContext<ContextValue | null>(null);
+
+const FloorProvider: React.FunctionComponent<PropsWithChildren> = ({
+  children,
+}) => {
+  const connection = useConsoleContext();
+  const value = {
+    ...connection,
+    ...useSetupContext(connection),
+    ...useLayoutContext(connection),
+    ...useBoardContext(connection),
+    ...usePalletsContext(connection),
+    ...useCellsContext(connection),
+    ...useRidersContext(connection),
+    ...useTelemetryContext(connection),
+    ...useAlarmsContext(connection),
+  };
+
+  return <Context.Provider value={value}>{children}</Context.Provider>;
+};
+
+const useFloorContext = () => {
+  const context = useContext(Context);
+
+  if (!context) {
+    throw new Error('useFloorContext needs the FloorProvider around it.');
+  }
+
+  return context;
+};
+
+export { FloorProvider, useFloorContext };

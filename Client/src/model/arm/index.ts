@@ -9,4 +9,14 @@ const values = ({ yaw, shoulder, elbow, wrist, roll }: Joints) => {
   return [yaw, shoulder, elbow, wrist, roll];
 };
 
-export { MODEL, values };
+const joints = ({
+  values: [yaw, shoulder, elbow, wrist, roll],
+  grip,
+}: {
+  values: number[];
+  grip: number;
+}): Joints => {
+  return { yaw, shoulder, elbow, wrist, roll, grip };
+};
+
+export { MODEL, joints, values };

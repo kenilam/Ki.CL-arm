@@ -1,5 +1,7 @@
 import React from 'react';
 
+import classNames from 'classnames';
+
 // Routes
 import { useMatches } from 'design/router';
 
@@ -18,7 +20,14 @@ const Back: React.FunctionComponent = () => {
     return null;
   }
 
-  return back({ className: 'kicl-pointer-events-auto' });
+  return back({
+    className: classNames(
+      'kicl-position-fixed',
+      'kicl-inset-block-start',
+      'kicl-inset-inline-start',
+      'kicl-z-index-floating'
+    ),
+  });
 };
 
 export { Back };

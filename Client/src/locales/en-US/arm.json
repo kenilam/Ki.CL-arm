@@ -1,5 +1,6 @@
 {
   "experiment": "Factory Arm",
+  "scene": "The factory floor: arms moving cases from pallets onto belts",
   "session_failed": "Could not start a session",
   "session_retry": "Reload to try again."
 }

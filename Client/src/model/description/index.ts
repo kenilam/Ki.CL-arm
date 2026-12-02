@@ -13,7 +13,10 @@ type Joint = {
 type Shape = { origin: Joint['origin'] } & (
   | { type: 'box'; size: Vector }
   | { type: 'cylinder'; radius: number; length: number }
+  | { type: 'sphere'; radius: number }
 );
+
+type Visual = Shape & { color: [number, number, number, number] };
 
 type Sensor = {
   id: string;
@@ -24,7 +27,7 @@ type Sensor = {
 
 type Description = {
   id: string;
-  links: { name: string; collision: Shape[] }[];
+  links: { name: string; collision: Shape[]; visual: Visual[] }[];
   joints: Joint[];
   tool: {
     link: string;
@@ -39,4 +42,4 @@ type Description = {
   sensors: Sensor[];
 };
 
-export type { Description, Joint, Sensor, Shape, Vector };
+export type { Description, Joint, Sensor, Shape, Vector, Visual };

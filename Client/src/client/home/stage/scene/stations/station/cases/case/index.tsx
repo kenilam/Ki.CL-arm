@@ -1,0 +1,43 @@
+import React from 'react';
+
+import type { Case as Spec } from 'arm/station/spec';
+
+import { useFloorContext } from 'arm/client/home/context';
+
+import {
+  Case as Drawn,
+  CaseProvider,
+} from 'arm/client/home/stage/scene/context';
+import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
+import * as glow from 'arm/client/home/stage/scene/stations/station/glow';
+
+const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
+  const { cells, targets } = useFloorContext();
+  const { station } = useStationContext();
+  const find = () => {
+    return cells.current.get(station.arm)?.cases.find((one) => {
+      return one.id === id;
+    });
+  };
+  const own = find();
+
+  const pose = () => {
+    const now = find();
+
+    return now ? { at: now.at, yaw: now.yaw } : null;
+  };
+
+  return own ? (
+    <CaseProvider
+      glow={() => {
+        return glow.queued({ id, targets });
+      }}
+      own={own}
+      pose={pose}
+    >
+      <Drawn />
+    </CaseProvider>
+  ) : null;
+};
+
+export { Case };

@@ -3,7 +3,8 @@ import { XMLParser } from 'fast-xml-parser';
 import type { Description } from 'arm/model/description';
 
 import * as joint from './joint';
-import * as shape from './shape';
+import * as link from './link';
+import type * as visual from './visual';
 
 type Sidecar = Pick<
   Description,
@@ -12,11 +13,18 @@ type Sidecar = Pick<
 
 type Robot = {
   name: string;
-  link: (joint.Element & { collision?: shape.Read[] })[];
+  link: link.Read[];
   joint: joint.Read[];
+  material?: visual.Material[];
 };
 
-const ARRAYS = ['robot.link', 'robot.joint', 'robot.link.collision'];
+const ARRAYS = [
+  'robot.link',
+  'robot.joint',
+  'robot.material',
+  'robot.link.collision',
+  'robot.link.visual',
+];
 
 const read = ({
   urdf,
@@ -34,8 +42,9 @@ const read = ({
       });
     },
   }).parse(urdf) as { robot: Robot };
-  const links = robot.link.map(({ name = '', collision = [] }) => {
-    return { name, collision: collision.map(shape.read) };
+  const materials = robot.material ?? [];
+  const links = robot.link.map((one) => {
+    return link.read({ link: one, materials });
   });
   const named = [
     sidecar.tool.link,
