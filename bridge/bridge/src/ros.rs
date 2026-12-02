@@ -2,7 +2,7 @@
 //! targets its controller computes go out on `/arm_a/joint_commands` and what
 //! the physics did comes back on `/arm_a/joint_states`, both
 //! `sensor_msgs/JointState` with the controller's joint names. The arm in
-//! Isaac Sim is `sim/arm.urdf`, whose joints are those by name and sign.
+//! Isaac Sim is `Client/src/model/arm/robot.urdf`, whose joints are those by name and sign.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};

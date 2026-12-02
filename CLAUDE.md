@@ -13,6 +13,7 @@ make words            # this repo's English to Ki.CL-i18n at KICL_I18N_URL; word
 make typecheck        # both workspaces
 make lint             # buf lint and oxlint
 make codegen          # the wire's TypeScript from proto/
+make describe         # each arm model's description.json, from its robot.urdf and sidecar.json
 make bridge.test      # the Rust side
 ```
 
@@ -25,6 +26,7 @@ Every value that changes between machines or deployments comes from `.env`, and 
 - `Client/src/client`, exposed as `./client`: `Arm`, with routes relative to wherever the host places it. The back link is what the nearest parent route's `handle.back` returns. Today it shows only the experiment's name; the floor moves in at step 4 of the plan.
 - `Client/src/preview`, exposed as `./preview`: `Preview`, for the pages that list the experiment. It renders nothing until the floor moves in, since the page is unlisted.
 - The engine sits beside the page in `Client/src`: `protocol`, `grid`, `model`, `station`, `hub` and `controller`. It's plain TypeScript that runs in a worker per arm and in headless tests, so it never imports React, the page or another unit. A lint rule in `.oxlintrc.json` enforces this.
+- Each arm model is a folder in `Client/src/model/<id>/` (D64): `robot.urdf` is the source for its joints, links and limits, `sidecar.json` holds what URDF can't say (the tool point and which of its axes face down and across, how often the pad repeats as it turns, the solver's name, the reach limits, the rest pose and the proximity sensors, in their links' URDF axes), and `make describe` writes both into `description.json`, which the code reads. `Client/src/model/description` reads URDF and walks the chain for any model; its test runs over every model folder. Link frames, the planner's collision capsules (each URDF collision cylinder), the gripper's housing (the tool link's collision box) and the sensors all come from the description. IK is one interface in `Client/src/model/solvers`: each model names its solver, a closed form where one is written (`arm`) or `numerical`, damped least squares over the URDF chain for any model; both stay inside the joints' limits and return `null` when the pad can't get there. Its test sends every model's solver to sampled targets and checks the pad comes back, and checks the numerical solver solves what each model's own solver does. Isaac gets the URDF through `make gcp.sim`.
 - The client imports itself as `arm/`, the name Ki.CL loads it under.
 - Words: `Client/src/locales/en-US/arm.json`, sent to Ki.CL-i18n by the `Words` step before each deploy, and by `make words`.
 

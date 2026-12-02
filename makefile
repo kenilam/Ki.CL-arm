@@ -55,6 +55,12 @@ words:
 words.prune:
 	@node --env-file-if-exists=.env scripts/words.mjs Client/src/locales prune
 
+# Each arm model's description.json, from its robot.urdf and sidecar.json.
+describe:
+	@echo ⌛ describing the arm models...
+	yarn run describe
+	@echo done
+
 # TypeScript for the wire, from proto/.
 codegen:
 	@echo ⌛ generating...
@@ -95,7 +101,7 @@ gcp.ngc:
 gcp.isaac:
 	gcp/isaac.sh $(CMD)
 
-# Our cell in Isaac Sim on the machine: the arm from sim/arm.urdf for each id in ARMS, on ROS 2.
+# Our cell in Isaac Sim on the machine: the arm from Client/src/model/arm/robot.urdf for each id in ARMS, on ROS 2.
 gcp.sim:
 	gcp/sim.sh
 

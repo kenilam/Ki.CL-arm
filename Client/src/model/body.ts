@@ -2,8 +2,15 @@
 import type { Box, Joints, Point } from 'arm/protocol';
 
 // Model
-import { GRIPPER, LINK, SIDE } from './constants';
-import { frames, place } from './frames';
+import { MODEL, values } from 'arm/model/arm';
+import {
+  apply,
+  frames,
+  multiply,
+  orient,
+  toArm,
+  translate,
+} from 'arm/model/description/forward';
 import { bearing, forward, turn } from './kinematics';
 import { overlap, type Rect } from './rect';
 
@@ -88,20 +95,54 @@ const meets = (
   );
 };
 
-/** The upper arm, the elbow housing and the forearm, as capsules at `joints`. */
+/** Every collision cylinder in the model, as a capsule at `joints`. */
 const links = (joints: Joints): Capsule[] => {
-  const { fore, upper } = frames(joints);
+  const placed = frames(MODEL, values(joints));
 
-  return [
-    {
-      from: place(upper, [SIDE, 0, 0]),
-      to: place(upper, [SIDE, 0, LINK.upper]),
-      radius: 0.13,
-    },
-    { from: place(fore, [0, 0.03, -0.3]), to: fore.origin, radius: 0.15 },
-    { from: fore.origin, to: place(fore, [0, 0, LINK.fore]), radius: 0.11 },
-  ];
+  return MODEL.links.flatMap(({ name, collision }) => {
+    return collision.flatMap((shape) => {
+      if (shape.type !== 'cylinder') {
+        return [];
+      }
+
+      const matrix = multiply(
+        multiply(placed[name], translate(shape.origin.xyz)),
+        orient(shape.origin.rpy)
+      );
+
+      return [
+        {
+          from: toArm(apply(matrix, [0, 0, -shape.length / 2])),
+          to: toArm(apply(matrix, [0, 0, shape.length / 2])),
+          radius: shape.radius,
+        },
+      ];
+    });
+  });
 };
+
+/**
+ * The gripper's housing as a box round the pad: its half width and depth,
+ * and how far it rises above the pad with the hand pointing down.
+ */
+const HOUSING = (() => {
+  const box = MODEL.links
+    .find(({ name }) => {
+      return name === MODEL.tool.link;
+    })
+    ?.collision.find((shape) => {
+      return shape.type === 'box';
+    });
+
+  if (box?.type !== 'box') {
+    throw new Error(`${MODEL.id}'s tool link has no collision box`);
+  }
+
+  return {
+    half: [box.size[1] / 2, box.size[2] / 2] as [number, number],
+    rise: MODEL.tool.xyz[0] - (box.origin.xyz[0] - box.size[0] / 2),
+  };
+})();
 
 /**
  * Which of `solids` the arm's links come within `margin` of at `joints`,
@@ -132,10 +173,10 @@ const posed = (
   const gripper: Rect = {
     x: pad.x,
     z: pad.z,
-    half: [GRIPPER.width / 2 + 0.01, GRIPPER.depth / 2 + 0.01],
+    half: HOUSING.half,
     yaw: facing,
   };
-  const top = pad.y + LINK.hand - 0.08;
+  const top = pad.y + HOUSING.rise;
 
   const shift = carried && turn(carried.offset, facing);
   const load: Rect | undefined = carried &&

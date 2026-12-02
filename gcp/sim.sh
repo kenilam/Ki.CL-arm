@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Puts sim/ on the machine and starts our cell in Isaac Sim there: the arm from
-# sim/arm.urdf, once per id in ARMS, each on its own ROS 2 topics. The bridge
+# Puts sim/ on the machine, with the arm's URDF from Client/src/model/arm as
+# sim/arm.urdf, and starts our cell in Isaac Sim there: the arm once per id in ARMS, each on its own ROS 2 topics. The bridge
 # in ROS mode drives them. `make gcp.isaac.log` tails the simulator's log.
 source "$(dirname "$0")/env.sh"
 
 ARMS="${ARMS:-arm-a}"
 tar="$(mktemp -t arm-sim).tgz"
 
-tar -czf "$tar" -C "$here/.." sim
+tar -czf "$tar" -C "$here/.." -s ',^Client/src/model/arm/robot.urdf$,sim/arm.urdf,' sim Client/src/model/arm/robot.urdf
 gcloud compute scp "$tar" "$NAME:/tmp/arm-sim.tgz" --zone "$ZONE" --project "$PROJECT" --tunnel-through-iap --quiet 2>/dev/null
 rm -f "$tar"
 gcloud compute ssh "$NAME" --zone "$ZONE" --project "$PROJECT" --tunnel-through-iap --quiet --command \

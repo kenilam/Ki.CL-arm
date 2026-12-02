@@ -81,7 +81,9 @@ const run = (arm: Arm, dt: number) => {
       arm.segment ??= begin(arm.setpoint, instruction.to, instruction.ease);
       arm.segment = advance(arm.segment, dt);
       arm.setpoint = pose(arm.segment);
-      arm.goal = solve(arm.setpoint.at, arm.goal.grip, arm.setpoint.facing);
+      // A setpoint a hair out of reach keeps the last goal the arm could reach.
+      arm.goal =
+        solve(arm.setpoint.at, arm.goal.grip, arm.setpoint.facing) ?? arm.goal;
       arm.drive = servo(arm.drive, arm.goal, dt);
 
       // A swing into another move passes through; anything else is reached exactly.

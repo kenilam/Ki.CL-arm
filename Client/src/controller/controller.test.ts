@@ -8,7 +8,7 @@ import type { Instruction, Plan, Point, Report } from 'arm/protocol';
 import { create } from './controller';
 
 // Constants
-import { REST } from 'arm/model/constants';
+import { REST } from 'arm/model/kinematics';
 import { ACCEL, SPEED, TICK } from './constants';
 
 const ARM = 'arm-1';

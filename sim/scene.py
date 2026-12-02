@@ -1,7 +1,8 @@
 """The cell in Isaac Sim: our arm, once per id, each with its joint states going
 out and its joint commands coming in over ROS 2.
 
-The arm is sim/arm.urdf, whose joints are the controller's own by name and
+The arm is Client/src/model/arm/robot.urdf, which gcp/sim.sh puts beside this
+file as arm.urdf, whose joints are the controller's own by name and
 sign. For arm id `arm-a` the topics are `/arm_a/joint_states` and
 `/arm_a/joint_commands`, both sensor_msgs/JointState; the bridge publishes the
 joint targets its controller computed and reads back what the physics did.

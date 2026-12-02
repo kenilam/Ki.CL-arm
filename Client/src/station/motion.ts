@@ -3,7 +3,7 @@ import type { Box, Point } from 'arm/protocol';
 
 // Model
 import { type Carried, collides, grazes, hitting } from 'arm/model/body';
-import { ceiling, forward, solve } from 'arm/model/kinematics';
+import { ceiling, solve } from 'arm/model/kinematics';
 
 // Spec
 import type { Waypoint } from './spec';
@@ -79,14 +79,9 @@ const around = ({ x, z }: Pick<Point, 'x' | 'z'>) => {
   return Math.atan2(x, z);
 };
 
-/** Whether the pad can reach `point` facing `facing`, to within a centimetre. */
+/** Whether the pad can reach `point` facing `facing`. */
 const reaches = (point: Point, facing: number) => {
-  const reached = forward(solve(point, 0, facing));
-
-  return (
-    Math.hypot(reached.x - point.x, reached.y - point.y, reached.z - point.z) <
-    0.01
-  );
+  return solve(point, 0, facing) !== null;
 };
 
 /**
@@ -193,7 +188,7 @@ const follows = (
     const heading = turning(facing, share);
     const joints = solve(point, carried ? 1 : 0, heading);
 
-    if (!reaches(point, heading)) {
+    if (!joints) {
       return false;
     }
 
@@ -225,7 +220,7 @@ const trace = (
     const joints = solve(point, carried ? 1 : 0, heading);
 
     if (
-      !reaches(point, heading) ||
+      !joints ||
       (contact
         ? grazes(joints, cases).length
         : collides(joints, carried, cases))
