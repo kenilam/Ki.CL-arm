@@ -3,8 +3,10 @@ import type { Station } from 'arm/station/state';
 
 /** Holds the arm while an alarm is on somewhere on the floor, and lets it go on after. */
 const pause = (station: Station) => {
-  return (on: boolean) => {
-    return commands.pause(station, on);
+  return {
+    pause: (on: boolean) => {
+      return commands.pause(station, on);
+    },
   };
 };
 

@@ -5,13 +5,15 @@ import type { Station } from 'arm/station/state';
 
 /** One step of `dt` seconds, with what rides the belts past here and which of them run. */
 const tick = (station: Station) => {
-  return (
-    dt: number,
-    board?: Board,
-    riders: Rider[] = [],
-    moving: string[] = []
-  ) => {
-    return clock.tick(station, dt, board, riders, moving);
+  return {
+    tick: (
+      dt: number,
+      board?: Board,
+      riders: Rider[] = [],
+      moving: string[] = []
+    ) => {
+      return clock.tick(station, dt, board, riders, moving);
+    },
   };
 };
 

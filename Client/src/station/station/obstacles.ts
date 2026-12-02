@@ -4,8 +4,10 @@ import type { Station } from 'arm/station/state';
 
 /** The obstacles as they stand now; `moved` when the operator moved one. */
 const obstacles = (station: Station) => {
-  return (catalogue: Box[], moved: boolean) => {
-    return boxes.update(station, catalogue, moved);
+  return {
+    obstacles: (catalogue: Box[], moved: boolean) => {
+      return boxes.update(station, catalogue, moved);
+    },
   };
 };
 

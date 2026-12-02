@@ -3,8 +3,10 @@ import type { Station } from 'arm/station/state';
 
 /** The cell as the station has it, for the hub. */
 const snapshot = (station: Station) => {
-  return () => {
-    return watchers.snapshot(station);
+  return {
+    snapshot: () => {
+      return watchers.snapshot(station);
+    },
   };
 };
 

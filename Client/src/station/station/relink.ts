@@ -4,8 +4,10 @@ import type { Station } from 'arm/station/state';
 
 /** Puts the arm on `to` instead of the link it has now. */
 const relink = (station: Station) => {
-  return (to: Link) => {
-    return links.relink(station, to);
+  return {
+    relink: (to: Link) => {
+      return links.relink(station, to);
+    },
   };
 };
 

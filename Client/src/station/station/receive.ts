@@ -4,8 +4,10 @@ import type { Station } from 'arm/station/state';
 
 /** A case the belt has brought to the pick zone at the end of the line; says whether it was taken. */
 const receive = (station: Station) => {
-  return (rider: Rider) => {
-    return belts.receive(station, rider);
+  return {
+    receive: (rider: Rider) => {
+      return belts.receive(station, rider);
+    },
   };
 };
 
