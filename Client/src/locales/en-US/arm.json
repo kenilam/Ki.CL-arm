@@ -1,0 +1,5 @@
+{
+  "experiment": "Factory Arm",
+  "session_failed": "Could not start a session",
+  "session_retry": "Reload to try again."
+}

@@ -1,6 +1,37 @@
 # CLAUDE.md
 
-Ki.CL-arm holds the wire between Ki.CL's factory-arm hub and its arms: the schema in `proto/`, the `arm` remote in `client/`, the development server in `server/` and the bridge in `bridge/`. README.md is the reference for how they fit and how to run them.
+Ki.CL-arm is the Factory Arm experiment, moving out of the Ki.CL host: the `arm` remote that Ki.CL will place on the site, the small service that serves it, the wire between the hub and its arms in `proto/`, the Rust bridge in `bridge/`, the Isaac scene in `sim/` and the scripts for its GCP machine in `gcp/`. Nothing here knows where it sits: the service answers at its own root (`/client`), and Ki.CL strips its own prefix before forwarding. The rules in `Ki.CL/CLAUDE.md` apply here too. The plan is in `arm/handoff.md` at the root of the workspace, and the design decisions are D62 to D65 in `.rederive/map.md` there. `README.md` still describes the repo as it was before it became a unit.
 
-- The TypeScript in `client/` and `server/` follows the rules in `Ki.CL/CLAUDE.md`, "Code" included. The client imports itself as `arm/`, the name Ki.CL loads it under.
-- The Rust in `bridge/` follows Rust's own conventions: `cargo fmt` with `bridge/rustfmt.toml`, and `cargo clippy`.
+## Commands
+
+```bash
+make start            # first run: copies .env.template to .env and stops for you to fill it in; then installs and runs the page
+make run              # the page on PORT, with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
+make run.server       # the service on ARM_SERVER_PORT
+make test             # node:test through tsx
+make words            # this repo's English to Ki.CL-i18n at KICL_I18N_URL; words.prune a release later
+make typecheck        # both workspaces
+make lint             # buf lint and oxlint
+make codegen          # the wire's TypeScript from proto/
+make bridge.test      # the Rust side
+```
+
+## Environment
+
+Every value that changes between machines or deployments comes from `.env`, and `.env.template` lists the names. The dev server and the build (`Client/vite.config.ts`), the service (`Server/environment.ts`) and `scripts/words.mjs` each read what they need, and stop at startup with `<NAME> is not set in .env` when one is missing. They are the same as Ki.CL-daylight's, with `ARM_SERVER_PORT` for this service's port and `KICL_ARM_URL` for its root; see `Ki.CL-daylight/CLAUDE.md`, "Environment", for what each one is.
+
+## Client
+
+- `Client/src/client`, exposed as `./client`: `Arm`, with routes relative to wherever the host places it. The back link is what the nearest parent route's `handle.back` returns. Today it shows only the experiment's name; the floor moves in at step 4 of the plan.
+- `Client/src/preview`, exposed as `./preview`: `Preview`, for the pages that list the experiment. It renders nothing until the floor moves in, since the page is unlisted.
+- The engine sits beside the page in `Client/src`: `protocol`, `grid`, `model`, `station`, `hub` and `controller`. It's plain TypeScript that runs in a worker per arm and in headless tests, so it never imports React, the page or another unit. A lint rule in `.oxlintrc.json` enforces this.
+- The client imports itself as `arm/`, the name Ki.CL loads it under.
+- Words: `Client/src/locales/en-US/arm.json`, sent to Ki.CL-i18n by the `Words` step before each deploy, and by `make words`.
+
+## Server
+
+`Server/index.ts` is Ki.CL-daylight's service: it checks `x-client-key` against `KICL_CLIENT_KEY` first, then serves the built remote at `/client`. The arm's subgraph and the frames at `/link/<id>` (D62) come with remote mode.
+
+## Rust
+
+The Rust in `bridge/` follows Rust's own conventions: `cargo fmt` with `bridge/rustfmt.toml`, and `cargo clippy`.
