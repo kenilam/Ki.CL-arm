@@ -1,0 +1,44 @@
+import type { Box, Feed, Link } from 'arm/protocol';
+import type { Hex } from 'arm/grid/hex';
+import type { Line as Geometry } from 'arm/grid/layout';
+import type { Board, Target } from 'arm/hub/board';
+import type { Event, Rider } from 'arm/station/events';
+import type { Station } from 'arm/station/station';
+
+/** One arm in one cell of the grid. */
+type Cell = { hex: Hex; arm: string };
+
+/** A belt line, by the cells it's laid past, in a row: any arm within reach of it, on either side, works it. */
+type Line = { id: string; cells: Hex[] };
+
+/** An event from one station, with where it came from. */
+type Tagged = { hex: Hex; arm: string; event: Event };
+
+/** A case on a line, `at` metres from the line's origin. */
+type Riding = Omit<Rider, 'distance'> & { at: number };
+
+/** Everything the hub keeps between ticks. */
+type Hub = {
+  cells: Cell[];
+  lines: Line[];
+  connect: (arm: string) => Link;
+  /** Hands an arm's sensors the boxes round it, in its own frame: the simulation's side door. */
+  feed: (arm: string, ...scene: Parameters<Feed>) => void;
+  /** Each line as laid on the floor. */
+  floor: Geometry[];
+  /** Each station, by its cell's index. */
+  stations: Map<string, Station>;
+  targets: Map<string, Target>;
+  riders: Map<string, Riding[]>;
+  /** Whether each line's belt is running, as of the last tick. */
+  running: Map<string, boolean>;
+  /** The arms with their alarm on: while any is, every belt stands and every arm holds. */
+  alarms: Set<string>;
+  /** The obstacles on the floor, in its frame. Every station gets them in its own. */
+  blocks: Box[];
+  events: Tagged[];
+  /** What the arms read and write. */
+  board: Board;
+};
+
+export type { Cell, Hub, Line, Riding, Tagged };
