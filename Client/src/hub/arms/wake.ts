@@ -1,12 +1,11 @@
 import * as scene from 'arm/hub/scene';
 import type { Hub } from 'arm/hub/state';
+import * as stations from 'arm/hub/stations';
 import { extent } from 'arm/station/world';
 
 /** Greets `arm` again, as at load: its scene, then stop, reset and rest. For an arm that restarted under a running hub. */
 const wake = (hub: Hub, arm: string) => {
-  const found = [...hub.stations.values()].find(({ id }) => {
-    return id === arm;
-  });
+  const found = stations.find(hub, arm);
 
   if (!found) {
     return;
