@@ -365,7 +365,7 @@ const create = ({
     }
 
     station.paused = on;
-    link.send({ type: on ? 'hold' : 'resume', arm: id });
+    station.link.send({ type: on ? 'hold' : 'resume', arm: id });
   };
 
   /** Sends `target` off on belt `line`, after whatever is queued; `to` is the cell it's bound for, if known. */
