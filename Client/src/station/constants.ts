@@ -38,15 +38,31 @@ const SAG = 0.12;
 
 const SETTLE = 0.4;
 
+/** How far a pallet's centre may be off a slot's and still stand on it, in metres. */
+const ONSLOT = 0.05;
+
+/** How far before the pick zone a case is when the end arm moves over the zone to meet it, in metres. */
+const COMING = 2.5;
+
+/** How high above the belt the end arm waits for a case, in metres. */
+const HOVER = 0.9;
+
+/** The tallest case that rides a belt, in metres: a held case above that is out of the way of the next. */
+const TALLEST = 0.45;
+
 export {
   ARRIVE,
   CLOSE,
+  COMING,
   DECK,
   DRIFT,
+  HOVER,
   LOOKOUT,
+  ONSLOT,
   RESEND,
   ROOM,
   SAG,
   SETTLE,
   STRAYED,
+  TALLEST,
 };

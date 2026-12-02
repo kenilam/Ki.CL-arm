@@ -1,0 +1,68 @@
+import type { Side } from 'arm/grid/hex';
+import * as layout from 'arm/grid/layout';
+import type { Board } from 'arm/hub/board';
+import * as state from 'arm/station/state';
+
+import { attach } from './attach';
+import { follow } from './follow';
+import { here } from './here';
+import { remaining } from './remaining';
+import { route } from './route';
+import { slotOf } from './slot-of';
+
+/** Reads the board: picks up what it can reach and has capacity for, follows plans that changed, puts back what is done. */
+const pick = (station: state.Station, board: Board) => {
+  station.taken = new Set(
+    board
+      .targets()
+      .map((target) => {
+        return slotOf(station, target);
+      })
+      .filter((side): side is Side => {
+        return side !== undefined;
+      })
+  );
+
+  for (const target of board.targets()) {
+    const claim = station.claims.get(target.id);
+
+    if (claim) {
+      follow(station, target, claim, board);
+
+      continue;
+    }
+
+    if (target.claimed || !target.queue.length || remaining(station) <= 0) {
+      continue;
+    }
+
+    const side = slotOf(station, target);
+
+    if (side === undefined || !layout.free(station.layout, side)) {
+      continue;
+    }
+
+    // No belt that way: the pallet is left for an arm that has one, and said once.
+    if (!here(station, target) && !route(station, target.to)) {
+      if (!station.stuck.has(target.id)) {
+        station.stuck.add(target.id);
+        state.note(
+          station,
+          `leaving ${target.id}`,
+          'error',
+          `no belt to ${target.to.q},${target.to.r}`
+        );
+      }
+
+      continue;
+    }
+
+    const got = board.claim(target.id, station.id);
+
+    if (got) {
+      attach(station, got, side);
+    }
+  }
+};
+
+export { pick };

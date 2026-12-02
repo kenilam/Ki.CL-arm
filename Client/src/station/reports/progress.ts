@@ -1,0 +1,41 @@
+import type { Report } from 'arm/protocol';
+import type { Station } from 'arm/station/state';
+
+import { pickUp } from './pick-up';
+import { setDown } from './set-down';
+
+/** One instruction done: a pick or place moves a case in the cell. */
+const progress = (
+  station: Station,
+  { revision, step }: Extract<Report, { type: 'progress' }>
+) => {
+  const job = station.job;
+
+  if (!job || revision !== job.revision) {
+    return;
+  }
+
+  const done = job.steps[step];
+  const act = job.acts.find((one) => {
+    return one.step === step;
+  });
+
+  // Off on a swing: the pad has left the stack's column.
+  if (done?.do === 'move' && done.ease === 'swing') {
+    station.touching = false;
+  }
+
+  if (!act) {
+    return;
+  }
+
+  if (act.action === 'pick') {
+    pickUp(station, act.move);
+  }
+
+  if (act.action === 'place' && station.holding) {
+    setDown(station, act.move, station.holding, job.to);
+  }
+};
+
+export { progress };

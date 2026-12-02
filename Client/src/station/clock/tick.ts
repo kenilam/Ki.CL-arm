@@ -1,0 +1,55 @@
+import type { Board } from 'arm/hub/board';
+import * as belts from 'arm/station/belts';
+import * as claims from 'arm/station/claims';
+import { SETTLE } from 'arm/station/constants';
+import type { Rider } from 'arm/station/events';
+import * as jobs from 'arm/station/jobs';
+import type { Station } from 'arm/station/state';
+
+import { idle } from './idle';
+import { recheck } from './recheck';
+
+/**
+ * One step of `dt` seconds. `riders` is what the hub says rides the belts
+ * past here, distances from this arm, and `moving` which of those belts run.
+ */
+const tick = (
+  station: Station,
+  dt: number,
+  board?: Board,
+  riders: Rider[] = [],
+  moving: string[] = []
+) => {
+  station.clock += dt;
+  station.riders = new Map(
+    riders.map((rider) => {
+      return [rider.id, rider];
+    })
+  );
+  station.moving = new Set(moving);
+
+  if (station.unsettled && station.clock - station.moved >= SETTLE) {
+    station.unsettled = false;
+    jobs.retry(station);
+  }
+
+  if (station.resend && station.clock >= station.resendAt) {
+    station.resend = false;
+    jobs.replan(station);
+  }
+
+  if (station.dirty) {
+    recheck(station);
+  }
+
+  if (board && station.telemetry) {
+    claims.pick(station, board);
+  }
+
+  jobs.next(station);
+  belts.stage(station);
+  jobs.gates(station);
+  idle(station);
+};
+
+export { tick };
