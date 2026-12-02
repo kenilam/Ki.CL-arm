@@ -8,8 +8,9 @@ import { slot } from './layout';
  */
 type Child = { parent: Hex; slot: Side };
 
-const childIndex = ({ parent, slot: side }: Child) =>
-  `${index(parent)}/${side}`;
+const childIndex = ({ parent, slot: side }: Child) => {
+  return `${index(parent)}/${side}`;
+};
 
 const parseChild = (key: string): Child => {
   const [parent, side] = key.split('/');

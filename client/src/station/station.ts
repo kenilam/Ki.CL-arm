@@ -91,7 +91,9 @@ const strike = (station: State) => {
       }
     : undefined;
   const now = hitting(telemetry.joints, carried, station.catalogue).map(
-    ({ id }) => id
+    ({ id }) => {
+      return id;
+    }
   );
   const was = station.struck;
 
@@ -138,7 +140,9 @@ const create = ({
   capacity?: Capacity;
 }) => {
   const station = boot(id, layout, link);
-  let unlisten = link.listen((report) => handle(station, report));
+  let unlisten = link.listen((report) => {
+    return handle(station, report);
+  });
   /** A link to put the arm on instead, once the arm is between jobs and holding nothing. */
   const claims = new Map<string, Claim>();
   const taken: number[] = [];
@@ -151,15 +155,23 @@ const create = ({
   let idled = false;
 
   /** How many pallets this arm may still pick up in the current period. */
-  const remaining = () =>
-    limit.targets -
-    taken.filter((when) => station.clock - when < limit.period).length;
+  const remaining = () => {
+    return (
+      limit.targets -
+      taken.filter((when) => {
+        return station.clock - when < limit.period;
+      }).length
+    );
+  };
 
   /** The belt line past here that goes on to `to`, if one does. */
-  const route = (to: Hex) =>
-    layout.belts.find(({ downstream }) =>
-      downstream.some((cell) => index(cell) === index(to))
-    );
+  const route = (to: Hex) => {
+    return layout.belts.find(({ downstream }) => {
+      return downstream.some((cell) => {
+        return index(cell) === index(to);
+      });
+    });
+  };
 
   /** The slot a target's pallet stands on, if it stands on one of this arm's. */
   const slotOf = (target: Target) => {
@@ -175,7 +187,9 @@ const create = ({
   };
 
   /** Whether a target's cases stay in this cell: bound for it, they go onto pallets of the arm's own. */
-  const here = (target: Target) => index(target.to) === index(hex);
+  const here = (target: Target) => {
+    return index(target.to) === index(hex);
+  };
 
   /**
    * Queues the target's cases still to go, in its order, each onto the belt
@@ -184,7 +198,9 @@ const create = ({
    */
   const requeue = (target: Target, claim: Claim) => {
     const belt = here(target) ? null : (route(target.to) ?? null);
-    const kept = station.queue.filter((order) => order.of !== target.id);
+    const kept = station.queue.filter((order) => {
+      return order.of !== target.id;
+    });
 
     if (!belt && !here(target)) {
       note(station, `no belt to ${target.to.q},${target.to.r}`, 'error');
@@ -193,8 +209,12 @@ const create = ({
     }
 
     const orders = target.queue
-      .filter((one) => station.cases[one] && station.job?.target !== one)
-      .map((one) => ({ target: one, belt, of: target.id, to: target.to }));
+      .filter((one) => {
+        return station.cases[one] && station.job?.target !== one;
+      })
+      .map((one) => {
+        return { target: one, belt, of: target.id, to: target.to };
+      });
 
     station.queue = [...kept, ...orders];
     claim.version = target.version;
@@ -234,25 +254,37 @@ const create = ({
     }
 
     const [x, y, z] = slot(claim.side);
-    const left = Object.values(station.cases).filter(
-      (one) => Math.abs(one.at.x - x) < 0.75 && Math.abs(one.at.z - z) < 0.75
-    );
+    const left = Object.values(station.cases).filter((one) => {
+      return Math.abs(one.at.x - x) < 0.75 && Math.abs(one.at.z - z) < 0.75;
+    });
 
-    left.forEach((one) => delete station.cases[one.id]);
+    left.forEach((one) => {
+      return delete station.cases[one.id];
+    });
     layout.pallets.splice(
-      layout.pallets.findIndex((one) => one.id === target.id),
+      layout.pallets.findIndex((one) => {
+        return one.id === target.id;
+      }),
       1
     );
     claims.delete(target.id);
-    station.queue = station.queue.filter((order) => order.of !== target.id);
+    station.queue = station.queue.filter((order) => {
+      return order.of !== target.id;
+    });
     board.release(
       target.id,
-      left.map((one) => ({
-        ...one,
-        at: { x: one.at.x - x, y: one.at.y - y, z: one.at.z - z },
-      })),
+      left.map((one) => {
+        return {
+          ...one,
+          at: { x: one.at.x - x, y: one.at.y - y, z: one.at.z - z },
+        };
+      }),
       // Only what still stands on the pallet is left to send; the rest went out or waits on the buffer.
-      target.queue.filter((one) => left.some(({ id: kept }) => kept === one))
+      target.queue.filter((one) => {
+        return left.some(({ id: kept }) => {
+          return kept === one;
+        });
+      })
     );
     note(station, `put ${target.id} back`, 'info');
     show(station);
@@ -264,7 +296,9 @@ const create = ({
       board
         .targets()
         .map(slotOf)
-        .filter((side): side is Side => side !== undefined)
+        .filter((side): side is Side => {
+          return side !== undefined;
+        })
     );
 
     for (const target of board.targets()) {
@@ -272,7 +306,9 @@ const create = ({
 
       if (claim) {
         const busy =
-          station.queue.some((order) => order.of === target.id) ||
+          station.queue.some((order) => {
+            return order.of === target.id;
+          }) ||
           (!!station.job && target.queue.includes(station.job.target));
 
         if (target.version !== claim.version) {
@@ -334,7 +370,9 @@ const create = ({
 
   /** Sends `target` off on belt `line`, after whatever is queued; `to` is the cell it's bound for, if known. */
   const order = (target: string, line: string, to: Hex | null = null) => {
-    const belt = layout.belts.find((one) => one.id === line);
+    const belt = layout.belts.find((one) => {
+      return one.id === line;
+    });
 
     if (!belt) {
       note(station, `no belt ${line}`, 'error');
@@ -344,7 +382,9 @@ const create = ({
 
     if (
       !station.cases[target] ||
-      station.queue.some((queued) => queued.target === target) ||
+      station.queue.some((queued) => {
+        return queued.target === target;
+      }) ||
       station.job?.target === target
     ) {
       return false;
@@ -435,7 +475,9 @@ const create = ({
       unlisten();
       station.link.close();
       station.link = to;
-      unlisten = station.link.listen((each) => handle(station, each));
+      unlisten = station.link.listen((each) => {
+        return handle(station, each);
+      });
 
       // Stopped and reset once more, now that the station listens: the arm's answers land here.
       greet();
@@ -503,7 +545,9 @@ const create = ({
   };
 
   /** Whether a new link has been dialled and the arm on it has yet to answer. */
-  const switching = () => dialling !== null;
+  const switching = () => {
+    return dialling !== null;
+  };
 
   const load = (catalogue: Box[]) => {
     claims.clear();
@@ -537,9 +581,11 @@ const create = ({
   const obstacles = (catalogue: Box[], moved: boolean) => {
     station.catalogue = catalogue;
     station.sensed = new Set(
-      [...station.sensed].filter((seen) =>
-        catalogue.some((box) => box.id === seen)
-      )
+      [...station.sensed].filter((seen) => {
+        return catalogue.some((box) => {
+          return box.id === seen;
+        });
+      })
     );
     station.dirty = true;
 
@@ -552,17 +598,22 @@ const create = ({
   };
 
   /** The belts with a case standing in their pick zone here, waiting for this arm: the whole line stops for it. */
-  const blocked = () =>
-    layout.belts
-      .filter((belt) => belt.end)
+  const blocked = () => {
+    return layout.belts
+      .filter((belt) => {
+        return belt.end;
+      })
       .filter((belt) => {
         const point = onBelt(belt, belt.pick);
 
-        return Object.values(station.cases).some(
-          (one) => Math.hypot(one.at.x - point.x, one.at.z - point.z) < ROOM
-        );
+        return Object.values(station.cases).some((one) => {
+          return Math.hypot(one.at.x - point.x, one.at.z - point.z) < ROOM;
+        });
       })
-      .map(({ id: belt }) => belt);
+      .map(({ id: belt }) => {
+        return belt;
+      });
+  };
 
   /** Whether this arm could take a case off `belt` now: at the end of it, free, and nothing standing in its pick zone. */
   /**
@@ -572,16 +623,18 @@ const create = ({
    * the next one may come on.
    */
   const clear = (belt: string) => {
-    const found = layout.belts.find((one) => one.id === belt && one.end);
+    const found = layout.belts.find((one) => {
+      return one.id === belt && one.end;
+    });
 
     if (!found) {
       return true;
     }
 
     const point = onBelt(found, found.pick);
-    const standing = Object.values(station.cases).some(
-      (one) => Math.hypot(one.at.x - point.x, one.at.z - point.z) < ROOM
-    );
+    const standing = Object.values(station.cases).some((one) => {
+      return Math.hypot(one.at.x - point.x, one.at.z - point.z) < ROOM;
+    });
     const pad = station.telemetry?.pad.at;
     const low =
       !!station.holding &&
@@ -593,13 +646,18 @@ const create = ({
   };
 
   /** Whether this arm could take a case off `belt` now: at the end of it, free, and its pick zone clear. */
-  const ready = (belt: string) =>
-    layout.belts.some((one) => one.id === belt && one.end) &&
-    !station.halted &&
-    !station.job &&
-    !station.queue.length &&
-    !station.holding &&
-    clear(belt);
+  const ready = (belt: string) => {
+    return (
+      layout.belts.some((one) => {
+        return one.id === belt && one.end;
+      }) &&
+      !station.halted &&
+      !station.job &&
+      !station.queue.length &&
+      !station.holding &&
+      clear(belt)
+    );
+  };
 
   /**
    * A case the belt has brought to the pick zone at the end of the line.
@@ -608,7 +666,9 @@ const create = ({
    * whether it was taken; otherwise it waits on the belt.
    */
   const receive = (rider: Rider) => {
-    const belt = layout.belts.find((one) => one.id === rider.belt && one.end);
+    const belt = layout.belts.find((one) => {
+      return one.id === rider.belt && one.end;
+    });
 
     if (!belt) {
       return false;
@@ -645,7 +705,9 @@ const create = ({
    * line stands still no longer than it must.
    */
   const stage = () => {
-    const belt = layout.belts.find((one) => one.end);
+    const belt = layout.belts.find((one) => {
+      return one.end;
+    });
 
     if (
       !belt ||
@@ -660,19 +722,21 @@ const create = ({
       return;
     }
 
-    const coming = [...station.riders.values()].some(
-      (rider) => rider.belt === belt.id && rider.distance > belt.pick - COMING
-    );
+    const coming = [...station.riders.values()].some((rider) => {
+      return rider.belt === belt.id && rider.distance > belt.pick - COMING;
+    });
 
     if (coming && !staged) {
       const point = onBelt(belt, belt.pick);
       // No higher than the arm can hold the pad over that point.
       const y = Math.min(belt.height + HOVER, ceiling(point) - 0.05);
       const { pad } = station.telemetry;
-      const others = standing(world(station)).map((one) => ({
-        id: one.id,
-        ...extent(one),
-      }));
+      const others = standing(world(station)).map((one) => {
+        return {
+          id: one.id,
+          ...extent(one),
+        };
+      });
       // The planned way round, clear of the stacks, as any move is.
       const way = transfer(
         inside(pad.at),
@@ -680,8 +744,13 @@ const create = ({
         [pad.facing, 0],
         undefined,
         { cases: others, obstacles: known(station) },
-        Math.max(0, ...others.map(({ max }) => max.y), belt.height + 0.45) +
-          headroom(station),
+        Math.max(
+          0,
+          ...others.map(({ max }) => {
+            return max.y;
+          }),
+          belt.height + 0.45
+        ) + headroom(station),
         { rise: station.touching, fall: false }
       );
 
@@ -719,7 +788,11 @@ const create = ({
     moving: string[] = []
   ) => {
     station.clock += dt;
-    station.riders = new Map(riders.map((rider) => [rider.id, rider]));
+    station.riders = new Map(
+      riders.map((rider) => {
+        return [rider.id, rider];
+      })
+    );
     station.moving = new Set(moving);
 
     if (station.unsettled && station.clock - station.moved >= SETTLE) {
@@ -785,17 +858,21 @@ const create = ({
     return out;
   };
 
-  const snapshot = () => ({
-    cases: station.cases,
-    holding: station.holding,
-    pad: station.telemetry?.pad ?? null,
-    riders: [...station.riders.values()],
-    queue: station.queue.map(({ target }) => target),
-    parked: [...station.parked.keys()],
-    job: station.job?.target ?? null,
-    claims: [...claims.keys()],
-    capacity: limit,
-  });
+  const snapshot = () => {
+    return {
+      cases: station.cases,
+      holding: station.holding,
+      pad: station.telemetry?.pad ?? null,
+      riders: [...station.riders.values()],
+      queue: station.queue.map(({ target }) => {
+        return target;
+      }),
+      parked: [...station.parked.keys()],
+      job: station.job?.target ?? null,
+      claims: [...claims.keys()],
+      capacity: limit,
+    };
+  };
 
   const close = () => {
     unlisten();

@@ -115,9 +115,9 @@ const REPORTS: Report[] = [
 
 describe('wire', () => {
   test('every command comes back as it went', () => {
-    COMMANDS.forEach((command) =>
-      assert.deepEqual(decodeToArm(encodeToArm(command)), command)
-    );
+    COMMANDS.forEach((command) => {
+      return assert.deepEqual(decodeToArm(encodeToArm(command)), command);
+    });
   });
 
   test('a scene comes back as it went', () => {
@@ -137,9 +137,9 @@ describe('wire', () => {
   });
 
   test('every report comes back as it went', () => {
-    REPORTS.forEach((report) =>
-      assert.deepEqual(decodeReport(encodeReport(report)), report)
-    );
+    REPORTS.forEach((report) => {
+      return assert.deepEqual(decodeReport(encodeReport(report)), report);
+    });
   });
 
   test('a telemetry frame is well under the JSON', () => {
@@ -150,7 +150,11 @@ describe('wire', () => {
   });
 
   test('an empty frame is refused', () => {
-    assert.throws(() => decodeToArm(new Uint8Array()));
-    assert.throws(() => decodeReport(new Uint8Array()));
+    assert.throws(() => {
+      return decodeToArm(new Uint8Array());
+    });
+    assert.throws(() => {
+      return decodeReport(new Uint8Array());
+    });
   });
 });

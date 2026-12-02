@@ -9,11 +9,13 @@ type Frame = { origin: Point; x: Point; y: Point; z: Point };
 
 type Vector = [number, number, number];
 
-const add = (a: Point, b: Point, scale = 1): Point => ({
-  x: a.x + b.x * scale,
-  y: a.y + b.y * scale,
-  z: a.z + b.z * scale,
-});
+const add = (a: Point, b: Point, scale = 1): Point => {
+  return {
+    x: a.x + b.x * scale,
+    y: a.y + b.y * scale,
+    z: a.z + b.z * scale,
+  };
+};
 
 /** A frame pitched by `angle` about its x. */
 const pitched = (
@@ -21,12 +23,14 @@ const pitched = (
   across: Point,
   out: Point,
   angle: number
-): Frame => ({
-  origin,
-  x: across,
-  y: add({ x: 0, y: Math.cos(angle), z: 0 }, out, -Math.sin(angle)),
-  z: add({ x: 0, y: Math.sin(angle), z: 0 }, out, Math.cos(angle)),
-});
+): Frame => {
+  return {
+    origin,
+    x: across,
+    y: add({ x: 0, y: Math.cos(angle), z: 0 }, out, -Math.sin(angle)),
+    z: add({ x: 0, y: Math.sin(angle), z: 0 }, out, Math.cos(angle)),
+  };
+};
 
 /** Every link's frame for a set of joint angles. The sensors read these. */
 const frames = (joints: Joints) => {
@@ -80,16 +84,18 @@ const frames = (joints: Joints) => {
 };
 
 /** A point given in a frame's own axes, in the arm's frame. */
-const place = (frame: Frame, [x, y, z]: Vector): Point =>
-  add(add(add(frame.origin, frame.x, x), frame.y, y), frame.z, z);
+const place = (frame: Frame, [x, y, z]: Vector): Point => {
+  return add(add(add(frame.origin, frame.x, x), frame.y, y), frame.z, z);
+};
 
 /** A direction given in a frame's own axes, in the arm's frame. */
-const aim = (frame: Frame, [x, y, z]: Vector): Point =>
-  add(
+const aim = (frame: Frame, [x, y, z]: Vector): Point => {
+  return add(
     add({ x: frame.x.x * x, y: frame.x.y * x, z: frame.x.z * x }, frame.y, y),
     frame.z,
     z
   );
+};
 
 export { aim, frames, place };
 export type { Frame, Vector };

@@ -34,12 +34,20 @@ import {
 } from './spec';
 
 /** Where a move puts its case, for the log. */
-const where = (to: string) =>
-  to === BUFFER ? 'on the buffer' : to === HERE ? 'own pallet' : 'on the belt';
+const where = (to: string) => {
+  return to === BUFFER
+    ? 'on the buffer'
+    : to === HERE
+      ? 'own pallet'
+      : 'on the belt';
+};
 
 /** The instruction the arm is on, from its telemetry: none until it reports on the plan it was last sent. */
-const current = ({ job, telemetry }: Station) =>
-  job && telemetry?.revision === job.revision ? telemetry.step : undefined;
+const current = ({ job, telemetry }: Station) => {
+  return job && telemetry?.revision === job.revision
+    ? telemetry.step
+    : undefined;
+};
 
 /** The move and waypoint the arm is on, from its telemetry. */
 const at = (station: Station) => {
@@ -50,12 +58,17 @@ const at = (station: Station) => {
 };
 
 /** The cases queued besides `except`, each with its belt. */
-const reserved = (station: Station, except: string): Reserved =>
-  Object.fromEntries(
+const reserved = (station: Station, except: string): Reserved => {
+  return Object.fromEntries(
     station.queue
-      .filter(({ target }) => target !== except)
-      .map(({ belt, target }) => [target, belt ?? station.outbound])
+      .filter(({ target }) => {
+        return target !== except;
+      })
+      .map(({ belt, target }) => {
+        return [target, belt ?? station.outbound];
+      })
   );
+};
 
 /** A plan for `order` from where the arm is now. */
 const request = (station: Station, order: Order) => {
@@ -97,8 +110,12 @@ const dispatch = (station: Station, order: Order, moves: Move[], skip = 0) => {
     moves,
     steps: made.steps.slice(skip),
     acts: made.acts
-      .filter(({ step }) => step >= skip)
-      .map((act) => ({ ...act, step: act.step - skip })),
+      .filter(({ step }) => {
+        return step >= skip;
+      })
+      .map((act) => {
+        return { ...act, step: act.step - skip };
+      }),
     owners: made.owners.slice(skip),
     skip,
     revision: 0,
@@ -161,8 +178,9 @@ const retry = (station: Station) => {
 };
 
 /** Whether a refusal means a pallet has no place left: none at all, or none the arm can get a case into past what's stacked. */
-const full = ({ across, reason }: Refusal) =>
-  reason === 'room' || (reason === 'way' && !across.length);
+const full = ({ across, reason }: Refusal) => {
+  return reason === 'room' || (reason === 'way' && !across.length);
+};
 
 /** Plans the next order; the arm waits till it's told. */
 const next = (station: Station) => {
@@ -213,14 +231,14 @@ const next = (station: Station) => {
   } else {
     station.stalled = 0;
     station.waiting.delete(order.target);
-    found.moves.forEach(({ id, to }) =>
-      note(
+    found.moves.forEach(({ id, to }) => {
+      return note(
         station,
         `${label(id)}`,
         to === BUFFER ? 'warning' : 'confirm',
         where(to)
-      )
-    );
+      );
+    });
     dispatch(station, order, found.moves);
   }
 };
@@ -231,9 +249,9 @@ const next = (station: Station) => {
  * one pallet at a time, and stops when the last is full.
  */
 const spread = (station: Station) => {
-  const side = SIDES.find(
-    (each) => own(station.layout, each) && !station.taken.has(each)
-  );
+  const side = SIDES.find((each) => {
+    return own(station.layout, each) && !station.taken.has(each);
+  });
 
   if (side === undefined) {
     return false;
@@ -342,9 +360,11 @@ const rethink = (station: Station) => {
 
   if (
     stays(move.to) &&
-    station.queue.some(({ target }) =>
-      over(then, target).some((above) => above.id === move.id)
-    )
+    station.queue.some(({ target }) => {
+      return over(then, target).some((above) => {
+        return above.id === move.id;
+      });
+    })
   ) {
     return replan(station);
   }
@@ -384,14 +404,16 @@ const traffic = (
   drop: number,
   behind: number,
   except: string
-) =>
-  [...station.riders.values()].some(
-    (rider) =>
+) => {
+  return [...station.riders.values()].some((rider) => {
+    return (
       rider.belt === belt &&
       rider.id !== except &&
       rider.distance - drop < ROOM &&
       drop - rider.distance < (station.moving.has(belt) ? behind : ROOM)
-  );
+    );
+  });
+};
 
 /**
  * Sends the arm back up to the gate: the plan from the gate on goes out
@@ -410,8 +432,12 @@ const retreat = (station: Station, job: Job, gate: number) => {
   job.steps = [{ ...up }, ...job.steps.slice(gate)];
   job.owners = [job.owners[shift], ...job.owners.slice(gate)];
   job.acts = job.acts
-    .filter(({ step }) => step >= gate)
-    .map((act) => ({ ...act, step: act.step - shift }));
+    .filter(({ step }) => {
+      return step >= gate;
+    })
+    .map((act) => {
+      return { ...act, step: act.step - shift };
+    });
   job.skip += shift;
   job.opened.clear();
   job.revision = send(station, job.steps);
@@ -433,21 +459,26 @@ const gates = (station: Station) => {
   }
 
   const waiting = job.steps[step];
-  const gate = job.acts.find(
-    (one) =>
+  const gate = job.acts.find((one) => {
+    return (
       one.action === 'gate' &&
       one.step <= step &&
       job.owners[one.step].move === job.owners[step]?.move
-  );
+    );
+  });
   const place =
     gate &&
-    job.acts.find((one) => one.action === 'place' && one.move === gate.move);
+    job.acts.find((one) => {
+      return one.action === 'place' && one.move === gate.move;
+    });
 
   if (!gate || !place || place.step < step) {
     return;
   }
 
-  const line = station.layout.belts.find((one) => one.id === gate.move.to);
+  const line = station.layout.belts.find((one) => {
+    return one.id === gate.move.to;
+  });
   const drop = line ? alongBelt(line, gate.move.at) : 0;
 
   if (waiting?.do === 'gate') {
@@ -472,8 +503,9 @@ const gates = (station: Station) => {
 };
 
 /** How many cases stand in the way of `target`. */
-const inWay = (station: Station, target: string) =>
-  order(world(station), target).length - 1;
+const inWay = (station: Station, target: string) => {
+  return order(world(station), target).length - 1;
+};
 
 export {
   at,

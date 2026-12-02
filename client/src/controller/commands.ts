@@ -14,13 +14,14 @@ import { adopt, type Arm, gripping, say } from './state';
  * is taken but stays held, while a sensor's hold ends with a new plan.
  */
 const load = (arm: Arm, plan: Plan) => {
-  const refuse = (reason: string) =>
-    say(arm, {
+  const refuse = (reason: string) => {
+    return say(arm, {
       type: 'rejected',
       arm: arm.id,
       revision: plan.revision,
       reason,
     });
+  };
   const latest = arm.pending?.revision ?? arm.revision;
 
   if (plan.arm !== arm.id) {

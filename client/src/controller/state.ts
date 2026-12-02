@@ -36,28 +36,32 @@ type Arm = {
   reports: Report[];
 };
 
-const boot = (id: string): Arm => ({
-  id,
-  state: 'idle',
-  cause: 'command',
-  drive: rest(HOME),
-  goal: HOME,
-  setpoint: { at: forward(HOME), facing: bearing(HOME) },
-  plan: null,
-  pending: null,
-  revision: 0,
-  step: 0,
-  segment: null,
-  waited: 0,
-  holding: null,
-  opened: new Set(),
-  boxes: [],
-  scanned: 0,
-  clock: 0,
-  reports: [],
-});
+const boot = (id: string): Arm => {
+  return {
+    id,
+    state: 'idle',
+    cause: 'command',
+    drive: rest(HOME),
+    goal: HOME,
+    setpoint: { at: forward(HOME), facing: bearing(HOME) },
+    plan: null,
+    pending: null,
+    revision: 0,
+    step: 0,
+    segment: null,
+    waited: 0,
+    holding: null,
+    opened: new Set(),
+    boxes: [],
+    scanned: 0,
+    clock: 0,
+    reports: [],
+  };
+};
 
-const say = (arm: Arm, report: Report) => arm.reports.push(report);
+const say = (arm: Arm, report: Report) => {
+  return arm.reports.push(report);
+};
 
 /** Whether the arm is in the middle of taking or letting go of a case. */
 const gripping = ({ plan, state, step }: Arm) => {

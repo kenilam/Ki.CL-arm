@@ -21,18 +21,23 @@ const GAP = 0.01;
 const TOUCH = 0.02;
 
 /** A pallet's edges from above. */
-const edges = ([x, , z]: Vector) => ({
-  x: [x - PALLET.size[0] / 2, x + PALLET.size[0] / 2],
-  z: [z - PALLET.size[2] / 2, z + PALLET.size[2] / 2],
-});
+const edges = ([x, , z]: Vector) => {
+  return {
+    x: [x - PALLET.size[0] / 2, x + PALLET.size[0] / 2],
+    z: [z - PALLET.size[2] / 2, z + PALLET.size[2] / 2],
+  };
+};
 
 type Edges = ReturnType<typeof edges>;
 
-const onBuffer = (EDGES: Edges, { at }: { at: Point }) =>
-  at.x > EDGES.x[0] &&
-  at.x < EDGES.x[1] &&
-  at.z > EDGES.z[0] &&
-  at.z < EDGES.z[1];
+const onBuffer = (EDGES: Edges, { at }: { at: Point }) => {
+  return (
+    at.x > EDGES.x[0] &&
+    at.x < EDGES.x[1] &&
+    at.z > EDGES.z[0] &&
+    at.z < EDGES.z[1]
+  );
+};
 
 /** How many of a box's four sides touch a wall of the buffer or a neighbour. */
 const contact = (EDGES: Edges, box: Extent, loaded: Extent[]) => {
@@ -53,10 +58,18 @@ const contact = (EDGES: Edges, box: Extent, loaded: Extent[]) => {
     const alongX =
       other.min.x < box.max.x - LEVEL && other.max.x > box.min.x + LEVEL;
 
-    if (alongZ && Math.abs(other.max.x - box.min.x) < TOUCH) sides[0] = true;
-    if (alongZ && Math.abs(other.min.x - box.max.x) < TOUCH) sides[1] = true;
-    if (alongX && Math.abs(other.max.z - box.min.z) < TOUCH) sides[2] = true;
-    if (alongX && Math.abs(other.min.z - box.max.z) < TOUCH) sides[3] = true;
+    if (alongZ && Math.abs(other.max.x - box.min.x) < TOUCH) {
+      sides[0] = true;
+    }
+    if (alongZ && Math.abs(other.min.x - box.max.x) < TOUCH) {
+      sides[1] = true;
+    }
+    if (alongX && Math.abs(other.max.z - box.min.z) < TOUCH) {
+      sides[2] = true;
+    }
+    if (alongX && Math.abs(other.min.z - box.max.z) < TOUCH) {
+      sides[3] = true;
+    }
   });
 
   return sides.filter(Boolean).length;
@@ -84,17 +97,30 @@ const spots = (
     return [];
   }
 
-  const others = cases(state).filter((other) => other.id !== id);
+  const others = cases(state).filter((other) => {
+    return other.id !== id;
+  });
   const boxes = others.map(extent);
   const solids = [...boxes, ...state.obstacles];
   const found: (Spot & { rank: number[] })[] = [];
 
   pallets.forEach((pallet, order) => {
     const EDGES = edges(pallet);
-    const loaded = others.filter((one) => onBuffer(EDGES, one)).map(extent);
-    const levels = [...new Set([DECK, ...loaded.map(({ max }) => max.y)])].sort(
-      (a, b) => a - b
-    );
+    const loaded = others
+      .filter((one) => {
+        return onBuffer(EDGES, one);
+      })
+      .map(extent);
+    const levels = [
+      ...new Set([
+        DECK,
+        ...loaded.map(({ max }) => {
+          return max.y;
+        }),
+      ]),
+    ].sort((a, b) => {
+      return a - b;
+    });
 
     for (const turned of [false, true]) {
       const [w, h, d] = turned
@@ -103,18 +129,16 @@ const spots = (
       const xs = [
         EDGES.x[0] + w / 2,
         EDGES.x[1] - w / 2,
-        ...loaded.flatMap(({ min, max }) => [
-          max.x + GAP + w / 2,
-          min.x - GAP - w / 2,
-        ]),
+        ...loaded.flatMap(({ min, max }) => {
+          return [max.x + GAP + w / 2, min.x - GAP - w / 2];
+        }),
       ];
       const zs = [
         EDGES.z[0] + d / 2,
         EDGES.z[1] - d / 2,
-        ...loaded.flatMap(({ min, max }) => [
-          max.z + GAP + d / 2,
-          min.z - GAP - d / 2,
-        ]),
+        ...loaded.flatMap(({ min, max }) => {
+          return [max.z + GAP + d / 2, min.z - GAP - d / 2];
+        }),
       ];
 
       for (const level of levels) {
@@ -126,7 +150,9 @@ const spots = (
             };
 
             if (
-              solids.some((solid) => intersects(box, solid)) ||
+              solids.some((solid) => {
+                return intersects(box, solid);
+              }) ||
               !standing(layout, box, boxes)
             ) {
               continue;
@@ -164,7 +190,9 @@ const spots = (
 
   const before = (a: number[], b: number[]) => {
     for (let index = 0; index < a.length; index++) {
-      if (Math.abs(a[index] - b[index]) > 1e-6) return a[index] - b[index];
+      if (Math.abs(a[index] - b[index]) > 1e-6) {
+        return a[index] - b[index];
+      }
     }
 
     return 0;
@@ -172,13 +200,24 @@ const spots = (
 
   // A spot beside a case and one against an edge often land on the same point: each place once, so the tries aren't spent on one.
   const seen = new Set<string>();
-  const key = ({ at, facing }: Spot) =>
-    [at.x, at.y, at.z, facing].map((value) => value.toFixed(3)).join();
+  const key = ({ at, facing }: Spot) => {
+    return [at.x, at.y, at.z, facing]
+      .map((value) => {
+        return value.toFixed(3);
+      })
+      .join();
+  };
 
   return found
-    .sort((a, b) => before(a.rank, b.rank))
-    .map(({ at, buries, facing }) => ({ at, buries, facing }))
-    .filter((spot) => !seen.has(key(spot)) && seen.add(key(spot)));
+    .sort((a, b) => {
+      return before(a.rank, b.rank);
+    })
+    .map(({ at, buries, facing }) => {
+      return { at, buries, facing };
+    })
+    .filter((spot) => {
+      return !seen.has(key(spot)) && seen.add(key(spot));
+    });
 };
 
 export { edges, onBuffer, spots };

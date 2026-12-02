@@ -72,13 +72,13 @@ const rode = new Map<string, string>();
 const feeds = new Map<string, Feed>();
 
 /** The board, as far as the page needs to tell it apart from last time. */
-const stamp = (targets: Target[]) =>
-  targets
-    .map(
-      ({ id, version, claimed, queue }) =>
-        `${id}:${version}:${claimed}:${queue.length}`
-    )
+const stamp = (targets: Target[]) => {
+  return targets
+    .map(({ id, version, claimed, queue }) => {
+      return `${id}:${version}:${claimed}:${queue.length}`;
+    })
     .join('|');
+};
 
 // The hub's own clock: each wake runs the stations for the time gone by.
 const wake = () => {
@@ -91,9 +91,9 @@ const wake = () => {
   hub.tick((now - last) / 1000);
   last = now;
 
-  const out: Outbound[] = hub
-    .drain()
-    .map(({ arm, event, hex }) => ({ type: 'event', arm, event, hex }));
+  const out: Outbound[] = hub.drain().map(({ arm, event, hex }) => {
+    return { type: 'event', arm, event, hex };
+  });
   const targets = hub.board.targets();
   const next = stamp(targets);
 
@@ -105,8 +105,11 @@ const wake = () => {
   hub.riders.forEach((riders, line) => {
     const running = hub?.running.get(line) ?? false;
     const moving =
-      riders.map(({ at, id }) => `${id}@${at.toFixed(3)}`).join() +
-      (running ? '>' : '|');
+      riders
+        .map(({ at, id }) => {
+          return `${id}@${at.toFixed(3)}`;
+        })
+        .join() + (running ? '>' : '|');
 
     if (moving !== rode.get(line)) {
       rode.set(line, moving);
@@ -120,7 +123,11 @@ const wake = () => {
 };
 
 /** The bridge came back after going away: whatever is behind it now may know nothing, so every station greets its arm again. */
-const greet = () => hub?.stations.forEach(({ id }) => hub?.wake(id));
+const greet = () => {
+  return hub?.stations.forEach(({ id }) => {
+    return hub?.wake(id);
+  });
+};
 
 /** A new hub from `cells` and `lines`, its arms in workers here or on the bridge at `link`. */
 /**
@@ -151,8 +158,9 @@ const build = (cells: Cell[], lines: Line[], link?: string) => {
 
       return found;
     },
-    feed: (arm, boxes, cases, pallets, belts) =>
-      feeds.get(arm)?.(boxes, cases, pallets, belts),
+    feed: (arm, boxes, cases, pallets, belts) => {
+      return feeds.get(arm)?.(boxes, cases, pallets, belts);
+    },
   });
   last = performance.now();
   shown = '';
@@ -161,11 +169,13 @@ const build = (cells: Cell[], lines: Line[], link?: string) => {
   scope.postMessage([
     {
       type: 'layouts',
-      stations: [...hub.stations.values()].map(({ hex, id, layout }) => ({
-        arm: id,
-        hex,
-        layout,
-      })),
+      stations: [...hub.stations.values()].map(({ hex, id, layout }) => {
+        return {
+          arm: id,
+          hex,
+          layout,
+        };
+      }),
       lines: hub.floor,
     },
   ]);
@@ -177,11 +187,15 @@ scope.onmessage = ({ data }) => {
       build(data.floor.cells, data.floor.lines, data.link);
       // Before the stations load, so each starts knowing what stands in its cell.
       hub?.block(data.floor.obstacles ?? [], false);
-      data.floor.cells.forEach(({ hex }) => hub?.load(hex));
-      data.floor.pallets.forEach((target) => hub?.place(target));
-      Object.entries(data.floor.capacities ?? {}).forEach(([arm, capacity]) =>
-        hub?.configure(arm, capacity)
-      );
+      data.floor.cells.forEach(({ hex }) => {
+        return hub?.load(hex);
+      });
+      data.floor.pallets.forEach((target) => {
+        return hub?.place(target);
+      });
+      Object.entries(data.floor.capacities ?? {}).forEach(([arm, capacity]) => {
+        return hub?.configure(arm, capacity);
+      });
 
       return;
     case 'build':

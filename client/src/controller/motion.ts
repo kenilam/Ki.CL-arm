@@ -17,8 +17,9 @@ type Segment = {
   turn: number;
 };
 
-const distance = (a: Point, b: Point) =>
-  Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+const distance = (a: Point, b: Point) => {
+  return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+};
 
 /**
  * How fast to move along a line, given how far the pad has come and how far
@@ -38,29 +39,33 @@ const speed = (ease: Ease, travelled: number, remaining: number) => {
   return LINE.slow + (LINE.fast - LINE.slow) * smooth;
 };
 
-const begin = (from: Pose, to: Pose, ease: Ease): Segment => ({
-  from,
-  to,
-  ease,
-  length: distance(from.at, to.at),
-  travelled: 0,
-  turn: shortest(from.facing, to.facing),
-});
+const begin = (from: Pose, to: Pose, ease: Ease): Segment => {
+  return {
+    from,
+    to,
+    ease,
+    length: distance(from.at, to.at),
+    travelled: 0,
+    turn: shortest(from.facing, to.facing),
+  };
+};
 
 /** The segment `dt` seconds further on. */
-const advance = (segment: Segment, dt: number): Segment => ({
-  ...segment,
-  travelled: Math.min(
-    segment.length,
-    segment.travelled +
-      speed(
-        segment.ease,
-        segment.travelled,
-        segment.length - segment.travelled
-      ) *
-        dt
-  ),
-});
+const advance = (segment: Segment, dt: number): Segment => {
+  return {
+    ...segment,
+    travelled: Math.min(
+      segment.length,
+      segment.travelled +
+        speed(
+          segment.ease,
+          segment.travelled,
+          segment.length - segment.travelled
+        ) *
+          dt
+    ),
+  };
+};
 
 /** Where the pad is sent this step: along the line, turning as it goes. */
 const pose = ({ from, to, length, travelled, turn }: Segment): Pose => {
@@ -76,7 +81,9 @@ const pose = ({ from, to, length, travelled, turn }: Segment): Pose => {
   };
 };
 
-const finished = (segment: Segment) => segment.travelled >= segment.length;
+const finished = (segment: Segment) => {
+  return segment.travelled >= segment.length;
+};
 
 export { advance, begin, finished, pose };
 export type { Segment };

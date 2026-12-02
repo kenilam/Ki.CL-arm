@@ -44,23 +44,27 @@ const create = ({ arm: id }: { arm: string }) => {
     return out;
   };
 
-  const telemetry = (): Telemetry => ({
-    type: 'telemetry',
-    arm: id,
-    at: arm.clock,
-    state: arm.state,
-    // The last accepted, not the plan under way: it survives a reset, so a new hub can number its plans after it.
-    revision: arm.revision || null,
-    step: arm.step,
-    joints: arm.drive.joints,
-    pad: { at: forward(arm.drive.joints), facing: bearing(arm.drive.joints) },
-    holding: arm.holding,
-    target: null,
-  });
+  const telemetry = (): Telemetry => {
+    return {
+      type: 'telemetry',
+      arm: id,
+      at: arm.clock,
+      state: arm.state,
+      // The last accepted, not the plan under way: it survives a reset, so a new hub can number its plans after it.
+      revision: arm.revision || null,
+      step: arm.step,
+      joints: arm.drive.joints,
+      pad: { at: forward(arm.drive.joints), facing: bearing(arm.drive.joints) },
+      holding: arm.holding,
+      target: null,
+    };
+  };
 
   return {
     arm: id,
-    command: (received: Command) => command(arm, received),
+    command: (received: Command) => {
+      return command(arm, received);
+    },
     drain,
     feed,
     telemetry,

@@ -34,7 +34,7 @@ codegen:
 	@echo done
 
 lint:
-	@echo ⌛ linting the schema...
+	@echo ⌛ linting the schema and the code...
 	yarn run lint
 	@echo done
 

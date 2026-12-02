@@ -12,20 +12,30 @@ const connect = (arm: string): Link & { feed: Feed } => {
   });
   const handlers = new Set<(report: Report) => void>();
 
-  worker.onmessage = ({ data }: MessageEvent<Report[]>) =>
-    data.forEach((report) => handlers.forEach((handler) => handler(report)));
+  worker.onmessage = ({ data }: MessageEvent<Report[]>) => {
+    return data.forEach((report) => {
+      return handlers.forEach((handler) => {
+        return handler(report);
+      });
+    });
+  };
   worker.postMessage({ type: 'boot', arm });
 
   return {
     arm,
     where: 'worker',
-    send: (command) => worker.postMessage(command),
-    feed: (boxes, cases, pallets) =>
-      worker.postMessage({ type: 'scene', boxes, cases, pallets }),
+    send: (command) => {
+      return worker.postMessage(command);
+    },
+    feed: (boxes, cases, pallets) => {
+      return worker.postMessage({ type: 'scene', boxes, cases, pallets });
+    },
     listen: (handler) => {
       handlers.add(handler);
 
-      return () => handlers.delete(handler);
+      return () => {
+        return handlers.delete(handler);
+      };
     },
     close: () => {
       handlers.clear();

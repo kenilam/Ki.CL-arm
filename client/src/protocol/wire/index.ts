@@ -49,9 +49,9 @@ const named = <Name extends string, Value extends number>(
   value: Value,
   what: string
 ) => {
-  const found = (Object.keys(table) as Name[]).find(
-    (name) => table[name] === value
-  );
+  const found = (Object.keys(table) as Name[]).find((name) => {
+    return table[name] === value;
+  });
 
   if (found === undefined) {
     throw new Error(`Unknown ${what} on the wire: ${value}`);
@@ -82,14 +82,15 @@ const instruction = (one: Instruction): Pb.Instruction => {
   }
 };
 
-const plan = (one: Plan): Pb.Plan =>
-  create(Pb.PlanSchema, {
+const plan = (one: Plan): Pb.Plan => {
+  return create(Pb.PlanSchema, {
     arm: one.arm,
     revision: one.revision,
     holding: one.holding ?? undefined,
     known: one.known,
     instructions: one.instructions.map(instruction),
   });
+};
 
 const command = (one: Command): Pb.Command => {
   switch (one.type) {
@@ -119,8 +120,8 @@ const command = (one: Command): Pb.Command => {
   }
 };
 
-const encodeToArm = (message: ToArm) =>
-  toBinary(
+const encodeToArm = (message: ToArm) => {
+  return toBinary(
     Pb.ToArmSchema,
     create(Pb.ToArmSchema, {
       body:
@@ -138,23 +139,30 @@ const encodeToArm = (message: ToArm) =>
           : { case: 'command', value: command(message) },
     })
   );
+};
 
 // Plain objects out, not messages: the hub compares and spreads them.
-const point = ({ x, y, z }: Pb.Point) => ({ x, y, z });
+const point = ({ x, y, z }: Pb.Point) => {
+  return { x, y, z };
+};
 
-const joints = ({ yaw, shoulder, elbow, wrist, roll, grip }: Pb.Joints) => ({
-  yaw,
-  shoulder,
-  elbow,
-  wrist,
-  roll,
-  grip,
-});
+const joints = ({ yaw, shoulder, elbow, wrist, roll, grip }: Pb.Joints) => {
+  return {
+    yaw,
+    shoulder,
+    elbow,
+    wrist,
+    roll,
+    grip,
+  };
+};
 
-const pose = ({ at, facing }: Pb.Pose) => ({
-  at: point(at ?? create(Pb.PointSchema)),
-  facing,
-});
+const pose = ({ at, facing }: Pb.Pose) => {
+  return {
+    at: point(at ?? create(Pb.PointSchema)),
+    facing,
+  };
+};
 
 const readInstruction = ({ do: one }: Pb.Instruction): Instruction => {
   switch (one.case) {
@@ -176,13 +184,15 @@ const readInstruction = ({ do: one }: Pb.Instruction): Instruction => {
   }
 };
 
-const readPlan = (one: Pb.Plan): Plan => ({
-  arm: one.arm,
-  revision: one.revision,
-  holding: one.holding ?? null,
-  known: one.known,
-  instructions: one.instructions.map(readInstruction),
-});
+const readPlan = (one: Pb.Plan): Plan => {
+  return {
+    arm: one.arm,
+    revision: one.revision,
+    holding: one.holding ?? null,
+    known: one.known,
+    instructions: one.instructions.map(readInstruction),
+  };
+};
 
 const readCommand = ({ arm, type }: Pb.Command): Command => {
   switch (type.case) {
@@ -229,14 +239,16 @@ const decodeToArm = (bytes: Uint8Array): ToArm => {
   }
 };
 
-const box = ({ id, min, max }: Pb.Box): Box => ({
-  id,
-  min: point(min ?? create(Pb.PointSchema)),
-  max: point(max ?? create(Pb.PointSchema)),
-});
+const box = ({ id, min, max }: Pb.Box): Box => {
+  return {
+    id,
+    min: point(min ?? create(Pb.PointSchema)),
+    max: point(max ?? create(Pb.PointSchema)),
+  };
+};
 
-const telemetry = (one: Telemetry): Pb.Telemetry =>
-  create(Pb.TelemetrySchema, {
+const telemetry = (one: Telemetry): Pb.Telemetry => {
+  return create(Pb.TelemetrySchema, {
     at: one.at,
     state: STATE[one.state],
     revision: one.revision ?? undefined,
@@ -246,6 +258,7 @@ const telemetry = (one: Telemetry): Pb.Telemetry =>
     holding: one.holding ?? undefined,
     target: one.target ?? undefined,
   });
+};
 
 const encodeReport = (report: Report) => {
   const type = ((): Pb.Report['type'] => {

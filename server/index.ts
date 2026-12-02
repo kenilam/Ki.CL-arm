@@ -65,7 +65,9 @@ setInterval(() => {
   const dt = Math.min(CATCHUP, (now - last) / 1000);
 
   last = now;
-  arms.forEach((one) => one.tick(dt));
+  arms.forEach((one) => {
+    return one.tick(dt);
+  });
 }, WAKE);
 
 const app = express();
@@ -104,7 +106,9 @@ links.on('connection', (socket) => {
 
     // The simulated world lives in the hub, so with no hub left the arms in it are gone too: the next hub starts them fresh, holding nothing. A real arm keeps its state; that is the bridge's business.
     if (!sockets.size) {
-      arms.forEach((one) => one.close());
+      arms.forEach((one) => {
+        return one.close();
+      });
       arms.clear();
       console.log('arms cleared');
     }

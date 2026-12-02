@@ -26,59 +26,70 @@ const build = (cells: Cell[], lines: Line[]) => {
 
       return wire;
     },
-    feed: (arm, boxes) => wires.get(arm)?.feed(boxes),
+    feed: (arm, boxes) => {
+      return wires.get(arm)?.feed(boxes);
+    },
   });
   const frame = 1 / 60;
 
-  cells.forEach(({ hex }) => hub.load(hex));
+  cells.forEach(({ hex }) => {
+    return hub.load(hex);
+  });
 
   const run = (seconds: number, until: () => boolean) => {
     for (let at = 0; at < seconds && !until(); at += frame) {
-      wires.forEach((wire) => wire.tick(frame));
+      wires.forEach((wire) => {
+        return wire.tick(frame);
+      });
       hub.tick(frame);
     }
   };
 
-  const log = () =>
-    hub
+  const log = () => {
+    return hub
       .drain()
-      .filter(({ event }) => event.type === 'note')
-      .map(({ arm, event }) =>
-        event.type === 'note'
+      .filter(({ event }) => {
+        return event.type === 'note';
+      })
+      .map(({ arm, event }) => {
+        return event.type === 'note'
           ? `${arm}: ${[event.text, event.detail].filter(Boolean).join(' ')}`
-          : ''
-      );
+          : '';
+      });
+  };
 
   return { hub, log, run };
 };
 
-const one = (to: Hex, parent: Hex) => ({
-  id: 'p1',
-  at: { parent, slot: 3 as const },
-  to,
-  queue: ['c1'],
-  cases: [
-    {
-      id: 'c1',
-      mass: 5,
-      size: [0.5, 0.3, 0.4] as [number, number, number],
-      at: { x: 0, y: 0.294, z: 0 },
-      yaw: 0,
-    },
-  ],
-});
+const one = (to: Hex, parent: Hex) => {
+  return {
+    id: 'p1',
+    at: { parent, slot: 3 as const },
+    to,
+    queue: ['c1'],
+    cases: [
+      {
+        id: 'c1',
+        mass: 5,
+        size: [0.5, 0.3, 0.4] as [number, number, number],
+        at: { x: 0, y: 0.294, z: 0 },
+        yaw: 0,
+      },
+    ],
+  };
+};
 
 describe('the hub', () => {
   test('refuses a line no arm can reach', () => {
     const a = { q: 0, r: 0 };
     const far = { q: 4, r: 4 };
 
-    assert.throws(() =>
-      build(
+    assert.throws(() => {
+      return build(
         [{ hex: a, arm: 'arm-a' }],
         [{ id: 'line', cells: [far, neighbour(far, 0)] }]
-      )
-    );
+      );
+    });
   });
 
   test('one arm with no belt restacks a pallet bound for its own cell onto a pallet of its own', () => {
@@ -90,15 +101,21 @@ describe('the hub', () => {
     run(60, () => {
       lines.push(...log());
 
-      return lines.some((line) => line.includes('down own pallet'));
+      return lines.some((line) => {
+        return line.includes('down own pallet');
+      });
     });
 
     assert.ok(
-      lines.some((line) => line.startsWith('arm-a: new pallet')),
+      lines.some((line) => {
+        return line.startsWith('arm-a: new pallet');
+      }),
       lines.join('\n')
     );
     assert.ok(
-      lines.some((line) => line === 'arm-a: set c1 down own pallet'),
+      lines.some((line) => {
+        return line === 'arm-a: set c1 down own pallet';
+      }),
       lines.join('\n')
     );
     assert.deepEqual(hub.board.targets()[0].queue, []);
@@ -120,11 +137,15 @@ describe('the hub', () => {
     run(90, () => {
       lines.push(...log());
 
-      return lines.some((line) => line.includes('down own pallet'));
+      return lines.some((line) => {
+        return line.includes('down own pallet');
+      });
     });
 
     assert.ok(
-      lines.some((line) => line.startsWith('arm-b: new pallet')),
+      lines.some((line) => {
+        return line.startsWith('arm-b: new pallet');
+      }),
       lines.join('\n')
     );
     assert.ok(
@@ -164,15 +185,21 @@ describe('the hub', () => {
     run(40, () => {
       lines.push(...log());
 
-      return lines.some((line) => line.includes('no path'));
+      return lines.some((line) => {
+        return line.includes('no path');
+      });
     });
 
     assert.ok(
-      lines.some((line) => line.startsWith('arm-a: wall in the way')),
+      lines.some((line) => {
+        return line.startsWith('arm-a: wall in the way');
+      }),
       lines.join('\n')
     );
     assert.ok(
-      lines.some((line) => line.includes('no path for c1')),
+      lines.some((line) => {
+        return line.includes('no path for c1');
+      }),
       lines.join('\n')
     );
   });
@@ -188,14 +215,21 @@ describe('the hub', () => {
       [{ id: 'line', cells: [a, b] }]
     );
     const at = centre(a);
-    const events = () =>
-      hub
+    const events = () => {
+      return hub
         .drain()
-        .filter(({ arm }) => arm === 'arm-a')
-        .map(({ event }) => event);
+        .filter(({ arm }) => {
+          return arm === 'arm-a';
+        })
+        .map(({ event }) => {
+          return event;
+        });
+    };
 
     // The arm settles at rest, its pad about a metre out along z.
-    run(5, () => false);
+    run(5, () => {
+      return false;
+    });
     events();
 
     // A partition across the forearm.
@@ -210,32 +244,46 @@ describe('the hub', () => {
       true
     );
     // The station's word reaches the hub on the next tick.
-    run(0.1, () => false);
+    run(0.1, () => {
+      return false;
+    });
 
     const struck = events();
 
     assert.ok(
-      struck.some(
-        (event) => event.type === 'struck' && event.obstacles.join() === 'wall'
-      ),
+      struck.some((event) => {
+        return event.type === 'struck' && event.obstacles.join() === 'wall';
+      }),
       JSON.stringify(struck)
     );
-    assert.ok(struck.some((event) => event.type === 'alarm'));
+    assert.ok(
+      struck.some((event) => {
+        return event.type === 'alarm';
+      })
+    );
 
-    run(1, () => false);
+    run(1, () => {
+      return false;
+    });
     assert.equal(hub.running.get('line'), false, 'the floor stands still');
 
     hub.block([], true);
-    run(0.1, () => false);
+    run(0.1, () => {
+      return false;
+    });
 
     const clear = events();
 
     assert.ok(
-      clear.some(
-        (event) => event.type === 'struck' && event.obstacles.length === 0
-      )
+      clear.some((event) => {
+        return event.type === 'struck' && event.obstacles.length === 0;
+      })
     );
-    assert.ok(clear.some((event) => event.type === 'calm'));
+    assert.ok(
+      clear.some((event) => {
+        return event.type === 'calm';
+      })
+    );
   });
 
   test('an obstacle on a belt stops the line until it is taken off', () => {
@@ -248,10 +296,14 @@ describe('the hub', () => {
       ],
       [{ id: 'line', cells: [a, b] }]
     );
-    const riding = () => hub.riders.get('line')!;
+    const riding = () => {
+      return hub.riders.get('line')!;
+    };
 
     hub.place(one(b, a));
-    run(60, () => riding().length > 0);
+    run(60, () => {
+      return riding().length > 0;
+    });
     assert.equal(riding().length, 1, 'the case is on the belt');
 
     // A pillar on the belt a metre ahead of the case.
@@ -265,26 +317,29 @@ describe('the hub', () => {
 
     hub.block([pillar], true);
 
-    const notes = hub
-      .drain()
-      .filter(({ arm, event }) => arm === 'hub' && event.type === 'note');
+    const notes = hub.drain().filter(({ arm, event }) => {
+      return arm === 'hub' && event.type === 'note';
+    });
 
     assert.ok(
-      notes.some(
-        ({ event }) =>
-          event.type === 'note' && event.text === 'line line stopped'
-      ),
+      notes.some(({ event }) => {
+        return event.type === 'note' && event.text === 'line line stopped';
+      }),
       'the log says the line stopped'
     );
 
     const was = rider.at;
 
-    run(3, () => false);
+    run(3, () => {
+      return false;
+    });
     assert.equal(riding()[0]?.at, was, 'the case has not moved');
     assert.equal(hub.running.get('line'), false);
 
     hub.block([], true);
-    run(60, () => riding().length === 0);
+    run(60, () => {
+      return riding().length === 0;
+    });
     assert.equal(
       riding().length,
       0,
@@ -311,15 +366,21 @@ describe('the hub', () => {
     run(150, () => {
       lines.push(...log());
 
-      return lines.some((line) => line.includes('down own pallet'));
+      return lines.some((line) => {
+        return line.includes('down own pallet');
+      });
     });
 
     assert.ok(
-      !lines.some((line) => line.startsWith('arm-b: picked')),
+      !lines.some((line) => {
+        return line.startsWith('arm-b: picked');
+      }),
       lines.join('\n')
     );
     assert.ok(
-      lines.some((line) => line === 'arm-c: set c1 down own pallet'),
+      lines.some((line) => {
+        return line === 'arm-c: set c1 down own pallet';
+      }),
       lines.join('\n')
     );
     assert.ok(!hub.stations.get('1,0')!.snapshot().cases.c1);
@@ -338,23 +399,26 @@ describe('the hub', () => {
       ],
       [{ id: 'line', cells: [a, b, c] }]
     );
-    const stack = (prefix: string, count: number) =>
-      Array.from({ length: count }, (_, index) => ({
-        id: `${prefix}${index}`,
-        mass: 5,
-        size: [0.5, 0.3, 0.4] as [number, number, number],
-        at: {
-          x: index % 2 ? 0.28 : -0.28,
-          y: 0.294 + Math.floor(index / 2) * 0.3,
-          z: 0,
-        },
-        yaw: 0,
-      }));
-    const queue = (prefix: string, count: number) =>
-      Array.from(
-        { length: count },
-        (_, index) => `${prefix}${count - 1 - index}`
-      );
+    const stack = (prefix: string, count: number) => {
+      return Array.from({ length: count }, (_, index) => {
+        return {
+          id: `${prefix}${index}`,
+          mass: 5,
+          size: [0.5, 0.3, 0.4] as [number, number, number],
+          at: {
+            x: index % 2 ? 0.28 : -0.28,
+            y: 0.294 + Math.floor(index / 2) * 0.3,
+            z: 0,
+          },
+          yaw: 0,
+        };
+      });
+    };
+    const queue = (prefix: string, count: number) => {
+      return Array.from({ length: count }, (_, index) => {
+        return `${prefix}${count - 1 - index}`;
+      });
+    };
 
     hub.configure('arm-a', { targets: 2, period: 1 });
     hub.place({
@@ -387,13 +451,13 @@ describe('the hub', () => {
         const { holding, pad, riders } = station.snapshot();
         const [belt] = station.layout.belts;
 
-        riders.forEach((rider) =>
-          riders.forEach((other) => {
+        riders.forEach((rider) => {
+          return riders.forEach((other) => {
             if (rider !== other) {
               gap = Math.min(gap, Math.abs(rider.distance - other.distance));
             }
-          })
-        );
+          });
+        });
 
         // A held case low over the belt with a rider beside it.
         if (holding && pad && pad.at.y - holding.size[1] < belt.height + 0.3) {
@@ -402,7 +466,9 @@ describe('the hub', () => {
 
           if (
             Math.hypot(line.x - pad.at.x, line.z - pad.at.z) < 0.5 &&
-            riders.some((rider) => Math.abs(rider.distance - along) < 0.5)
+            riders.some((rider) => {
+              return Math.abs(rider.distance - along) < 0.5;
+            })
           ) {
             collisions += 1;
           }
@@ -437,16 +503,15 @@ describe('the hub', () => {
     hub.place({ ...one(b, a), id: 'p2', at: { parent: b, slot: 3 } });
 
     assert.deepEqual(
-      hub.board.targets().map(({ id }) => id),
+      hub.board.targets().map(({ id }) => {
+        return id;
+      }),
       ['p1']
     );
     assert.ok(
-      hub
-        .drain()
-        .some(
-          ({ event }) =>
-            event.type === 'note' && event.text === 'no room for p2'
-        )
+      hub.drain().some(({ event }) => {
+        return event.type === 'note' && event.text === 'no room for p2';
+      })
     );
   });
 
@@ -465,17 +530,19 @@ describe('the hub', () => {
       [{ id: 'line', cells: [a, b, c] }]
     );
     const lines: string[] = [];
-    const cases = Array.from({ length: 4 }, (_, index) => ({
-      id: `c${index}`,
-      mass: 5,
-      size: [0.5, 0.3, 0.4] as [number, number, number],
-      at: {
-        x: index % 2 ? 0.28 : -0.28,
-        y: 0.294 + Math.floor(index / 2) * 0.3,
-        z: 0,
-      },
-      yaw: 0,
-    }));
+    const cases = Array.from({ length: 4 }, (_, index) => {
+      return {
+        id: `c${index}`,
+        mass: 5,
+        size: [0.5, 0.3, 0.4] as [number, number, number],
+        at: {
+          x: index % 2 ? 0.28 : -0.28,
+          y: 0.294 + Math.floor(index / 2) * 0.3,
+          z: 0,
+        },
+        yaw: 0,
+      };
+    });
 
     hub.place({
       id: 'p1',
@@ -489,20 +556,25 @@ describe('the hub', () => {
       at: { parent: b, slot: 3 },
       to: c,
       queue: ['d3', 'd2', 'd1', 'd0'],
-      cases: cases.map((one) => ({ ...one, id: one.id.replace('c', 'd') })),
+      cases: cases.map((one) => {
+        return { ...one, id: one.id.replace('c', 'd') };
+      }),
     });
     run(300, () => {
       lines.push(...log());
 
       return (
-        lines.filter((line) => line.includes('down own pallet')).length === 8
+        lines.filter((line) => {
+          return line.includes('down own pallet');
+        }).length === 8
       );
     });
 
-    const by = (arm: string) =>
-      lines.filter(
-        (line) => line.startsWith(`${arm}: set `) && line.includes('own pallet')
-      ).length;
+    const by = (arm: string) => {
+      return lines.filter((line) => {
+        return line.startsWith(`${arm}: set `) && line.includes('own pallet');
+      }).length;
+    };
 
     assert.ok(
       hub.stations.get('3,-1')!.layout.belts[0].end,
@@ -521,21 +593,19 @@ describe('the hub', () => {
     const above = neighbour(b, 5);
     const below = neighbour(b, 2);
 
-    assert.throws(
-      () =>
-        build(
-          [
-            { hex: a, arm: 'arm-a' },
-            { hex: c, arm: 'arm-c' },
-            { hex: above, arm: 'arm-d' },
-            { hex: below, arm: 'arm-e' },
-          ],
-          [
-            { id: 'one', cells: [a, b, c] },
-            { id: 'two', cells: [above, b, below] },
-          ]
-        ),
-      /cross/
-    );
+    assert.throws(() => {
+      return build(
+        [
+          { hex: a, arm: 'arm-a' },
+          { hex: c, arm: 'arm-c' },
+          { hex: above, arm: 'arm-d' },
+          { hex: below, arm: 'arm-e' },
+        ],
+        [
+          { id: 'one', cells: [a, b, c] },
+          { id: 'two', cells: [above, b, below] },
+        ]
+      );
+    }, /cross/);
   });
 });

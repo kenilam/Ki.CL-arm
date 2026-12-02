@@ -90,14 +90,18 @@ type Layout = {
 };
 
 /** A point this far out through a side, at height `y`. */
-const along = (side: Side, distance: number, y = 0): Vector => [
-  distance * Math.cos(bearing(side)),
-  y,
-  distance * Math.sin(bearing(side)),
-];
+const along = (side: Side, distance: number, y = 0): Vector => {
+  return [
+    distance * Math.cos(bearing(side)),
+    y,
+    distance * Math.sin(bearing(side)),
+  ];
+};
 
 /** Where a slot's centre is. */
-const slot = (side: Side) => along(side, SLOT);
+const slot = (side: Side) => {
+  return along(side, SLOT);
+};
 
 /** A straight line past `cells`, adjacent and in a row, to the right of them. */
 const line = (id: string, cells: Hex[]): Line => {
@@ -190,8 +194,12 @@ const stretch = (
 /** A line run on to the furthest of `cells` that works it, on either side, so its belt reaches every arm. */
 const extended = (found: Line, cells: Hex[]): Line => {
   const along = cells
-    .filter((cell) => reaches(found, cell))
-    .map((cell) => beside(found, cell).along);
+    .filter((cell) => {
+      return reaches(found, cell);
+    })
+    .map((cell) => {
+      return beside(found, cell).along;
+    });
 
   return along.length
     ? { ...found, end: Math.max(found.end, Math.max(...along) + SPREAD) }
@@ -207,8 +215,11 @@ const APART = 1.2;
  * least `APART` from each other.
  */
 const apart = (a: Line, b: Line) => {
-  const ends = (found: Line) =>
-    [found.start, found.end].map((distance) => onLine(found, distance));
+  const ends = (found: Line) => {
+    return [found.start, found.end].map((distance) => {
+      return onLine(found, distance);
+    });
+  };
   const [a0, a1] = ends(a);
   const [b0, b1] = ends(b);
 
@@ -241,7 +252,9 @@ const apart = (a: Line, b: Line) => {
       o: { x: number; z: number },
       u: { x: number; z: number },
       v: { x: number; z: number }
-    ) => (u.x - o.x) * (v.z - o.z) - (u.z - o.z) * (v.x - o.x);
+    ) => {
+      return (u.x - o.x) * (v.z - o.z) - (u.z - o.z) * (v.x - o.x);
+    };
     const meets =
       cross(p, q, r) * cross(p, q, s) < 0 &&
       cross(r, s, p) * cross(r, s, q) < 0;
@@ -260,22 +273,26 @@ const apart = (a: Line, b: Line) => {
 };
 
 /** Where a point `distance` along a belt is, in this arm's frame. */
-const onBelt = (found: Belt, distance: number): Point => ({
-  x:
-    distance * Math.cos(found.heading) +
-    found.lateral * Math.cos(found.heading - Math.PI / 2),
-  y: found.height,
-  z:
-    distance * Math.sin(found.heading) +
-    found.lateral * Math.sin(found.heading - Math.PI / 2),
-});
+const onBelt = (found: Belt, distance: number): Point => {
+  return {
+    x:
+      distance * Math.cos(found.heading) +
+      found.lateral * Math.cos(found.heading - Math.PI / 2),
+    y: found.height,
+    z:
+      distance * Math.sin(found.heading) +
+      found.lateral * Math.sin(found.heading - Math.PI / 2),
+  };
+};
 
 /** Where a point `distance` along a line is, on the floor. */
-const onLine = (found: Line, distance: number): Point => ({
-  x: found.origin.x + distance * Math.cos(found.heading),
-  y: found.height,
-  z: found.origin.z + distance * Math.sin(found.heading),
-});
+const onLine = (found: Line, distance: number): Point => {
+  return {
+    x: found.origin.x + distance * Math.cos(found.heading),
+    y: found.height,
+    z: found.origin.z + distance * Math.sin(found.heading),
+  };
+};
 
 /** How far above a belt's surface a box still meets what rides it, in metres: the tallest case and some room. */
 const CLEARANCE = 0.5;
@@ -285,10 +302,13 @@ const CLEARANCE = 0.5;
  * and low enough to meet the cases riding it. The belt can't run with it
  * there.
  */
-const covers = (found: Line, box: Box) =>
-  box.min.y <= found.height + CLEARANCE &&
-  box.max.y >= found.height - 0.1 &&
-  above(found, box);
+const covers = (found: Line, box: Box) => {
+  return (
+    box.min.y <= found.height + CLEARANCE &&
+    box.max.y >= found.height - 0.1 &&
+    above(found, box)
+  );
+};
 
 /** Whether a box's footprint lies over a line's belt, at any height. */
 const above = (found: Line, box: Box) => {
@@ -299,16 +319,16 @@ const above = (found: Line, box: Box) => {
     [box.max.x, box.max.z],
     [box.min.x, box.max.z],
   ];
-  const belt = [found.start, found.end].flatMap((distance) =>
-    [-found.width / 2, found.width / 2].map((lateral) => {
+  const belt = [found.start, found.end].flatMap((distance) => {
+    return [-found.width / 2, found.width / 2].map((lateral) => {
       const point = onLine(found, distance);
 
       return [
         point.x + lateral * Math.cos(across),
         point.z + lateral * Math.sin(across),
       ];
-    })
-  );
+    });
+  });
   // Two rectangles on the floor meet unless one of their four edge directions separates them.
   const axes = [
     [1, 0],
@@ -317,7 +337,9 @@ const above = (found: Line, box: Box) => {
     [Math.cos(across), Math.sin(across)],
   ];
   const span = (points: number[][], [ax, az]: number[]) => {
-    const values = points.map(([x, z]) => x * ax + z * az);
+    const values = points.map(([x, z]) => {
+      return x * ax + z * az;
+    });
 
     return [Math.min(...values), Math.max(...values)];
   };
@@ -331,8 +353,9 @@ const above = (found: Line, box: Box) => {
 };
 
 /** How far along a belt a point in this arm's frame is. */
-const alongBelt = (found: Belt, { x, z }: Pick<Point, 'x' | 'z'>) =>
-  x * Math.cos(found.heading) + z * Math.sin(found.heading);
+const alongBelt = (found: Belt, { x, z }: Pick<Point, 'x' | 'z'>) => {
+  return x * Math.cos(found.heading) + z * Math.sin(found.heading);
+};
 
 /** Whether a slot lies under a belt, give or take a pallet's reach. */
 const under = (found: Belt, side: Side) => {
@@ -348,8 +371,14 @@ const under = (found: Belt, side: Side) => {
 };
 
 /** Whether an arm with `belts` past it only takes cases off them: at the end of every one. */
-const unloading = (belts: Belt[]) =>
-  belts.length > 0 && belts.every(({ end }) => end);
+const unloading = (belts: Belt[]) => {
+  return (
+    belts.length > 0 &&
+    belts.every(({ end }) => {
+      return end;
+    })
+  );
+};
 
 /**
  * A station's layout to start with: the belt lines past it, and the buffer
@@ -367,10 +396,15 @@ const layout = ({
     return { pallets: [], buffer: null, belts, shared };
   }
 
-  const clear = ([5, 4, 3, 2, 1, 0] as Side[]).filter(
-    (side) => !belts.some((belt) => under(belt, side))
-  );
-  const bufferSide = clear.find((side) => !shared.includes(side)) ?? clear[0];
+  const clear = ([5, 4, 3, 2, 1, 0] as Side[]).filter((side) => {
+    return !belts.some((belt) => {
+      return under(belt, side);
+    });
+  });
+  const bufferSide =
+    clear.find((side) => {
+      return !shared.includes(side);
+    }) ?? clear[0];
 
   if (bufferSide === undefined) {
     throw new Error('no slot left for the buffer');
@@ -380,18 +414,29 @@ const layout = ({
 };
 
 /** Whether a slot is the cell's own to use: free, and not shared with a neighbour. */
-const own = (found: Layout, side: Side) =>
-  free(found, side) && !found.shared.includes(side);
+const own = (found: Layout, side: Side) => {
+  return free(found, side) && !found.shared.includes(side);
+};
 
 /** Whether `at` is the slot on `side`. */
-const on = (at: Vector | null, side: Side) =>
-  !!at && Math.hypot(at[0] - slot(side)[0], at[2] - slot(side)[2]) < 1e-9;
+const on = (at: Vector | null, side: Side) => {
+  return (
+    !!at && Math.hypot(at[0] - slot(side)[0], at[2] - slot(side)[2]) < 1e-9
+  );
+};
 
 /** Whether a slot has nothing on it: no belt over it, no pallet, not the buffer. */
-const free = ({ belts, buffer, pallets }: Layout, side: Side) =>
-  !belts.some((one) => under(one, side)) &&
-  !pallets.some((one) => one.side === side) &&
-  !on(buffer, side);
+const free = ({ belts, buffer, pallets }: Layout, side: Side) => {
+  return (
+    !belts.some((one) => {
+      return under(one, side);
+    }) &&
+    !pallets.some((one) => {
+      return one.side === side;
+    }) &&
+    !on(buffer, side)
+  );
+};
 
 export {
   APART,

@@ -11,15 +11,24 @@ const open = () => {
   });
   const handlers = new Set<(message: Outbound) => void>();
 
-  worker.onmessage = ({ data }: MessageEvent<Outbound[]>) =>
-    data.forEach((message) => handlers.forEach((handler) => handler(message)));
+  worker.onmessage = ({ data }: MessageEvent<Outbound[]>) => {
+    return data.forEach((message) => {
+      return handlers.forEach((handler) => {
+        return handler(message);
+      });
+    });
+  };
 
   return {
-    send: (message: Inbound) => worker.postMessage(message),
+    send: (message: Inbound) => {
+      return worker.postMessage(message);
+    },
     listen: (handler: (message: Outbound) => void) => {
       handlers.add(handler);
 
-      return () => handlers.delete(handler);
+      return () => {
+        return handlers.delete(handler);
+      };
     },
     close: () => {
       handlers.clear();

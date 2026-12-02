@@ -8,18 +8,24 @@ import { LINK, REACH, REST } from './constants';
  * The pad is a rectangle, so it lines up the same turned half a turn either
  * way. This picks the roll within a quarter turn of straight.
  */
-const quarter = (angle: number) =>
-  angle - Math.PI * Math.round(angle / Math.PI);
+const quarter = (angle: number) => {
+  return angle - Math.PI * Math.round(angle / Math.PI);
+};
 
 /** The pad's heading on the floor plan, the way `rotation.y` turns. */
-const bearing = ({ yaw, roll }: Joints) => yaw + roll;
+const bearing = ({ yaw, roll }: Joints) => {
+  return yaw + roll;
+};
 
 /** Shortest signed turn from one heading to another, in `[-π, π]`. */
-const shortest = (from: number, to: number) =>
-  Math.atan2(Math.sin(to - from), Math.cos(to - from));
+const shortest = (from: number, to: number) => {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+};
 
 /** Shortest turn of the pad from one roll to another, in `[-π/2, π/2]`: half a turn round lines it up the same. */
-const nearest = (from: number, to: number) => shortest(2 * from, 2 * to) / 2;
+const nearest = (from: number, to: number) => {
+  return shortest(2 * from, 2 * to) / 2;
+};
 
 /**
  * Joint angles that put the suction pad on `target` with the hand pointing
@@ -97,11 +103,13 @@ const ceiling = ({ x, z }: Pick<Point, 'x' | 'z'>) => {
 };
 
 /** Turns a point about the vertical axis the way `rotation.y` does. */
-const turn = ({ x, y, z }: Point, angle: number): Point => ({
-  x: x * Math.cos(angle) + z * Math.sin(angle),
-  y,
-  z: -x * Math.sin(angle) + z * Math.cos(angle),
-});
+const turn = ({ x, y, z }: Point, angle: number): Point => {
+  return {
+    x: x * Math.cos(angle) + z * Math.sin(angle),
+    y,
+    z: -x * Math.sin(angle) + z * Math.cos(angle),
+  };
+};
 
 /**
  * `point` pulled just inside the workspace: out from the turret, down from

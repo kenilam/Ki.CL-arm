@@ -26,17 +26,17 @@ const stacked = (layers: number): Case[] => {
   const cases: Case[] = [];
 
   for (let layer = 0; layer < layers; layer++) {
-    [-1, 1].forEach((sx) =>
-      [-1, 1].forEach((sz) =>
-        cases.push({
+    [-1, 1].forEach((sx) => {
+      return [-1, 1].forEach((sz) => {
+        return cases.push({
           id: `${layer}${sx > 0 ? 'r' : 'l'}${sz > 0 ? 'f' : 'b'}`,
           mass: 5,
           size,
           at: { x: sx * 0.28, y: 0.144 + 0.15 + layer * 0.3, z: sz * 0.23 },
           yaw: 0,
-        })
-      )
-    );
+        });
+      });
+    });
   }
 
   return cases;
@@ -56,9 +56,13 @@ const board = (queue: string[]) => {
     claimed: null,
   };
   const made: Board = {
-    targets: () => [target],
+    targets: () => {
+      return [target];
+    },
     claim: (id, arm) => {
-      if (id !== target.id || target.claimed) return null;
+      if (id !== target.id || target.claimed) {
+        return null;
+      }
       target.claimed = arm;
 
       return target;
@@ -158,10 +162,15 @@ const ending = (shared: Side[]) => {
 };
 
 /** Each note as one line: its headline, then its detail. */
-const texts = (events: ReturnType<ReturnType<typeof create>['drain']>) =>
-  events
-    .filter((event) => event.type === 'note')
-    .map((note) => [note.text, note.detail].filter(Boolean).join(' '));
+const texts = (events: ReturnType<ReturnType<typeof create>['drain']>) => {
+  return events
+    .filter((event) => {
+      return event.type === 'note';
+    })
+    .map((note) => {
+      return [note.text, note.detail].filter(Boolean).join(' ');
+    });
+};
 
 describe('a station', () => {
   test('picks up a pallet on its slot, sends its queue out, and puts it back', () => {
@@ -170,18 +179,29 @@ describe('a station', () => {
     const notes = texts(events);
 
     assert.ok(
-      notes.some((text) => text.startsWith('p1')),
+      notes.some((text) => {
+        return text.startsWith('p1');
+      }),
       notes.join('\n')
     );
     assert.ok(
-      notes.some((text) => text.startsWith('set 1rf down on the belt')),
+      notes.some((text) => {
+        return text.startsWith('set 1rf down on the belt');
+      }),
       notes.join('\n')
     );
     assert.ok(
-      notes.some((text) => text.startsWith('put p1 back')),
+      notes.some((text) => {
+        return text.startsWith('put p1 back');
+      }),
       notes.join('\n')
     );
-    assert.equal(events.filter((event) => event.type === 'placed').length, 2);
+    assert.equal(
+      events.filter((event) => {
+        return event.type === 'placed';
+      }).length,
+      2
+    );
     assert.equal(target.cases.length, 6);
     assert.deepEqual(Object.keys(station.snapshot().cases), []);
   });
@@ -210,11 +230,15 @@ describe('a station', () => {
     const notes = texts(events);
 
     assert.ok(
-      !notes.some((text) => text.startsWith('refused')),
+      !notes.some((text) => {
+        return text.startsWith('refused');
+      }),
       notes.join('\n')
     );
     assert.ok(
-      notes.some((text) => text.startsWith('put p1 back')),
+      notes.some((text) => {
+        return text.startsWith('put p1 back');
+      }),
       notes.join('\n')
     );
   });
@@ -228,7 +252,9 @@ describe('a station', () => {
     let claimed = false;
     let linger = 6;
 
-    second.listen((report) => heard.push(report.type));
+    second.listen((report) => {
+      return heard.push(report.type);
+    });
 
     for (let at = 0; at < 90 && linger > 0; at += frame) {
       if (Math.abs(at - 3) < frame / 2) {
@@ -247,14 +273,23 @@ describe('a station', () => {
 
     assert.ok(heard.includes('loaded'), 'the new arm was never given a plan');
     assert.ok(
-      !notes.some((text) => text.startsWith('refused')),
+      !notes.some((text) => {
+        return text.startsWith('refused');
+      }),
       notes.join('\n')
     );
     assert.ok(
-      notes.some((text) => text.startsWith('put p1 back')),
+      notes.some((text) => {
+        return text.startsWith('put p1 back');
+      }),
       notes.join('\n')
     );
-    assert.equal(events.filter((event) => event.type === 'placed').length, 2);
+    assert.equal(
+      events.filter((event) => {
+        return event.type === 'placed';
+      }).length,
+      2
+    );
     assert.equal(target.cases.length, 6);
   });
 
@@ -264,12 +299,20 @@ describe('a station', () => {
     const notes = texts(events);
 
     assert.ok(
-      notes.some((text) => text.startsWith('set 1rf down on the buffer')),
+      notes.some((text) => {
+        return text.startsWith('set 1rf down on the buffer');
+      }),
       notes.join('\n')
     );
-    assert.ok(target.cases.every(({ id }) => id !== '0rf'));
     assert.ok(
-      target.cases.every(({ id }) => id !== '1rf'),
+      target.cases.every(({ id }) => {
+        return id !== '0rf';
+      })
+    );
+    assert.ok(
+      target.cases.every(({ id }) => {
+        return id !== '1rf';
+      }),
       'the case on the buffer stays with the arm'
     );
     assert.ok(station.snapshot().cases['1rf']);
@@ -284,8 +327,12 @@ describe('a station', () => {
     target.version += 1;
 
     const sent = [...first, ...run(wire, station, made, target)]
-      .filter((event) => event.type === 'placed')
-      .map((event) => event.rider.id);
+      .filter((event) => {
+        return event.type === 'placed';
+      })
+      .map((event) => {
+        return event.rider.id;
+      });
 
     // The case under way finishes; after it, only the new plan is followed.
     assert.deepEqual(sent, ['1rf', '1lb']);
@@ -300,9 +347,9 @@ describe('a station', () => {
 
     assert.equal(target.claimed, null);
     assert.ok(
-      events.some(
-        (event) => event.type === 'note' && event.text.startsWith('leaving ')
-      )
+      events.some((event) => {
+        return event.type === 'note' && event.text.startsWith('leaving ');
+      })
     );
   });
 
@@ -322,7 +369,11 @@ describe('a station', () => {
 
     const events = station.drain();
 
-    assert.ok(events.some((event) => event.type === 'pallet'));
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'pallet';
+      })
+    );
     assert.equal(station.layout.pallets.length, 1);
   });
 
@@ -333,7 +384,11 @@ describe('a station', () => {
 
     const events = station.drain();
 
-    assert.ok(events.some((event) => event.type === 'alarm'));
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'alarm';
+      })
+    );
     assert.ok(texts(events).includes('stopped no slot left'));
     assert.equal(station.ready(rider.belt), false);
   });
@@ -388,38 +443,46 @@ describe('perception', () => {
     const [w, h, d] = own.size;
     // Where it stood before perception speaks: the station moves the very object, so a copy.
     const stood = { ...own.at };
-    const seen = (shift: number): Report => ({
-      type: 'seen',
-      arm: 'arm-a',
-      cases: [
-        {
-          id: '1rf',
-          min: {
-            x: stood.x + shift - w / 2,
-            y: stood.y - h / 2,
-            z: stood.z - d / 2,
+    const seen = (shift: number): Report => {
+      return {
+        type: 'seen',
+        arm: 'arm-a',
+        cases: [
+          {
+            id: '1rf',
+            min: {
+              x: stood.x + shift - w / 2,
+              y: stood.y - h / 2,
+              z: stood.z - d / 2,
+            },
+            max: {
+              x: stood.x + shift + w / 2,
+              y: stood.y + h / 2,
+              z: stood.z + d / 2,
+            },
           },
-          max: {
-            x: stood.x + shift + w / 2,
-            y: stood.y + h / 2,
-            z: stood.z + d / 2,
-          },
-        },
-      ],
-      others: [],
-      held: null,
-    });
+        ],
+        others: [],
+        held: null,
+      };
+    };
 
     // A hair off: left where it is.
-    handlers.forEach((handler) => handler(seen(0.01)));
+    handlers.forEach((handler) => {
+      return handler(seen(0.01));
+    });
     assert.ok(
       Math.abs(station.snapshot().cases['1rf'].at.x - stood.x) < 1e-9,
       `hair: ${station.snapshot().cases['1rf'].at.x} vs ${stood.x}`
     );
 
     // Well off: moved there, and said once.
-    handlers.forEach((handler) => handler(seen(0.3)));
-    handlers.forEach((handler) => handler(seen(0.3)));
+    handlers.forEach((handler) => {
+      return handler(seen(0.3));
+    });
+    handlers.forEach((handler) => {
+      return handler(seen(0.3));
+    });
 
     const notes = texts(station.drain());
 
@@ -428,7 +491,9 @@ describe('perception', () => {
       `moved: ${JSON.stringify(station.snapshot().cases['1rf'].at)} vs ${JSON.stringify(stood)}`
     );
     assert.equal(
-      notes.filter((text) => text.startsWith('1rf strayed')).length,
+      notes.filter((text) => {
+        return text.startsWith('1rf strayed');
+      }).length,
       1,
       notes.join('\n')
     );
