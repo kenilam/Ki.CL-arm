@@ -1,5 +1,5 @@
 import { COMING } from 'arm/station/constants';
-import type { Station } from 'arm/station/state';
+import * as state from 'arm/station/state';
 
 import { swing } from './swing';
 
@@ -8,19 +8,12 @@ import { swing } from './swing';
  * is on its way to it, so it lifts it off as soon as it arrives and the
  * line stands still no longer than it must.
  */
-const stage = (station: Station) => {
+const stage = (station: state.Station) => {
   const belt = station.layout.belts.find((one) => {
     return one.end;
   });
 
-  if (
-    !belt ||
-    station.halted ||
-    station.job ||
-    station.queue.length ||
-    station.holding ||
-    !station.telemetry
-  ) {
+  if (!belt || state.busy(station) || !station.telemetry) {
     station.staged = false;
 
     return;
