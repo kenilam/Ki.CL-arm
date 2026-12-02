@@ -3,6 +3,9 @@ import type { Box, Instruction, Link, Telemetry } from 'arm/protocol';
 
 // Grid
 import type { Hex, Side } from 'arm/grid/hex';
+
+// Hub
+import type { Capacity } from 'arm/hub/board';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
 
 // Partials
@@ -41,11 +44,31 @@ type Job = Order &
     opened: Set<string>;
   };
 
+/** A pallet this arm is working: its slot, and the plan version it last read. */
+type Claim = { side: Side; version: number };
+
 /** Everything the station keeps between ticks. */
 type Station = {
   id: string;
+  hex: Hex;
   layout: Layout;
   link: Link;
+  /** Stops listening to the link the arm is on. */
+  unlisten: () => void;
+  /** A link dialled but not yet taken over: closed if another comes first. */
+  dialling: { link: Link; stop: () => void } | null;
+  /** The pallets this arm is working, by id. */
+  claims: Map<string, Claim>;
+  /** When each pallet was picked up, on the station's clock. */
+  pickups: number[];
+  /** How many pallets this arm may pick up per period. */
+  limit: Capacity;
+  /** Pallets left where they are for want of a belt, so the log says so once. */
+  stuck: Set<string>;
+  /** Whether the arm has been sent over the pick zone to meet what's coming. */
+  staged: boolean;
+  /** Whether the arm had nothing to do, as last said. */
+  idled: boolean;
   telemetry: Telemetry | null;
   cases: Record<string, Case>;
   /** Every obstacle the cell may hold, whether or not the station knows of it yet. */
@@ -99,11 +122,28 @@ type Station = {
   unsettled: boolean;
 };
 
-const boot = (id: string, layout: Layout, link: Link): Station => {
+const boot = ({
+  id,
+  hex,
+  layout,
+  link,
+  capacity,
+}: Pick<Station, 'id' | 'hex' | 'layout' | 'link'> & {
+  capacity: Capacity;
+}): Station => {
   return {
     id,
+    hex,
     layout,
     link,
+    unlisten: () => {},
+    dialling: null,
+    claims: new Map(),
+    pickups: [],
+    limit: capacity,
+    stuck: new Set(),
+    staged: false,
+    idled: false,
     telemetry: null,
     cases: {},
     catalogue: [],
@@ -209,4 +249,4 @@ const label = (id: string) => {
   return id;
 };
 export { boot, headroom, known, label, note, say, send, show, world };
-export type { Job, Order, Station };
+export type { Claim, Job, Order, Station };

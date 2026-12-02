@@ -47,6 +47,7 @@ import {
   say,
   send,
   show,
+  type Claim,
   type Station as State,
   world,
   headroom,
@@ -67,9 +68,6 @@ const HOVER = 0.9;
 
 /** The tallest case that rides a belt, in metres: a held case above that is out of the way of the next. */
 const TALLEST = 0.45;
-
-/** A pallet this arm is working: its slot, and the plan version it last read. */
-type Claim = { side: Side; version: number };
 
 /**
  * Whether an obstacle stands in the arm as it is posed now, with what it
@@ -139,27 +137,18 @@ const create = ({
   link: Link;
   capacity?: Capacity;
 }) => {
-  const station = boot(id, layout, link);
-  let unlisten = link.listen((report) => {
+  const station = boot({ id, hex, layout, link, capacity });
+
+  station.unlisten = link.listen((report) => {
     return handle(station, report);
   });
-  /** A link to put the arm on instead, once the arm is between jobs and holding nothing. */
-  const claims = new Map<string, Claim>();
-  const taken: number[] = [];
-  /** Pallets left where they are for want of a belt, so the log says so once. */
-  const stuck = new Set<string>();
-  let limit = capacity;
-  /** Whether the arm has been sent over the pick zone to meet what's coming. */
-  let staged = false;
-  /** Whether the arm had nothing to do, as last said. */
-  let idled = false;
 
   /** How many pallets this arm may still pick up in the current period. */
   const remaining = () => {
     return (
-      limit.targets -
-      taken.filter((when) => {
-        return station.clock - when < limit.period;
+      station.limit.targets -
+      station.pickups.filter((when) => {
+        return station.clock - when < station.limit.period;
       }).length
     );
   };
@@ -238,8 +227,8 @@ const create = ({
 
     const claim: Claim = { side, version: -1 };
 
-    claims.set(target.id, claim);
-    taken.push(station.clock);
+    station.claims.set(target.id, claim);
+    station.pickups.push(station.clock);
     note(station, `${target.id}`, 'info', `${target.queue.length} remains`);
     requeue(target, claim);
     show(station);
@@ -247,7 +236,7 @@ const create = ({
 
   /** Puts a pallet back: what still stands on it goes with it, relative to its centre. */
   const detach = (target: Target, board: Board) => {
-    const claim = claims.get(target.id);
+    const claim = station.claims.get(target.id);
 
     if (!claim) {
       return;
@@ -267,7 +256,7 @@ const create = ({
       }),
       1
     );
-    claims.delete(target.id);
+    station.claims.delete(target.id);
     station.queue = station.queue.filter((order) => {
       return order.of !== target.id;
     });
@@ -302,7 +291,7 @@ const create = ({
     );
 
     for (const target of board.targets()) {
-      const claim = claims.get(target.id);
+      const claim = station.claims.get(target.id);
 
       if (claim) {
         const busy =
@@ -332,8 +321,8 @@ const create = ({
 
       // No belt that way: the pallet is left for an arm that has one, and said once.
       if (!here(target) && !route(target.to)) {
-        if (!stuck.has(target.id)) {
-          stuck.add(target.id);
+        if (!station.stuck.has(target.id)) {
+          station.stuck.add(target.id);
           note(
             station,
             `leaving ${target.id}`,
@@ -355,7 +344,7 @@ const create = ({
 
   /** Sets how many pallets this arm may pick up per period. */
   const configure = (next: Capacity) => {
-    limit = next;
+    station.limit = next;
   };
 
   /** Holds the arm where it is while an alarm is on somewhere on the floor, and lets it go on after. */
@@ -443,9 +432,6 @@ const create = ({
    * plans it from wherever it is. No homing first: the planner starts from
    * the arm's own telemetry, so a swing home and back would only be a show.
    */
-  /** A link dialled but not yet taken over: closed if another comes first. */
-  let dialling: { link: Link; stop: () => void } | null = null;
-
   /**
    * Puts the arm on `to` instead of the link it has now. Make before break:
    * the old arm is held where it is while the new link dials in, which over
@@ -456,8 +442,8 @@ const create = ({
    * on from there. No homing first: the planner starts from telemetry.
    */
   const relink = (to: Link) => {
-    dialling?.stop();
-    dialling?.link.close();
+    station.dialling?.stop();
+    station.dialling?.link.close();
     station.link.send({ type: 'hold', arm: id });
 
     const stop = to.listen((report) => {
@@ -472,10 +458,10 @@ const create = ({
       const step = current(station) ?? 0;
       const { holding, job } = station;
 
-      unlisten();
+      station.unlisten();
       station.link.close();
       station.link = to;
-      unlisten = station.link.listen((each) => {
+      station.unlisten = station.link.listen((each) => {
         return handle(station, each);
       });
 
@@ -496,7 +482,7 @@ const create = ({
 
       const resume = () => {
         settle();
-        dialling = null;
+        station.dialling = null;
 
         if (job) {
           dispatch(station, job, job.moves, job.skip + step);
@@ -529,7 +515,7 @@ const create = ({
         }
       });
 
-      dialling = {
+      station.dialling = {
         link: to,
         stop: () => {
           clearTimeout(until);
@@ -538,7 +524,7 @@ const create = ({
       };
     });
 
-    dialling = { link: to, stop };
+    station.dialling = { link: to, stop };
     // Any command boots the arm on a bridge, and its telemetry then says it is there.
     to.send({ type: 'stop', arm: id });
     to.send({ type: 'reset', arm: id });
@@ -546,12 +532,12 @@ const create = ({
 
   /** Whether a new link has been dialled and the arm on it has yet to answer. */
   const switching = () => {
-    return dialling !== null;
+    return station.dialling !== null;
   };
 
   const load = (catalogue: Box[]) => {
-    claims.clear();
-    stuck.clear();
+    station.claims.clear();
+    station.stuck.clear();
     layout.pallets.splice(0);
     station.outbound = [];
     station.cases = {};
@@ -717,7 +703,7 @@ const create = ({
       station.holding ||
       !station.telemetry
     ) {
-      staged = false;
+      station.staged = false;
 
       return;
     }
@@ -726,7 +712,7 @@ const create = ({
       return rider.belt === belt.id && rider.distance > belt.pick - COMING;
     });
 
-    if (coming && !staged) {
+    if (coming && !station.staged) {
       const point = onBelt(belt, belt.pick);
       // No higher than the arm can hold the pad over that point.
       const y = Math.min(belt.height + HOVER, ceiling(point) - 0.05);
@@ -754,7 +740,7 @@ const create = ({
         { rise: station.touching, fall: false }
       );
 
-      staged = true;
+      station.staged = true;
 
       if ('waypoints' in way) {
         send(
@@ -773,7 +759,7 @@ const create = ({
         note(station, 'swag to the belt', 'info', 'case arrival');
       }
     } else if (!coming) {
-      staged = false;
+      station.staged = false;
     }
   };
 
@@ -841,10 +827,10 @@ const create = ({
       !station.job &&
       !station.queue.length &&
       !station.holding &&
-      !claims.size;
+      !station.claims.size;
 
-    if (idle !== idled) {
-      idled = idle;
+    if (idle !== station.idled) {
+      station.idled = idle;
       say(station, { type: 'idle', idle });
     }
   };
@@ -869,16 +855,16 @@ const create = ({
       }),
       parked: [...station.parked.keys()],
       job: station.job?.target ?? null,
-      claims: [...claims.keys()],
-      capacity: limit,
+      claims: [...station.claims.keys()],
+      capacity: station.limit,
     };
   };
 
   const close = () => {
-    unlisten();
+    station.unlisten();
     station.link.close();
-    dialling?.stop();
-    dialling?.link.close();
+    station.dialling?.stop();
+    station.dialling?.link.close();
   };
 
   return {
