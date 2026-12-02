@@ -35,6 +35,6 @@
       "REMOTE_ALIAS_IDENTIFIER/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*", "types/**/*", "api.ts", "vite.config.ts"],
+  "include": ["src/**/*", "scripts/**/*", "types/**/*", "api.ts", "vite.config.ts"],
   "exclude": ["dist/**/*", "node_modules/**/*", "@mf-types/**/*"]
 }

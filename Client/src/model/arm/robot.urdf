@@ -1,17 +1,19 @@
 <?xml version="1.0"?>
 <!--
-  The arm as the controller knows it, for Isaac Sim. The joints are the
-  controller's own, by name and by sign, so a joint target goes to the
-  simulator as the controller computed it and a joint state comes back the
-  same way: yaw, shoulder, elbow, wrist, roll. Lengths are LINK in
-  client/src/model/constants.ts and bridge/controller/src/constants.rs;
-  change the three together.
+  The arm, model id `arm`: the one description of its joints, links and
+  limits, with sidecar.json beside it for what URDF can't say. `make
+  describe` reads both into description.json, and the model's test fails
+  when the controller's closed-form kinematics disagree with it. The joints
+  are the controller's own, by name and by sign, so a joint target goes to
+  Isaac Sim as the controller computed it and a joint state comes back the
+  same way: yaw, shoulder, elbow, wrist, roll. The Rust controller in
+  bridge/controller still keeps its own copy of the lengths.
 
   Frames. The controller's arm frame is x across, y up, z out. URDF is z up,
   so here X is the controller's z (out), Y its x (across), Z its y (up). Each
   link's own X runs along the link.
 
-  Signs, from client/src/model/frames.ts: the shoulder pitches up from level
+  Signs, from Client/src/model/frames.ts: the shoulder pitches up from level
   and the wrist with it, so both turn about -Y; the elbow bends down from
   straight, so it turns about +Y; the pad rolls against the hand's axis, -X.
 -->
@@ -28,7 +30,7 @@
   <joint name="yaw" type="continuous">
     <parent link="base"/><child link="turret"/>
     <origin xyz="0 0 0.2"/><axis xyz="0 0 1"/>
-    <limit effort="20000" velocity="1.8"/>
+    <limit effort="20000" velocity="1.2"/>
   </joint>
 
   <link name="turret">
@@ -41,7 +43,7 @@
   <joint name="shoulder" type="revolute">
     <parent link="turret"/><child link="upper"/>
     <origin xyz="0 0 0.52"/><axis xyz="0 -1 0"/>
-    <limit lower="-1.6" upper="3.2" effort="20000" velocity="3"/>
+    <limit lower="-1.6" upper="3.2" effort="20000" velocity="2"/>
   </joint>
 
   <!-- LINK.upper. It sits SIDE to one side of the turret, for the look; the chain itself is in one plane. -->
@@ -54,7 +56,7 @@
   <joint name="elbow" type="revolute">
     <parent link="upper"/><child link="fore"/>
     <origin xyz="1.25 0 0"/><axis xyz="0 1 0"/>
-    <limit lower="-0.2" upper="3.3" effort="20000" velocity="3"/>
+    <limit lower="-0.2" upper="3.3" effort="20000" velocity="2"/>
   </joint>
 
   <!-- LINK.fore -->
@@ -67,7 +69,7 @@
   <joint name="wrist" type="revolute">
     <parent link="fore"/><child link="hand"/>
     <origin xyz="1.1 0 0"/><axis xyz="0 -1 0"/>
-    <limit lower="-4.0" upper="2.0" effort="20000" velocity="3"/>
+    <limit lower="-4.0" upper="2.0" effort="20000" velocity="2"/>
   </joint>
 
   <link name="hand">
@@ -78,7 +80,7 @@
   <joint name="roll" type="continuous">
     <parent link="hand"/><child link="gripper"/>
     <origin xyz="0 0 0"/><axis xyz="-1 0 0"/>
-    <limit effort="5000" velocity="3"/>
+    <limit effort="5000" velocity="2"/>
   </joint>
 
   <!-- LINK.hand from the wrist to the face of the suction pad; GRIPPER width by depth. -->

@@ -18,6 +18,7 @@
     "build:server": "esbuild Server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=Server/dist/index.js",
     "build:watch": "yarn workspace client run build --watch",
     "codegen": "buf generate",
+    "describe": "yarn workspace client run describe",
     "development": "yarn workspace client run dev",
     "format": "buf format -w",
     "lint": "buf lint && oxlint",
