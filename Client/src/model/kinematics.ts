@@ -4,13 +4,12 @@ import type { Joints, Point } from 'arm/protocol';
 // Constants
 import { LINK, REACH, REST } from './constants';
 
-/**
- * The pad is a rectangle, so it lines up the same turned half a turn either
- * way. This picks the roll within a quarter turn of straight.
- */
-const quarter = (angle: number) => {
-  return angle - Math.PI * Math.round(angle / Math.PI);
-};
+// Model
+import description from 'arm/model/arm/description.json';
+import type { Description } from 'arm/model/description';
+import { solve as solver } from 'arm/model/solvers';
+
+const MODEL = description as Description;
 
 /** The pad's heading on the floor plan, the way `rotation.y` turns. */
 const bearing = ({ yaw, roll }: Joints) => {
@@ -29,44 +28,19 @@ const nearest = (from: number, to: number) => {
 
 /**
  * Joint angles that put the suction pad on `target` with the hand pointing
- * straight down, elbow up, and the pad turned to `facing`. A target out of
- * reach is pulled back onto the edge of the workspace, so the arm always has
- * an answer.
+ * straight down and the pad turned to `facing`, from the arm's own solver;
+ * `null` when the arm can't get there within its joints' limits.
  */
-const solve = (target: Point, grip: number, facing: number): Joints => {
-  const yaw = Math.atan2(target.x, target.z);
+const solve = (target: Point, grip: number, facing: number): Joints | null => {
+  const values = solver(MODEL, { at: target, facing });
 
-  // The hand points down, so the wrist sits one hand length above the target.
-  let radius = Math.max(Math.hypot(target.x, target.z), REACH.min);
-  let height = Math.max(target.y, REACH.floor) + LINK.hand - LINK.base;
-
-  const distance = Math.hypot(radius, height);
-  const reach = LINK.upper + LINK.fore - REACH.slack;
-
-  if (distance > reach) {
-    radius *= reach / distance;
-    height *= reach / distance;
+  if (!values) {
+    return null;
   }
 
-  const cosine =
-    (radius ** 2 + height ** 2 - LINK.upper ** 2 - LINK.fore ** 2) /
-    (2 * LINK.upper * LINK.fore);
-  const elbow = Math.acos(Math.min(1, Math.max(-1, cosine)));
-  const shoulder =
-    Math.atan2(height, radius) +
-    Math.atan2(
-      LINK.fore * Math.sin(elbow),
-      LINK.upper + LINK.fore * Math.cos(elbow)
-    );
+  const [yaw, shoulder, elbow, wrist, roll] = values;
 
-  return {
-    yaw,
-    shoulder,
-    elbow,
-    wrist: -Math.PI / 2 - shoulder + elbow,
-    roll: quarter(facing - yaw),
-    grip,
-  };
+  return { yaw, shoulder, elbow, wrist, roll, grip };
 };
 
 /** Where the suction pad is for a set of joint angles. */
@@ -137,8 +111,14 @@ const inside = (point: Point, margin = 0.02): Point => {
   };
 };
 
+const rest = solve(REST, 0, 0);
+
+if (!rest) {
+  throw new Error('The arm cannot reach its rest pose');
+}
+
 /** Where the arm rests: the pad up and in front of the base. */
-const HOME = solve(REST, 0, 0);
+const HOME = rest;
 
 export {
   HOME,

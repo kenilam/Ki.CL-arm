@@ -1,4 +1,10 @@
 {
   "solver": "arm",
-  "tool": { "link": "gripper", "xyz": [0.5, 0, 0] }
+  "tool": {
+    "link": "gripper",
+    "xyz": [0.5, 0, 0],
+    "normal": [1, 0, 0],
+    "across": [0, 1, 0],
+    "symmetry": 2
+  }
 }

@@ -98,10 +98,13 @@ const overreached = (state: World, id: string) => {
   return [
     ...new Set(
       REACH.flatMap((up) => {
-        return grazes(
-          solve({ ...top(own), y: top(own).y + up }, 0, own.yaw),
-          others
-        ).map(({ id: other }) => {
+        const joints = solve({ ...top(own), y: top(own).y + up }, 0, own.yaw);
+
+        if (!joints) {
+          return [];
+        }
+
+        return grazes(joints, others).map(({ id: other }) => {
           return other;
         });
       })
@@ -432,11 +435,9 @@ const clears = (
         offset: { x: 0, y: -own.size[1] / 2, z: 0 },
       };
       const ok = line(from, waypoint.target).every((point) => {
-        return !collides(
-          solve(point, own ? 1 : 0, waypoint.facing),
-          carried,
-          obstacles
-        );
+        const joints = solve(point, own ? 1 : 0, waypoint.facing);
+
+        return joints !== null && !collides(joints, carried, obstacles);
       });
 
       from = waypoint.target;

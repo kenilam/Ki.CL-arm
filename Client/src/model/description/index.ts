@@ -14,7 +14,13 @@ type Description = {
   id: string;
   links: string[];
   joints: Joint[];
-  tool: { link: string; xyz: Vector };
+  tool: {
+    link: string;
+    xyz: Vector;
+    normal: Vector;
+    across: Vector;
+    symmetry: number;
+  };
   solver: string;
 };
 
@@ -24,5 +30,17 @@ const movable = ({ joints }: Pick<Description, 'joints'>) => {
   });
 };
 
-export { movable };
+const within = (description: Description, values: number[]) => {
+  return movable(description).every(({ limit }, index) => {
+    const value = values[index];
+
+    return (
+      Number.isFinite(value) &&
+      (limit?.lower === undefined || value >= limit.lower - 1e-9) &&
+      (limit?.upper === undefined || value <= limit.upper + 1e-9)
+    );
+  });
+};
+
+export { movable, within };
 export type { Description, Joint, Vector };
