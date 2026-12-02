@@ -2,7 +2,7 @@ import * as links from 'arm/station/links';
 import type { Station } from 'arm/station/state';
 
 /** Stops listening and closes the arm's links. */
-const close = (station: Station) => {
+const create = (station: Station) => {
   return {
     close: () => {
       return links.close(station);
@@ -10,4 +10,4 @@ const close = (station: Station) => {
   };
 };
 
-export { close };
+export { create };

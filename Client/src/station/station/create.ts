@@ -2,22 +2,22 @@ import type { Capacity } from 'arm/hub/board';
 import * as reports from 'arm/station/reports';
 import * as state from 'arm/station/state';
 
-import { blocked } from './blocked';
-import { clear } from './clear';
-import { close } from './close';
-import { configure } from './configure';
-import { drain } from './drain';
-import { load } from './load';
-import { obstacles } from './obstacles';
-import { order } from './order';
-import { pause } from './pause';
-import { ready } from './ready';
-import { receive } from './receive';
-import { relink } from './relink';
-import { snapshot } from './snapshot';
-import { switching } from './switching';
-import { tick } from './tick';
-import { wake } from './wake';
+import * as blocked from './blocked';
+import * as clear from './clear';
+import * as close from './close';
+import * as configure from './configure';
+import * as drain from './drain';
+import * as load from './load';
+import * as obstacles from './obstacles';
+import * as order from './order';
+import * as pause from './pause';
+import * as ready from './ready';
+import * as receive from './receive';
+import * as relink from './relink';
+import * as snapshot from './snapshot';
+import * as switching from './switching';
+import * as tick from './tick';
+import * as wake from './wake';
 
 /**
  * The software fitted to one arm: its picture of the cell round it, the
@@ -48,22 +48,22 @@ const create = ({
     id,
     hex,
     layout,
-    ...blocked(station),
-    ...close(station),
-    ...configure(station),
-    ...drain(station),
-    ...load(station),
-    ...obstacles(station),
-    ...clear(station),
-    ...order(station),
-    ...pause(station),
-    ...ready(station),
-    ...receive(station),
-    ...relink(station),
-    ...switching(station),
-    ...snapshot(station),
-    ...tick(station),
-    ...wake(station),
+    ...blocked.create(station),
+    ...close.create(station),
+    ...configure.create(station),
+    ...drain.create(station),
+    ...load.create(station),
+    ...obstacles.create(station),
+    ...clear.create(station),
+    ...order.create(station),
+    ...pause.create(station),
+    ...ready.create(station),
+    ...receive.create(station),
+    ...relink.create(station),
+    ...switching.create(station),
+    ...snapshot.create(station),
+    ...tick.create(station),
+    ...wake.create(station),
   };
 };
 

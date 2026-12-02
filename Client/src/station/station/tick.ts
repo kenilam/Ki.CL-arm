@@ -4,7 +4,7 @@ import * as clock from 'arm/station/clock';
 import type { Station } from 'arm/station/state';
 
 /** One step of `dt` seconds, with what rides the belts past here and which of them run. */
-const tick = (station: Station) => {
+const create = (station: Station) => {
   return {
     tick: (
       dt: number,
@@ -17,4 +17,4 @@ const tick = (station: Station) => {
   };
 };
 
-export { tick };
+export { create };

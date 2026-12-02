@@ -3,7 +3,7 @@ import * as links from 'arm/station/links';
 import type { Station } from 'arm/station/state';
 
 /** Puts the arm on `to` instead of the link it has now. */
-const relink = (station: Station) => {
+const create = (station: Station) => {
   return {
     relink: (to: Link) => {
       return links.relink(station, to);
@@ -11,4 +11,4 @@ const relink = (station: Station) => {
   };
 };
 
-export { relink };
+export { create };
