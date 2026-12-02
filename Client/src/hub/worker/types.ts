@@ -1,0 +1,60 @@
+import type { Box, Feed } from 'arm/protocol';
+import type { Wire } from 'arm/controller/remote';
+import type { Hex } from 'arm/grid/hex';
+import type { Layout, Line as Geometry } from 'arm/grid/layout';
+import type { Capacity, Target } from 'arm/hub/board';
+import type { Floor } from 'arm/hub/floor';
+import type { Cell, Hub, Line, Riding } from 'arm/hub/hub';
+import type { Event } from 'arm/station/events';
+
+/**
+ * What the console sends the hub. `floor` is the whole thing at once: the
+ * hub builds from the configuration and is ready to run. The rest change a
+ * running floor one piece at a time. A `link` puts the arms on a bridge at
+ * that address rather than in workers here, and `link` on its own moves the
+ * arms of a running floor there, or back, without starting it over. `scene` is the simulation's
+ * side door: the boxes an arm's sensors would meet, which a real arm gets
+ * from the world itself.
+ */
+type Inbound =
+  | { type: 'floor'; floor: Floor; link?: string }
+  | { type: 'build'; cells: Cell[]; lines: Line[]; link?: string }
+  | { type: 'link'; link?: string }
+  | { type: 'load'; hex: Hex }
+  | { type: 'block'; boxes: Box[]; moved: boolean }
+  | { type: 'place'; target: Omit<Target, 'claimed' | 'version'> }
+  | { type: 'plan'; id: string; queue?: string[]; to?: Hex }
+  | { type: 'remove'; id: string }
+  | { type: 'configure'; arm: string; capacity: Capacity }
+  | { type: 'ride'; line: string; riders: Riding[] }
+  | { type: 'scene'; arm: string; boxes: Box[] };
+
+/**
+ * What the hub sends back: each station's layout and the lines on the floor
+ * once built, the board as it changes, what rides each line, and every
+ * station's events.
+ */
+type Outbound =
+  | {
+      type: 'layouts';
+      stations: { arm: string; hex: Hex; layout: Layout }[];
+      lines: Geometry[];
+    }
+  | { type: 'board'; targets: Target[] }
+  | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
+  | { type: 'event'; hex: Hex; arm: string; event: Event };
+
+/** Everything the worker keeps between messages: the hub, the bridge's wire, its clock, what the page was last told, and each arm's side door. */
+type Session = {
+  post: (message: Outbound[]) => void;
+  hub: Hub | null;
+  wire: Wire | null;
+  last: number;
+  shown: string;
+  loop: ReturnType<typeof setInterval> | null;
+  /** What each line last carried, as the page was told it. */
+  rode: Map<string, string>;
+  feeds: Map<string, Feed>;
+};
+
+export type { Inbound, Outbound, Session };

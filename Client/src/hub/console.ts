@@ -6,7 +6,7 @@ import type { Inbound, Outbound } from './worker';
  * operator does, listen for what the stations report.
  */
 const open = () => {
-  const worker = new Worker(new URL('./worker.ts', import.meta.url), {
+  const worker = new Worker(new URL('./worker/index.ts', import.meta.url), {
     type: 'module',
   });
   const handlers = new Set<(message: Outbound) => void>();
