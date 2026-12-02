@@ -2,8 +2,8 @@
 import type { Box, Joints } from 'arm/protocol';
 
 // Model
-import { MODEL } from 'arm/model/arm';
-import { aim, frames, place } from 'arm/model/frames';
+import * as arm from 'arm/model/arm';
+import * as frames from 'arm/model/frames';
 
 /** How far a sensor sees, in metres. */
 const RANGE = 0.5;
@@ -11,8 +11,7 @@ const RANGE = 0.5;
 /** Half the angle of a sensor's view, in radians: a half sphere. */
 const CONE = Math.PI / 2;
 
-/* Where each proximity sensor sits and looks, in its link's own URDF axes. */
-const SENSORS = MODEL.sensors;
+const SENSORS = arm.MODEL.sensors;
 
 /**
  * What each sensor sees with the arm posed at `joints`: for every sensor with
@@ -20,12 +19,18 @@ const SENSORS = MODEL.sensors;
  * seen as soon as its nearest point is within range and inside the cone.
  */
 const sense = (joints: Joints, boxes: Box[], range = RANGE) => {
-  const linked = frames(joints);
+  const linked = frames.frames(joints);
   const seen = new Map<string, string[]>();
 
   for (const sensor of SENSORS) {
-    const origin = place(linked[sensor.link], sensor.position);
-    const look = aim(linked[sensor.link], sensor.direction);
+    const origin = frames.place({
+      frame: linked[sensor.link],
+      point: sensor.position,
+    });
+    const look = frames.aim({
+      frame: linked[sensor.link],
+      direction: sensor.direction,
+    });
 
     for (const { id, min, max } of boxes) {
       const nearest = {

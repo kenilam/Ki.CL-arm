@@ -2,15 +2,8 @@
 import type { Box, Joints, Point } from 'arm/protocol';
 
 // Model
-import { MODEL, values } from 'arm/model/arm';
-import {
-  apply,
-  frames,
-  multiply,
-  orient,
-  toArm,
-  translate,
-} from 'arm/model/description/forward';
+import * as capsules from 'arm/model/capsules';
+import { HOUSING } from 'arm/model/housing';
 import { bearing, forward, turn } from './kinematics';
 import { overlap, type Rect } from './rect';
 
@@ -24,10 +17,9 @@ const SAMPLE = 0.05;
 type Carried = { size: [number, number, number]; yaw: number; offset: Point };
 
 /** A segment with a radius around it. */
-type Capsule = { from: Point; to: Point; radius: number };
 
 const touches = (
-  { from, to, radius }: Capsule,
+  { from, to, radius }: capsules.Capsule,
   { min, max }: Box,
   margin: number
 ) => {
@@ -95,65 +87,16 @@ const meets = (
   );
 };
 
-/** Every collision cylinder in the model, as a capsule at `joints`. */
-const links = (joints: Joints): Capsule[] => {
-  const placed = frames(MODEL, values(joints));
-
-  return MODEL.links.flatMap(({ name, collision }) => {
-    return collision.flatMap((shape) => {
-      if (shape.type !== 'cylinder') {
-        return [];
-      }
-
-      const matrix = multiply(
-        multiply(placed[name], translate(shape.origin.xyz)),
-        orient(shape.origin.rpy)
-      );
-
-      return [
-        {
-          from: toArm(apply(matrix, [0, 0, -shape.length / 2])),
-          to: toArm(apply(matrix, [0, 0, shape.length / 2])),
-          radius: shape.radius,
-        },
-      ];
-    });
-  });
-};
-
-/**
- * The gripper's housing as a box round the pad: its half width and depth,
- * and how far it rises above the pad with the hand pointing down.
- */
-const HOUSING = (() => {
-  const box = MODEL.links
-    .find(({ name }) => {
-      return name === MODEL.tool.link;
-    })
-    ?.collision.find((shape) => {
-      return shape.type === 'box';
-    });
-
-  if (box?.type !== 'box') {
-    throw new Error(`${MODEL.id}'s tool link has no collision box`);
-  }
-
-  return {
-    half: [box.size[1] / 2, box.size[2] / 2] as [number, number],
-    rise: MODEL.tool.xyz[0] - (box.origin.xyz[0] - box.size[0] / 2),
-  };
-})();
-
 /**
  * Which of `solids` the arm's links come within `margin` of at `joints`,
  * leaving out the gripper: it's meant to touch the case it picks, and its
  * neighbours, but the links reaching over a stack mustn't touch any case.
  */
 const grazes = (joints: Joints, solids: Box[], margin = MARGIN) => {
-  const capsules = links(joints);
+  const shapes = capsules.posed(joints);
 
   return solids.filter((solid) => {
-    return capsules.some((capsule) => {
+    return shapes.some((capsule) => {
       return touches(capsule, solid, margin);
     });
   });
@@ -168,7 +111,7 @@ const posed = (
 ) => {
   const pad = forward(joints);
   const facing = bearing(joints);
-  const capsules = links(joints);
+  const shapes = capsules.posed(joints);
 
   const gripper: Rect = {
     x: pad.x,
@@ -193,7 +136,7 @@ const posed = (
     return Math.hypot(rect.half[0], rect.half[1]);
   };
   const spans = [
-    ...capsules.flatMap(({ from, to, radius }) => {
+    ...shapes.flatMap(({ from, to, radius }) => {
       return [
         { point: from, radius },
         { point: to, radius },
@@ -240,7 +183,7 @@ const posed = (
 
   const meet = (solid: Box) => {
     return (
-      capsules.some((capsule) => {
+      shapes.some((capsule) => {
         return touches(capsule, solid, margin);
       }) ||
       meets(gripper, pad.y, top, solid, margin) ||
