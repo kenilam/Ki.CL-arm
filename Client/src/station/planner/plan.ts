@@ -1,25 +1,10 @@
 import type { Point } from 'arm/protocol';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
-import { transfer } from 'arm/station/motion';
-import { place, remove } from 'arm/station/world';
-import {
-  BUFFER,
-  type Case,
-  HERE,
-  type Move,
-  type Refusal,
-  type Waypoint,
-  type World,
-} from 'arm/station/spec';
+import { BUFFER, type Case, type World } from 'arm/station/spec';
 
-import { carry } from './carry';
-import { ending } from './ending';
-import { envelope } from './envelope';
-import { highest } from './highest';
-import { order } from './order';
-import { surroundings } from './surroundings';
-import { top } from './top';
-import type { Bound, Plan, Reserved } from './types';
+import { settle } from './settle';
+import { unstack } from './unstack';
+import type { Bound, Plan, Progress, Reserved } from './types';
 
 /**
  * The whole job for `target` bound for `belt`, or for pallets here when it
@@ -56,51 +41,13 @@ const plan = (
     touching?: boolean;
   } = {}
 ): Plan => {
-  const moves: Move[] = [];
-  let cell = state;
-  let from = pad;
-  let facing = start;
-  let inContact = touching;
-
-  const settle = (
-    own: Case,
-    to: Bound,
-    later: string[],
-    reach: Waypoint[]
-  ): Refusal | null => {
-    const found = carry(layout, cell, own, from, facing, to, later, target);
-
-    if ('refused' in found) {
-      return found.refused;
-    }
-
-    const { spot, waypoints } = found;
-    const last = waypoints[waypoints.length - 1];
-
-    moves.push({
-      id: own.id,
-      to: to === BUFFER ? BUFFER : Array.isArray(to) ? HERE : to.id,
-      from: own.at,
-      at: spot.at,
-      facing: spot.facing,
-      waypoints: [...reach, ...ending(waypoints, 'place')],
-    });
-    cell =
-      to === BUFFER || Array.isArray(to)
-        ? place(
-            { ...cell, cases: { ...cell.cases, [own.id]: own } },
-            own.id,
-            spot.at,
-            spot.facing
-          )
-        : remove(cell, own.id);
-    from = last.target;
-    facing = last.facing;
-    inContact = true;
-
-    return null;
+  const progress: Progress = {
+    moves: [],
+    cell: state,
+    from: pad,
+    facing: start,
+    touching,
   };
-
   const bound = (id: string): Bound => {
     return id === target ? (belt ?? onto) : (reserved[id] ?? BUFFER);
   };
@@ -108,6 +55,9 @@ const plan = (
   // A case already on the pad goes first: its belt if it's asked for.
   if (holding) {
     const refused = settle(
+      layout,
+      target,
+      progress,
       holding,
       bound(holding.id),
       Object.keys(reserved),
@@ -119,48 +69,17 @@ const plan = (
     }
 
     if (holding.id === target) {
-      return { moves, world: cell };
+      return { moves: progress.moves, world: progress.cell };
     }
   }
 
-  const chain = order(cell, target);
+  const refused = unstack(layout, target, progress, bound, reserved);
 
-  for (const [index, id] of chain.entries()) {
-    const own = cell.cases[id];
-    const pick = top(own);
-
-    // Over to the case and down onto it, the pad turned to the case's own heading.
-    const reach = transfer(
-      from,
-      pick,
-      [facing, own.yaw],
-      undefined,
-      surroundings(cell, id),
-      Math.max(highest(cell, id), envelope(layout)) + (cell.headroom ?? 0),
-      { rise: inContact, fall: true }
-    );
-
-    if ('blocked' in reach) {
-      return { refused: { id, reason: 'reach', across: reach.blocked() } };
-    }
-
-    from = pick;
-    facing = own.yaw;
-    cell = remove(cell, id);
-
-    const refused = settle(
-      own,
-      bound(id),
-      [...chain.slice(index + 1), ...Object.keys(reserved)],
-      ending(reach.waypoints, 'pick')
-    );
-
-    if (refused) {
-      return { refused };
-    }
+  if (refused) {
+    return { refused };
   }
 
-  return { moves, world: cell };
+  return { moves: progress.moves, world: progress.cell };
 };
 
 export { plan };

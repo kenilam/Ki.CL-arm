@@ -1,3 +1,4 @@
+import type { Point } from 'arm/protocol';
 import type { Belt, Vector } from 'arm/grid/layout';
 import { BUFFER, type Move, type Refusal, type World } from 'arm/station/spec';
 
@@ -9,4 +10,13 @@ type Bound = Belt | typeof BUFFER | Vector[];
 /** The cases still to be picked up, and where each is bound. */
 type Reserved = Record<string, Bound>;
 
-export type { Bound, Plan, Reserved };
+/** A plan as it is played forward: the moves so far, the cell after them, and where the pad is, facing which way, on a case or not. */
+type Progress = {
+  moves: Move[];
+  cell: World;
+  from: Point;
+  facing: number;
+  touching: boolean;
+};
+
+export type { Bound, Plan, Progress, Reserved };
