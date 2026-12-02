@@ -1,6 +1,6 @@
 import * as layout from 'arm/grid/layout';
 import * as kinematics from 'arm/model/kinematics';
-import { HOVER } from 'arm/station/constants';
+import { HOVER, TALLEST } from 'arm/station/constants';
 import * as motion from 'arm/station/motion';
 import * as planner from 'arm/station/planner';
 import * as state from 'arm/station/state';
@@ -32,7 +32,7 @@ const swing = (station: state.Station, belt: layout.Belt) => {
       ...others.map(({ max }) => {
         return max.y;
       }),
-      belt.height + 0.45
+      belt.height + TALLEST
     ) + state.headroom(station),
     { rise: station.touching, fall: false }
   );
