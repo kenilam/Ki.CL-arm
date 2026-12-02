@@ -1,79 +1,20 @@
-// Protocol
-import type { Point } from 'arm/protocol';
+import type { Layout, Vector } from 'arm/grid/layout';
+import { DECK } from 'arm/station/constants';
+import { standing } from 'arm/station/stability';
+import {
+  cases,
+  extent,
+  GRAZE,
+  intersects,
+  LEVEL,
+  shared,
+} from 'arm/station/world';
+import type { Extent, Spot, World } from 'arm/station/spec';
 
-// Grid
-import { type Layout, PALLET, type Vector } from 'arm/grid/layout';
-
-// Constants
-import { DECK } from './constants';
-
-// Partials
-import { standing } from './stability';
-import { cases, extent, GRAZE, intersects, LEVEL, shared } from './world';
-
-// Spec
-import type { Extent, Spot, World } from './spec';
-
-/** Space left between a case and its neighbour, in metres. */
-const GAP = 0.01;
-
-/** How close a side must be to a wall or neighbour to count as touching. */
-const TOUCH = 0.02;
-
-/** A pallet's edges from above. */
-const edges = ([x, , z]: Vector) => {
-  return {
-    x: [x - PALLET.size[0] / 2, x + PALLET.size[0] / 2],
-    z: [z - PALLET.size[2] / 2, z + PALLET.size[2] / 2],
-  };
-};
-
-type Edges = ReturnType<typeof edges>;
-
-const onBuffer = (EDGES: Edges, { at }: { at: Point }) => {
-  return (
-    at.x > EDGES.x[0] &&
-    at.x < EDGES.x[1] &&
-    at.z > EDGES.z[0] &&
-    at.z < EDGES.z[1]
-  );
-};
-
-/** How many of a box's four sides touch a wall of the buffer or a neighbour. */
-const contact = (EDGES: Edges, box: Extent, loaded: Extent[]) => {
-  const sides = [
-    Math.abs(box.min.x - EDGES.x[0]) < TOUCH,
-    Math.abs(box.max.x - EDGES.x[1]) < TOUCH,
-    Math.abs(box.min.z - EDGES.z[0]) < TOUCH,
-    Math.abs(box.max.z - EDGES.z[1]) < TOUCH,
-  ];
-
-  loaded.forEach((other) => {
-    if (other.min.y > box.max.y - LEVEL || other.max.y < box.min.y + LEVEL) {
-      return;
-    }
-
-    const alongZ =
-      other.min.z < box.max.z - LEVEL && other.max.z > box.min.z + LEVEL;
-    const alongX =
-      other.min.x < box.max.x - LEVEL && other.max.x > box.min.x + LEVEL;
-
-    if (alongZ && Math.abs(other.max.x - box.min.x) < TOUCH) {
-      sides[0] = true;
-    }
-    if (alongZ && Math.abs(other.min.x - box.max.x) < TOUCH) {
-      sides[1] = true;
-    }
-    if (alongX && Math.abs(other.max.z - box.min.z) < TOUCH) {
-      sides[2] = true;
-    }
-    if (alongX && Math.abs(other.min.z - box.max.z) < TOUCH) {
-      sides[3] = true;
-    }
-  });
-
-  return sides.filter(Boolean).length;
-};
+import { GAP } from './constants';
+import { contact } from './contact';
+import { edges } from './edges';
+import { onBuffer } from './on-buffer';
 
 /**
  * Safe places on `pallets` for case `id`, best first: the first pallet
@@ -220,4 +161,4 @@ const spots = (
     });
 };
 
-export { edges, onBuffer, spots };
+export { spots };
