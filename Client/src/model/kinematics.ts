@@ -2,16 +2,14 @@
 import type { Joints, Point } from 'arm/protocol';
 
 // Model
-import { MODEL, values } from 'arm/model/arm';
-import { pad, toArm } from 'arm/model/description/forward';
-import { solve as solver } from 'arm/model/solvers';
-import { lengths } from 'arm/model/solvers/arm';
+import * as arm from 'arm/model/arm';
+import * as chain from 'arm/model/description/chain';
+import * as solvers from 'arm/model/solvers';
+import * as closed from 'arm/model/solvers/arm';
 
-const LINK = lengths(MODEL);
-const REACH = MODEL.reach;
-
-/** Where the pad waits between jobs. */
-const REST = toArm(MODEL.rest);
+const LINK = closed.lengths({ description: arm.MODEL });
+const REACH = arm.MODEL.reach;
+const REST = chain.toArm(arm.MODEL.rest);
 
 /** The pad's heading on the floor plan, the way `rotation.y` turns. */
 const bearing = ({ yaw, roll }: Joints) => {
@@ -28,13 +26,11 @@ const nearest = (from: number, to: number) => {
   return shortest(2 * from, 2 * to) / 2;
 };
 
-/**
- * Joint angles that put the suction pad on `target` with the hand pointing
- * straight down and the pad turned to `facing`, from the arm's own solver;
- * `null` when the arm can't get there within its joints' limits.
- */
 const solve = (target: Point, grip: number, facing: number): Joints | null => {
-  const values = solver(MODEL, { at: target, facing });
+  const values = solvers.solve({
+    description: arm.MODEL,
+    target: { at: target, facing },
+  });
 
   if (!values) {
     return null;
@@ -47,7 +43,7 @@ const solve = (target: Point, grip: number, facing: number): Joints | null => {
 
 /** Where the suction pad is for a set of joint angles. */
 const forward = (joints: Joints): Point => {
-  return pad(MODEL, values(joints));
+  return chain.pad({ description: arm.MODEL, values: arm.values(joints) });
 };
 
 /**

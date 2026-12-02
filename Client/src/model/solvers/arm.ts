@@ -1,13 +1,15 @@
-import { within, type Description } from 'arm/model/description';
-import type { Solver } from 'arm/model/solvers';
+import type { Description } from 'arm/model/description';
+import * as joints from 'arm/model/description/joints';
+import type { Asked } from 'arm/model/solvers';
 
+// A rectangular pad lines up the same turned half a turn either way.
 const quarter = (angle: number) => {
   return angle - Math.PI * Math.round(angle / Math.PI);
 };
 
-const lengths = ({ joints, tool }: Description) => {
+const lengths = ({ description }: { description: Description }) => {
   const origin = (name: string) => {
-    const joint = joints.find((candidate) => {
+    const joint = description.joints.find((candidate) => {
       return candidate.name === name;
     });
 
@@ -22,18 +24,21 @@ const lengths = ({ joints, tool }: Description) => {
     base: origin('yaw')[2] + origin('shoulder')[2],
     upper: origin('elbow')[0],
     fore: origin('wrist')[0],
-    hand: tool.xyz[0],
+    hand: description.tool.xyz[0],
   };
 };
 
-const arm: Solver = (description, { at, facing }) => {
-  const link = lengths(description);
+const solve = ({ description, target: { at, facing } }: Asked) => {
+  const link = lengths({ description });
+  const { floor, min, slack } = description.reach;
   const radius = Math.hypot(at.x, at.z);
   const height = at.y + link.hand - link.base;
-  const { floor, min, slack } = description.reach;
-  const reach = link.upper + link.fore - slack;
 
-  if (radius < min || at.y < floor || Math.hypot(radius, height) > reach) {
+  if (
+    radius < min ||
+    at.y < floor ||
+    Math.hypot(radius, height) > link.upper + link.fore - slack
+  ) {
     return null;
   }
 
@@ -56,7 +61,7 @@ const arm: Solver = (description, { at, facing }) => {
     quarter(facing - yaw),
   ];
 
-  return within(description, values) ? values : null;
+  return joints.within({ description, values }) ? values : null;
 };
 
-export { arm, lengths };
+export { lengths, solve };

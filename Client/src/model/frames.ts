@@ -1,52 +1,53 @@
-// Protocol
 import type { Joints, Point } from 'arm/protocol';
 
-// Model
-import { MODEL, values } from 'arm/model/arm';
+import * as arm from 'arm/model/arm';
 import type { Vector } from 'arm/model/description';
-import { frames as placed, toArm } from 'arm/model/description/forward';
+import * as chain from 'arm/model/description/chain';
 
-/** A link's origin and its URDF x, y and z directions, in the arm's frame. */
 type Frame = { origin: Point; x: Point; y: Point; z: Point };
 
-const add = (a: Point, b: Point, scale = 1): Point => {
-  return {
-    x: a.x + b.x * scale,
-    y: a.y + b.y * scale,
-    z: a.z + b.z * scale,
-  };
+const add = (a: Point, b: Point, scale: number): Point => {
+  return { x: a.x + b.x * scale, y: a.y + b.y * scale, z: a.z + b.z * scale };
 };
 
-/** Every link's frame for a set of joint angles, by the URDF's link names. */
 const frames = (joints: Joints) => {
+  const placed = chain.frames({
+    description: arm.MODEL,
+    values: arm.values(joints),
+  });
+
   return Object.fromEntries(
-    Object.entries(placed(MODEL, values(joints))).map(([name, matrix]) => {
+    Object.entries(placed).map(([name, matrix]) => {
       return [
         name,
         {
-          origin: toArm([matrix[3], matrix[7], matrix[11]]),
-          x: toArm([matrix[0], matrix[4], matrix[8]]),
-          y: toArm([matrix[1], matrix[5], matrix[9]]),
-          z: toArm([matrix[2], matrix[6], matrix[10]]),
+          origin: chain.toArm([matrix[3], matrix[7], matrix[11]]),
+          x: chain.toArm([matrix[0], matrix[4], matrix[8]]),
+          y: chain.toArm([matrix[1], matrix[5], matrix[9]]),
+          z: chain.toArm([matrix[2], matrix[6], matrix[10]]),
         },
       ];
     })
   ) as Record<string, Frame>;
 };
 
-/** A point given in a frame's own axes, in the arm's frame. */
-const place = (frame: Frame, [x, y, z]: Vector): Point => {
-  return add(add(add(frame.origin, frame.x, x), frame.y, y), frame.z, z);
-};
-
-/** A direction given in a frame's own axes, in the arm's frame. */
-const aim = (frame: Frame, [x, y, z]: Vector): Point => {
+const aim = ({
+  frame,
+  direction: [x, y, z],
+}: {
+  frame: Frame;
+  direction: Vector;
+}) => {
   return add(
-    add({ x: frame.x.x * x, y: frame.x.y * x, z: frame.x.z * x }, frame.y, y),
+    add(add({ x: 0, y: 0, z: 0 }, frame.x, x), frame.y, y),
     frame.z,
     z
   );
 };
 
+const place = ({ frame, point }: { frame: Frame; point: Vector }) => {
+  return add(aim({ frame, direction: point }), frame.origin, 1);
+};
+
 export { aim, frames, place };
-export type { Frame, Vector };
+export type { Frame };

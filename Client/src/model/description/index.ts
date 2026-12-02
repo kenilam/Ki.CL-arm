@@ -10,7 +10,7 @@ type Joint = {
   limit?: { lower?: number; upper?: number; velocity: number };
 };
 
-type Shape = { origin: { xyz: Vector; rpy: Vector } } & (
+type Shape = { origin: Joint['origin'] } & (
   | { type: 'box'; size: Vector }
   | { type: 'cylinder'; radius: number; length: number }
 );
@@ -39,23 +39,4 @@ type Description = {
   sensors: Sensor[];
 };
 
-const movable = ({ joints }: Pick<Description, 'joints'>) => {
-  return joints.filter(({ type }) => {
-    return type !== 'fixed';
-  });
-};
-
-const within = (description: Description, values: number[]) => {
-  return movable(description).every(({ limit }, index) => {
-    const value = values[index];
-
-    return (
-      Number.isFinite(value) &&
-      (limit?.lower === undefined || value >= limit.lower - 1e-9) &&
-      (limit?.upper === undefined || value <= limit.upper + 1e-9)
-    );
-  });
-};
-
-export { movable, within };
 export type { Description, Joint, Sensor, Shape, Vector };
