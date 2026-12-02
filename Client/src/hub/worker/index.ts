@@ -1,0 +1,26 @@
+import { receive } from './receive';
+import type { Inbound, Outbound, Session } from './types';
+
+const scope = self as unknown as {
+  onmessage: ((event: MessageEvent<Inbound>) => void) | null;
+  postMessage: (message: Outbound[]) => void;
+};
+
+const session: Session = {
+  post: (message) => {
+    return scope.postMessage(message);
+  },
+  hub: null,
+  wire: null,
+  last: 0,
+  shown: '',
+  loop: null,
+  rode: new Map(),
+  feeds: new Map(),
+};
+
+scope.onmessage = ({ data }) => {
+  return receive(session, data);
+};
+
+export type { Inbound, Outbound };
