@@ -22,8 +22,8 @@ type Station = {
   dialling: { link: Link; stop: () => void } | null;
   /** The pallets this arm is working, by id. */
   claims: Map<string, Claim>;
-  /** When each pallet was picked up, on the station's clock. */
-  pickups: number[];
+  /** Each pallet picked up and when, on the station's clock. */
+  pickups: { id: string; at: number }[];
   /** How many pallets this arm may pick up per period. */
   limit: Capacity;
   /** Pallets left where they are for want of a belt, so the log says so once. */

@@ -6,7 +6,7 @@ import { local } from 'arm/controller/local';
 
 // Grid
 import { neighbour, type Side } from 'arm/grid/hex';
-import { layout, line, stretch } from 'arm/grid/layout';
+import { layout, line, slot, stretch } from 'arm/grid/layout';
 
 // Hub
 import type { Board, Target } from 'arm/hub/board';
@@ -496,6 +496,60 @@ describe('perception', () => {
       }).length,
       1,
       notes.join('\n')
+    );
+  });
+  test('carries on after its sensors find an obstacle its plan already clears', () => {
+    const { wire, station, board: made, target } = setup([]);
+    const [x, , z] = slot(3);
+    // Beside the pallet, near enough for the sensors on the way down, but clear of every path.
+    const pillar = {
+      id: 'pillar',
+      min: { x: x - 1, y: 0, z: z - 0.1 },
+      max: { x: x - 0.8, y: 1.6, z: z + 0.1 },
+    };
+
+    station.obstacles([pillar], false);
+    wire.feed([pillar]);
+    target.queue = target.cases
+      .map(({ id }) => {
+        return id;
+      })
+      .reverse();
+
+    const events = run(wire, station, made, target, 150);
+
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'note' && event.text === 'pillar in the way';
+      }),
+      'the sensors find the pillar'
+    );
+    assert.deepEqual(
+      target.queue,
+      [],
+      'every case goes, none left on the pallet'
+    );
+  });
+  test('takes back a pallet it just put back, for a case clicked after, without waiting out its period', () => {
+    const { wire, station, board: made, target } = setup(['1rf']);
+
+    run(wire, station, made, target);
+    assert.equal(
+      target.claimed,
+      null,
+      'the first case went and the pallet is back'
+    );
+
+    target.queue = ['1lf'];
+    target.version += 1;
+
+    const events = run(wire, station, made, target, 30);
+
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'note' && event.text === 'picked 1lf';
+      }),
+      'the second case is picked well inside the 60 seconds'
     );
   });
 });

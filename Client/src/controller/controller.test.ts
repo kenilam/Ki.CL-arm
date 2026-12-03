@@ -242,6 +242,29 @@ describe('the sensors', () => {
 
     assert.deepEqual(kinds(run(controller)), ['loaded', 'progress', 'done']);
   });
+  test('let the arm move on the moment the box it saw is taken away', () => {
+    const controller = create({ arm: ARM });
+    const beam = {
+      id: 'beam',
+      min: { x: -0.2, y: 1.3, z: 1.9 },
+      max: { x: 0.2, y: 1.5, z: 2.1 },
+    };
+
+    controller.feed([beam]);
+    controller.command({
+      type: 'load',
+      arm: ARM,
+      plan: planned([move({ x: 0, y: 1.4, z: 2.4 })]),
+    });
+    run(controller);
+    assert.equal(controller.telemetry().state, 'held');
+
+    controller.feed([]);
+    controller.tick(TICK);
+
+    assert.deepEqual(kinds(controller.drain()), ['resumed']);
+    assert.equal(controller.telemetry().state, 'running');
+  });
 });
 
 describe('the stop', () => {

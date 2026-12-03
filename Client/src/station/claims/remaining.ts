@@ -4,8 +4,8 @@ import type { Station } from 'arm/station/state';
 const remaining = (station: Station) => {
   return (
     station.limit.targets -
-    station.pickups.filter((when) => {
-      return station.clock - when < station.limit.period;
+    station.pickups.filter(({ at }) => {
+      return station.clock - at < station.limit.period;
     }).length
   );
 };

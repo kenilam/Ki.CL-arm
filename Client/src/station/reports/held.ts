@@ -2,7 +2,7 @@ import type { Report } from 'arm/protocol';
 import { replan } from 'arm/station/jobs';
 import { note, type Station } from 'arm/station/state';
 
-/** The arm stopped: by its sensors, what they saw goes into the picture and the job is checked against it. */
+/** The arm stopped: by its sensors, what they saw goes into the picture and the job is planned again with it. */
 const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
   if (report.cause !== 'sensor') {
     return;
@@ -23,10 +23,12 @@ const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
     return;
   }
 
+  // Held, the arm waits for a plan that knows what its sensors found: the one it has would trip them
+  // again, even where it still clears, so it's planned again from where the arm is.
   report.seen.forEach((id) => {
     return station.sensed.add(id);
   });
-  station.dirty = true;
+  replan(station);
 };
 
 export { held };

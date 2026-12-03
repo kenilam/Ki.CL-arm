@@ -1,11 +1,11 @@
 import React from 'react';
 
-const SIZE = 40;
+import { FLOOR } from 'arm/hub/room';
 
 const Ground: React.FunctionComponent = () => {
   return (
     <mesh receiveShadow rotation-x={-Math.PI / 2}>
-      <planeGeometry args={[SIZE, SIZE]} />
+      <planeGeometry args={[FLOOR * 2, FLOOR * 2]} />
       <meshStandardMaterial color='#e6e6e6' />
     </mesh>
   );

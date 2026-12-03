@@ -6,7 +6,7 @@ import { bearing, forward } from 'arm/model/kinematics';
 
 // Partials
 import { command } from './commands';
-import { run } from './run';
+import { clear, run } from './run';
 import { brake } from './servo';
 import { boot } from './state';
 
@@ -26,8 +26,18 @@ const create = ({ arm: id }: { arm: string }) => {
 
     if (arm.state === 'running') {
       run(arm, dt);
-    } else if (arm.state !== 'stopped') {
-      arm.drive = brake(arm.drive, dt);
+
+      return;
+    }
+
+    if (arm.state === 'stopped') {
+      return;
+    }
+
+    arm.drive = brake(arm.drive, dt);
+
+    if (arm.state === 'held' && arm.cause === 'sensor') {
+      clear(arm);
     }
   };
 

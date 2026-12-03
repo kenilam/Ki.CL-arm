@@ -1,0 +1,20 @@
+import type { Box } from 'arm/protocol';
+import * as place from 'arm/hub/room';
+import type { Hub } from 'arm/hub/state';
+
+import { room } from './room';
+
+/** The obstacles as they may stand: one moved where it can't stand stays where it was (D69). */
+const settle = (hub: Hub, boxes: Box[]) => {
+  const floor = room(hub);
+
+  return boxes.map((box) => {
+    const was = hub.blocks.find(({ id }) => {
+      return id === box.id;
+    });
+
+    return !was || place.fits(floor, box) ? box : was;
+  });
+};
+
+export { settle };

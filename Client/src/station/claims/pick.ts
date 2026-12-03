@@ -6,6 +6,7 @@ import * as state from 'arm/station/state';
 import { attach } from './attach';
 import { follow } from './follow';
 import { here } from './here';
+import { recent } from './recent';
 import { remaining } from './remaining';
 import { route } from './route';
 import { slotOf } from './slot-of';
@@ -32,7 +33,11 @@ const pick = (station: state.Station, board: Board) => {
       continue;
     }
 
-    if (target.claimed || !target.queue.length || remaining(station) <= 0) {
+    if (
+      target.claimed ||
+      !target.queue.length ||
+      (remaining(station) <= 0 && !recent(station, target.id))
+    ) {
       continue;
     }
 

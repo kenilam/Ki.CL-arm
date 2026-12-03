@@ -7,6 +7,7 @@ import type { Hub } from 'arm/hub/state';
 import { changed } from './changed';
 import { near } from './near';
 import { report } from './report';
+import { settle } from './settle';
 
 /**
  * The obstacles on the floor as they stand now; `moved` when the operator
@@ -25,9 +26,10 @@ const block = (hub: Hub, boxes: Box[], moved: boolean) => {
     })
   );
 
-  const moving = changed(hub.blocks, boxes);
+  const placed = settle(hub, boxes);
+  const moving = changed(hub.blocks, placed);
 
-  hub.blocks = boxes;
+  hub.blocks = placed;
   hub.stations.forEach((one, key) => {
     // Only arms a change can touch check their jobs again (D68): the box's old place or its new one is within their reach.
     if (!near(parse(key), moving)) {
