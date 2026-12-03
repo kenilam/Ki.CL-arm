@@ -4,6 +4,7 @@ import { HOUSING } from 'arm/model/housing';
 import { bearing, forward, turn } from 'arm/model/kinematics';
 import type { Rect } from 'arm/model/rect';
 
+import { bounds } from './bounds';
 import { meets } from './meets';
 import { touches } from './touches';
 import type { Carried } from './types';
@@ -54,36 +55,15 @@ const posed = (
       ? [{ point: { ...pad, y: pad.y - carried.size[1] }, radius: reach(load) }]
       : []),
   ];
-  const low = (axis: 'x' | 'y' | 'z') => {
-    return (
-      Math.min(
-        ...spans.map(({ point, radius }) => {
-          return point[axis] - radius;
-        })
-      ) - margin
-    );
-  };
-  const high = (axis: 'x' | 'y' | 'z') => {
-    return (
-      Math.max(
-        ...spans.map(({ point, radius }) => {
-          return point[axis] + radius;
-        })
-      ) + margin
-    );
-  };
-  const bounds = {
-    min: { x: low('x'), y: low('y'), z: low('z') },
-    max: { x: high('x'), y: high('y'), z: high('z') },
-  };
+  const box = bounds(spans, margin);
   const near = solids.filter(({ min, max }) => {
     return (
-      min.x < bounds.max.x &&
-      max.x > bounds.min.x &&
-      min.y < bounds.max.y &&
-      max.y > bounds.min.y &&
-      min.z < bounds.max.z &&
-      max.z > bounds.min.z
+      min.x < box.max.x &&
+      max.x > box.min.x &&
+      min.y < box.max.y &&
+      max.y > box.min.y &&
+      min.z < box.max.z &&
+      max.z > box.min.z
     );
   });
 
