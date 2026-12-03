@@ -1,21 +1,9 @@
-import { useEffect, useRef } from 'react';
-
-import type { Box } from 'arm/protocol';
-
-import { type limits, MIN } from './limits';
+import type { limits } from './limits';
 import { stepped } from './stepped';
 import type { useApply } from './use-apply';
 
-type Props = { apply: ReturnType<typeof useApply>; box?: Box };
-
-// An arrow key applies one step at once, and says whether it was one. What it last sent is kept until the hub's answer arrives, so presses in quick succession each add a step.
-const useStep = ({ apply, box }: Props) => {
-  const sentRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    sentRef.current = null;
-  }, [box]);
-
+// An arrow key applies one step at once, and says whether it was one. It steps from the size last sent, so presses in quick succession, or one right after Enter, each count from the size asked for.
+const useStep = ({ apply, sentRef }: ReturnType<typeof useApply>) => {
   return (
     event: React.KeyboardEvent<HTMLInputElement>,
     limit: ReturnType<typeof limits>
@@ -27,7 +15,6 @@ const useStep = ({ apply, box }: Props) => {
     }
 
     event.preventDefault();
-    sentRef.current = Math.min(limit.max, Math.max(MIN, asked));
     apply(String(asked), limit);
 
     return true;

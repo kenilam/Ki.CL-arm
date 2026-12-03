@@ -18,14 +18,14 @@ const useDimension = ({
 }: Pick<Box, 'id'> & { dimension: Dimension }) => {
   const { obstacles } = useFloorContext();
   const blocked = useFlash();
-  const apply = useApply(blocked);
   const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const box = obstacles.find((one) => {
     return one.id === id;
   });
+  const applying = useApply({ box, flash: blocked.flash });
   const reach = useReach({ box, dimension, focused });
-  const step = useStep({ apply, box });
+  const step = useStep(applying);
 
   if (!box) {
     return null;
@@ -35,7 +35,7 @@ const useDimension = ({
   const size = String(Number(limit.value.toFixed(2)));
   const commit = () => {
     if (draft !== null) {
-      apply(draft, limit);
+      applying.apply(draft, limit);
     }
 
     setDraft(null);
@@ -56,6 +56,12 @@ const useDimension = ({
       },
       onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
         setDraft(event.target.value);
+      },
+      onKeyDownCapture: (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setDraft(null);
+        }
       },
       onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (step(event, limit)) {
