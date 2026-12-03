@@ -58,7 +58,11 @@ const useDimension = ({
         setDraft(event.target.value);
       },
       onKeyDownCapture: (event: React.KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === 'Escape') {
+        if (
+          event.key === 'Escape' &&
+          draft !== null &&
+          !event.defaultPrevented
+        ) {
           event.preventDefault();
           setDraft(null);
         }

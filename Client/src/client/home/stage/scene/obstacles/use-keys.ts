@@ -63,7 +63,12 @@ const useKeys = () => {
         'input, textarea, select'
       );
 
-      if (!box || typing || !Object.hasOwn(KEYS, key)) {
+      if (
+        !box ||
+        typing ||
+        event.defaultPrevented ||
+        !Object.hasOwn(KEYS, key)
+      ) {
         return;
       }
 
