@@ -1,36 +1,29 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 
-import { Sheet } from 'design/components';
-import { useResponsive, useTranslation } from 'design/hooks';
+import { useResponsive } from 'design/hooks';
 
-import { CLASS_NAME } from 'arm/constants';
+// How the floor is set up, folding away: beside the floor where there's room for both, over it on a small screen.
+const VERSIONS = {
+  true: React.lazy(async () => {
+    const { Narrow } = await import('./narrow');
 
-import { useFloorContext } from 'arm/client/home/context';
+    return { default: Narrow };
+  }),
+  false: React.lazy(async () => {
+    const { Default } = await import('./default');
 
-import { PANEL } from './constants';
-import { Obstacles } from './obstacles';
-import { Switch } from './switch';
+    return { default: Default };
+  }),
+};
 
-const CONTENTS = { preset: null, manual: null, obstacles: <Obstacles /> };
-
-// How the floor is set up, beside the floor and folding away, open from the start where there's room beside it; preset and manual are empty for now.
 const Panel: React.FunctionComponent = () => {
-  const { t } = useTranslation('arm');
-  const { panelRef, tab } = useFloorContext();
   const { isNarrow } = useResponsive();
+  const Version = VERSIONS[String(isNarrow) as 'true' | 'false'];
 
   return (
-    <Sheet
-      aria-label={t('setup')}
-      className={`${CLASS_NAME}__panel`}
-      // On a small screen the panel would cover the floor, so it starts closed there.
-      defaultOpen={!isNarrow}
-      header={<Switch />}
-      id={PANEL}
-      ref={panelRef}
-    >
-      {CONTENTS[tab]}
-    </Sheet>
+    <Suspense fallback={null}>
+      <Version />
+    </Suspense>
   );
 };
 

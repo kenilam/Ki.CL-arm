@@ -9,6 +9,7 @@ import { useTranslation } from 'design/hooks';
 
 import { CLASS_NAME } from 'arm/constants';
 
+import { AddProvider } from './context';
 import { Shapes } from './shapes';
 
 import './styles.scss';
@@ -46,7 +47,11 @@ const Add: React.FunctionComponent = () => {
           </List>
         }
       >
-        {open ? <Shapes /> : null}
+        {open ? (
+          <AddProvider>
+            <Shapes />
+          </AddProvider>
+        ) : null}
       </Details>
     </Card>
   );
