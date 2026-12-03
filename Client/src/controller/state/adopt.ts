@@ -1,0 +1,23 @@
+import type { Plan } from 'arm/protocol';
+
+import { say } from './say';
+import type { Arm } from './types';
+
+/** Takes `plan` as the one to run, from its first instruction. */
+const adopt = (arm: Arm, plan: Plan) => {
+  arm.plan = plan;
+  arm.pending = null;
+  arm.revision = plan.revision;
+  arm.step = 0;
+  arm.segment = null;
+  arm.waited = 0;
+  arm.opened.clear();
+  arm.state = plan.instructions.length ? 'running' : 'idle';
+  say(arm, { type: 'loaded', arm: arm.id, revision: plan.revision });
+
+  if (!plan.instructions.length) {
+    say(arm, { type: 'done', arm: arm.id, revision: plan.revision });
+  }
+};
+
+export { adopt };

@@ -1,0 +1,29 @@
+import { HOME, bearing, forward } from 'arm/model/kinematics';
+import { rest } from 'arm/controller/servo';
+
+import type { Arm } from './types';
+
+const boot = (id: string): Arm => {
+  return {
+    id,
+    state: 'idle',
+    cause: 'command',
+    drive: rest(HOME),
+    goal: HOME,
+    setpoint: { at: forward(HOME), facing: bearing(HOME) },
+    plan: null,
+    pending: null,
+    revision: 0,
+    step: 0,
+    segment: null,
+    waited: 0,
+    holding: null,
+    opened: new Set(),
+    boxes: [],
+    scanned: 0,
+    clock: 0,
+    reports: [],
+  };
+};
+
+export { boot };
