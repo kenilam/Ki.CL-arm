@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import { useFloorContext } from 'arm/client/home/context';
 
-// When a deleted obstacle's card takes the focus with it, the last obstacle left is selected and its card takes the focus, or the card that adds one when none is left.
+// When a deleted obstacle's card takes the focus with it, the newest obstacle left, at the top, is selected and its card takes the focus, or the card that adds one when none is left.
 const useRefocus = () => {
   const { obstacles, select } = useFloorContext();
   const ref = useRef<HTMLUListElement>(null);
@@ -38,7 +38,7 @@ const useRefocus = () => {
       select(last.id, { reveal: false });
     }
 
-    cards?.[cards.length - 1]?.querySelector('summary')?.focus();
+    cards?.[last ? 1 : 0]?.querySelector('summary')?.focus();
   }, [obstacles, select]);
 
   return ref;
