@@ -13,7 +13,7 @@ const AXIS = { width: 'x', height: 'y', depth: 'z' } as const;
 
 const MIN = 0.05;
 
-// How wide, tall or deep the obstacle stands, in metres, within its limits: a width or depth grows round its centre, a height up from its underside. A step of the arrow keys applies at once; a typed number applies on Enter or on leaving the field, so the digits on the way to it never do. A size past a limit is taken as that limit; one it can't take where it stands (D69) isn't applied, and the field shows the obstacle's own again.
+// How wide, tall or deep the obstacle stands, in metres, within its limits and the room round it: the field's maximum is as far as it can grow before it meets something on both sides. A step of the arrow keys applies at once; a typed number applies on Enter or on leaving the field, so the digits on the way to it never do. A size past a limit is taken as that limit; one it can't take where it stands (D69) isn't applied, and the field shows the obstacle's own again.
 const useDimension = ({
   dimension,
   id,
@@ -31,16 +31,27 @@ const useDimension = ({
 
   const axis = AXIS[dimension];
   const value = box.max[axis] - box.min[axis];
-  const centre = (box.min[axis] + box.max[axis]) / 2;
-  const max = axis === 'y' ? place.CEILING - box.min.y : place.SPAN;
+  // A height grows up from the underside; a width or depth from its centre, and from the other side where one side meets something.
+  const { low, high } = place.reach(room(), box, axis);
+  const floor = axis === 'y' ? box.min.y : low;
+  const cap = axis === 'y' ? place.CEILING - box.min.y : place.SPAN;
+  // To the hundredth below, so the field never offers a size a hair past the room.
+  const max = Math.max(
+    value,
+    Math.floor(Math.min(cap, high - floor) * 100 + 1e-6) / 100
+  );
   const apply = (typed: string) => {
     // A number past a limit is taken as that limit.
     const next = Math.min(max, Math.max(MIN, Number(typed)));
-    const low = axis === 'y' ? box.min.y : centre - next / 2;
+    const centre = (box.min[axis] + box.max[axis]) / 2;
+    const start =
+      axis === 'y'
+        ? box.min.y
+        : Math.min(Math.max(centre - next / 2, floor), high - next);
     const sized = {
       ...box,
-      min: { ...box.min, [axis]: low },
-      max: { ...box.max, [axis]: low + next },
+      min: { ...box.min, [axis]: start },
+      max: { ...box.max, [axis]: start + next },
     };
 
     if (typed !== '' && Number.isFinite(next) && place.fits(room(), sized)) {
