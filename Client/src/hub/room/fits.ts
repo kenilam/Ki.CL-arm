@@ -9,6 +9,7 @@ import type { Room } from './types';
 /** Whether obstacle `box` can stand where it is: on the floor, and clear of every belt and everything else standing there. */
 const fits = (room: Room, box: Box) => {
   const inside =
+    box.min.y >= 0 &&
     box.min.x >= -FLOOR &&
     box.max.x <= FLOOR &&
     box.min.z >= -FLOOR &&
