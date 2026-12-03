@@ -36,6 +36,8 @@ const build = (
   session.last = performance.now();
   session.shown = '';
   session.rode.clear();
+  session.blocks = null;
+  session.drawn = null;
   session.loop ??= setInterval(() => {
     return wake(session);
   }, WAKE);

@@ -5,6 +5,7 @@ import * as close from './close';
 import * as configure from './configure';
 import * as drain from './drain';
 import * as load from './load';
+import * as obstacles from './obstacles';
 import * as place from './place';
 import * as plan from './plan';
 import * as relink from './relink';
@@ -35,6 +36,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     ...configure.create(hub),
     ...drain.create(hub),
     ...load.create(hub),
+    ...obstacles.create(hub),
     ...place.create(hub),
     ...plan.create(hub),
     ...relink.create(hub),

@@ -17,6 +17,13 @@ const SETUPS: (Floor & { id: string })[] = [
       return { hex, arm: `arm-${'abc'[index]}` };
     }),
     lines: [{ id: 'line-1', cells: ROW }],
+    obstacles: [
+      {
+        id: 'crate',
+        min: { x: 1.5, y: 0, z: 1.9 },
+        max: { x: 2.1, y: 0.9, z: 2.5 },
+      },
+    ],
     pallets: [
       pile.pallet({
         id: 'p1',

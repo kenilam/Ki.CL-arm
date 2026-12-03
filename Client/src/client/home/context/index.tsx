@@ -9,7 +9,9 @@ import { useBoardContext } from './board-context';
 import { useCellsContext } from './cells-context';
 import { useConsoleContext } from './console-context';
 import { useLayoutContext } from './layout-context';
+import { useObstaclesContext } from './obstacles-context';
 import { usePalletsContext } from './pallets-context';
+import { useRefusalsContext } from './refusals-context';
 import { useRidersContext } from './riders-context';
 import { useSetupContext } from './setup-context';
 import { useTelemetryContext } from './telemetry-context';
@@ -22,7 +24,9 @@ type ContextValue = ReturnType<typeof useConsoleContext> &
   ReturnType<typeof useCellsContext> &
   ReturnType<typeof useRidersContext> &
   ReturnType<typeof useTelemetryContext> &
-  ReturnType<typeof useAlarmsContext>;
+  ReturnType<typeof useAlarmsContext> &
+  ReturnType<typeof useObstaclesContext> &
+  ReturnType<typeof useRefusalsContext>;
 
 const Context = createContext<ContextValue | null>(null);
 
@@ -40,6 +44,8 @@ const FloorProvider: React.FunctionComponent<PropsWithChildren> = ({
     ...useRidersContext(connection),
     ...useTelemetryContext(connection),
     ...useAlarmsContext(connection),
+    ...useObstaclesContext(connection),
+    ...useRefusalsContext(connection),
   };
 
   return <Context.Provider value={value}>{children}</Context.Provider>;

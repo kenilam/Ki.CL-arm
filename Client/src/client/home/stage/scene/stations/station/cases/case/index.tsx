@@ -8,7 +8,10 @@ import {
   Case as Drawn,
   CaseProvider,
 } from 'arm/client/home/stage/scene/context';
-import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
+import {
+  useSend,
+  useStationContext,
+} from 'arm/client/home/stage/scene/stations/station/context';
 import * as glow from 'arm/client/home/stage/scene/stations/station/glow';
 
 const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
@@ -20,6 +23,7 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
     });
   };
   const own = find();
+  const { hover, leave, send } = useSend({ id });
 
   const pose = () => {
     const now = find();
@@ -35,7 +39,9 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
       own={own}
       pose={pose}
     >
-      <Drawn />
+      <group onClick={send} onPointerOut={leave} onPointerOver={hover}>
+        <Drawn />
+      </group>
     </CaseProvider>
   ) : null;
 };

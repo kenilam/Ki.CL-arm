@@ -1,4 +1,5 @@
 import { build } from './build';
+import { coalesce } from './coalesce';
 import { floor } from './floor';
 import { relink } from './relink';
 import type { Inbound, Session } from './types';
@@ -17,7 +18,7 @@ const receive = (session: Session, data: Inbound) => {
     case 'load':
       return hub?.load(data.hex);
     case 'block':
-      return hub?.block(data.boxes, data.moved);
+      return coalesce(session, data);
     case 'place':
       return hub?.place(data.target);
     case 'plan':

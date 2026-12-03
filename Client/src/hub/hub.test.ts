@@ -608,4 +608,45 @@ describe('the hub', () => {
       );
     }, /cross/);
   });
+  test('an obstacle moved near one arm reaches only the stations within reach of it', () => {
+    const near = { q: 0, r: 0 };
+    const far = { q: 3, r: 0 };
+    const hub = create({
+      cells: [
+        { hex: near, arm: 'arm-near' },
+        { hex: far, arm: 'arm-far' },
+      ],
+      lines: [],
+      connect: (arm) => {
+        return local(arm);
+      },
+    });
+    const told: string[] = [];
+
+    hub.stations.forEach((station) => {
+      const own = station.obstacles;
+
+      station.obstacles = (...args) => {
+        told.push(station.id);
+
+        return own(...args);
+      };
+    });
+
+    const at = centre(near);
+
+    hub.block(
+      [
+        {
+          id: 'crate',
+          min: { x: at.x + 1, y: 0, z: at.z - 0.2 },
+          max: { x: at.x + 1.4, y: 0.6, z: at.z + 0.2 },
+        },
+      ],
+      true
+    );
+
+    assert.deepEqual(told, ['arm-near']);
+    hub.close();
+  });
 });
