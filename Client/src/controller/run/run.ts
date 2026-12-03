@@ -1,72 +1,11 @@
-// Model
 import { solve } from 'arm/model/kinematics';
+import { advance, begin, finished, pose } from 'arm/controller/motion';
+import { servo, settled } from 'arm/controller/servo';
+import type { Arm } from 'arm/controller/state';
+import { PASSING, SCAN } from 'arm/controller/constants';
 
-// Partials
-import { advance, begin, finished, pose } from './motion';
-import { sense } from './sensors';
-import { servo, settled } from './servo';
-import { adopt, type Arm, say } from './state';
-
-// Constants
-import { PASSING, SCAN } from './constants';
-
-/** The instruction under way is done: on to the next, or to a plan that was waiting. */
-const complete = (arm: Arm) => {
-  if (!arm.plan) {
-    return;
-  }
-
-  say(arm, {
-    type: 'progress',
-    arm: arm.id,
-    revision: arm.plan.revision,
-    step: arm.step,
-  });
-  arm.step += 1;
-  arm.segment = null;
-  arm.waited = 0;
-
-  if (arm.pending) {
-    const plan = arm.pending;
-
-    arm.pending = null;
-
-    // Kept back through a grip: what the arm holds has changed since it was checked, so it is checked again.
-    if (plan.holding !== arm.holding) {
-      return say(arm, {
-        type: 'rejected',
-        arm: arm.id,
-        revision: plan.revision,
-        reason: arm.holding ? `holding case ${arm.holding}` : 'holding nothing',
-      });
-    }
-
-    return adopt(arm, plan);
-  }
-
-  if (arm.step >= arm.plan.instructions.length) {
-    arm.state = 'idle';
-    say(arm, { type: 'done', arm: arm.id, revision: arm.plan.revision });
-  }
-};
-
-/** Reads the sensors: anything seen that the plan didn't know of holds the arm. */
-const watch = (arm: Arm) => {
-  const known = new Set(arm.plan?.known);
-  const seen = new Set<string>();
-
-  sense(arm.drive.joints, arm.boxes).forEach((ids) => {
-    return ids.forEach((id) => {
-      return known.has(id) || seen.add(id);
-    });
-  });
-
-  if (seen.size) {
-    arm.state = 'held';
-    arm.cause = 'sensor';
-    say(arm, { type: 'held', arm: arm.id, cause: 'sensor', seen: [...seen] });
-  }
-};
+import { complete } from './complete';
+import { watch } from './watch';
 
 /** One running tick: the instruction under way moves the joints a step, then the sensors are read. */
 const run = (arm: Arm, dt: number) => {
