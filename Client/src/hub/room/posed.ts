@@ -21,9 +21,9 @@ const poseOf = (joints: Joints) => {
   return pose;
 };
 
-/** Whether any arm, as it is posed now, stands in `box`: its links, wrist and gripper, in its own cell's frame. */
+/** The arms that, as they are posed now, stand in `box`: their links, wrists and grippers, each in its own cell's frame. */
 const posed = ({ stations }: Room, box: Box) => {
-  return stations.some(({ hex, joints }) => {
+  return stations.filter(({ hex, joints }) => {
     if (!joints) {
       return false;
     }

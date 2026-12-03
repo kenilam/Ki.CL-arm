@@ -1,5 +1,6 @@
 export { CEILING, FLOOR, SPAN } from './constants';
 export { fits } from './fits';
+export { moves } from './moves';
 export type { Room } from './types';
 export { reach } from './reach';
 export { nearest } from './nearest';

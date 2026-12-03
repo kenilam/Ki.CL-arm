@@ -5,6 +5,7 @@ import { layout } from 'arm/grid/layout';
 import { forward, HOME } from 'arm/model/kinematics';
 
 import { fits } from './fits';
+import { moves } from './moves';
 import { reach } from './reach';
 import type { Room } from './types';
 
@@ -55,5 +56,11 @@ describe('the room', () => {
 
     assert.equal(fits(room, at(0)), false, 'round the gripper');
     assert.equal(fits(room, at(3)), true, 'well clear of it');
+    assert.equal(moves(room, at(3), at(0)), false, 'not into the arm');
+    assert.equal(
+      moves(room, at(0), at(3)),
+      true,
+      'away from an arm that swung into it'
+    );
   });
 });

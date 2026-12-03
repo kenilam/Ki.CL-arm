@@ -4,7 +4,7 @@ import type { Hub } from 'arm/hub/state';
 
 import { room } from './room';
 
-/** The obstacles as they may stand: one moved where it can't stand stays where it was (D69). */
+/** The obstacles as they may stand: one moved where it can't go stays where it was (D69). */
 const settle = (hub: Hub, boxes: Box[]) => {
   const floor = room(hub);
 
@@ -13,7 +13,7 @@ const settle = (hub: Hub, boxes: Box[]) => {
       return id === box.id;
     });
 
-    return !was || place.fits(floor, box) ? box : was;
+    return !was || place.moves(floor, was, box) ? box : was;
   });
 };
 
