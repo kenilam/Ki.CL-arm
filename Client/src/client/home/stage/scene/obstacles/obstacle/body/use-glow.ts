@@ -8,9 +8,12 @@ const GREY = new THREE.Color('#808080');
 const GLOW = new THREE.Color('#dd861d');
 const DARK = new THREE.Color('#000000');
 
-// Grey, lit orange for as long as a case waits because of it.
+// How long an obstacle stays lit after it was last in a move's way, in milliseconds.
+const LIT = 2500;
+
+// Grey, lit orange when it's in a move's way and for as long as a case waits because of it.
 const useGlow = (id: string) => {
-  const { refusals } = useFloorContext();
+  const { obstructing, refusals } = useFloorContext();
   const material = useMemo(() => {
     return new THREE.MeshStandardMaterial({
       color: GREY,
@@ -24,7 +27,9 @@ const useGlow = (id: string) => {
       return across.includes(id);
     });
 
-    material.emissive.copy(waited ? GLOW : DARK);
+    const since = performance.now() - (obstructing.current.get(id) ?? -LIT);
+
+    material.emissive.copy(waited || since < LIT ? GLOW : DARK);
   });
 
   return material;
