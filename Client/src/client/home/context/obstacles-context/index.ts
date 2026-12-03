@@ -3,11 +3,14 @@ import { useEffect, useState } from 'react';
 import type { Box } from 'arm/protocol';
 import type { useConsoleContext } from 'arm/client/home/context/console-context';
 
-// The obstacles as the hub last applied them; they change only when one is placed or moved, so state.
+// The obstacles as the hub last applied them, and the intent that moves one (D68): the hub keeps any that can't stand where it was.
 const useObstaclesContext = ({
   hub,
 }: Pick<ReturnType<typeof useConsoleContext>, 'hub'>) => {
   const [obstacles, setObstacles] = useState<Box[]>([]);
+  const send = (boxes: Box[]) => {
+    hub?.send({ type: 'block', boxes, moved: true });
+  };
 
   useEffect(() => {
     return hub?.listen((message) => {
@@ -19,7 +22,23 @@ const useObstaclesContext = ({
     });
   }, [hub]);
 
-  return { obstacles };
+  return {
+    obstacles,
+    // Puts `box` on the floor in place of the one with its id, or as a new one.
+    place: (box: Box) => {
+      const known = obstacles.some(({ id }) => {
+        return id === box.id;
+      });
+
+      send(
+        known
+          ? obstacles.map((one) => {
+              return one.id === box.id ? box : one;
+            })
+          : [...obstacles, box]
+      );
+    },
+  };
 };
 
 export { useObstaclesContext };

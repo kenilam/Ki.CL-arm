@@ -10,7 +10,7 @@ import { onFloor } from './on-floor';
 import { step } from './step';
 import { useHold } from './use-hold';
 import { useMove } from './use-move';
-import { useRoom } from './use-room';
+import { useRoom } from 'arm/client/home/stage/scene/obstacles/use-room';
 
 type Event = Fiber.ThreeEvent<PointerEvent>;
 

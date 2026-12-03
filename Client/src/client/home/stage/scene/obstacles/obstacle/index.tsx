@@ -4,12 +4,15 @@ import type { Box } from 'arm/protocol';
 
 import { useFloorContext } from 'arm/client/home/context';
 
+import { DRAG } from 'arm/client/home/stage/scene/context';
+
 import { useDrag } from './use-drag';
 import { useGlow } from './use-glow';
 import { usePlace } from './use-place';
 
 const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
-  const box = useFloorContext().obstacles.find((one) => {
+  const { obstacles, select } = useFloorContext();
+  const box = obstacles.find((one) => {
     return one.id === id;
   });
   const material = useGlow(id);
@@ -22,6 +25,16 @@ const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
     <mesh
       castShadow
       material={material}
+      onClick={(event) => {
+        event.stopPropagation();
+
+        // A press that dragged it isn't a click on it.
+        if (event.delta <= DRAG) {
+          select(id);
+        }
+      }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
       onPointerOut={() => {
         document.body.style.cursor = dragRef.current?.held ? 'grabbing' : '';
       }}
@@ -31,11 +44,9 @@ const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
           ? 'grabbing'
           : 'grab';
       }}
+      onPointerUp={onPointerUp}
       receiveShadow
       ref={mesh}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
     >
       <boxGeometry
         args={[
