@@ -19,6 +19,8 @@ type Telemetry = {
   holding: string | null;
   /** The joints the controller asked for, when `joints` are what a physical arm or a simulator did instead; null for an arm that is its own model. */
   target: Joints | null;
+  /** Each sensor's distance to the nearest thing in its reach, in metres, in the description's order; `Infinity` when nothing is. */
+  sensors: number[];
 };
 
 /**

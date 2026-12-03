@@ -15,12 +15,13 @@ const SENSORS = arm.MODEL.sensors;
 
 /**
  * What each sensor sees with the arm posed at `joints`: for every sensor with
- * something in its cone and range, the ids of the boxes it sees. A box is
- * seen as soon as its nearest point is within range and inside the cone.
+ * something in its cone and range, each box it sees and how far away its
+ * nearest point is. A box is seen as soon as that point is within range and
+ * inside the cone.
  */
-const sense = (joints: Joints, boxes: Box[], range = RANGE) => {
+const sight = (joints: Joints, boxes: Box[], range = RANGE) => {
   const linked = frames.frames(joints);
-  const seen = new Map<string, string[]>();
+  const seen = new Map<string, { id: string; distance: number }[]>();
 
   for (const sensor of SENSORS) {
     const origin = frames.place({
@@ -51,7 +52,7 @@ const sense = (joints: Joints, boxes: Box[], range = RANGE) => {
           Math.cos(CONE);
 
       if (distance <= range && facing) {
-        seen.set(sensor.id, [...(seen.get(sensor.id) ?? []), id]);
+        seen.set(sensor.id, [...(seen.get(sensor.id) ?? []), { id, distance }]);
       }
     }
   }
@@ -59,4 +60,31 @@ const sense = (joints: Joints, boxes: Box[], range = RANGE) => {
   return seen;
 };
 
-export { CONE, RANGE, SENSORS, sense };
+/** The ids of the boxes each sensor sees, for sensors that see any. */
+const sense = (joints: Joints, boxes: Box[], range = RANGE) => {
+  return new Map(
+    [...sight(joints, boxes, range)].map(([sensor, seen]) => {
+      return [
+        sensor,
+        seen.map(({ id }) => {
+          return id;
+        }),
+      ];
+    })
+  );
+};
+
+/** Each sensor's distance to the nearest box it sees, in the description's order; `Infinity` when it sees none. */
+const distances = (joints: Joints, boxes: Box[]) => {
+  const seen = sight(joints, boxes);
+
+  return SENSORS.map(({ id }) => {
+    return Math.min(
+      ...(seen.get(id) ?? []).map(({ distance }) => {
+        return distance;
+      })
+    );
+  });
+};
+
+export { CONE, RANGE, SENSORS, distances, sense };

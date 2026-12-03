@@ -129,6 +129,7 @@ fn telemetry(from: ctl::Telemetry) -> wire::Telemetry {
             facing: from.pad.facing,
         }),
         holding: from.holding,
+        sensors: Vec::new(),
     }
 }
 

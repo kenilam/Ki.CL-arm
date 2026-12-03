@@ -27,6 +27,7 @@ const decodeReport = (bytes: Uint8Array): Report => {
         pad: pose(pad ?? create(Pb.PoseSchema)),
         holding: holding ?? null,
         target: value.target ? joints(value.target) : null,
+        sensors: [...value.sensors],
       };
     }
     case 'loaded':

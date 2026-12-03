@@ -89,6 +89,7 @@ const REPORTS: Report[] = [
       roll: 0.5,
       grip: 1,
     },
+    sensors: [0.32, Infinity],
   },
   {
     type: 'telemetry',
@@ -101,6 +102,7 @@ const REPORTS: Report[] = [
     pad: { at: { x: 0, y: 0, z: 0 }, facing: 0 },
     holding: null,
     target: null,
+    sensors: [],
   },
   { type: 'loaded', arm: ARM, revision: 3 },
   { type: 'rejected', arm: ARM, revision: 3, reason: 'holding case-7' },

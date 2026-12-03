@@ -7,6 +7,7 @@ import { bearing, forward } from 'arm/model/kinematics';
 // Partials
 import { command } from './commands';
 import { clear, run } from './run';
+import { distances } from './sensors';
 import { brake } from './servo';
 import { boot } from './state';
 
@@ -67,6 +68,7 @@ const create = ({ arm: id }: { arm: string }) => {
       pad: { at: forward(arm.drive.joints), facing: bearing(arm.drive.joints) },
       holding: arm.holding,
       target: null,
+      sensors: distances(arm.drive.joints, arm.boxes),
     };
   };
 
