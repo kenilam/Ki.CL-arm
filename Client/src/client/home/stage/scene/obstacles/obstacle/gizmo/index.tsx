@@ -26,7 +26,6 @@ const Gizmo: React.FunctionComponent = () => {
     <Drei.PivotControls
       autoTransform={false}
       axisColors={COLORS}
-      depthTest={false}
       disableRotations
       disableScaling
       disableSliders

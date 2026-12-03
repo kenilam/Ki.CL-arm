@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Button, ListItem, Text } from 'design/components';
+import { Button, Card, ListItem, Text } from 'design/components';
 import { useResponsive, useTranslation } from 'design/hooks';
 
 import { CLASS_NAME } from 'arm/constants';
@@ -36,28 +36,29 @@ const Shape: React.FunctionComponent<{ name: Name }> = ({ name }) => {
 
   return (
     <ListItem>
-      <Button
-        aria-label={t('shape', { context: name })}
-        block
-        className={`${CLASS_NAME}__shape`}
-        disabled={!fits}
-        draggable={!isNarrow && fits}
-        onClick={() => {
-          if (isNarrow) {
-            setAsking(true);
-          }
-        }}
-        onDragStart={(event) => {
-          event.dataTransfer.setData(
-            DROP_TYPE,
-            JSON.stringify({ shape: name, size })
-          );
-          event.dataTransfer.effectAllowed = 'copy';
-        }}
-        variant='secondary'
-      >
-        <Preview shape={name} size={size} />
-      </Button>
+      <Card is='article'>
+        <Button
+          aria-label={t('shape', { context: name })}
+          className={`${CLASS_NAME}__shape`}
+          disabled={!fits}
+          draggable={!isNarrow && fits}
+          onClick={() => {
+            if (isNarrow) {
+              setAsking(true);
+            }
+          }}
+          onDragStart={(event) => {
+            event.dataTransfer.setData(
+              DROP_TYPE,
+              JSON.stringify({ shape: name, size })
+            );
+            event.dataTransfer.effectAllowed = 'copy';
+          }}
+          unstyled
+        >
+          <Preview shape={name} size={size} />
+        </Button>
+      </Card>
       <Text className='kicl-text-align-center'>
         {t('shape', { context: name })}
       </Text>

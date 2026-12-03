@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 
 import classNames from 'classnames';
 
-import { Card, Details } from 'design/components';
+import * as Tb from 'react-icons/tb';
+
+import { Card, Details, List, ListItem } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { CLASS_NAME } from 'arm/constants';
@@ -25,7 +27,24 @@ const Add: React.FunctionComponent = () => {
         onToggle={(event) => {
           setOpen(event.currentTarget.open);
         }}
-        summary={t('obstacle_add')}
+        summary={
+          <List
+            alignItems='center'
+            autoFlow='column'
+            frames='max-content--auto'
+            gap='narrow'
+          >
+            <ListItem>
+              {/* As wide as an obstacle's preview, so the titles line up; the padding makes the icon itself smaller. */}
+              <Tb.TbPlus
+                aria-hidden
+                className='kicl-padding-narrower'
+                size='2em'
+              />
+            </ListItem>
+            <ListItem>{t('obstacle_add')}</ListItem>
+          </List>
+        }
       >
         {open ? <Shapes /> : null}
       </Details>
