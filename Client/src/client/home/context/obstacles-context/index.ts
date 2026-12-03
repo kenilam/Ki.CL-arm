@@ -9,11 +9,11 @@ const useObstaclesContext = ({
 }: Pick<ReturnType<typeof useConsoleContext>, 'hub'>) => {
   const [obstacles, setObstacles] = useState<Box[]>([]);
   const send = (boxes: Box[]) => {
-    hub?.send({ type: 'block', boxes, moved: true });
+    hub.send({ type: 'block', boxes, moved: true });
   };
 
   useEffect(() => {
-    return hub?.listen((message) => {
+    return hub.listen((message) => {
       if (message.type !== 'obstacles') {
         return;
       }

@@ -12,7 +12,7 @@ const useLayoutContext = ({
   const [lines, setLines] = useState<Layouts['lines']>([]);
 
   useEffect(() => {
-    return hub?.listen((message) => {
+    return hub.listen((message) => {
       if (message.type !== 'layouts') {
         return;
       }

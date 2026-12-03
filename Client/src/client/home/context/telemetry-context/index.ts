@@ -11,7 +11,7 @@ const useTelemetryContext = ({
   const drawn = useRef(new Map<string, Joints>());
 
   useEffect(() => {
-    return hub?.listen((message) => {
+    return hub.listen((message) => {
       if (message.type !== 'event' || message.event.type !== 'telemetry') {
         return;
       }

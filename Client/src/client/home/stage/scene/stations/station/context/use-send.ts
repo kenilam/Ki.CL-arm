@@ -23,7 +23,7 @@ const useSend = ({ id }: Pick<Case, 'id'>) => {
         return;
       }
 
-      hub?.send({ type: 'plan', id: target.id, queue: [...target.queue, id] });
+      hub.send({ type: 'plan', id: target.id, queue: [...target.queue, id] });
     },
     hover: (event: Fiber.ThreeEvent<PointerEvent>) => {
       event.stopPropagation();

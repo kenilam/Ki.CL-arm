@@ -9,7 +9,7 @@ const useRefusalsContext = ({
   const refusals = useRef(new Map<string, string[]>());
 
   useEffect(() => {
-    return hub?.listen((message) => {
+    return hub.listen((message) => {
       if (message.type !== 'event') {
         return;
       }

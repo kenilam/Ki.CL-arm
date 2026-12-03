@@ -10,7 +10,7 @@ const usePalletsContext = ({
   const [extras, setExtras] = useState<Record<string, Vector[]>>({});
 
   useEffect(() => {
-    return hub?.listen((message) => {
+    return hub.listen((message) => {
       if (message.type !== 'event' || message.event.type !== 'pallet') {
         return;
       }

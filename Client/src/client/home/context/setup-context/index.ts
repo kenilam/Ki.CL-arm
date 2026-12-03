@@ -10,7 +10,7 @@ const useSetupContext = ({
   const [setup] = useState(SETUPS[0]);
 
   useEffect(() => {
-    hub?.send({ type: 'floor', floor: setup });
+    hub.send({ type: 'floor', floor: setup });
   }, [hub, setup]);
 
   return { setup };
