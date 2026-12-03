@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import {
   Badge,
   Input,
+  Layout,
   ListItem,
   Popover,
   PopoverHint,
@@ -22,7 +23,7 @@ import { useDimension } from './use-dimension';
 
 import './styles.scss';
 
-// The size as a badge, its edge marked on the shape, with the number typed in place. The badge labels the field, and the field's hint spells the unit out.
+// The size as a badge, its edge marked on the shape, with the number typed in place. The number and its unit label the field as one value, and the field's hint spells the unit out.
 const Dimension: React.FunctionComponent<
   Pick<Box, 'id'> & { dimension: Dimension }
 > = ({ dimension, id }) => {
@@ -38,23 +39,27 @@ const Dimension: React.FunctionComponent<
         className={classNames(`${CLASS_NAME}__size`, 'kicl-font-family-mono', {
           [`${CLASS_NAME}__blocked-field`]: field.blocked.flashing,
         })}
-        is='label'
+        is='div'
         size='large'
         variant='secondary'
       >
         <Icon dimension={dimension} id={id} />
-        <Popover inline>
-          <PopoverTrigger asChild>
-            <Input
-              aria-label={name}
-              step='any'
-              type='number'
-              {...field.input}
-            />
-          </PopoverTrigger>
-          <PopoverHint aria-hidden>{name}</PopoverHint>
-        </Popover>
-        {t('unit_metre')}
+        <Layout autoFlow='column' gap='narrowest'>
+          <label className='kicl-font-size-small'>
+            <Popover inline>
+              <PopoverTrigger asChild>
+                <Input
+                  aria-label={name}
+                  step='any'
+                  type='number'
+                  {...field.input}
+                />
+              </PopoverTrigger>
+              <PopoverHint aria-hidden>{name}</PopoverHint>
+            </Popover>
+            {t('unit_metre')}
+          </label>
+        </Layout>
       </Badge>
     </ListItem>
   ) : null;
