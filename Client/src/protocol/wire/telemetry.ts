@@ -14,6 +14,7 @@ const telemetry = (one: Telemetry): Pb.Telemetry => {
     pad: one.pad,
     holding: one.holding ?? undefined,
     target: one.target ?? undefined,
+    sensors: one.sensors,
   });
 };
 
