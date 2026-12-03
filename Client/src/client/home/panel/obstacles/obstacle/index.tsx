@@ -12,6 +12,7 @@ import { shapeOf } from 'arm/client/home/context';
 
 import { Preview } from 'arm/client/home/panel/obstacles/context';
 import { Remove } from './remove';
+import { Rotate } from './rotate';
 import { Size } from './size';
 import { useExtent } from './use-extent';
 import { useName } from './use-name';
@@ -19,7 +20,7 @@ import { useOpen } from './use-open';
 
 import './styles.scss';
 
-// One obstacle in a card: its shape in 3D beside its name, then its size and a button that deletes it.
+// One obstacle in a card: its shape in 3D beside its name, then its size, a button that turns it and one that deletes it.
 const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
   const name = useName({ id });
   const extent = useExtent({ id });
@@ -54,10 +55,11 @@ const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
         <List
           alignItems='center'
           autoFlow='column'
-          frames='auto--max-content'
+          frames='auto--max-content--max-content'
           gap='narrow'
         >
           <Size id={id} />
+          <Rotate id={id} />
           <Remove id={id} />
         </List>
       </Details>

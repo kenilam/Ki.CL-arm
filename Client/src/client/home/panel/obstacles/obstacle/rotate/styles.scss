@@ -1,0 +1,6 @@
+// The icon turned as far as the obstacle is. No transition: from 270 back to 0 it would spin the long way round.
+@each $angle in (0, 90, 180, 270) {
+  .kicl--arm__turn--#{$angle} {
+    rotate: #{$angle}deg;
+  }
+}

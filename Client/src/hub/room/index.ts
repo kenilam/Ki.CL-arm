@@ -4,3 +4,4 @@ export { moves } from './moves';
 export type { Room } from './types';
 export { reach } from './reach';
 export { nearest } from './nearest';
+export { turned } from './turned';

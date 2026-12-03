@@ -6,6 +6,7 @@ import { forward, HOME } from 'arm/model/kinematics';
 
 import { fits } from './fits';
 import { moves } from './moves';
+import { turned } from './turned';
 import { reach } from './reach';
 import type { Room } from './types';
 
@@ -61,6 +62,31 @@ describe('the room', () => {
       moves(room, at(0), at(3)),
       true,
       'away from an arm that swung into it'
+    );
+  });
+
+  test('turns an obstacle a quarter only where the turned obstacle fits', () => {
+    const wall = {
+      id: 'wall-1',
+      min: { x: -1, y: 0, z: -0.1 },
+      max: { x: 1, y: 1, z: 0.1 },
+    };
+    const room = (obstacles: Room['obstacles']): Room => {
+      return { stations: [], lines: [], targets: [], obstacles };
+    };
+    const beside = {
+      id: 'block-1',
+      min: { x: -0.3, y: 0, z: 0.5 },
+      max: { x: 0.3, y: 1, z: 1.1 },
+    };
+
+    assert.deepEqual(turned(wall).min, { x: -0.1, y: 0, z: -1 });
+    assert.deepEqual(turned(turned(wall)), wall, 'two turns stand as one did');
+    assert.equal(fits(room([wall]), turned(wall)), true, 'with room round it');
+    assert.equal(
+      fits(room([wall, beside]), turned(wall)),
+      false,
+      'into the block beside it'
     );
   });
 });
