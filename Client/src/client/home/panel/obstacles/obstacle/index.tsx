@@ -2,7 +2,7 @@ import React from 'react';
 
 import classNames from 'classnames';
 
-import { Card, Details, List, ListItem } from 'design/components';
+import { Card, Details, Layout, List, ListItem } from 'design/components';
 
 import type { Box } from 'arm/protocol';
 
@@ -52,16 +52,25 @@ const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
           </List>
         }
       >
-        <List
+        <Layout
           alignItems='center'
           autoFlow='column'
-          frames='max-content--auto--max-content'
+          frames='auto--max-content'
           gap='narrower'
         >
-          <Size id={id} />
-          <Rotate id={id} />
-          <Remove id={id} />
-        </List>
+          <section>
+            <List
+              alignItems='center'
+              autoFlow='column'
+              frames='max-content--auto'
+              gap='narrower'
+            >
+              <Size id={id} />
+              <Rotate id={id} />
+            </List>
+            <Remove id={id} />
+          </section>
+        </Layout>
       </Details>
     </Card>
   );
