@@ -5,13 +5,14 @@ import type { Hub } from 'arm/hub/state';
 const room = (hub: Hub): Room => {
   return {
     stations: [...hub.stations.values()].map((one) => {
-      const { cases, outbound } = one.snapshot();
+      const { cases, joints, outbound } = one.snapshot();
 
       return {
         hex: one.hex,
         layout: one.layout,
         cases: Object.values(cases),
         outbound,
+        joints,
       };
     }),
     lines: hub.floor,

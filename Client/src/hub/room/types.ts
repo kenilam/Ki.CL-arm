@@ -1,4 +1,4 @@
-import type { Box } from 'arm/protocol';
+import type { Box, Joints } from 'arm/protocol';
 import type { Hex } from 'arm/grid/hex';
 import type { Layout, Line, Vector } from 'arm/grid/layout';
 import type { Target } from 'arm/hub/board';
@@ -10,7 +10,14 @@ import type { Case } from 'arm/station/spec';
  * the pallets on the board and the obstacles.
  */
 type Room = {
-  stations: { hex: Hex; layout: Layout; cases: Case[]; outbound: Vector[] }[];
+  stations: {
+    hex: Hex;
+    layout: Layout;
+    cases: Case[];
+    outbound: Vector[];
+    /** The arm's joints as last known, or null before it has said. */
+    joints: Joints | null;
+  }[];
   lines: Line[];
   targets: Target[];
   obstacles: Box[];

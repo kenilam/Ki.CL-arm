@@ -3,10 +3,11 @@ import { covers } from 'arm/grid/layout';
 import { intersects } from 'arm/station/world';
 
 import { CEILING, FLOOR, SPAN } from './constants';
+import { posed } from './posed';
 import { solids } from './solids';
 import type { Room } from './types';
 
-/** Whether obstacle `box` can stand where it is: on the floor, and clear of every belt and everything else standing there. */
+/** Whether obstacle `box` can stand where it is: on the floor, and clear of every belt, every arm as it is posed, and everything else standing there. */
 const fits = (room: Room, box: Box) => {
   const inside =
     box.min.y >= 0 &&
@@ -25,7 +26,8 @@ const fits = (room: Room, box: Box) => {
     }) &&
     !solids(room, box.id).some((solid) => {
       return intersects(box, solid, 0);
-    })
+    }) &&
+    !posed(room, box)
   );
 };
 

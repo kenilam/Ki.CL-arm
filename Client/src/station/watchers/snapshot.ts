@@ -14,6 +14,7 @@ const snapshot = (station: Station) => {
     claims: [...station.claims.keys()],
     capacity: station.limit,
     outbound: station.outbound,
+    joints: station.telemetry?.joints ?? null,
   };
 };
 
