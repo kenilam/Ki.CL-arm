@@ -17,6 +17,8 @@ const session: Session = {
   loop: null,
   rode: new Map(),
   feeds: new Map(),
+  blocks: null,
+  drawn: null,
 };
 
 scope.onmessage = ({ data }) => {

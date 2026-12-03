@@ -12,6 +12,11 @@ const wake = (session: Session) => {
 
   const now = performance.now();
 
+  if (session.blocks) {
+    hub.block(session.blocks.boxes, session.blocks.moved);
+    session.blocks = null;
+  }
+
   hub.tick((now - session.last) / 1000);
   session.last = now;
 
@@ -27,6 +32,13 @@ const wake = (session: Session) => {
   }
 
   rides(session, hub, out);
+
+  const boxes = hub.obstacles();
+
+  if (boxes !== session.drawn) {
+    session.drawn = boxes;
+    out.push({ type: 'obstacles', boxes });
+  }
 
   if (out.length) {
     session.post(out);

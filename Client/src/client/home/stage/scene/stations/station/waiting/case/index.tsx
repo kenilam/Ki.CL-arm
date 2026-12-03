@@ -8,6 +8,7 @@ import {
   Case as Drawn,
   CaseProvider,
 } from 'arm/client/home/stage/scene/context';
+import { useSend } from 'arm/client/home/stage/scene/stations/station/context';
 import * as glow from 'arm/client/home/stage/scene/stations/station/glow';
 import { useWaiting } from 'arm/client/home/stage/scene/stations/station/waiting/use-waiting';
 
@@ -16,6 +17,7 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   const waiting = useWaiting().find(({ own }) => {
     return own.id === id;
   });
+  const { hover, leave, send } = useSend({ id });
 
   if (!waiting) {
     return null;
@@ -31,7 +33,9 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
         return waiting.pose;
       }}
     >
-      <Drawn />
+      <group onClick={send} onPointerOut={leave} onPointerOver={hover}>
+        <Drawn />
+      </group>
     </CaseProvider>
   );
 };

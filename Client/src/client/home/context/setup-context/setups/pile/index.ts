@@ -39,7 +39,7 @@ const build = ({
   ).cases;
 };
 
-// A pallet for the board, its queue highest case first, so the top comes off first.
+// A pallet for the board with nothing queued: each case goes once the visitor clicks it.
 const pallet = ({
   id,
   parent,
@@ -60,13 +60,7 @@ const pallet = ({
     at: { parent, slot },
     to,
     cases,
-    queue: [...cases]
-      .sort((a, b) => {
-        return b.at.y - a.at.y;
-      })
-      .map(({ id: own }) => {
-        return own;
-      }),
+    queue: [],
   };
 };
 

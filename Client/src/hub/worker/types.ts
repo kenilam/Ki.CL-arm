@@ -41,6 +41,7 @@ type Outbound =
       lines: Geometry[];
     }
   | { type: 'board'; targets: Target[] }
+  | { type: 'obstacles'; boxes: Box[] }
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
   | { type: 'event'; hex: Hex; arm: string; event: Event };
 
@@ -55,6 +56,10 @@ type Session = {
   /** What each line last carried, as the page was told it. */
   rode: Map<string, string>;
   feeds: Map<string, Feed>;
+  /** The newest obstacles the console sent since the last wake, applied once on the next (D68). */
+  blocks: { boxes: Box[]; moved: boolean } | null;
+  /** The obstacles as the page was last told them. */
+  drawn: Box[] | null;
 };
 
 export type { Inbound, Outbound, Session };
