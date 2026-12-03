@@ -1818,9 +1818,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-three/drei@npm:10.7.7":
-  version: 10.7.7
-  resolution: "@react-three/drei@npm:10.7.7"
+"@react-three/drei@npm:10.7.9":
+  version: 10.7.9
+  resolution: "@react-three/drei@npm:10.7.9"
   dependencies:
     "@babel/runtime": "npm:^7.26.0"
     "@mediapipe/tasks-vision": "npm:0.10.17"
@@ -1851,7 +1851,7 @@ __metadata:
   peerDependenciesMeta:
     react-dom:
       optional: true
-  checksum: 10c0/d328b6cd748abc8063a596176189261a60af6a905df8bfaa0eb708149c6afb264fe021eb2265991c3ccbcecabf464e38511cc631f846378b7af105d62ab7f524
+  checksum: 10c0/35a179be5ffc75c86b9359d8d2f74c6022214d3d2e85624c71162f4da69a10cb540d2938931b930d9685817b72cd736dff1e62e962fa039731de619b0f058a89
   languageName: node
   linkType: hard
 
@@ -2777,7 +2777,7 @@ __metadata:
     "@graphql-mesh/transport-ws": "npm:^2.1.3"
     "@module-federation/runtime": "npm:^2.9.4"
     "@module-federation/vite": "npm:^1.25.2"
-    "@react-three/drei": "npm:10.7.7"
+    "@react-three/drei": "npm:10.7.9"
     "@react-three/fiber": "npm:9.8.2"
     "@theguild/federation-composition": "npm:^0.27.2"
     "@types/node": "npm:26"
