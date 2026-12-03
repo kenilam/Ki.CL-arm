@@ -23,7 +23,6 @@ const useShift = () => {
       : 0;
     const target = covered / 2;
 
-
     shiftRef.current += (target - shiftRef.current) * Math.min(1, delta * EASE);
 
     if (Math.abs(target - shiftRef.current) < 0.5) {

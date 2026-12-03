@@ -1,5 +1,7 @@
 import React from 'react';
 
+import classNames from 'classnames';
+
 import { Card, Details, List, ListItem } from 'design/components';
 
 import type { Box } from 'arm/protocol';
@@ -20,7 +22,13 @@ const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
   const { onToggle, open, ref } = useOpen({ id });
 
   return (
-    <Card className={`${CLASS_NAME}__obstacle`} is='li' ref={ref}>
+    <Card
+      className={classNames(`${CLASS_NAME}__obstacle`, {
+        [`${CLASS_NAME}__obstacle--selected`]: open,
+      })}
+      is='li'
+      ref={ref}
+    >
       <Details
         name='obstacles'
         onToggle={onToggle}

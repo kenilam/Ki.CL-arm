@@ -13,3 +13,8 @@
     }
   }
 }
+
+// The selected obstacle's card is edged green, as the live page edges the running preset.
+.kicl--arm__obstacle--selected {
+  --kicl--components--card--border-color: var(--kicl-color-confirm);
+}

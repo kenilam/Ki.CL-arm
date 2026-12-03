@@ -3,6 +3,7 @@ import React from 'react';
 import { Drei } from 'arm/three';
 
 import { useCentre } from './use-centre';
+import { useFocus } from './use-focus';
 import { useFov } from './use-fov';
 import { useShift } from './use-shift';
 
@@ -14,6 +15,7 @@ const View: React.FunctionComponent = () => {
   const fov = useFov();
 
   useShift();
+  useFocus();
 
   return (
     <>
