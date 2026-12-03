@@ -8,16 +8,11 @@ import { useFloorContext } from 'arm/client/home/context';
 const EASE = 5;
 
 type Orbit = { target: THREE.Vector3; update: () => void };
-type Goal = { at: THREE.Vector3; heading: number };
 
-const turn = (from: number, to: number) => {
-  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
-};
-
-// When an obstacle is selected, its card open, the view glides so the obstacle stands at the middle of the floor's view, and swings round to look at its front, keeping the height it's seen from and how far away. An unturned obstacle's front faces the side the page opens on, and turns with it.
+// When an obstacle is selected, its card open, the view glides so the obstacle stands at the middle of the floor's view, keeping the angle it's seen from.
 const useFocus = () => {
   const { obstacles, selected } = useFloorContext();
-  const goalRef = useRef<Goal | null>(null);
+  const goalRef = useRef<THREE.Vector3 | null>(null);
   // Only a new selection moves the view; the obstacle moving under a drag doesn't.
   const focusedRef = useRef<string | null>(null);
 
@@ -31,14 +26,11 @@ const useFocus = () => {
 
       focusedRef.current = selected;
       goalRef.current = box
-        ? {
-            at: new THREE.Vector3(
-              (box.min.x + box.max.x) / 2,
-              (box.min.y + box.max.y) / 2,
-              (box.min.z + box.max.z) / 2
-            ),
-            heading: (box.yaw ?? 0) + Math.PI,
-          }
+        ? new THREE.Vector3(
+            (box.min.x + box.max.x) / 2,
+            (box.min.y + box.max.y) / 2,
+            (box.min.z + box.max.z) / 2
+          )
         : null;
     }
 
@@ -48,18 +40,16 @@ const useFocus = () => {
       return;
     }
 
-    const ease = Math.min(1, delta * EASE);
-    const offset = new THREE.Spherical().setFromVector3(
-      camera.position.clone().sub(orbit.target)
-    );
-    const left = turn(offset.theta, goal.heading);
+    const step = goal
+      .clone()
+      .sub(orbit.target)
+      .multiplyScalar(Math.min(1, delta * EASE));
 
-    offset.theta += left * ease;
-    orbit.target.add(goal.at.clone().sub(orbit.target).multiplyScalar(ease));
-    camera.position.setFromSpherical(offset).add(orbit.target);
+    orbit.target.add(step);
+    camera.position.add(step);
     orbit.update();
 
-    if (orbit.target.distanceTo(goal.at) < 0.01 && Math.abs(left) < 0.001) {
+    if (orbit.target.distanceTo(goal) < 0.01) {
       goalRef.current = null;
     }
   });
