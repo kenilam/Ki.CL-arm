@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Box } from 'arm/protocol';
 import type { useConsoleContext } from 'arm/client/home/context/console-context';
 
-// The obstacles as the hub last applied them, and the intent that moves one (D68): the hub keeps any that can't stand where it was.
+// The obstacles as the hub last applied them, and the intents that move and remove one (D68): the hub keeps any that can't stand where it was.
 const useObstaclesContext = ({
   hub,
 }: Pick<ReturnType<typeof useConsoleContext>, 'hub'>) => {
@@ -36,6 +36,13 @@ const useObstaclesContext = ({
               return one.id === box.id ? box : one;
             })
           : [...obstacles, box]
+      );
+    },
+    remove: ({ id }: Pick<Box, 'id'>) => {
+      send(
+        obstacles.filter((one) => {
+          return one.id !== id;
+        })
       );
     },
   };

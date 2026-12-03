@@ -1,58 +1,75 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 import type { Box } from 'arm/protocol';
 
-import * as place from 'arm/hub/room';
+import { Fiber, THREE } from 'arm/three';
 
 import { useFloorContext } from 'arm/client/home/context';
 
-import { useRoom } from './use-room';
+import { centred, step, useRoom } from './context';
 
-// How far one press of an arrow key raises or lowers an obstacle, in metres.
-const STEP = 0.05;
+type Keys = {
+  box: Box;
+  controls: { target: THREE.Vector3; update: () => void } | null;
+};
 
-const KEYS: Record<string, number> = { ArrowUp: STEP, ArrowDown: -STEP };
-
-// With one selected, the up and down keys raise and lower it (D70), never into anything (D69).
+// The selected obstacle's keys, as Unreal Engine's level editor has them.
 const useKeys = () => {
-  const { obstacles, place: put, selected } = useFloorContext();
+  const { obstacles, place, remove, select, selected } = useFloorContext();
   const room = useRoom();
-  // What was last sent, until the hub's answer arrives, so presses in quick succession each add a step.
-  const sentRef = useRef<Box | null>(null);
+  const get = Fiber.useThree((state) => {
+    return state.get;
+  });
 
   useEffect(() => {
-    sentRef.current = null;
-  }, [obstacles]);
+    const centre = ({ min, max }: Box) => {
+      return new THREE.Vector3(
+        (min.x + max.x) / 2,
+        (min.y + max.y) / 2,
+        (min.z + max.z) / 2
+      );
+    };
+    const KEYS: Record<string, (keys: Keys) => void> = {
+      // Drops it onto whatever is under it, or the floor (D69).
+      End: ({ box }) => {
+        const from = centre(box);
+        const to = from.clone().setY((box.max.y - box.min.y) / 2);
 
-  useEffect(() => {
+        place(centred(box, step(room(), box, from, to)));
+      },
+      Delete: ({ box }) => {
+        remove(box);
+      },
+      Backspace: ({ box }) => {
+        remove(box);
+      },
+      // Turns the view round it.
+      f: ({ box, controls }) => {
+        controls?.target.copy(centre(box));
+        controls?.update();
+      },
+      Escape: () => {
+        select(null);
+      },
+    };
     const press = (event: KeyboardEvent) => {
-      const rise = Object.hasOwn(KEYS, event.key) ? KEYS[event.key] : 0;
-      const box =
-        sentRef.current?.id === selected
-          ? sentRef.current
-          : obstacles.find(({ id }) => {
-              return id === selected;
-            });
+      const box = obstacles.find(({ id }) => {
+        return id === selected;
+      });
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       const typing = (event.target as Element | null)?.closest(
         'input, textarea, select'
       );
 
-      if (!rise || !box || typing) {
+      if (!box || typing || !Object.hasOwn(KEYS, key)) {
         return;
       }
 
       event.preventDefault();
-
-      const moved = {
-        ...box,
-        min: { ...box.min, y: box.min.y + rise },
-        max: { ...box.max, y: box.max.y + rise },
-      };
-
-      if (place.fits(room(), moved)) {
-        sentRef.current = moved;
-        put(moved);
-      }
+      KEYS[key]({
+        box,
+        controls: get().controls as unknown as Keys['controls'],
+      });
     };
 
     window.addEventListener('keydown', press);
@@ -60,7 +77,7 @@ const useKeys = () => {
     return () => {
       window.removeEventListener('keydown', press);
     };
-  }, [obstacles, put, room, selected]);
+  }, [get, obstacles, place, remove, room, select, selected]);
 };
 
 export { useKeys };
