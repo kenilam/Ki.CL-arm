@@ -2,7 +2,7 @@ import React from 'react';
 
 import * as Tb from 'react-icons/tb';
 
-import { Button, ListItem } from 'design/components';
+import { Button } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import type { Box } from 'arm/protocol';
@@ -17,20 +17,18 @@ const Remove: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
   const name = useName({ id });
 
   return (
-    <ListItem>
-      <Button
-        aria-label={t('obstacle_delete', { name })}
-        block
-        level='error'
-        onClick={() => {
-          remove({ id });
-        }}
-        size='small'
-        variant='tertiary'
-      >
-        <Tb.TbTrash aria-hidden />
-      </Button>
-    </ListItem>
+    <Button
+      aria-label={t('obstacle_delete', { name })}
+      block
+      level='error'
+      onClick={() => {
+        remove({ id });
+      }}
+      size='small'
+      variant='tertiary'
+    >
+      <Tb.TbTrash aria-hidden />
+    </Button>
   );
 };
 
