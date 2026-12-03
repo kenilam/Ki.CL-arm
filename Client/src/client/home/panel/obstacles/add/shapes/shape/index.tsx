@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useDeferredValue, useId, useMemo, useState } from 'react';
 
 import { Button, ListItem, Text } from 'design/components';
 import { useResponsive, useTranslation } from 'design/hooks';
@@ -12,7 +12,6 @@ import {
   SHAPES,
   type Shape as Name,
   sized,
-  useFloorContext,
   useRoom,
 } from 'arm/client/home/context';
 
@@ -24,21 +23,24 @@ import { Confirm } from './confirm';
 const Shape: React.FunctionComponent<{ name: Name }> = ({ name }) => {
   const { t } = useTranslation('arm');
   const { isNarrow } = useResponsive();
-  const { obstacles } = useFloorContext();
-  const room = useRoom();
+  // Whether the shape fits anywhere is checked off the urgent path: while an obstacle is dragged the floor changes many times a second, and the check can wait for it to settle.
+  const room = useDeferredValue(useRoom());
   const [asking, setAsking] = useState(false);
   const label = useId();
   const size = useMemo(() => {
     return [...SHAPES[name]] as [number, number, number];
   }, [name]);
   const fits = useMemo(() => {
+    const floor = room();
+
     return (
-      place.nearest(room(), sized({ obstacles, shape: name, size }), {
-        x: 0,
-        z: 0,
-      }) !== null
+      place.nearest(
+        floor,
+        sized({ obstacles: floor.obstacles, shape: name, size }),
+        { x: 0, z: 0 }
+      ) !== null
     );
-  }, [name, obstacles, room, size]);
+  }, [name, room, size]);
 
   return (
     <ListItem>

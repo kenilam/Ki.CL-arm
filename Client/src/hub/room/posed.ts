@@ -1,8 +1,25 @@
-import type { Box } from 'arm/protocol';
+import type { Box, Joints } from 'arm/protocol';
 import { centre } from 'arm/grid/hex';
 import * as body from 'arm/model/body';
 
 import type { Room } from './types';
+
+// Each arm's pose, worked out once for each set of joints it reports: a single placement check tests many boxes against the same pose.
+const POSES = new WeakMap<Joints, ReturnType<typeof body.pose>>();
+
+const poseOf = (joints: Joints) => {
+  const known = POSES.get(joints);
+
+  if (known) {
+    return known;
+  }
+
+  const pose = body.pose(joints, undefined, 0);
+
+  POSES.set(joints, pose);
+
+  return pose;
+};
 
 /** Whether any arm, as it is posed now, stands in `box`: its links, wrist and gripper, in its own cell's frame. */
 const posed = ({ stations }: Room, box: Box) => {
@@ -17,8 +34,16 @@ const posed = ({ stations }: Room, box: Box) => {
       min: { ...box.min, x: box.min.x - x, z: box.min.z - z },
       max: { ...box.max, x: box.max.x - x, z: box.max.z - z },
     };
+    const { box: around, meet } = poseOf(joints);
+    const near =
+      local.min.x < around.max.x &&
+      local.max.x > around.min.x &&
+      local.min.y < around.max.y &&
+      local.max.y > around.min.y &&
+      local.min.z < around.max.z &&
+      local.max.z > around.min.z;
 
-    return body.hitting(joints, undefined, [local], 0).length > 0;
+    return near && meet(local);
   });
 };
 
