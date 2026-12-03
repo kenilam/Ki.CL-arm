@@ -530,4 +530,26 @@ describe('perception', () => {
       'every case goes, none left on the pallet'
     );
   });
+  test('takes back a pallet it just put back, for a case clicked after, without waiting out its period', () => {
+    const { wire, station, board: made, target } = setup(['1rf']);
+
+    run(wire, station, made, target);
+    assert.equal(
+      target.claimed,
+      null,
+      'the first case went and the pallet is back'
+    );
+
+    target.queue = ['1lf'];
+    target.version += 1;
+
+    const events = run(wire, station, made, target, 30);
+
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'note' && event.text === 'picked 1lf';
+      }),
+      'the second case is picked well inside the 60 seconds'
+    );
+  });
 });
