@@ -33,7 +33,7 @@
     "url": "git+https://github.com/kenilam/Ki.CL-arm.git"
   },
   "devDependencies": {
-    "@bufbuild/buf": "1.66.0",
+    "@bufbuild/buf": "1.76.0",
     "esbuild": "~0.28.2",
     "oxlint": "^1.76.0",
     "prettier": "3.9.9",
