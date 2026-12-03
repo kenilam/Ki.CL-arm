@@ -6,15 +6,15 @@ import type { Box } from 'arm/protocol';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { Place } from './place';
 import { Preview } from './preview';
 import { Remove } from './remove';
+import { Size } from './size';
 import { useName } from './use-name';
 import { useOpen } from './use-open';
 
 import './styles.scss';
 
-// One obstacle in a card: its shape in 3D, where it stands, and a button that deletes it.
+// One obstacle in a card: its shape in 3D, its size, and a button that deletes it.
 const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
   const name = useName({ id });
   const { onToggle, open, ref } = useOpen({ id });
@@ -29,7 +29,7 @@ const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
           gap='narrow'
         >
           <Preview id={id} />
-          <Place id={id} />
+          <Size id={id} />
           <Remove id={id} />
         </List>
       </Details>

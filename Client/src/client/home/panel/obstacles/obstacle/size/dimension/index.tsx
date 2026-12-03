@@ -5,20 +5,22 @@ import { useTranslation } from 'design/hooks';
 
 import type { Box } from 'arm/protocol';
 
-import { useAxis } from './use-axis';
+import { useDimension } from './use-dimension';
 
-const Axis: React.FunctionComponent<
-  Pick<Box, 'id'> & { axis: 'x' | 'y' | 'z' }
-> = ({ axis, id }) => {
+const Dimension: React.FunctionComponent<
+  Pick<Box, 'id'> & { dimension: 'width' | 'height' | 'depth' }
+> = ({ dimension, id }) => {
   const { t } = useTranslation('arm');
-  const field = useAxis({ axis, id });
+  const field = useDimension({ dimension, id });
 
   return field ? (
     <ListItem>
       <Input
         after={t('unit_metre')}
-        aria-label={t('obstacle_axis', { axis })}
-        before={t('obstacle', { context: axis })}
+        aria-label={t('obstacle_dimension', {
+          dimension: t('obstacle', { context: dimension }),
+        })}
+        label={t('obstacle', { context: `${dimension}` })}
         max={field.max}
         min={field.min}
         onBlur={field.onBlur}
@@ -31,4 +33,4 @@ const Axis: React.FunctionComponent<
   ) : null;
 };
 
-export { Axis };
+export { Dimension };
