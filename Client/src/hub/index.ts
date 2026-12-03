@@ -1,4 +1,4 @@
-export { open, type Console } from './console';
+export * as consoles from './console';
 export type { Inbound, Outbound } from './worker';
 export type { Board, Capacity, Target } from './board';
 export type { Floor } from './floor';

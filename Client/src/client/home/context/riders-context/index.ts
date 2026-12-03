@@ -16,7 +16,7 @@ const useRidersContext = ({
   const [ridden, setRidden] = useState(0);
 
   useEffect(() => {
-    return hub?.listen((message) => {
+    return hub.listen((message) => {
       if (message.type !== 'riders') {
         return;
       }

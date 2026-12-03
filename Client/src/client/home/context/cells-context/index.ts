@@ -28,7 +28,7 @@ const useCellsContext = ({
   const [stocked, setStocked] = useState(0);
 
   useEffect(() => {
-    return hub?.listen((message) => {
+    return hub.listen((message) => {
       if (message.type !== 'event' || message.event.type !== 'cell') {
         return;
       }

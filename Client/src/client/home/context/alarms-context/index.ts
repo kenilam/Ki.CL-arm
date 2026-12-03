@@ -9,7 +9,7 @@ const useAlarmsContext = ({
   const alarms = useRef(new Set<string>());
 
   useEffect(() => {
-    return hub?.listen((message) => {
+    return hub.listen((message) => {
       if (message.type !== 'event') {
         return;
       }

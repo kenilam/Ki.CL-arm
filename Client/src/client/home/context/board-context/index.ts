@@ -9,7 +9,7 @@ const useBoardContext = ({
   const [targets, setTargets] = useState<Target[]>([]);
 
   useEffect(() => {
-    return hub?.listen((message) => {
+    return hub.listen((message) => {
       if (message.type !== 'board') {
         return;
       }

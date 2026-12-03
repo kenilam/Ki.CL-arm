@@ -2,19 +2,13 @@ import { useEffect, useState } from 'react';
 
 import * as consoles from 'arm/hub/console';
 
-// Opened in the effect, so a mount, unmount and mount again in development gets a live hub each time.
+// Made once, so every part listens and sends from the first render; the worker runs while the page is mounted.
 const useConsoleContext = () => {
-  const [hub, setHub] = useState<consoles.Console | null>(null);
+  const [hub] = useState(consoles.create);
 
   useEffect(() => {
-    const opened = consoles.open();
-
-    setHub(opened);
-
-    return () => {
-      opened.close();
-    };
-  }, []);
+    return hub.connect();
+  }, [hub]);
 
   return { hub };
 };
