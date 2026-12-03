@@ -32,9 +32,10 @@ const Rotate: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
         size='small'
         variant='secondary'
       >
-        <Tb.TbRotateRectangle
+        <Tb.TbRotateDot
           aria-hidden
-          className={`${CLASS_NAME}__turn--${rotation.angle}`}
+          className={`${CLASS_NAME}__turn`}
+          style={{ rotate: `${rotation.spin}deg` }}
         />
       </Button>
     </ListItem>

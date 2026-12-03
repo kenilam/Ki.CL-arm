@@ -51,10 +51,10 @@ const useObstaclesContext = ({
       });
     },
     turns,
-    // Counts one more quarter turn, back to none after four.
+    // Counts one more quarter turn. The count keeps going past four, so the icon can keep turning the same way.
     turn: ({ id }: Pick<Box, 'id'>) => {
       setTurns((all) => {
-        return { ...all, [id]: ((all[id] ?? 0) + 1) % 4 };
+        return { ...all, [id]: (all[id] ?? 0) + 1 };
       });
     },
   };

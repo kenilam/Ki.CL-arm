@@ -18,7 +18,9 @@ const useRotate = ({ id }: Pick<Box, 'id'>) => {
   const turned = place.turned(box);
 
   return {
-    angle: (turns[id] ?? 0) * 90,
+    angle: ((turns[id] ?? 0) % 4) * 90,
+    // How far the icon has turned in all, which only ever grows, so it never spins back from 270 to 0.
+    spin: (turns[id] ?? 0) * 90,
     fits: place.fits(room(), turned),
     rotate: () => {
       put(turned);
