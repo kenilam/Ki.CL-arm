@@ -1,21 +1,15 @@
-import React, { useRef } from 'react';
+import React from 'react';
 
 import classNames from 'classnames';
 
-import {
-  Badge,
-  Input,
-  ListItem,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from 'design/components';
+import { Badge, ListItem, Popover, PopoverTrigger } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import type { Box } from 'arm/protocol';
 
 import { CLASS_NAME } from 'arm/constants';
 
+import { Field } from './field';
 import { Icon } from './icon';
 import type { Dimension } from './limits';
 import { useDimension } from './use-dimension';
@@ -26,11 +20,6 @@ const Dimension: React.FunctionComponent<
 > = ({ dimension, id }) => {
   const { t } = useTranslation('arm');
   const field = useDimension({ dimension, id });
-  const inputRef = useRef<HTMLInputElement>(null);
-  const blocked = classNames({
-    [`${CLASS_NAME}__blocked-field`]: field?.blocked.flashing,
-  });
-  const name = t('obstacle', { context: dimension });
 
   return field ? (
     <ListItem onAnimationEnd={field.blocked.onAnimationEnd}>
@@ -38,10 +27,12 @@ const Dimension: React.FunctionComponent<
         <PopoverTrigger asChild>
           <Badge
             aria-label={t('obstacle_size', {
-              dimension: name,
+              dimension: t('obstacle', { context: dimension }),
               value: field.size,
             })}
-            className={classNames('kicl-font-family-mono', blocked)}
+            className={classNames('kicl-font-family-mono', {
+              [`${CLASS_NAME}__blocked-field`]: field.blocked.flashing,
+            })}
             is='button'
             size='large'
             type='button'
@@ -51,24 +42,7 @@ const Dimension: React.FunctionComponent<
             {`${field.size}${t('unit_metre')}`}
           </Badge>
         </PopoverTrigger>
-        <PopoverContent
-          onToggle={(event) => {
-            if (event.newState === 'open') {
-              inputRef.current?.focus();
-            }
-          }}
-        >
-          <Input
-            after={t('unit_metre')}
-            aria-label={t('obstacle_dimension', { dimension: name })}
-            before={t('obstacle', { context: `${dimension}_short` })}
-            className={blocked}
-            ref={inputRef}
-            step='any'
-            type='number'
-            {...field.input}
-          />
-        </PopoverContent>
+        <Field dimension={dimension} field={field} />
       </Popover>
     </ListItem>
   ) : null;
