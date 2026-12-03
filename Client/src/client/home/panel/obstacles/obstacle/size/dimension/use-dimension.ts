@@ -43,7 +43,6 @@ const useDimension = ({
 
   return {
     blocked,
-    size,
     input: {
       value: draft ?? size,
       max: limit.max,
