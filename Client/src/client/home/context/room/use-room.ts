@@ -1,13 +1,15 @@
+import { useCallback } from 'react';
+
 import type { Room } from 'arm/hub/room';
 
 import { useFloorContext } from 'arm/client/home/context';
 
-// The floor as the page knows it, read when asked, since the cells change every frame.
+// The floor as the page knows it, read when asked, since the cells and joints change every frame. The function keeps its identity until what's on the floor changes, so what's worked out from it isn't redone on every render.
 const useRoom = () => {
   const { cells, extras, lines, obstacles, stations, targets, telemetry } =
     useFloorContext();
 
-  return (): Room => {
+  return useCallback((): Room => {
     return {
       stations: stations.map(({ arm, hex, layout }) => {
         return {
@@ -22,7 +24,7 @@ const useRoom = () => {
       targets,
       obstacles,
     };
-  };
+  }, [cells, extras, lines, obstacles, stations, targets, telemetry]);
 };
 
 export { useRoom };

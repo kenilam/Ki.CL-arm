@@ -24,6 +24,7 @@ const Dimension: React.FunctionComponent<
         max={field.max}
         min={field.min}
         onBlur={field.onBlur}
+        onFocus={field.onFocus}
         onChange={field.onChange}
         onKeyDown={field.onKeyDown}
         step='any'

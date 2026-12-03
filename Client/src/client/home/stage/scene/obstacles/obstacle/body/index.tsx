@@ -23,6 +23,8 @@ const Body: React.FunctionComponent = () => {
     <mesh
       castShadow
       material={material}
+      // The selected obstacle is drawn after the rest of the scene and leaves its depth alone, so its anchors, which start inside it, show over it and still hide behind what stands in front.
+      material-depthWrite={selected !== box.id}
       onClick={(event) => {
         if (onAnchor(event)) {
           return;
@@ -53,6 +55,7 @@ const Body: React.FunctionComponent = () => {
       onPointerUp={onPointerUp}
       receiveShadow
       ref={mesh}
+      renderOrder={selected === box.id ? 1 : 0}
     >
       <Geometry
         shape={shapeOf(box)}

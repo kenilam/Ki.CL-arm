@@ -31,6 +31,7 @@ const Gizmo: React.FunctionComponent = () => {
       disableSliders
       fixed
       matrix={matrix}
+      renderOrder={2}
       onDrag={(_, __, world) => {
         if (!fromRef.current) {
           return;

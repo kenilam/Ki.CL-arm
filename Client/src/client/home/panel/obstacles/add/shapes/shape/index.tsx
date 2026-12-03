@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 
 import { Button, ListItem, Text } from 'design/components';
 import { useResponsive, useTranslation } from 'design/hooks';
@@ -28,12 +28,17 @@ const Shape: React.FunctionComponent<{ name: Name }> = ({ name }) => {
   const room = useRoom();
   const [asking, setAsking] = useState(false);
   const label = useId();
-  const size = [...SHAPES[name]] as [number, number, number];
-  const fits =
-    place.nearest(room(), sized({ obstacles, shape: name, size }), {
-      x: 0,
-      z: 0,
-    }) !== null;
+  const size = useMemo(() => {
+    return [...SHAPES[name]] as [number, number, number];
+  }, [name]);
+  const fits = useMemo(() => {
+    return (
+      place.nearest(room(), sized({ obstacles, shape: name, size }), {
+        x: 0,
+        z: 0,
+      }) !== null
+    );
+  }, [name, obstacles, room, size]);
 
   return (
     <ListItem>
