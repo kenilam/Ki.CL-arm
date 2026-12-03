@@ -1,5 +1,7 @@
 import React from 'react';
 
+import classNames from 'classnames';
+
 import { ListItem } from 'design/components';
 
 import type { Box } from 'arm/protocol';
@@ -31,7 +33,14 @@ const Preview: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
 
   return (
     <ListItem>
-      <figure aria-hidden className={`${CLASS_NAME}__preview`}>
+      <figure
+        aria-hidden
+        className={classNames(
+          `${CLASS_NAME}__preview`,
+          'kicl-aspect-ratio-square',
+          'kicl-margin-none'
+        )}
+      >
         <Fiber.Canvas
           camera={{ position: [3, 2.4, 3], zoom }}
           frameloop='demand'
