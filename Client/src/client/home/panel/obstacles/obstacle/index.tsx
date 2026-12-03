@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Card, Details, List } from 'design/components';
+import { Card, Details, List, ListItem } from 'design/components';
 
 import type { Box } from 'arm/protocol';
 
@@ -14,21 +14,35 @@ import { useOpen } from './use-open';
 
 import './styles.scss';
 
-// One obstacle in a card: its shape in 3D, its size, and a button that deletes it.
+// One obstacle in a card: its shape in 3D beside its name, then its size and a button that deletes it.
 const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
   const name = useName({ id });
   const { onToggle, open, ref } = useOpen({ id });
 
   return (
     <Card className={`${CLASS_NAME}__obstacle`} is='li' ref={ref}>
-      <Details name='obstacles' onToggle={onToggle} open={open} summary={name}>
+      <Details
+        name='obstacles'
+        onToggle={onToggle}
+        open={open}
+        summary={
+          <List
+            alignItems='center'
+            autoFlow='column'
+            frames='max-content--auto'
+            gap='narrow'
+          >
+            <Preview id={id} />
+            <ListItem>{name}</ListItem>
+          </List>
+        }
+      >
         <List
           alignItems='center'
           autoFlow='column'
-          frames='max-content--auto--max-content'
+          frames='auto--max-content'
           gap='narrow'
         >
-          <Preview id={id} />
           <Size id={id} />
           <Remove id={id} />
         </List>

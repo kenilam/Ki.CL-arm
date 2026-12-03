@@ -20,7 +20,7 @@ const Dimension: React.FunctionComponent<
         aria-label={t('obstacle_dimension', {
           dimension: t('obstacle', { context: dimension }),
         })}
-        label={t('obstacle', { context: `${dimension}` })}
+        before={t('obstacle', { context: `${dimension}_short` })}
         max={field.max}
         min={field.min}
         onBlur={field.onBlur}
