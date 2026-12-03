@@ -14,18 +14,7 @@ const Default: React.FunctionComponent = () => {
   return (
     <Tile
       draggable={fits}
-      onDragStart={(event) => {
-        event.dataTransfer.setData(
-          DROP_TYPE,
-          JSON.stringify({ shape: name, size })
-        );
-        event.dataTransfer.effectAllowed = 'copy';
-      }}
-      onKeyDown={(event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') {
-          return;
-        }
-
+      onClick={(event) => {
         event.preventDefault();
 
         adding({
@@ -34,6 +23,13 @@ const Default: React.FunctionComponent = () => {
           shape: name,
           size,
         });
+      }}
+      onDragStart={(event) => {
+        event.dataTransfer.setData(
+          DROP_TYPE,
+          JSON.stringify({ shape: name, size })
+        );
+        event.dataTransfer.effectAllowed = 'copy';
       }}
     />
   );
