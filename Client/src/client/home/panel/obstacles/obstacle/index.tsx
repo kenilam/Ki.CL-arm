@@ -55,8 +55,8 @@ const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
         <List
           alignItems='center'
           autoFlow='column'
-          frames='auto--max-content--max-content'
-          gap='narrow'
+          frames='max-content--auto--max-content'
+          gap='narrower'
         >
           <Size id={id} />
           <Rotate id={id} />

@@ -21,11 +21,12 @@ const Remove: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
       <Button
         aria-label={t('obstacle_delete', { name })}
         block
+        level='error'
         onClick={() => {
           remove({ id });
         }}
         size='small'
-        variant='secondary'
+        variant='tertiary'
       >
         <Tb.TbTrash aria-hidden />
       </Button>
