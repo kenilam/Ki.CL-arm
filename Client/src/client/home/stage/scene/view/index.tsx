@@ -4,6 +4,7 @@ import { Drei } from 'arm/three';
 
 import { useCentre } from './use-centre';
 import { useFov } from './use-fov';
+import { useShift } from './use-shift';
 
 // On the belt's side, looking across the row of arms.
 const OFFSET = { x: 2, y: 8, z: -13 };
@@ -11,6 +12,8 @@ const OFFSET = { x: 2, y: 8, z: -13 };
 const View: React.FunctionComponent = () => {
   const at = useCentre();
   const fov = useFov();
+
+  useShift();
 
   return (
     <>
