@@ -3,13 +3,11 @@ import { useEffect, useState } from 'react';
 import type { Box } from 'arm/protocol';
 import type { useConsoleContext } from 'arm/client/home/context/console-context';
 
-// The obstacles as the hub last applied them, the intents that move and remove one (D68), and how far each has been turned: the hub keeps any that can't stand where it was.
+// The obstacles as the hub last applied them, and the intents that move and remove one (D68): the hub keeps any that can't stand where it was.
 const useObstaclesContext = ({
   hub,
 }: Pick<ReturnType<typeof useConsoleContext>, 'hub'>) => {
   const [obstacles, setObstacles] = useState<Box[]>([]);
-  // How many quarter turns each obstacle has had since it was added, kept only on the page: the hub sees the turned box.
-  const [turns, setTurns] = useState<Record<string, number>>({});
   const send = (boxes: Box[]) => {
     hub?.send({ type: 'block', boxes, moved: true });
   };
@@ -46,16 +44,6 @@ const useObstaclesContext = ({
           return one.id !== id;
         })
       );
-      setTurns(({ [id]: _, ...rest }) => {
-        return rest;
-      });
-    },
-    turns,
-    // Counts one more quarter turn. The count keeps going past four, so the icon can keep turning the same way.
-    turn: ({ id }: Pick<Box, 'id'>) => {
-      setTurns((all) => {
-        return { ...all, [id]: (all[id] ?? 0) + 1 };
-      });
     },
   };
 };

@@ -10,7 +10,7 @@ import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/shap
 
 type Props = Pick<
   React.ComponentProps<typeof Button>,
-  'draggable' | 'onClick' | 'onDragStart'
+  'draggable' | 'onClick' | 'onDragStart' | 'onKeyDown'
 >;
 
 // The tile itself: the shape's preview in a button named by the label under it, disabled when the shape fits nowhere. Each version adds how it's used.

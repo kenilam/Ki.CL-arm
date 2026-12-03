@@ -1,5 +1,7 @@
 import React from 'react';
 
+import classNames from 'classnames';
+
 import * as Tb from 'react-icons/tb';
 
 import { Button, ListItem } from 'design/components';
@@ -9,16 +11,19 @@ import type { Box } from 'arm/protocol';
 
 import { CLASS_NAME } from 'arm/constants';
 
+import { shapeOf } from 'arm/client/home/context';
+
 import { useRotate } from './use-rotate';
 
 import './styles.scss';
 
-// Turns the obstacle a quarter at a time. Its icon is turned as far as the obstacle is: 0, 90, 180 or 270 degrees, and its tooltip shows the angle.
+// Turns the obstacle 45 degrees at a time. Its icon turns with it, and its tooltip shows the angle.
 const Rotate: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
   const { t } = useTranslation('arm');
   const rotation = useRotate({ id });
 
-  if (!rotation) {
+  // A cone is round, so turning it changes nothing.
+  if (!rotation || shapeOf({ id }) === 'cone') {
     return null;
   }
 
@@ -27,14 +32,16 @@ const Rotate: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
       <Button
         aria-label={t('obstacle_rotate', { angle: rotation.angle })}
         block
-        disabled={!rotation.fits}
         onClick={rotation.rotate}
         size='small'
         variant='secondary'
       >
         <Tb.TbRotateDot
           aria-hidden
-          className={`${CLASS_NAME}__turn`}
+          className={classNames(`${CLASS_NAME}__turn`, {
+            [`${CLASS_NAME}__blocked-icon`]: rotation.blocked.flashing,
+          })}
+          onAnimationEnd={rotation.blocked.onAnimationEnd}
           style={{ rotate: `${rotation.spin}deg` }}
         />
       </Button>

@@ -2,6 +2,7 @@ import type { Box, Joints } from 'arm/protocol';
 import { centre } from 'arm/grid/hex';
 import * as body from 'arm/model/body';
 
+import { enclose } from './enclose';
 import type { Room } from './types';
 
 // Each arm's pose, worked out once for each set of joints it reports: a single placement check tests many boxes against the same pose.
@@ -35,13 +36,14 @@ const posed = ({ stations }: Room, box: Box) => {
       max: { ...box.max, x: box.max.x - x, z: box.max.z - z },
     };
     const { box: around, meet } = poseOf(joints);
+    const bound = enclose(local);
     const near =
-      local.min.x < around.max.x &&
-      local.max.x > around.min.x &&
-      local.min.y < around.max.y &&
-      local.max.y > around.min.y &&
-      local.min.z < around.max.z &&
-      local.max.z > around.min.z;
+      bound.min.x < around.max.x &&
+      bound.max.x > around.min.x &&
+      bound.min.y < around.max.y &&
+      bound.max.y > around.min.y &&
+      bound.min.z < around.max.z &&
+      bound.max.z > around.min.z;
 
     return near && meet(local);
   });

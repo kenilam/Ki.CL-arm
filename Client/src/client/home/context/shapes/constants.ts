@@ -1,4 +1,4 @@
-// The shapes an obstacle can take, and the size each starts at, in metres: width, height and depth. Each collides as the box round it.
+// The shapes an obstacle can take, and the size each starts at, in metres: width, height and depth. A cone is round, so its width and depth are both its diameter. Each collides as its box.
 const SHAPES = {
   block: [0.6, 0.6, 0.6],
   post: [0.15, 2, 0.15],

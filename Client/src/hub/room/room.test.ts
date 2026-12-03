@@ -6,6 +6,7 @@ import { forward, HOME } from 'arm/model/kinematics';
 
 import { fits } from './fits';
 import { moves } from './moves';
+import { enclose } from './enclose';
 import { turned } from './turned';
 import { reach } from './reach';
 import type { Room } from './types';
@@ -65,7 +66,7 @@ describe('the room', () => {
     );
   });
 
-  test('turns an obstacle a quarter only where the turned obstacle fits', () => {
+  test('turns an obstacle 45 degrees only where its turned outline fits', () => {
     const wall = {
       id: 'wall-1',
       min: { x: -1, y: 0, z: -0.1 },
@@ -76,17 +77,37 @@ describe('the room', () => {
     };
     const beside = {
       id: 'block-1',
-      min: { x: -0.3, y: 0, z: 0.5 },
-      max: { x: 0.3, y: 1, z: 1.1 },
+      min: { x: -0.8, y: 0, z: 0.4 },
+      max: { x: -0.2, y: 1, z: 1 },
     };
+    const once = turned(wall);
+    const around = enclose(once);
 
-    assert.deepEqual(turned(wall).min, { x: -0.1, y: 0, z: -1 });
-    assert.deepEqual(turned(turned(wall)), wall, 'two turns stand as one did');
-    assert.equal(fits(room([wall]), turned(wall)), true, 'with room round it');
+    assert.equal(once.yaw, Math.PI / 4);
+    assert.deepEqual(
+      once.min,
+      wall.min,
+      'turned about its centre, corners kept'
+    );
+    assert.ok(
+      Math.abs(around.max.x - 1.1 / Math.SQRT2) < 1e-9,
+      'the box round it'
+    );
     assert.equal(
-      fits(room([wall, beside]), turned(wall)),
+      fits(room([beside]), wall),
+      true,
+      'square, it clears the block'
+    );
+    assert.equal(
+      fits(room([beside]), once),
       false,
-      'into the block beside it'
+      'turned, its end meets the block'
+    );
+    assert.equal(fits(room([]), once), true, 'with room round it');
+    assert.equal(
+      fits(room([beside]), turned(turned(turned(turned(once))))),
+      false,
+      'half a turn on, the other end does'
     );
   });
 });

@@ -11,6 +11,8 @@
   "obstacle_height_short": "H",
   "obstacle_name": "{{shape}} {{index}}",
   "obstacle_place": "Add",
+  "obstacle_radius": "Radius",
+  "obstacle_radius_short": "R",
   "obstacle_rotate": "{{angle}}°",
   "obstacle_width": "Width",
   "obstacle_width_short": "W",

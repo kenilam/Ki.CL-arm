@@ -4,7 +4,7 @@ import { Fiber, type THREE } from 'arm/three';
 
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
-// Where the obstacle is drawn: where it's held while it's held, where the hub has it otherwise.
+// Where the obstacle is drawn, and turned as far as it is: where it's held while it's held, where the hub has it otherwise.
 const usePlace = () => {
   const { box, centre, dragRef } = useObstacleContext();
   const mesh = useRef<THREE.Mesh>(null);
@@ -26,6 +26,7 @@ const usePlace = () => {
     }
 
     mesh.current.position.copy(dragRef.current?.at ?? there);
+    mesh.current.rotation.y = box.yaw ?? 0;
   });
 
   return mesh;

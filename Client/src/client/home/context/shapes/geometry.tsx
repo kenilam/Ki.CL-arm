@@ -2,20 +2,16 @@ import React from 'react';
 
 import type { Shape } from './constants';
 
-// A shape at a size, standing on its own centre: a post a cylinder, a cone a cone, a block and a wall boxes.
+// A shape at a size, standing on its own centre: a cone round, as wide as its width, which is always its depth too; every other shape a box.
 const Geometry: React.FunctionComponent<{
   shape: Shape;
   size: [number, number, number];
 }> = ({ shape, size: [w, h, d] }) => {
-  const radius = Math.min(w, d) / 2;
-  const GEOMETRIES = {
-    block: <boxGeometry args={[w, h, d]} />,
-    wall: <boxGeometry args={[w, h, d]} />,
-    post: <cylinderGeometry args={[radius, radius, h, 24]} />,
-    cone: <coneGeometry args={[radius, h, 24]} />,
-  };
-
-  return GEOMETRIES[shape];
+  return shape === 'cone' ? (
+    <coneGeometry args={[w / 2, h, 32]} />
+  ) : (
+    <boxGeometry args={[w, h, d]} />
+  );
 };
 
 export { Geometry };

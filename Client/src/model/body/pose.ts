@@ -5,6 +5,7 @@ import { bearing, forward, turn } from 'arm/model/kinematics';
 import type { Rect } from 'arm/model/rect';
 
 import { bounds } from './bounds';
+import { into, type Parts } from './into';
 import { meets } from './meets';
 import { touches } from './touches';
 import type { Carried } from './types';
@@ -50,16 +51,24 @@ const pose = (joints: Joints, carried: Carried | undefined, margin: number) => {
       : []),
   ];
   const box = bounds(spans, margin);
-  const meet = (solid: Box) => {
+  const test = (parts: Parts, solid: Box) => {
     return (
-      shapes.some((capsule) => {
+      parts.shapes.some((capsule) => {
         return touches(capsule, solid, margin);
       }) ||
-      meets(gripper, pad.y, top, solid, margin) ||
-      (!!load &&
+      meets(parts.gripper, pad.y, top, solid, margin) ||
+      (!!parts.load &&
         !!carried &&
-        meets(load, pad.y - carried.size[1], pad.y, solid, margin))
+        meets(parts.load, pad.y - carried.size[1], pad.y, solid, margin))
     );
+  };
+  // A turned solid is met in its own frame, with the arm turned back about it.
+  const meet = (solid: Box) => {
+    const parts = { shapes, gripper, load };
+
+    return solid.yaw
+      ? test(into(parts, solid), { ...solid, yaw: 0 })
+      : test(parts, solid);
   };
 
   return { box, meet };

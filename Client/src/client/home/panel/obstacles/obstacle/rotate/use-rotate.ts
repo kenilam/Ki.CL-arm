@@ -3,10 +3,15 @@ import * as place from 'arm/hub/room';
 
 import { useFloorContext, useRoom } from 'arm/client/home/context';
 
-// A quarter turn about the obstacle's centre, refused, like a size, when the turned obstacle wouldn't fit where it stands: against a belt, a pallet, a case, an arm or another obstacle (D69). The hub checks it again.
+import { useFlash } from 'arm/client/home/panel/obstacles/context';
+
+const DEGREES = 180 / Math.PI;
+
+// A 45 degree turn about the obstacle's centre. When the turned obstacle wouldn't fit where it stands, against a belt, a pallet, a case, an arm or another obstacle (D69), it isn't turned and the button flashes instead. The hub checks it again.
 const useRotate = ({ id }: Pick<Box, 'id'>) => {
-  const { obstacles, place: put, turn, turns } = useFloorContext();
+  const { obstacles, place: put } = useFloorContext();
   const room = useRoom();
+  const blocked = useFlash();
   const box = obstacles.find((one) => {
     return one.id === id;
   });
@@ -15,16 +20,23 @@ const useRotate = ({ id }: Pick<Box, 'id'>) => {
     return null;
   }
 
-  const turned = place.turned(box);
+  // The yaw keeps counting past a full turn, so the icon keeps turning the same way round.
+  const spin = Math.round((box.yaw ?? 0) * DEGREES);
 
   return {
-    angle: ((turns[id] ?? 0) % 4) * 90,
-    // How far the icon has turned in all, which only ever grows, so it never spins back from 270 to 0.
-    spin: (turns[id] ?? 0) * 90,
-    fits: place.fits(room(), turned),
+    angle: ((spin % 360) + 360) % 360,
+    blocked,
+    spin,
     rotate: () => {
-      put(turned);
-      turn({ id });
+      const turned = place.turned(box);
+
+      if (place.fits(room(), turned)) {
+        put(turned);
+
+        return;
+      }
+
+      blocked.flash();
     },
   };
 };
