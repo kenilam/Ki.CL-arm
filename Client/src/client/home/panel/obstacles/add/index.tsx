@@ -1,26 +1,34 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-import { Card } from 'design/components';
+import classNames from 'classnames';
+
+import { Card, Details } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { AddProvider } from './context';
-import { Form } from './form';
+import { Shapes } from './shapes';
 
-// A card to add an obstacle: a shape, its size, and the button that places it.
+import './styles.scss';
+
+// A card to add an obstacle, closed until it's wanted: its shapes show only while it's open.
 const Add: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
+  const [open, setOpen] = useState(false);
 
   return (
     <Card
-      className={`${CLASS_NAME}__obstacle`}
-      header={t('obstacle_add')}
+      className={classNames(`${CLASS_NAME}__obstacle`, `${CLASS_NAME}__add`)}
       is='li'
     >
-      <AddProvider>
-        <Form />
-      </AddProvider>
+      <Details
+        onToggle={(event) => {
+          setOpen(event.currentTarget.open);
+        }}
+        summary={t('obstacle_add')}
+      >
+        {open ? <Shapes /> : null}
+      </Details>
     </Card>
   );
 };

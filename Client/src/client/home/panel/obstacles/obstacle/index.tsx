@@ -8,9 +8,12 @@ import type { Box } from 'arm/protocol';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { Preview } from './preview';
+import { shapeOf } from 'arm/client/home/context';
+
+import { Preview } from 'arm/client/home/panel/obstacles/context';
 import { Remove } from './remove';
 import { Size } from './size';
+import { useExtent } from './use-extent';
 import { useName } from './use-name';
 import { useOpen } from './use-open';
 
@@ -19,6 +22,7 @@ import './styles.scss';
 // One obstacle in a card: its shape in 3D beside its name, then its size and a button that deletes it.
 const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
   const name = useName({ id });
+  const extent = useExtent({ id });
   const { onToggle, open, ref } = useOpen({ id });
 
   return (
@@ -40,7 +44,9 @@ const Obstacle: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
             frames='max-content--auto'
             gap='narrow'
           >
-            <Preview id={id} />
+            <ListItem>
+              <Preview shape={shapeOf({ id })} size={extent} />
+            </ListItem>
             <ListItem>{name}</ListItem>
           </List>
         }

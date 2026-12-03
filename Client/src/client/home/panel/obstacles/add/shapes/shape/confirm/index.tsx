@@ -3,18 +3,22 @@ import React from 'react';
 import { Button, Dialog, List, ListItem, Text } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { useFloorContext, useAdding } from 'arm/client/home/context';
-
-import { useAddContext } from 'arm/client/home/panel/obstacles/add/context';
+import {
+  type Shape,
+  type Size,
+  useAdding,
+  useFloorContext,
+} from 'arm/client/home/context';
 
 // Asks before adding; on yes the obstacle goes to the free place nearest the centre of the view, the panel closes so it shows, and the view centres on it.
 const Confirm: React.FunctionComponent<{
+  name: Shape;
   onClose: () => void;
   open: boolean;
-}> = ({ onClose, open }) => {
+  size: Size;
+}> = ({ name, onClose, open, size }) => {
   const { t } = useTranslation('arm');
   const { centreRef, hidePanel } = useFloorContext();
-  const { shape, size } = useAddContext();
   const adding = useAdding();
 
   return (
@@ -32,7 +36,12 @@ const Confirm: React.FunctionComponent<{
             <Button
               onClick={() => {
                 if (
-                  adding({ at: centreRef.current, reveal: false, shape, size })
+                  adding({
+                    at: centreRef.current,
+                    reveal: false,
+                    shape: name,
+                    size,
+                  })
                 ) {
                   hidePanel();
                 }
@@ -51,7 +60,7 @@ const Confirm: React.FunctionComponent<{
       role='alertdialog'
     >
       <Text>
-        {t('obstacle_confirm', { shape: t('shape', { context: shape }) })}
+        {t('obstacle_confirm', { shape: t('shape', { context: name }) })}
       </Text>
     </Dialog>
   );
