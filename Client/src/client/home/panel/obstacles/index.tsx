@@ -7,17 +7,19 @@ import { useFloorContext } from 'arm/client/home/context';
 
 import { Add } from './add';
 import { Obstacle } from './obstacle';
+import { useRefocus } from './use-refocus';
 
-// A card to add an obstacle, then every obstacle on the floor, each a card; the selected one open.
+// A card to add an obstacle, then every obstacle on the floor, newest first, each a card; the selected one open.
 const Obstacles: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
   const { obstacles } = useFloorContext();
+  const ref = useRefocus();
 
   return (
-    <List gap='narrow'>
+    <List gap='narrow' ref={ref}>
       <Add />
       {obstacles.length ? (
-        obstacles.map(({ id }) => {
+        obstacles.toReversed().map(({ id }) => {
           return <Obstacle id={id} key={id} />;
         })
       ) : (
