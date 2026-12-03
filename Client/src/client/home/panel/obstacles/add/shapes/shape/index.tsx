@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
-import { Button, Card, ListItem, Text } from 'design/components';
+import { Button, ListItem, Text } from 'design/components';
 import { useResponsive, useTranslation } from 'design/hooks';
 
 import { CLASS_NAME } from 'arm/constants';
@@ -27,6 +27,7 @@ const Shape: React.FunctionComponent<{ name: Name }> = ({ name }) => {
   const { obstacles } = useFloorContext();
   const room = useRoom();
   const [asking, setAsking] = useState(false);
+  const label = useId();
   const size = [...SHAPES[name]] as [number, number, number];
   const fits =
     place.nearest(room(), sized({ obstacles, shape: name, size }), {
@@ -36,30 +37,28 @@ const Shape: React.FunctionComponent<{ name: Name }> = ({ name }) => {
 
   return (
     <ListItem>
-      <Card is='article'>
-        <Button
-          aria-label={t('shape', { context: name })}
-          className={`${CLASS_NAME}__shape`}
-          disabled={!fits}
-          draggable={!isNarrow && fits}
-          onClick={() => {
-            if (isNarrow) {
-              setAsking(true);
-            }
-          }}
-          onDragStart={(event) => {
-            event.dataTransfer.setData(
-              DROP_TYPE,
-              JSON.stringify({ shape: name, size })
-            );
-            event.dataTransfer.effectAllowed = 'copy';
-          }}
-          unstyled
-        >
-          <Preview shape={name} size={size} />
-        </Button>
-      </Card>
-      <Text className='kicl-text-align-center'>
+      <Button
+        aria-labelledby={label}
+        className={`${CLASS_NAME}__shape`}
+        disabled={!fits}
+        draggable={!isNarrow && fits}
+        onClick={() => {
+          if (isNarrow) {
+            setAsking(true);
+          }
+        }}
+        onDragStart={(event) => {
+          event.dataTransfer.setData(
+            DROP_TYPE,
+            JSON.stringify({ shape: name, size })
+          );
+          event.dataTransfer.effectAllowed = 'copy';
+        }}
+        unstyled
+      >
+        <Preview shape={name} size={size} />
+      </Button>
+      <Text className='kicl-text-align-center' id={label}>
         {t('shape', { context: name })}
       </Text>
       <Confirm
