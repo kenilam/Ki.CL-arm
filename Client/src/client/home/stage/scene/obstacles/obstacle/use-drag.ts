@@ -67,7 +67,8 @@ const useDrag = ({ id }: Pick<Box, 'id'>) => {
         return;
       }
 
-      const { at, blocked } = step(
+      // Toward the pointer as far as it can go; while something is in the way it waits, still held.
+      const at = step(
         room(),
         box,
         dragRef.current.at,
@@ -76,11 +77,6 @@ const useDrag = ({ id }: Pick<Box, 'id'>) => {
 
       dragRef.current.at = at;
       move(at);
-
-      // It stops where it meets something, and the drag ends there.
-      if (blocked) {
-        release(event);
-      }
     },
     onPointerUp: (event: Event) => {
       if (dragRef.current?.held) {
