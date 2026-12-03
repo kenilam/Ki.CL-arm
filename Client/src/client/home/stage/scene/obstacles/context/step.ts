@@ -8,7 +8,7 @@ import { centred } from './centred';
 // How finely the way between two pointer positions is checked, in metres: thinner than any pallet or case.
 const STRIDE = 0.05;
 
-/** How far `box` gets from `from` toward `to` before something stands in its way (D69). */
+/** How far `box` gets from `from` toward `to` before something stands in its way (D69); an arm already in it doesn't hold it back. */
 const step = (
   room: place.Room,
   box: Box,
@@ -21,7 +21,7 @@ const step = (
   for (let index = 1; index <= steps; index++) {
     const next = from.clone().lerp(to, index / steps);
 
-    if (!place.fits(room, centred(box, next))) {
+    if (!place.moves(room, centred(box, at), centred(box, next))) {
       return at;
     }
 

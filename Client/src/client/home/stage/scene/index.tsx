@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { Drop } from './drop';
 import { Ground } from './ground';
 import { Lines } from './lines';
 import { Obstacles } from './obstacles';
@@ -11,6 +12,7 @@ const Scene: React.FunctionComponent = () => {
     <>
       <View />
       <Ground />
+      <Drop />
       <Lines />
       <Stations />
       <Obstacles />

@@ -1,25 +1,29 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 
-import { Sheet } from 'design/components';
-import { useTranslation } from 'design/hooks';
+import { useResponsive } from 'design/hooks';
 
-import { CLASS_NAME } from 'arm/constants';
+// How the floor is set up, folding away: beside the floor where there's room for both, over it on a small screen.
+const VERSIONS = {
+  true: React.lazy(async () => {
+    const { Narrow } = await import('./narrow');
 
-import { PANEL } from './constants';
-import { Switch } from './switch';
+    return { default: Narrow };
+  }),
+  false: React.lazy(async () => {
+    const { Default } = await import('./default');
 
-// How the floor is set up, beside the floor and folding away; its tabs are empty for now.
+    return { default: Default };
+  }),
+};
+
 const Panel: React.FunctionComponent = () => {
-  const { t } = useTranslation('arm');
+  const { isNarrow } = useResponsive();
+  const Version = VERSIONS[String(isNarrow) as 'true' | 'false'];
 
   return (
-    <Sheet
-      aria-label={t('setup')}
-      className={`${CLASS_NAME}__panel`}
-      defaultOpen
-      header={<Switch />}
-      id={PANEL}
-    />
+    <Suspense fallback={null}>
+      <Version />
+    </Suspense>
   );
 };
 

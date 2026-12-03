@@ -19,7 +19,7 @@ const SETUPS: (Floor & { id: string })[] = [
     lines: [{ id: 'line-1', cells: ROW }],
     obstacles: [
       {
-        id: 'crate',
+        id: 'block-1',
         min: { x: 1.5, y: 0, z: 1.9 },
         max: { x: 2.1, y: 0.9, z: 2.5 },
       },

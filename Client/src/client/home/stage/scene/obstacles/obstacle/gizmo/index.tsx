@@ -2,12 +2,9 @@ import React, { useMemo, useRef } from 'react';
 
 import { Drei, THREE } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { AXIS_COLORS, useFloorContext } from 'arm/client/home/context';
 
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
-
-// Red along x, green up y, blue along z, as 3D software draws them.
-const COLORS: [string, string, string] = ['#ff2060', '#20df80', '#2080ff'];
 
 // The selected obstacle's anchors: dragging one moves it along that axis only, never into anything (D69).
 const Gizmo: React.FunctionComponent = () => {
@@ -25,13 +22,13 @@ const Gizmo: React.FunctionComponent = () => {
   return (
     <Drei.PivotControls
       autoTransform={false}
-      axisColors={COLORS}
-      depthTest={false}
+      axisColors={[AXIS_COLORS.x, AXIS_COLORS.y, AXIS_COLORS.z]}
       disableRotations
       disableScaling
       disableSliders
       fixed
       matrix={matrix}
+      renderOrder={2}
       onDrag={(_, __, world) => {
         if (!fromRef.current) {
           return;

@@ -676,6 +676,11 @@ describe('the hub', () => {
     hub.block([crate(100, 0)], true);
     assert.deepEqual(hub.obstacles(), [free], 'not off the floor');
 
+    const wide = { ...free, max: { ...free.max, x: free.min.x + 4 } };
+
+    hub.block([wide], true);
+    assert.deepEqual(hub.obstacles(), [free], 'not wider than its limit');
+
     const moved = crate(at.x - 1.6, at.z - 1.6);
 
     hub.block([moved], true);

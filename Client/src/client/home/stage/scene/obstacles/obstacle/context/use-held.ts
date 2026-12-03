@@ -4,13 +4,9 @@ import type { Box } from 'arm/protocol';
 
 import { THREE } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useFloorContext, useRoom } from 'arm/client/home/context';
 
-import {
-  centred,
-  step,
-  useRoom,
-} from 'arm/client/home/stage/scene/obstacles/context';
+import { centred, step } from 'arm/client/home/stage/scene/obstacles/context';
 
 import { useHold } from './use-hold';
 
