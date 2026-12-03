@@ -12,6 +12,8 @@ import { CLASS_NAME } from 'arm/constants';
 
 import { useFloorContext } from 'arm/client/home/context';
 
+import { Fit } from './fit';
+
 import './styles.scss';
 
 // The obstacle's shape, turned to show three faces, at its own proportions.
@@ -29,7 +31,6 @@ const Preview: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
     box.max.y - box.min.y,
     box.max.z - box.min.z,
   ];
-  const zoom = 22 / Math.max(...size);
 
   return (
     <ListItem>
@@ -42,16 +43,13 @@ const Preview: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
         )}
       >
         <Fiber.Canvas
-          camera={{ position: [3, 2.4, 3], zoom }}
+          camera={{ position: [3, 2.4, 3] }}
           frameloop='demand'
           orthographic
         >
           <ambientLight intensity={0.6} />
           <directionalLight intensity={1.4} position={[2, 4, 3]} />
-          <mesh>
-            <boxGeometry args={size} />
-            <meshStandardMaterial color='#808080' roughness={0.6} />
-          </mesh>
+          <Fit size={size} />
         </Fiber.Canvas>
       </figure>
     </ListItem>

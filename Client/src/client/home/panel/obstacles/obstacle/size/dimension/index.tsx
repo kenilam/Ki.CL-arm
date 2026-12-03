@@ -7,8 +7,6 @@ import type { Box } from 'arm/protocol';
 
 import { useDimension } from './use-dimension';
 
-const STEP = 0.1;
-
 const Dimension: React.FunctionComponent<
   Pick<Box, 'id'> & { dimension: 'width' | 'height' | 'depth' }
 > = ({ dimension, id }) => {
@@ -28,7 +26,7 @@ const Dimension: React.FunctionComponent<
         onBlur={field.onBlur}
         onChange={field.onChange}
         onKeyDown={field.onKeyDown}
-        step={STEP}
+        step='any'
         type='number'
         value={field.value}
       />

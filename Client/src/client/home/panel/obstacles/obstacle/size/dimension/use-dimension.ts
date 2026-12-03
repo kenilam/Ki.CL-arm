@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Box } from 'arm/protocol';
 import * as place from 'arm/hub/room';
@@ -13,7 +13,12 @@ const AXIS = { width: 'x', height: 'y', depth: 'z' } as const;
 
 const MIN = 0.05;
 
-// How wide, tall or deep the obstacle stands, in metres, within its limits and the room round it: the field's maximum is as far as it can grow before it meets something on both sides. A step of the arrow keys applies at once; a typed number applies on Enter or on leaving the field, so the digits on the way to it never do. A size past a limit is taken as that limit; one it can't take where it stands (D69) isn't applied, and the field shows the obstacle's own again.
+// How far one press of an arrow key changes a size, in metres.
+const STEP = 0.1;
+
+const ARROWS: Record<string, number> = { ArrowUp: STEP, ArrowDown: -STEP };
+
+// How wide, tall or deep the obstacle stands, in metres, within its limits and the room round it: the field's maximum is as far as it can grow before it meets something on both sides. A press of an arrow key applies at once; a typed number applies on Enter or on leaving the field, so the digits on the way to it never do. A size past a limit is taken as that limit; one it can't take where it stands (D69) isn't applied, and the field shows the obstacle's own again.
 const useDimension = ({
   dimension,
   id,
@@ -21,6 +26,15 @@ const useDimension = ({
   const { obstacles, place: put } = useFloorContext();
   const room = useRoom();
   const [draft, setDraft] = useState<string | null>(null);
+  // What an arrow press last sent, until the hub's answer arrives, so presses in quick succession each add a step.
+  const sentRef = useRef<number | null>(null);
+  const shown = obstacles.find((one) => {
+    return one.id === id;
+  });
+
+  useEffect(() => {
+    sentRef.current = null;
+  }, [shown]);
   const box = obstacles.find((one) => {
     return one.id === id;
   });
@@ -71,17 +85,29 @@ const useDimension = ({
       setDraft(null);
     },
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
-      const typed = event.target.value;
-      const { inputType } = event.nativeEvent as InputEvent;
-
-      setDraft(typed);
-
-      // The arrow keys and the spin buttons step the value without an input type; typing has one.
-      if (!inputType) {
-        apply(typed);
-      }
+      setDraft(event.target.value);
     },
     onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+      // The arrows step by STEP but stop exactly at a limit, which needn't sit on STEP's grid.
+      if (Object.hasOwn(ARROWS, event.key)) {
+        event.preventDefault();
+
+        // Back on STEP's grid wherever there's room, so a size clamped to a limit steps on from a round number.
+        const from = (sentRef.current ?? value) / STEP;
+        const grid =
+          (ARROWS[event.key] > 0
+            ? Math.floor(from + 1e-6) + 1
+            : Math.ceil(from - 1e-6) - 1) * STEP;
+        const stepped = Math.min(max, Math.max(MIN, Number(grid.toFixed(2))));
+
+        sentRef.current = stepped;
+
+        setDraft(null);
+        apply(String(stepped));
+
+        return;
+      }
+
       if (event.key === 'Enter' && draft !== null) {
         apply(draft);
         setDraft(null);
