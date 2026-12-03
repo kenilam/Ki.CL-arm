@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 
 import { useFloorContext } from 'arm/client/home/context';
 
-// When a deleted obstacle's card takes the focus with it, the focus goes to the last card left, or to the card that adds one when none is.
+// When a deleted obstacle's card takes the focus with it, the last obstacle left is selected and its card takes the focus, or the card that adds one when none is left.
 const useRefocus = () => {
-  const { obstacles } = useFloorContext();
+  const { obstacles, select } = useFloorContext();
   const ref = useRef<HTMLUListElement>(null);
   const insideRef = useRef(false);
   const countRef = useRef(obstacles.length);
@@ -31,10 +31,15 @@ const useRefocus = () => {
       return;
     }
 
+    const last = obstacles.at(-1);
     const cards = ref.current?.querySelectorAll(':scope > li');
 
+    if (last) {
+      select(last.id, { reveal: false });
+    }
+
     cards?.[cards.length - 1]?.querySelector('summary')?.focus();
-  }, [obstacles]);
+  }, [obstacles, select]);
 
   return ref;
 };
