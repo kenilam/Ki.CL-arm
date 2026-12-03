@@ -10,7 +10,7 @@ import { Fiber } from 'arm/three';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { shapeOf, useFloorContext } from 'arm/client/home/context';
 
 import { Fit } from './fit';
 
@@ -49,7 +49,7 @@ const Preview: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
         >
           <ambientLight intensity={0.6} />
           <directionalLight intensity={1.4} position={[2, 4, 3]} />
-          <Fit size={size} />
+          <Fit shape={shapeOf(box)} size={size} />
         </Fiber.Canvas>
       </figure>
     </ListItem>

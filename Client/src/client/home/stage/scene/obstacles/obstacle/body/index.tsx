@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Drei } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { Geometry, shapeOf, useFloorContext } from 'arm/client/home/context';
 
 import { DRAG } from 'arm/client/home/stage/scene/context';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
@@ -54,8 +54,9 @@ const Body: React.FunctionComponent = () => {
       receiveShadow
       ref={mesh}
     >
-      <boxGeometry
-        args={[
+      <Geometry
+        shape={shapeOf(box)}
+        size={[
           box.max.x - box.min.x,
           box.max.y - box.min.y,
           box.max.z - box.min.z,

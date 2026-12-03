@@ -6,10 +6,10 @@ import type { usePanelContext } from 'arm/client/home/context/panel-context';
 // The obstacle the visitor selected, the page's alone and kept in memory (D70); it clears when that obstacle is gone. Selecting one opens the panel on its tab.
 const useSelectionContext = ({
   obstacles,
-  panelRef,
   setTab,
+  showPanel,
 }: Pick<ReturnType<typeof useObstaclesContext>, 'obstacles'> &
-  Pick<ReturnType<typeof usePanelContext>, 'panelRef' | 'setTab'>) => {
+  Pick<ReturnType<typeof usePanelContext>, 'showPanel' | 'setTab'>) => {
   const [chosen, setChosen] = useState<string | null>(null);
   const selected = obstacles.some(({ id }) => {
     return id === chosen;
@@ -19,18 +19,20 @@ const useSelectionContext = ({
 
   return {
     selected,
-    select: (id: string | null) => {
+    // Selecting opens the panel on its tab unless `reveal` is false.
+    select: (
+      id: string | null,
+      { reveal = true }: { reveal?: boolean } = {}
+    ) => {
       setChosen(id);
 
-      if (!id) {
+      if (!id || !reveal) {
         return;
       }
 
       setTab('obstacles');
 
-      if (!panelRef.current?.matches(':popover-open')) {
-        panelRef.current?.showPopover();
-      }
+      showPanel();
     },
   };
 };

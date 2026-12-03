@@ -5,21 +5,25 @@ import { useTranslation } from 'design/hooks';
 
 import { useFloorContext } from 'arm/client/home/context';
 
+import { Add } from './add';
 import { Obstacle } from './obstacle';
 
-// Every obstacle on the floor, each a card; the selected one open.
+// A card to add an obstacle, then every obstacle on the floor, each a card; the selected one open.
 const Obstacles: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
   const { obstacles } = useFloorContext();
 
-  return obstacles.length ? (
+  return (
     <List gap='narrow'>
-      {obstacles.map(({ id }) => {
-        return <Obstacle id={id} key={id} />;
-      })}
+      <Add />
+      {obstacles.length ? (
+        obstacles.map(({ id }) => {
+          return <Obstacle id={id} key={id} />;
+        })
+      ) : (
+        <Text>{t('obstacles_none')}</Text>
+      )}
     </List>
-  ) : (
-    <Text>{t('obstacles_none')}</Text>
   );
 };
 

@@ -6,6 +6,7 @@ import { useCentre } from './use-centre';
 import { useFocus } from './use-focus';
 import { useFov } from './use-fov';
 import { useShift } from './use-shift';
+import { useTrack } from './use-track';
 
 // On the belt's side, looking across the row of arms.
 const OFFSET = { x: 2, y: 8, z: -13 };
@@ -16,6 +17,7 @@ const View: React.FunctionComponent = () => {
 
   useShift();
   useFocus();
+  useTrack();
 
   return (
     <>

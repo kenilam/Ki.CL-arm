@@ -6,7 +6,9 @@ import { Fiber, THREE } from 'arm/three';
 
 import { useFloorContext } from 'arm/client/home/context';
 
-import { centred, step, useRoom } from './context';
+import { useRoom } from 'arm/client/home/context';
+
+import { centred, step } from './context';
 
 type Keys = {
   box: Box;

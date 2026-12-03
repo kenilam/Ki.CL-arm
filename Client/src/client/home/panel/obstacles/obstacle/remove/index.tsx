@@ -20,6 +20,7 @@ const Remove: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
     <ListItem>
       <Button
         aria-label={t('obstacle_delete', { name })}
+        block
         onClick={() => {
           remove({ id });
         }}

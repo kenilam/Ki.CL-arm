@@ -9,18 +9,20 @@ const EASE = 6;
 
 // While the setup panel is open over the floor, the view eases left by half the width it covers, so the floor sits in the middle of the room left beside it; it eases back once the panel closes.
 const useShift = () => {
-  const { panelRef } = useFloorContext();
+  const { isPanelOpen, panelRef } = useFloorContext();
   const shiftRef = useRef(0);
 
   Fiber.useFrame(({ camera, gl, size }, delta) => {
     const panel = panelRef.current;
     const frame = gl.domElement.getBoundingClientRect();
-    const covered = panel?.matches(':popover-open')
-      ? Math.max(
-          0,
-          frame.right - Math.max(frame.left, panel.getBoundingClientRect().left)
-        )
-      : 0;
+    const covered =
+      panel && isPanelOpen()
+        ? Math.max(
+            0,
+            frame.right -
+              Math.max(frame.left, panel.getBoundingClientRect().left)
+          )
+        : 0;
     const target = covered / 2;
 
     shiftRef.current += (target - shiftRef.current) * Math.min(1, delta * EASE);

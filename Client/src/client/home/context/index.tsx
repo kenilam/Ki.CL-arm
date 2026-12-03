@@ -17,6 +17,7 @@ import { useSelectionContext } from './selection-context';
 import { useRidersContext } from './riders-context';
 import { useSetupContext } from './setup-context';
 import { useTelemetryContext } from './telemetry-context';
+import { useViewContext } from './view-context';
 
 type ContextValue = ReturnType<typeof useConsoleContext> &
   ReturnType<typeof useSetupContext> &
@@ -30,7 +31,8 @@ type ContextValue = ReturnType<typeof useConsoleContext> &
   ReturnType<typeof useObstaclesContext> &
   ReturnType<typeof useRefusalsContext> &
   ReturnType<typeof useSelectionContext> &
-  ReturnType<typeof usePanelContext>;
+  ReturnType<typeof usePanelContext> &
+  ReturnType<typeof useViewContext>;
 
 const Context = createContext<ContextValue | null>(null);
 
@@ -54,6 +56,7 @@ const FloorProvider: React.FunctionComponent<PropsWithChildren> = ({
     ...useRefusalsContext(connection),
     ...panel,
     ...useSelectionContext({ ...obstacles, ...panel }),
+    ...useViewContext(),
   };
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
@@ -70,3 +73,13 @@ const useFloorContext = () => {
 };
 
 export { FloorProvider, useFloorContext };
+export { useAdding, useRoom } from './room';
+export {
+  DROP_TYPE,
+  Geometry,
+  SHAPES,
+  type Shape,
+  type Size,
+  shapeOf,
+  sized,
+} from './shapes';

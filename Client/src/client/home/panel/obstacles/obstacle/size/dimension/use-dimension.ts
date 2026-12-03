@@ -3,9 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Box } from 'arm/protocol';
 import * as place from 'arm/hub/room';
 
-import { useFloorContext } from 'arm/client/home/context';
-
-import { useRoom } from 'arm/client/home/stage/scene/obstacles/context';
+import { useFloorContext, useRoom } from 'arm/client/home/context';
 
 type Dimension = 'width' | 'height' | 'depth';
 
