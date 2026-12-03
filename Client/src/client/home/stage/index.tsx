@@ -8,6 +8,7 @@ import { useTranslation } from 'design/hooks';
 import { CLASS_NAME } from 'arm/constants';
 import { Canvas } from 'arm/three';
 
+import { Open } from './open';
 import { Scene } from './scene';
 
 const Stage: React.FunctionComponent = () => {
@@ -35,6 +36,7 @@ const Stage: React.FunctionComponent = () => {
         >
           <Scene />
         </Canvas>
+        <Open />
       </figure>
     </Frame>
   );
