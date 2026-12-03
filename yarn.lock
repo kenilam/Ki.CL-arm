@@ -1857,7 +1857,7 @@ __metadata:
 
 "@react-three/drei@patch:@react-three/drei@npm%3A10.7.7#~/.yarn/patches/@react-three-drei-npm-10.7.7-f8a2b1f983.patch":
   version: 10.7.7
-  resolution: "@react-three/drei@patch:@react-three/drei@npm%3A10.7.7#~/.yarn/patches/@react-three-drei-npm-10.7.7-f8a2b1f983.patch::version=10.7.7&hash=402604"
+  resolution: "@react-three/drei@patch:@react-three/drei@npm%3A10.7.7#~/.yarn/patches/@react-three-drei-npm-10.7.7-f8a2b1f983.patch::version=10.7.7&hash=e2422c"
   dependencies:
     "@babel/runtime": "npm:^7.26.0"
     "@mediapipe/tasks-vision": "npm:0.10.17"
@@ -1888,7 +1888,7 @@ __metadata:
   peerDependenciesMeta:
     react-dom:
       optional: true
-  checksum: 10c0/448d74913a80ddb6e5103fc146878f9e81818ecaa738104616469319c7d1fc8dc801ed51adc54153cc93fde52ba68837d3e44622626c2b2d4d2f684785266c33
+  checksum: 10c0/688771b38c2a713eedb864315fd38b7258f8d6bbdbd98b00eb6e849c09640894c77d3a31fa86f41ad5bb32a81d4166a65b1f5342dd6148aee0727e006cf293e5
   languageName: node
   linkType: hard
 
