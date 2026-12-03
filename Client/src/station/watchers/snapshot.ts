@@ -13,6 +13,7 @@ const snapshot = (station: Station) => {
     job: station.job?.target ?? null,
     claims: [...station.claims.keys()],
     capacity: station.limit,
+    outbound: station.outbound,
   };
 };
 

@@ -649,4 +649,37 @@ describe('the hub', () => {
     assert.deepEqual(told, ['arm-near']);
     hub.close();
   });
+  test('an obstacle moved where it cannot stand stays where it was', () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const { hub } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+    const at = centre(a);
+    const crate = (x: number, z: number) => {
+      return {
+        id: 'crate',
+        min: { x: x - 0.3, y: 0, z: z - 0.3 },
+        max: { x: x + 0.3, y: 0.9, z: z + 0.3 },
+      };
+    };
+    const free = crate(at.x - 1.5, at.z - 1.5);
+
+    hub.block([free], false);
+    hub.block([crate(at.x, at.z)], true);
+    assert.deepEqual(hub.obstacles(), [free], 'not onto the arm');
+
+    hub.block([crate(100, 0)], true);
+    assert.deepEqual(hub.obstacles(), [free], 'not off the floor');
+
+    const moved = crate(at.x - 1.6, at.z - 1.6);
+
+    hub.block([moved], true);
+    assert.deepEqual(hub.obstacles(), [moved], 'anywhere free');
+    hub.close();
+  });
 });

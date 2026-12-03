@@ -1,0 +1,19 @@
+import type { Box } from 'arm/protocol';
+import type { Hex } from 'arm/grid/hex';
+import type { Layout, Line, Vector } from 'arm/grid/layout';
+import type { Target } from 'arm/hub/board';
+import type { Case } from 'arm/station/spec';
+
+/**
+ * What stands on the floor, as both the hub and the page know it: each
+ * station's cell with the cases and own pallets in its frame, the lines,
+ * the pallets on the board and the obstacles.
+ */
+type Room = {
+  stations: { hex: Hex; layout: Layout; cases: Case[]; outbound: Vector[] }[];
+  lines: Line[];
+  targets: Target[];
+  obstacles: Box[];
+};
+
+export type { Room };
