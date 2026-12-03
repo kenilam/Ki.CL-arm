@@ -27,7 +27,7 @@ const Preview: React.FunctionComponent<Pick<Box, 'id'>> = ({ id }) => {
     box.max.y - box.min.y,
     box.max.z - box.min.z,
   ];
-  const zoom = 70 / Math.max(...size);
+  const zoom = 26 / Math.max(...size);
 
   return (
     <ListItem>

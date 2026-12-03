@@ -2,7 +2,7 @@ import type { Box } from 'arm/protocol';
 import { covers } from 'arm/grid/layout';
 import { intersects } from 'arm/station/world';
 
-import { FLOOR } from './constants';
+import { CEILING, FLOOR } from './constants';
 import { solids } from './solids';
 import type { Room } from './types';
 
@@ -10,6 +10,7 @@ import type { Room } from './types';
 const fits = (room: Room, box: Box) => {
   const inside =
     box.min.y >= 0 &&
+    box.max.y <= CEILING &&
     box.min.x >= -FLOOR &&
     box.max.x <= FLOOR &&
     box.min.z >= -FLOOR &&

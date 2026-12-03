@@ -1,18 +1,19 @@
 import React from 'react';
 
+import { Drei } from 'arm/three';
+
 import { useFloorContext } from 'arm/client/home/context';
 
 import { DRAG } from 'arm/client/home/stage/scene/context';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
 import { onAnchor } from './on-anchor';
-import { Outline } from './outline';
 import { useDrag } from './use-drag';
 import { useGlow } from './use-glow';
 import { usePlace } from './use-place';
 
 const Body: React.FunctionComponent = () => {
-  const { select } = useFloorContext();
+  const { select, selected } = useFloorContext();
   const { box, dragRef } = useObstacleContext();
   const material = useGlow(box?.id ?? '');
   const { onPointerDown, onPointerMove, onPointerUp } = useDrag();
@@ -60,7 +61,16 @@ const Body: React.FunctionComponent = () => {
           box.max.z - box.min.z,
         ]}
       />
-      <Outline />
+      {selected === box.id ? (
+        // The contour only, rounded at the corners; pulled toward the camera so the floor it stands on doesn't hide its bottom edge.
+        <Drei.Outlines
+          color='#4ac290'
+          polygonOffset
+          polygonOffsetFactor={-4}
+          screenspace
+          thickness={0.012}
+        />
+      ) : null}
     </mesh>
   ) : null;
 };

@@ -1,5 +1,6 @@
 {
   "experiment": "Factory Arm",
+  "obstacle_axis": "{{axis}}, in metres",
   "obstacle_delete": "Delete {{name}}",
   "obstacle_name": "{{shape}} {{index}}",
   "obstacle_x": "x",
@@ -17,5 +18,6 @@
   "shape_pillar": "Pillar",
   "tab_manual": "Manual",
   "tab_obstacles": "Obstacles",
-  "tab_preset": "Preset"
+  "tab_preset": "Preset",
+  "unit_metre": "m"
 }

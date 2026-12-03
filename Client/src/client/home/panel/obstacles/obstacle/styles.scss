@@ -1,0 +1,15 @@
+// Slimmer fields, for three side by side in the card.
+.kicl--arm__obstacle {
+  --kicl--components--input--padding-block: var(--kicl-gutter-narrowest);
+  --kicl--components--input--padding-inline: var(--kicl-gutter-narrowest);
+
+  // The arrow keys still step the value; the spin buttons only took the room the number needs.
+  input[type='number'] {
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+    }
+  }
+}
