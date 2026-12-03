@@ -22,6 +22,7 @@ const View: React.FunctionComponent = () => {
       <Drei.OrbitControls
         dampingFactor={0.08}
         enableDamping
+        makeDefault
         maxDistance={30}
         maxPolarAngle={Math.PI / 2 - 0.05}
         minDistance={3}
