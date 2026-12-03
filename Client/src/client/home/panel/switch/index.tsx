@@ -1,24 +1,25 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import { Segmented, SegmentedItem } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { TABS } from './constants';
+import { useFloorContext } from 'arm/client/home/context';
+import type { Tab } from 'arm/client/home/context/panel-context';
 
-// Switches the panel between its tabs; what each shows comes later.
+// Switches the panel between its tabs.
 const Switch: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const [tab, setTab] = useState<(typeof TABS)[number]>('preset');
+  const { setTab, tab, tabs } = useFloorContext();
 
   return (
     <Segmented
       aria-label={t('setup')}
       onValueChange={(value) => {
-        setTab(value as (typeof TABS)[number]);
+        setTab(value as Tab);
       }}
       value={tab}
     >
-      {TABS.map((name) => {
+      {tabs.map((name) => {
         return (
           <SegmentedItem key={name} value={name}>
             {t('tab', { context: name })}

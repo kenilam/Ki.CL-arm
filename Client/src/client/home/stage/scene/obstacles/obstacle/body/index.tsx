@@ -6,6 +6,7 @@ import { DRAG } from 'arm/client/home/stage/scene/context';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
 import { onAnchor } from './on-anchor';
+import { Outline } from './outline';
 import { useDrag } from './use-drag';
 import { useGlow } from './use-glow';
 import { usePlace } from './use-place';
@@ -59,6 +60,7 @@ const Body: React.FunctionComponent = () => {
           box.max.z - box.min.z,
         ]}
       />
+      <Outline />
     </mesh>
   ) : null;
 };
