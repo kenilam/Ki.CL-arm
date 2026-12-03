@@ -47,6 +47,7 @@ const Gizmo: React.FunctionComponent = () => {
         fromRef.current = grab();
       }}
       scale={90}
+      userData={{ anchor: true }}
     />
   );
 };

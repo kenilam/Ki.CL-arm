@@ -5,6 +5,7 @@ import { useFloorContext } from 'arm/client/home/context';
 import { DRAG } from 'arm/client/home/stage/scene/context';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
+import { onAnchor } from './on-anchor';
 import { useDrag } from './use-drag';
 import { useGlow } from './use-glow';
 import { usePlace } from './use-place';
@@ -21,6 +22,10 @@ const Body: React.FunctionComponent = () => {
       castShadow
       material={material}
       onClick={(event) => {
+        if (onAnchor(event)) {
+          return;
+        }
+
         event.stopPropagation();
 
         // A press that dragged it isn't a click on it.
@@ -34,6 +39,10 @@ const Body: React.FunctionComponent = () => {
         document.body.style.cursor = dragRef.current?.held ? 'grabbing' : '';
       }}
       onPointerOver={(event) => {
+        if (onAnchor(event)) {
+          return;
+        }
+
         event.stopPropagation();
         document.body.style.cursor = dragRef.current?.held
           ? 'grabbing'

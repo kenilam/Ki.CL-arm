@@ -4,6 +4,7 @@ import type { Fiber, THREE } from 'arm/three';
 
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
+import { onAnchor } from './on-anchor';
 import { onFloor } from './on-floor';
 
 type Event = Fiber.ThreeEvent<PointerEvent>;
@@ -15,6 +16,11 @@ const useDrag = () => {
 
   return {
     onPointerDown: (event: Event) => {
+      // An anchor under the pointer takes the press, even inside the body.
+      if (onAnchor(event)) {
+        return;
+      }
+
       const point = onFloor(event);
       const at = grab();
 
