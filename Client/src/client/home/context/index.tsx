@@ -73,6 +73,7 @@ const useFloorContext = () => {
 };
 
 export { FloorProvider, useFloorContext };
+export { AXIS_COLORS } from './axes';
 export { useAdding, useRoom } from './room';
 export {
   DROP_TYPE,

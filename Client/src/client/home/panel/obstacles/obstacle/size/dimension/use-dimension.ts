@@ -32,6 +32,7 @@ const useDimension = ({
   }
 
   const limit = limits(box, dimension, reach);
+  const size = String(Number(limit.value.toFixed(2)));
   const commit = () => {
     if (draft !== null) {
       apply(draft, limit);
@@ -42,29 +43,32 @@ const useDimension = ({
 
   return {
     blocked,
-    value: draft ?? String(Number(limit.value.toFixed(2))),
-    max: limit.max,
-    min: MIN,
-    onFocus: () => {
-      setFocused(true);
-    },
-    onBlur: () => {
-      setFocused(false);
-      commit();
-    },
-    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
-      setDraft(event.target.value);
-    },
-    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (step(event, limit)) {
-        setDraft(null);
-
-        return;
-      }
-
-      if (event.key === 'Enter') {
+    size,
+    input: {
+      value: draft ?? size,
+      max: limit.max,
+      min: MIN,
+      onFocus: () => {
+        setFocused(true);
+      },
+      onBlur: () => {
+        setFocused(false);
         commit();
-      }
+      },
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+        setDraft(event.target.value);
+      },
+      onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (step(event, limit)) {
+          setDraft(null);
+
+          return;
+        }
+
+        if (event.key === 'Enter') {
+          commit();
+        }
+      },
     },
   };
 };
