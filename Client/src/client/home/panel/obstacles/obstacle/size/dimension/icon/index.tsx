@@ -15,16 +15,17 @@ const DRAWINGS: Record<
   { outline: string; edges: Partial<Record<Dimension, string>> }
 > = {
   cone: {
-    outline: 'M4 18L12 3L20 18M4 18a8 3 0 1 0 16 0a8 3 0 1 0 -16 0',
-    edges: { radius: 'M12 18H4', height: 'M12 18V3' },
+    outline:
+      'M2.22 19.33L12 1L21.78 19.33M2.22 19.33a9.78 3.67 0 1 0 19.56 0a9.78 3.67 0 1 0 -19.56 0',
+    edges: { radius: 'M12 19.33H2.22', height: 'M12 19.33V1' },
   },
   cube: {
     outline:
-      'M12 3L20 7.5V16.5L12 21L4 16.5V7.5ZM12 12L4 7.5M12 12L20 7.5M12 12V21',
+      'M12 1L21.78 6.5V17.5L12 23L2.22 17.5V6.5ZM12 12L2.22 6.5M12 12L21.78 6.5M12 12V23',
     edges: {
-      width: 'M12 21L4 16.5',
-      height: 'M12 21V12',
-      depth: 'M12 21L20 16.5',
+      width: 'M12 23L2.22 17.5',
+      height: 'M12 23V12',
+      depth: 'M12 23L21.78 17.5',
     },
   },
 };
