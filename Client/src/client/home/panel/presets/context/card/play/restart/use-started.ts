@@ -2,6 +2,7 @@ import { childIndex } from 'arm/grid/child';
 
 import { usePresetContext } from 'arm/client/home/panel/presets/context';
 
+// A floor that still matches its preset has nothing to start over.
 const useStarted = () => {
   const { preset, targets } = usePresetContext();
 

@@ -11,14 +11,13 @@ import { useHighlight } from './use-highlight';
 import { usePlace } from './use-place';
 
 const useBody = () => {
-  const { select, selected } = useHomeContext();
+  const { select } = useHomeContext();
   const { box } = useObstacleContext();
   const drag = useDrag();
   const cursor = useCursor();
 
   return {
     box,
-    chosen: !!box && selected === box.id,
     material: useHighlight({ id: box?.id ?? '' }),
     mesh: usePlace(),
     handlers: {

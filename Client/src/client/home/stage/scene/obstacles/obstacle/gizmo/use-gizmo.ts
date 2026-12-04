@@ -2,9 +2,9 @@ import { type ComponentProps, useMemo, useRef } from 'react';
 
 import { type Drei, THREE } from 'arm/three';
 
+import { centre } from 'arm/client/home/stage/scene/centre';
 import { useHomeContext } from 'arm/client/home/context';
 
-import { centre } from 'arm/client/home/stage/scene/centre';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
 type Pivot = ComponentProps<typeof Drei.PivotControls>;

@@ -1,29 +1,21 @@
 import React from 'react';
 
-import * as Tb from 'react-icons/tb';
+import { CardAction } from 'design/components';
 
-import { Button, CardAction } from 'design/components';
+import { usePresetContext } from 'arm/client/home/panel/presets/context';
 
-import { usePlay } from './use-play';
+import { Restart } from './restart';
+import { Start } from './start';
+
+const VARIANTS = { true: Restart, false: Start };
 
 const Play: React.FunctionComponent = () => {
-  const { label, onClick, playing, started } = usePlay();
+  const Variant =
+    VARIANTS[String(usePresetContext().playing) as 'true' | 'false'];
 
   return (
     <CardAction>
-      <Button
-        aria-label={label}
-        disabled={playing && !started}
-        onClick={onClick}
-        size='small'
-        variant='secondary'
-      >
-        {playing ? (
-          <Tb.TbRotate aria-hidden />
-        ) : (
-          <Tb.TbPlayerPlay aria-hidden />
-        )}
-      </Button>
+      <Variant />
     </CardAction>
   );
 };
