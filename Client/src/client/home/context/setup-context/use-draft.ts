@@ -5,13 +5,17 @@ import * as stored from './stored';
 // How often the newest draft is written, in milliseconds: often enough to lose little, rarely enough to spare the battery.
 const EVERY = 2000;
 
-// The visitor's one draft: as it began, and the newest state noted since, written every few seconds and when the page is hidden.
+// The visitor's one draft as it began, whether what was stored came from an older page, and the newest state noted since, written every few seconds and when the page is hidden.
 const useDraft = () => {
   const [initial] = useState(() => {
     return stored.read('draft');
   });
+  const [value, setValue] = useState(initial.value);
+  const newest = useRef<stored.Draft | null>(null);
+  const latest = useCallback(() => {
+    return newest.current ?? stored.read('draft').value;
+  }, []);
 
-  // What an older page stored is dropped once read.
   useEffect(() => {
     if (!initial.stale) {
       return;
@@ -19,12 +23,6 @@ const useDraft = () => {
 
     stored.remove('draft');
   }, [initial.stale]);
-  const [draft, setDraft] = useState(initial.value);
-  const newest = useRef<stored.Draft | null>(null);
-  // The draft as it stands now, written or not.
-  const latest = useCallback(() => {
-    return newest.current ?? stored.read('draft').value;
-  }, []);
 
   useEffect(() => {
     const flush = () => {
@@ -50,21 +48,21 @@ const useDraft = () => {
   }, []);
 
   return {
-    draft,
+    value,
     stale: initial.stale,
+    latest,
     note: (next: stored.Draft) => {
       newest.current = next;
     },
-    latest,
     begin: (next: stored.Draft) => {
       newest.current = null;
       stored.write('draft', next);
-      setDraft(next);
+      setValue(next);
     },
     drop: () => {
       newest.current = null;
       stored.remove('draft');
-      setDraft(null);
+      setValue(null);
     },
   };
 };

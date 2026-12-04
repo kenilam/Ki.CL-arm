@@ -12,7 +12,7 @@ const VERSION = 1;
 
 // The floor the visitor changed and hasn't saved: the preset it came from, the floor as it stands, and the cases left on each pallet, or full piles before any are counted.
 type Draft = {
-  origin: string | null;
+  origin: string;
   preset: Preset;
   cases?: Record<string, Case[]>;
 };

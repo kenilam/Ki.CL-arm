@@ -3,13 +3,17 @@ import { useEffect, useState } from 'react';
 import type { Saved } from './presets';
 import * as stored from './stored';
 
-// The visitor's own presets, kept in this browser.
+// The visitor's own presets, kept in this browser, and whether what was stored came from an older page.
 const useSaved = () => {
   const [initial] = useState(() => {
     return stored.read('presets');
   });
+  const [presets, setPresets] = useState(initial.value ?? []);
+  const change = (next: Saved[]) => {
+    stored.write('presets', next);
+    setPresets(next);
+  };
 
-  // What an older page stored is dropped once read.
   useEffect(() => {
     if (!initial.stale) {
       return;
@@ -17,21 +21,16 @@ const useSaved = () => {
 
     stored.remove('presets');
   }, [initial.stale]);
-  const [saved, setSaved] = useState(initial.value ?? []);
-  const change = (next: Saved[]) => {
-    stored.write('presets', next);
-    setSaved(next);
-  };
 
   return {
-    saved,
+    presets,
     stale: initial.stale,
     keep: (preset: Saved) => {
-      change([...saved, preset]);
+      change([...presets, preset]);
     },
     discard: (id: string) => {
       change(
-        saved.filter((one) => {
+        presets.filter((one) => {
           return one.id !== id;
         })
       );

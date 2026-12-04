@@ -13,14 +13,14 @@ const Remove: React.FunctionComponent<Pick<Saved, 'id' | 'name'>> = ({
   name,
 }) => {
   const { t } = useTranslation('arm');
-  const { discard } = useFloorContext();
+  const { saved } = useFloorContext();
 
   return (
     <Button
       aria-label={t('preset_remove', { name })}
       level='error'
       onClick={() => {
-        discard(id);
+        saved.discard(id);
       }}
       size='small'
       variant='tertiary'

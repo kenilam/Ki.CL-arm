@@ -11,39 +11,41 @@ import { useDraft } from './use-draft';
 import { useSaved } from './use-saved';
 import { useSend } from './use-send';
 
-// What plays is in the address: `/:id` a preset, the bare root the visitor's draft, or the first preset when there's none. A change to a preset makes it the draft, which keeps the preset as its origin.
+// The presets that come with the page, the visitor's own, their draft, and what plays, which the address names: `/:id` a preset, the bare root the draft. A change to a preset makes it the draft, which keeps the preset as its origin.
 const useSetupContext = ({
   hub,
 }: Pick<ReturnType<typeof useConsoleContext>, 'hub'>) => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { draft, stale, note, latest, begin, drop } = useDraft();
+  const draft = useDraft();
   const saved = useSaved();
   const setup = useMemo<stored.Draft | null>(() => {
-    const named = (one: Preset) => {
+    if (!id) {
+      return draft.value;
+    }
+
+    const matches = (one: Preset) => {
       return one.id === id;
     };
-    const preset = PRESETS.find(named) ?? saved.saved.find(named);
+    const preset = PRESETS.find(matches) ?? saved.presets.find(matches);
 
-    return id ? (preset ? { origin: id, preset } : null) : draft;
-  }, [draft, id, saved.saved]);
-  const send = useSend({ hub, id, setup, latest });
+    return preset ? { origin: id, preset } : null;
+  }, [draft.value, id, saved.presets]);
+  const send = useSend({ hub, id, setup, latest: draft.latest });
+
   return {
-    setup,
     presets: PRESETS,
-    saved: saved.saved,
-    drafting: !id,
-    stale: stale || saved.stale,
-    note,
+    saved,
+    draft,
+    setup,
     restart: send.restart,
-    discard: saved.discard,
     // Makes a changed preset the draft, its origin kept, and moves to the draft's address without building the floor again.
     edit: () => {
       if (!id || !setup) {
         return;
       }
 
-      begin({ origin: id, preset: setup.preset });
+      draft.begin({ origin: id, preset: setup.preset });
       send.hold();
       navigate('..');
     },
@@ -61,13 +63,13 @@ const useSetupContext = ({
       };
 
       saved.keep(preset);
-      drop();
+      draft.drop();
       send.hold(preset.id);
       navigate(`../${preset.id}`);
     },
     // Plays the preset the draft came from again, and drops the draft.
     reset: () => {
-      drop();
+      draft.drop();
       navigate(`../${setup?.origin ?? PRESETS[0].id}`);
     },
   };

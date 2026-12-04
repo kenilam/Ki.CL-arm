@@ -1,4 +1,5 @@
 import { useTranslation } from 'design/hooks';
+import { useParams } from 'design/router';
 
 import { CLASS_NAME } from 'arm/constants';
 
@@ -16,16 +17,17 @@ const CONTENTS = {
   obstacles: <Obstacles />,
 };
 
-// What the panel is in either version: its name, its tabs, the open tab's contents and, once the floor has changed, a footer to save or reset it; manual is empty for now.
+// What the panel is in either version: its name, its tabs, the open tab's contents and, while the draft plays at the root, a footer to save or reset it; manual is empty for now.
 const useSheet = () => {
   const { t } = useTranslation('arm');
-  const { drafting, panelRef, tab } = useFloorContext();
+  const { id } = useParams();
+  const { panelRef, tab } = useFloorContext();
 
   return {
     'aria-label': t('setup'),
     children: CONTENTS[tab],
     className: `${CLASS_NAME}__panel`,
-    footer: drafting ? <Unsaved /> : null,
+    footer: id ? null : <Unsaved />,
     header: <Switch />,
     id: PANEL,
     ref: panelRef,
