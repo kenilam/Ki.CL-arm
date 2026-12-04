@@ -8,7 +8,12 @@ import { Pallets } from './pallets';
 
 const Summary: React.FunctionComponent = () => {
   return (
-    <List alignItems='center' autoFlow='column' gap='narrower'>
+    <List
+      alignItems='center'
+      autoFlow='column'
+      gap='narrower'
+      justifyContent='start'
+    >
       <Arms />
       <Pallets />
       <Obstacles />
