@@ -16,13 +16,11 @@ const useQueue = ({ id }: Pick<Case, 'id'>) => {
   });
 
   return {
-    highlight: (): 'queued' | 'none' => {
-      return targets.some(({ queue }) => {
-        return queue.includes(id);
-      })
-        ? 'queued'
-        : 'none';
-    },
+    highlight: targets.some(({ queue }) => {
+      return queue.includes(id);
+    })
+      ? ('queued' as const)
+      : ('none' as const),
     onClick: ((event: Fiber.ThreeEvent<MouseEvent>) => {
       event.stopPropagation();
 

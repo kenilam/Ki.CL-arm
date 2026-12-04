@@ -4,21 +4,29 @@ import type { Case as Spec } from 'arm/station/spec';
 
 import { Fiber, THREE } from 'arm/three';
 
-import { HIGHLIGHT, MATERIAL } from 'arm/client/home/stage/scene/materials';
-
 const TAPE = 0.06;
+
+const HIGHLIGHT = {
+  none: new THREE.Color('#000000'),
+  queued: new THREE.Color('#4ac290'),
+};
+
+const TAPED = new THREE.MeshStandardMaterial({
+  color: '#b86703',
+  roughness: 0.5,
+});
 
 type Pose = { at: { x: number; y: number; z: number }; yaw: number };
 
 const Case: React.FunctionComponent<{
   spec: Spec;
   pose: () => Pose | null;
-  highlight: () => keyof typeof HIGHLIGHT;
+  highlight: keyof typeof HIGHLIGHT;
 }> = ({ highlight, pose, spec }) => {
   const group = useRef<THREE.Group>(null);
   const cardboard = useMemo(() => {
     return new THREE.MeshStandardMaterial({
-      color: MATERIAL.cardboard,
+      color: '#e39b43',
       emissive: HIGHLIGHT.none,
       emissiveIntensity: 0.55,
       roughness: 0.9,
@@ -28,7 +36,7 @@ const Case: React.FunctionComponent<{
   Fiber.useFrame(() => {
     const now = pose();
 
-    cardboard.emissive.copy(HIGHLIGHT[highlight()]);
+    cardboard.emissive.copy(HIGHLIGHT[highlight]);
 
     if (!group.current) {
       return;
@@ -51,7 +59,7 @@ const Case: React.FunctionComponent<{
       </mesh>
       <mesh
         castShadow
-        material={MATERIAL.tape}
+        material={TAPED}
         position-y={spec.size[1] / 2 + 0.001}
         receiveShadow
       >

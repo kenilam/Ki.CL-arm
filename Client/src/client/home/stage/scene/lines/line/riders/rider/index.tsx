@@ -41,15 +41,7 @@ const Rider: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
     };
   };
 
-  return spec ? (
-    <Case
-      highlight={() => {
-        return 'none';
-      }}
-      spec={spec}
-      pose={pose}
-    />
-  ) : null;
+  return spec ? <Case highlight='none' spec={spec} pose={pose} /> : null;
 };
 
 export { Rider };

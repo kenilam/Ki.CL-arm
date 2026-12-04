@@ -30,14 +30,7 @@ const Held: React.FunctionComponent = () => {
   };
 
   return holding ? (
-    <Drawn
-      highlight={() => {
-        return 'queued';
-      }}
-      key={holding.id}
-      spec={holding}
-      pose={pose}
-    />
+    <Drawn highlight='queued' key={holding.id} spec={holding} pose={pose} />
   ) : null;
 };
 

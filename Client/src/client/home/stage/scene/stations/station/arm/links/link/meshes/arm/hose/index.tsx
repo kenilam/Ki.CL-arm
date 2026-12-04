@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 
 import { THREE } from 'arm/three';
 
-import { MATERIAL } from 'arm/client/home/stage/scene/materials';
+import { MATERIAL } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/materials';
 
 import {
   LINK,
