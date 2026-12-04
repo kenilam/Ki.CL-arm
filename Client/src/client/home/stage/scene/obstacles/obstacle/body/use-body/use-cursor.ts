@@ -1,8 +1,8 @@
 import type { Fiber } from 'arm/three';
 
-type Mesh = Fiber.ThreeElements['mesh'];
-
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
+
+type Mesh = Fiber.ThreeElements['mesh'];
 
 const useCursor = () => {
   const { dragRef } = useObstacleContext();

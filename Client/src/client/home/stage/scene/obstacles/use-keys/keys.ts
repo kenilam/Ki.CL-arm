@@ -4,7 +4,7 @@ import type { THREE } from 'arm/three';
 
 import type { useHomeContext } from 'arm/client/home/context';
 
-import { centre } from './centre';
+import { centre } from 'arm/client/home/stage/scene/centre';
 import { centred } from 'arm/client/home/stage/scene/obstacles/centred';
 import { step } from 'arm/client/home/stage/scene/obstacles/step';
 

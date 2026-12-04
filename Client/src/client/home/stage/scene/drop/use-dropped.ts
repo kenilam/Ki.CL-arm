@@ -10,7 +10,7 @@ import {
 } from 'arm/client/home/shapes';
 import { useHomeContext } from 'arm/client/home/context';
 
-const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+import { PLANE } from 'arm/client/home/stage/scene/floor';
 
 const useDropped = () => {
   const { add, obstacles } = useHomeContext();
@@ -49,7 +49,7 @@ const useDropped = () => {
         camera
       );
 
-      if (ray.ray.intersectPlane(FLOOR, point)) {
+      if (ray.ray.intersectPlane(PLANE, point)) {
         add({
           at: point,
           box: sized({ obstacles, shape, size }),

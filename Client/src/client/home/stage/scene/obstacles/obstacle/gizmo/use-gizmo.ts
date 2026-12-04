@@ -2,19 +2,20 @@ import { type ComponentProps, useMemo, useRef } from 'react';
 
 import { type Drei, THREE } from 'arm/three';
 
-type Pivot = ComponentProps<typeof Drei.PivotControls>;
-
 import { useHomeContext } from 'arm/client/home/context';
 
+import { centre } from 'arm/client/home/stage/scene/centre';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
+
+type Pivot = ComponentProps<typeof Drei.PivotControls>;
 
 const useGizmo = () => {
   const { selected } = useHomeContext();
-  const { box, centre, grab, move, release } = useObstacleContext();
+  const { box, grab, move, release } = useObstacleContext();
   const fromRef = useRef<THREE.Vector3 | null>(null);
   const matrix = useMemo(() => {
     return box ? new THREE.Matrix4().setPosition(centre(box)) : null;
-  }, [box, centre]);
+  }, [box]);
 
   return {
     shown: !!box && !!matrix && selected === box.id,

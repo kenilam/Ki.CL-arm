@@ -7,8 +7,7 @@ import { DRAG } from 'arm/client/home/stage/scene/constants';
 
 type Group = Fiber.ThreeElements['group'];
 
-// A click adds the case to its pallet's queue; the arm that works that pallet takes it from there (D68).
-const useSend = ({ id }: Pick<Case, 'id'>) => {
+const useQueue = ({ id }: Pick<Case, 'id'>) => {
   const { hub, targets } = useHomeContext();
   const target = targets.find((one) => {
     return one.cases.some((own) => {
@@ -17,6 +16,13 @@ const useSend = ({ id }: Pick<Case, 'id'>) => {
   });
 
   return {
+    glow: (): 'queued' | 'none' => {
+      return targets.some(({ queue }) => {
+        return queue.includes(id);
+      })
+        ? 'queued'
+        : 'none';
+    },
     onClick: ((event: Fiber.ThreeEvent<MouseEvent>) => {
       event.stopPropagation();
 
@@ -37,4 +43,4 @@ const useSend = ({ id }: Pick<Case, 'id'>) => {
   };
 };
 
-export { useSend };
+export { useQueue };

@@ -2,11 +2,11 @@ import { useRef } from 'react';
 
 import { Fiber, type THREE } from 'arm/three';
 
+import { centre } from 'arm/client/home/stage/scene/centre';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
-// Where the obstacle is drawn, and turned as far as it is: where it's held while it's held, where the hub has it otherwise.
 const usePlace = () => {
-  const { box, centre, dragRef } = useObstacleContext();
+  const { box, dragRef } = useObstacleContext();
   const mesh = useRef<THREE.Mesh>(null);
 
   Fiber.useFrame(() => {

@@ -13,7 +13,6 @@ import { useStationContext } from 'arm/client/home/stage/scene/stations/station/
 const IDLE = new THREE.Color('#000000');
 const ALERT = new THREE.Color('#ce6565');
 
-// The puck's material, red while the arm reports something in the sensor's reach, and its reach, shown only then.
 const useSight = ({ id }: Pick<Sensor, 'id'>) => {
   const { telemetry } = useHomeContext();
   const { station } = useStationContext();

@@ -10,7 +10,6 @@ import { ALERT, useSight } from './use-sight';
 
 const UP = new THREE.Vector3(0, 1, 0);
 
-// A sensor, as a small puck in its link's frame facing the way it looks. While something is in its reach it lights red and shows that reach as a faint half sphere.
 const Sensor: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   const sensor = arm.MODEL.sensors.find((one) => {
     return one.id === id;

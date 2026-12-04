@@ -8,7 +8,6 @@ import { onFloor } from './on-floor';
 
 type Mesh = Fiber.ThreeElements['mesh'];
 
-// Pressed and dragged by its body, the obstacle slides across the floor under the pointer.
 const useDrag = () => {
   const { dragRef, grab, move, release } = useObstacleContext();
   const offsetRef = useRef<THREE.Vector3 | null>(null);

@@ -4,6 +4,8 @@ import { Fiber, THREE } from 'arm/three';
 
 import { useHomeContext } from 'arm/client/home/context';
 
+import { centre } from 'arm/client/home/stage/scene/centre';
+
 import { clearHeading } from './clear-heading';
 
 // How fast the view eases onto the obstacle, per second.
@@ -29,13 +31,7 @@ const useFocus = () => {
       const offset = new THREE.Spherical().setFromVector3(
         camera.position.clone().sub(orbit.target)
       );
-      const at = box
-        ? new THREE.Vector3(
-            (box.min.x + box.max.x) / 2,
-            (box.min.y + box.max.y) / 2,
-            (box.min.z + box.max.z) / 2
-          )
-        : null;
+      const at = box ? centre(box) : null;
 
       focusedRef.current = selected;
       goalRef.current =

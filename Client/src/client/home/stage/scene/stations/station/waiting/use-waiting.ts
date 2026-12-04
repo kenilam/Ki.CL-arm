@@ -5,7 +5,6 @@ import { useHomeContext } from 'arm/client/home/context';
 
 import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
 
-// Cases on this cell's pallets that no arm has claimed yet: they stand where the board says, round their pallet's slot.
 const useWaiting = () => {
   const { targets } = useHomeContext();
   const { station } = useStationContext();

@@ -8,7 +8,6 @@ import {
 
 import { useStatus } from './use-status';
 
-// Red while the arm has stopped with no way on, green while it holds a case.
 const Light: React.FunctionComponent = () => {
   const material = useStatus();
 

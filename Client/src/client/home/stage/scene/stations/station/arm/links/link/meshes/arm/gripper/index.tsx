@@ -14,7 +14,6 @@ import { HEIGHT, MIDDLE } from './constants';
 import { Light } from './light';
 import { Plate } from './plate';
 
-// A vacuum box gripper; its pad face is the arm's tool point.
 const Gripper: React.FunctionComponent = () => {
   return (
     <group>

@@ -6,7 +6,6 @@ import { AXIS_COLORS } from 'arm/client/home/axes';
 
 import { useGizmo } from './use-gizmo';
 
-// The selected obstacle's anchors: dragging one moves it along that axis only, never into anything (D69).
 const Gizmo: React.FunctionComponent = () => {
   const { shown, matrix, onDrag, onDragEnd, onDragStart } = useGizmo();
 

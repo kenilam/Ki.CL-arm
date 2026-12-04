@@ -2,21 +2,15 @@ import React from 'react';
 
 import type { Case as Spec } from 'arm/station/spec';
 
-import { useHomeContext } from 'arm/client/home/context';
-
 import { Case as Drawn, CaseProvider } from 'arm/client/home/stage/scene/case';
-import {
-  useSend,
-  queued,
-} from 'arm/client/home/stage/scene/stations/station/context';
+import { useQueue } from 'arm/client/home/stage/scene/stations/station/context';
 import { useWaiting } from 'arm/client/home/stage/scene/stations/station/waiting/use-waiting';
 
 const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
-  const { targets } = useHomeContext();
   const waiting = useWaiting().find(({ own }) => {
     return own.id === id;
   });
-  const { onClick, onPointerOut, onPointerOver } = useSend({ id });
+  const { glow, ...handlers } = useQueue({ id });
 
   if (!waiting) {
     return null;
@@ -24,19 +18,13 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
 
   return (
     <CaseProvider
-      glow={() => {
-        return queued({ id, targets });
-      }}
+      glow={glow}
       own={waiting.own}
       pose={() => {
         return waiting.pose;
       }}
     >
-      <group
-        onClick={onClick}
-        onPointerOut={onPointerOut}
-        onPointerOver={onPointerOver}
-      >
+      <group {...handlers}>
         <Drawn />
       </group>
     </CaseProvider>

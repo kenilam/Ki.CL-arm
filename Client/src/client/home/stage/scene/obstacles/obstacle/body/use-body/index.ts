@@ -2,9 +2,9 @@ import { useHomeContext } from 'arm/client/home/context';
 import type { Fiber } from 'arm/three';
 
 import { DRAG } from 'arm/client/home/stage/scene/constants';
-import { onAnchor } from './on-anchor';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
+import { onAnchor } from './on-anchor';
 import { useCursor } from './use-cursor';
 import { useDrag } from './use-drag';
 import { useGlow } from './use-glow';
@@ -13,7 +13,6 @@ import { usePlace } from './use-place';
 const useBody = () => {
   const { select, selected } = useHomeContext();
   const { box } = useObstacleContext();
-
   const drag = useDrag();
   const cursor = useCursor();
 

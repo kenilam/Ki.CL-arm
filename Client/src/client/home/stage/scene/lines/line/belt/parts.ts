@@ -11,7 +11,6 @@ type Part = {
   roller?: boolean;
 };
 
-// The belt in its own frame, along +x: the deck, a rail and legs each side, and a roller at each end.
 const parts = ({ line }: { line: Line }): Part[] => {
   const length = line.end - line.start;
   const count = Math.max(1, Math.floor(length));

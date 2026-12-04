@@ -6,13 +6,12 @@ import { useHomeContext } from 'arm/client/home/context';
 
 import { Case as Drawn, CaseProvider } from 'arm/client/home/stage/scene/case';
 import {
-  useSend,
+  useQueue,
   useStationContext,
-  queued,
 } from 'arm/client/home/stage/scene/stations/station/context';
 
 const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
-  const { cells, targets } = useHomeContext();
+  const { cells } = useHomeContext();
   const { station } = useStationContext();
   const find = () => {
     return cells.current.get(station.arm)?.cases.find((one) => {
@@ -20,7 +19,7 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
     });
   };
   const own = find();
-  const { onClick, onPointerOut, onPointerOver } = useSend({ id });
+  const { glow, ...handlers } = useQueue({ id });
 
   const pose = () => {
     const now = find();
@@ -29,18 +28,8 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   };
 
   return own ? (
-    <CaseProvider
-      glow={() => {
-        return queued({ id, targets });
-      }}
-      own={own}
-      pose={pose}
-    >
-      <group
-        onClick={onClick}
-        onPointerOut={onPointerOut}
-        onPointerOver={onPointerOver}
-      >
+    <CaseProvider glow={glow} own={own} pose={pose}>
+      <group {...handlers}>
         <Drawn />
       </group>
     </CaseProvider>
