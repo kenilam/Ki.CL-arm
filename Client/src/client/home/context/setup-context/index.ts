@@ -19,20 +19,19 @@ const useSetupContext = ({
   const navigate = useNavigate();
   const { draft, stale, note, latest, begin, drop } = useDraft();
   const saved = useSaved();
-  const presets = useMemo<Preset[]>(() => {
-    return [...PRESETS, ...saved.saved];
-  }, [saved.saved]);
   const setup = useMemo<stored.Draft | null>(() => {
-    const preset = presets.find((one) => {
+    const named = (one: Preset) => {
       return one.id === id;
-    });
+    };
+    const preset = PRESETS.find(named) ?? saved.saved.find(named);
 
     return id ? (preset ? { origin: id, preset } : null) : draft;
-  }, [draft, id, presets]);
+  }, [draft, id, saved.saved]);
   const send = useSend({ hub, id, setup, latest });
   return {
     setup,
-    presets,
+    presets: PRESETS,
+    saved: saved.saved,
     drafting: !id,
     stale: stale || saved.stale,
     note,

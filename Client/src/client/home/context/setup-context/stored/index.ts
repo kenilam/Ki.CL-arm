@@ -1,6 +1,9 @@
 import type { Case } from 'arm/station/spec';
 
-import type { Preset } from 'arm/client/home/context/setup-context/presets';
+import type {
+  Preset,
+  Saved,
+} from 'arm/client/home/context/setup-context/presets';
 
 const KEYS = { draft: 'kicl--arm--draft', presets: 'kicl--arm--presets' };
 
@@ -14,7 +17,7 @@ type Draft = {
   cases?: Record<string, Case[]>;
 };
 
-type Stored = { draft: Draft; presets: Preset[] };
+type Stored = { draft: Draft; presets: Saved[] };
 
 // What this browser keeps under `key`, or nothing; what an older page stored, or what can't be read, is reported as stale, for the caller to remove.
 const read = <Key extends keyof Stored>(

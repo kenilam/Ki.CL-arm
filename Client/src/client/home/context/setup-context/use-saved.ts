@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { Preset } from './presets';
+import type { Saved } from './presets';
 import * as stored from './stored';
 
 // The visitor's own presets, kept in this browser.
@@ -18,7 +18,7 @@ const useSaved = () => {
     stored.remove('presets');
   }, [initial.stale]);
   const [saved, setSaved] = useState(initial.value ?? []);
-  const change = (next: Preset[]) => {
+  const change = (next: Saved[]) => {
     stored.write('presets', next);
     setSaved(next);
   };
@@ -26,7 +26,7 @@ const useSaved = () => {
   return {
     saved,
     stale: initial.stale,
-    keep: (preset: Preset) => {
+    keep: (preset: Saved) => {
       change([...saved, preset]);
     },
     discard: (id: string) => {

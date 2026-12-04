@@ -7,14 +7,13 @@ import { useTranslation } from 'design/hooks';
 
 import type { Preset } from 'arm/client/home/context/setup-context/presets';
 
-import { usePreset } from 'arm/client/home/panel/presets/preset/use-preset';
-
 // How many arms, pallets and obstacles the preset puts on the floor, a badge each.
-const Summary: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
+const Summary: React.FunctionComponent<
+  Pick<Preset, 'stations' | 'pallets' | 'obstacles'>
+> = ({ stations, pallets, obstacles }) => {
   const { t } = useTranslation('arm');
-  const { preset } = usePreset({ id });
 
-  return preset ? (
+  return (
     <List alignItems='center' autoFlow='column' gap='narrower'>
       <ListItem>
         <Badge
@@ -23,7 +22,7 @@ const Summary: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
           variant='secondary'
         >
           <Tb.TbRobot aria-hidden />
-          {t('count_arm', { count: preset.stations.length })}
+          {t('count_arm', { count: stations.length })}
         </Badge>
       </ListItem>
       <ListItem>
@@ -33,7 +32,7 @@ const Summary: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
           variant='secondary'
         >
           <Tb.TbStack2 aria-hidden />
-          {t('count_pallet', { count: preset.pallets.length })}
+          {t('count_pallet', { count: pallets.length })}
         </Badge>
       </ListItem>
       <ListItem>
@@ -43,11 +42,11 @@ const Summary: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
           variant='secondary'
         >
           <Tb.TbCube aria-hidden />
-          {t('count_obstacle', { count: preset.obstacles.length })}
+          {t('count_obstacle', { count: obstacles.length })}
         </Badge>
       </ListItem>
     </List>
-  ) : null;
+  );
 };
 
 export { Summary };

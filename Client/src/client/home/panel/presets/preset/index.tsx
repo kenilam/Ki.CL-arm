@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { type PropsWithChildren } from 'react';
 
 import { Card, CardTitle, Layout } from 'design/components';
 
@@ -6,13 +6,15 @@ import type { Preset as Spec } from 'arm/client/home/context/setup-context/prese
 
 import { Origin } from './origin';
 import { Play } from './play';
-import { Remove } from './remove';
 import { Summary } from './summary';
-import { usePreset } from './use-preset';
+import { usePlaying } from './use-playing';
 
-// One preset: edged green while it plays, a badge on the one the draft came from while the draft plays, and a remove button when it's the visitor's own.
-const Preset: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
-  const { name, playing, preset } = usePreset({ id });
+// One preset under `name`: edged green while it plays, a badge on the one the draft came from while the draft plays, and what the list puts beside its counts.
+const Preset: React.FunctionComponent<
+  PropsWithChildren<{ preset: Spec; name: string }>
+> = ({ children, name, preset }) => {
+  const { id } = preset;
+  const { playing } = usePlaying({ id });
 
   return (
     <Card
@@ -35,11 +37,10 @@ const Preset: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
         autoFlow='column'
         frames='auto--max-content'
         gap='narrower'
-        justifyContent='start'
       >
         <section>
-          <Summary id={id} />
-          {preset?.name ? <Remove id={id} /> : null}
+          <Summary {...preset} />
+          {children}
         </section>
       </Layout>
     </Card>

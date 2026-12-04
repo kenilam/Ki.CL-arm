@@ -53,4 +53,4 @@ type Shipped = (typeof PRESETS)[number]['id'];
 export { PRESETS };
 export type { Shipped };
 export { floor } from './floor';
-export type { Preset } from './types';
+export type { Preset, Saved } from './types';

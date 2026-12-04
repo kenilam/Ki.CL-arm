@@ -9,7 +9,7 @@ import { useNavigate } from 'design/router';
 import { useFloorContext } from 'arm/client/home/context';
 import type { Preset } from 'arm/client/home/context/setup-context/presets';
 
-import { usePreset } from 'arm/client/home/panel/presets/preset/use-preset';
+import { usePlaying } from 'arm/client/home/panel/presets/preset/use-playing';
 
 import { useStarted } from './use-started';
 
@@ -18,7 +18,7 @@ const Play: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
   const { t } = useTranslation('arm');
   const navigate = useNavigate();
   const { restart } = useFloorContext();
-  const { playing } = usePreset({ id });
+  const { playing } = usePlaying({ id });
   const started = useStarted();
 
   return (
