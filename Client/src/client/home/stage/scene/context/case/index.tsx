@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from 'react';
 
 import { Fiber, THREE } from 'arm/three';
 
-import { GLOW, MATERIAL } from 'arm/client/home/stage/scene/context/materials';
+import { GLOW, MATERIAL } from 'arm/client/home/stage/scene/context';
 
 import { useCaseContext } from './context';
 

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 
 import { Fiber, type THREE } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 // How fast the view eases toward its place, per second, and how often the panel's place is read, in seconds: reading it forces the page to lay out, which every frame would be too much.
 const EASE = 6;
@@ -10,7 +10,7 @@ const READ = 0.1;
 
 // While the setup panel is open over the floor, the view eases left by half the width it covers, so the floor sits in the middle of the room left beside it; it eases back once the panel closes.
 const useShift = () => {
-  const { isPanelOpen, panelRef } = useFloorContext();
+  const { isPanelOpen, panelRef } = useHomeContext();
   const shiftRef = useRef(0);
   const targetRef = useRef(0);
   const sinceRef = useRef(READ);

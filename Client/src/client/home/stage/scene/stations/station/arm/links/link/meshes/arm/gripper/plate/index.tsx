@@ -2,12 +2,12 @@ import React from 'react';
 
 import { MATERIAL } from 'arm/client/home/stage/scene/context';
 
-import { GRIPPER } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/constants';
+import { GRIPPER } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/context';
 import {
   FACE,
   HEIGHT,
   MIDDLE,
-} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/gripper/constants';
+} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/gripper/context';
 
 import { Holes } from './holes';
 

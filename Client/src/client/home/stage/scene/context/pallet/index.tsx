@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Board } from './board';
-import { BOARDS } from './boards';
+import { BOARDS } from './context';
 import { usePalletContext } from './context';
 
 const Pallet: React.FunctionComponent = () => {

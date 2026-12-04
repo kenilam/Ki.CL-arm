@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Pallet } from './pallet';
-import { usePlaced } from './use-placed';
+import { usePlaced } from './context';
 
 const Pallets: React.FunctionComponent = () => {
   return usePlaced().map(({ id }) => {

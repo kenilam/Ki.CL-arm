@@ -5,7 +5,7 @@ import * as matrix from 'arm/model/description/chain/matrix';
 
 import { THREE } from 'arm/three';
 
-import { identify } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/visuals/identify';
+import { identify } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/visuals/context';
 
 import { Geometry } from './geometry';
 

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { Fiber, THREE } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 const GREY = new THREE.Color('#808080');
 const GLOW = new THREE.Color('#dd861d');
@@ -13,7 +13,7 @@ const LIT = 2500;
 
 // Grey, lit orange when it's in a move's way and for as long as a case waits because of it.
 const useGlow = (id: string) => {
-  const { obstructing, refusals } = useFloorContext();
+  const { obstructing, refusals } = useHomeContext();
   const material = useMemo(() => {
     return new THREE.MeshStandardMaterial({
       color: GREY,

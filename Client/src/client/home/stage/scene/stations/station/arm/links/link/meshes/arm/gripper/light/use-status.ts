@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { Fiber, THREE } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
 
@@ -11,7 +11,7 @@ const HOLDING = new THREE.Color('#4ac290');
 const STOPPED = new THREE.Color('#ce6565');
 
 const useStatus = () => {
-  const { alarms, drawn } = useFloorContext();
+  const { alarms, drawn } = useHomeContext();
   const { station } = useStationContext();
 
   const material = useMemo(() => {

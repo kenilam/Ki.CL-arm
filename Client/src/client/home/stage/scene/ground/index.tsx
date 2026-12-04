@@ -2,12 +2,12 @@ import React from 'react';
 
 import { FLOOR } from 'arm/hub/room';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 import { DRAG } from 'arm/client/home/stage/scene/context';
 
 const Ground: React.FunctionComponent = () => {
-  const { select } = useFloorContext();
+  const { select } = useHomeContext();
 
   return (
     <mesh

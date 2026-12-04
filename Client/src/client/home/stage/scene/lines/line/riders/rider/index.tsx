@@ -3,7 +3,7 @@ import React from 'react';
 import * as layout from 'arm/grid/layout';
 import type { Rider as Spec } from 'arm/station/events';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 import { Case, CaseProvider } from 'arm/client/home/stage/scene/context';
 import { useLineContext } from 'arm/client/home/stage/scene/lines/line/context';
@@ -12,7 +12,7 @@ import { useLineContext } from 'arm/client/home/stage/scene/lines/line/context';
 const AHEAD = 0.2;
 
 const Rider: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
-  const { riders } = useFloorContext();
+  const { riders } = useHomeContext();
   const { line } = useLineContext();
   const own = riders.current.get(line.id)?.riders.find((one) => {
     return one.id === id;

@@ -2,13 +2,13 @@ import React, { useMemo, useRef } from 'react';
 
 import { Drei, THREE } from 'arm/three';
 
-import { AXIS_COLORS, useFloorContext } from 'arm/client/home/context';
+import { AXIS_COLORS, useHomeContext } from 'arm/client/home/context';
 
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
 // The selected obstacle's anchors: dragging one moves it along that axis only, never into anything (D69).
 const Gizmo: React.FunctionComponent = () => {
-  const { selected } = useFloorContext();
+  const { selected } = useHomeContext();
   const { box, centre, grab, move, release } = useObstacleContext();
   const fromRef = useRef<THREE.Vector3 | null>(null);
   const matrix = useMemo(() => {

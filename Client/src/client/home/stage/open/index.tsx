@@ -8,7 +8,7 @@ import { useTranslation } from 'design/hooks';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { PANEL } from 'arm/client/home/panel/constants';
+import { PANEL } from 'arm/client/home/context';
 
 import './styles.scss';
 

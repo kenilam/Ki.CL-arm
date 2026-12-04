@@ -8,7 +8,7 @@ import { Hose } from 'arm/client/home/stage/scene/stations/station/arm/links/lin
 import {
   LINK,
   QUARTER,
-} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/constants';
+} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/context';
 
 import { Motors } from './motors';
 

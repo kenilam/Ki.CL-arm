@@ -4,11 +4,11 @@ import { useParams } from 'design/router';
 
 import * as hex from 'arm/grid/hex';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 const useCentre = () => {
   const { id } = useParams();
-  const { draft, preset } = useFloorContext();
+  const { draft, preset } = useHomeContext();
   const stations = (id ? preset : draft.value?.preset)?.stations;
 
   return useMemo(() => {

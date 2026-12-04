@@ -6,7 +6,7 @@ import React, {
 
 import type { Case } from 'arm/station/spec';
 
-import type { GLOW } from 'arm/client/home/stage/scene/context/materials';
+import type { GLOW } from 'arm/client/home/stage/scene/context';
 
 type Pose = { at: { x: number; y: number; z: number }; yaw: number };
 

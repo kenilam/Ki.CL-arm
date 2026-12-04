@@ -1,0 +1,41 @@
+import type { Box } from 'arm/protocol';
+
+import type { THREE } from 'arm/three';
+
+import type { useHomeContext } from 'arm/client/home/context';
+
+import { centre, centred, step } from './context';
+
+type Pressed = Pick<
+  ReturnType<typeof useHomeContext>,
+  'place' | 'remove' | 'room' | 'select'
+> & {
+  box: Box;
+  controls: { target: THREE.Vector3; update: () => void } | null;
+};
+
+// As Unreal Engine's level editor has them.
+const KEYS: Record<string, (pressed: Pressed) => void> = {
+  End: ({ box, place, room }) => {
+    const from = centre(box);
+    const to = from.clone().setY((box.max.y - box.min.y) / 2);
+
+    place(centred(box, step(room(), box, from, to)));
+  },
+  Delete: ({ box, remove }) => {
+    remove(box);
+  },
+  Backspace: ({ box, remove }) => {
+    remove(box);
+  },
+  f: ({ box, controls }) => {
+    controls?.target.copy(centre(box));
+    controls?.update();
+  },
+  Escape: ({ select }) => {
+    select(null);
+  },
+};
+
+export { KEYS };
+export type { Pressed };

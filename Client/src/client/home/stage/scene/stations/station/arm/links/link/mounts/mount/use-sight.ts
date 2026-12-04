@@ -5,7 +5,7 @@ import { RANGE } from 'arm/controller/sensors';
 
 import { Fiber, THREE } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
 
@@ -14,7 +14,7 @@ const ALERT = new THREE.Color('#ce6565');
 
 // The puck's material, red while the arm reports something in the sensor's reach, and its reach, shown only then.
 const useSight = (id: string) => {
-  const { telemetry } = useFloorContext();
+  const { telemetry } = useHomeContext();
   const { station } = useStationContext();
   const index = arm.MODEL.sensors.findIndex((sensor) => {
     return sensor.id === id;

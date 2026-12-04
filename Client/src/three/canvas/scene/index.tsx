@@ -1,10 +1,8 @@
 import React, { useRef, useState } from 'react';
 
-// Libraries
 import classNames from 'classnames';
 import type * as Fiber from '@react-three/fiber';
 
-// Hooks
 import { useRoot } from './use-root';
 import { useSize } from './use-size';
 

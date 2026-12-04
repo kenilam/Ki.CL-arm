@@ -2,7 +2,7 @@ import React from 'react';
 
 import * as kinematics from 'arm/model/kinematics';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 import {
   Case as Drawn,
@@ -12,7 +12,7 @@ import { useStationContext } from 'arm/client/home/stage/scene/stations/station/
 
 // Under the pad as the arm is drawn this frame, not as last reported, so it never runs ahead of the gripper.
 const Held: React.FunctionComponent = () => {
-  const { cells, drawn } = useFloorContext();
+  const { cells, drawn } = useHomeContext();
   const { station } = useStationContext();
   const holding = cells.current.get(station.arm)?.holding;
 

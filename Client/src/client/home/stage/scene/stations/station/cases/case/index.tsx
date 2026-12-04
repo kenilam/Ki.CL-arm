@@ -2,7 +2,7 @@ import React from 'react';
 
 import type { Case as Spec } from 'arm/station/spec';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 import {
   Case as Drawn,
@@ -12,10 +12,10 @@ import {
   useSend,
   useStationContext,
 } from 'arm/client/home/stage/scene/stations/station/context';
-import * as glow from 'arm/client/home/stage/scene/stations/station/glow';
+import * as glow from 'arm/client/home/stage/scene/stations/station/context';
 
 const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
-  const { cells, targets } = useFloorContext();
+  const { cells, targets } = useHomeContext();
   const { station } = useStationContext();
   const find = () => {
     return cells.current.get(station.arm)?.cases.find((one) => {

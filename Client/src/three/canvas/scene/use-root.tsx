@@ -6,12 +6,10 @@ import React, {
   type RefObject,
 } from 'react';
 
-// Libraries
 import * as THREE from 'three';
 import * as Fiber from '@react-three/fiber';
 import { useContextBridge } from 'its-fine';
 
-// Partials
 import { Catch } from './catch';
 
 type Options = Pick<

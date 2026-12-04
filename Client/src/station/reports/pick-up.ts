@@ -1,5 +1,4 @@
-import type { Move } from 'arm/station/spec';
-import { BUFFER } from 'arm/station/spec';
+import { type Move, BUFFER } from 'arm/station/spec';
 import { label, note, show, type Station, world } from 'arm/station/state';
 import { remove } from 'arm/station/world';
 

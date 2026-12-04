@@ -1,10 +1,10 @@
 import React from 'react';
 
-import { GRIPPER } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/constants';
+import { GRIPPER } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/context';
 import {
   FACE,
   TOP,
-} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/gripper/constants';
+} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/gripper/context';
 
 import { useStatus } from './use-status';
 

@@ -2,18 +2,18 @@ import React from 'react';
 
 import type { Case as Spec } from 'arm/station/spec';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 import {
   Case as Drawn,
   CaseProvider,
 } from 'arm/client/home/stage/scene/context';
 import { useSend } from 'arm/client/home/stage/scene/stations/station/context';
-import * as glow from 'arm/client/home/stage/scene/stations/station/glow';
-import { useWaiting } from 'arm/client/home/stage/scene/stations/station/waiting/use-waiting';
+import * as glow from 'arm/client/home/stage/scene/stations/station/context';
+import { useWaiting } from 'arm/client/home/stage/scene/stations/station/waiting/context';
 
 const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
-  const { targets } = useFloorContext();
+  const { targets } = useHomeContext();
   const waiting = useWaiting().find(({ own }) => {
     return own.id === id;
   });

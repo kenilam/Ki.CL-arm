@@ -6,14 +6,13 @@ import {
   DROP_TYPE,
   type Shape,
   type Size,
-  useAdding,
+  useHomeContext,
 } from 'arm/client/home/context';
 
 const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
-// A shape dragged from the panel and dropped on the floor goes at the free place nearest where it landed, and is selected, which centres the view on it.
 const useDropped = () => {
-  const adding = useAdding();
+  const { add } = useHomeContext();
   const { camera, gl } = Fiber.useThree();
 
   useEffect(() => {
@@ -50,7 +49,7 @@ const useDropped = () => {
       );
 
       if (ray.ray.intersectPlane(FLOOR, point)) {
-        adding({ at: point, reveal: true, shape, size });
+        add({ at: point, reveal: true, shape, size });
       }
     };
 
@@ -61,7 +60,7 @@ const useDropped = () => {
       canvas.removeEventListener('dragover', over);
       canvas.removeEventListener('drop', drop);
     };
-  }, [adding, camera, gl]);
+  }, [add, camera, gl]);
 };
 
 export { useDropped };

@@ -5,7 +5,7 @@ import * as layout from 'arm/grid/layout';
 
 import { Drei } from 'arm/three';
 
-import { corners } from 'arm/client/home/stage/scene/stations/station/hex/corners';
+import { corners } from 'arm/client/home/stage/scene/stations/station/hex/context';
 
 const Slot: React.FunctionComponent<{ side: Side }> = ({ side }) => {
   const [x, , z] = layout.slot(side);

@@ -5,7 +5,7 @@ import * as layout from 'arm/grid/layout';
 import { useLineContext } from 'arm/client/home/stage/scene/lines/line/context';
 
 import { Part } from './part';
-import { parts } from './parts';
+import { parts } from './context';
 
 const Belt: React.FunctionComponent = () => {
   const { line } = useLineContext();

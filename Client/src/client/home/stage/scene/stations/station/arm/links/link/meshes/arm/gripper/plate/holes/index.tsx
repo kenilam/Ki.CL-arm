@@ -7,12 +7,12 @@ import { MATERIAL } from 'arm/client/home/stage/scene/context';
 import {
   GRIPPER,
   PLATE,
-} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/constants';
+} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/context';
 import {
   FACE,
   HEIGHT,
   MIDDLE,
-} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/gripper/constants';
+} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/gripper/context';
 
 import { Hole } from './hole';
 

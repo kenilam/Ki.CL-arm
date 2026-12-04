@@ -1,0 +1,47 @@
+import { useCallback } from 'react';
+
+import type { Room } from 'arm/hub/room';
+
+import type { useBoardContext } from './board-context';
+import type { useCellsContext } from './cells-context';
+import type { useLayoutContext } from './layout-context';
+import type { useObstaclesContext } from './obstacles-context';
+import type { usePalletsContext } from './pallets-context';
+import type { useTelemetryContext } from './telemetry-context';
+
+// Read when asked, since the cells and joints change every frame; the function keeps its identity until what's on the floor changes, so what's worked out from it isn't redone on every render.
+const useRoom = ({
+  cells,
+  extras,
+  lines,
+  obstacles,
+  stations,
+  targets,
+  telemetry,
+}: Pick<ReturnType<typeof useCellsContext>, 'cells'> &
+  Pick<ReturnType<typeof usePalletsContext>, 'extras'> &
+  Pick<ReturnType<typeof useLayoutContext>, 'lines' | 'stations'> &
+  Pick<ReturnType<typeof useObstaclesContext>, 'obstacles'> &
+  Pick<ReturnType<typeof useBoardContext>, 'targets'> &
+  Pick<ReturnType<typeof useTelemetryContext>, 'telemetry'>) => {
+  const room = useCallback((): Room => {
+    return {
+      stations: stations.map(({ arm, hex, layout }) => {
+        return {
+          hex,
+          layout,
+          cases: cells.current.get(arm)?.cases ?? [],
+          outbound: extras[arm] ?? [],
+          joints: telemetry.current.get(arm)?.joints ?? null,
+        };
+      }),
+      lines,
+      targets,
+      obstacles,
+    };
+  }, [cells, extras, lines, obstacles, stations, targets, telemetry]);
+
+  return { room };
+};
+
+export { useRoom };

@@ -6,14 +6,14 @@ import React, {
 
 import type { Line } from 'arm/grid/layout';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 const Context = createContext<{ line: Line } | null>(null);
 
 const LineProvider: React.FunctionComponent<
   PropsWithChildren<Pick<Line, 'id'>>
 > = ({ children, id }) => {
-  const line = useFloorContext().lines.find((one) => {
+  const line = useHomeContext().lines.find((one) => {
     return one.id === id;
   });
 

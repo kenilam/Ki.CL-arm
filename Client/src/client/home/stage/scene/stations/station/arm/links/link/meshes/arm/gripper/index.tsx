@@ -8,9 +8,9 @@ import {
   GRIPPER,
   LINK,
   QUARTER,
-} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/constants';
+} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/context';
 
-import { HEIGHT, MIDDLE } from './constants';
+import { HEIGHT, MIDDLE } from './context';
 import { Light } from './light';
 import { Plate } from './plate';
 

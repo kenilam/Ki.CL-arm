@@ -7,7 +7,7 @@ import { MATERIAL } from 'arm/client/home/stage/scene/context';
 import {
   LINK,
   SIDE,
-} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/constants';
+} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/context';
 
 const HOSES = {
   fore: [

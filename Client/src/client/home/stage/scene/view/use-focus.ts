@@ -2,7 +2,7 @@ import { useRef } from 'react';
 
 import { Fiber, THREE } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 import { clearHeading } from './clear-heading';
 
@@ -14,7 +14,7 @@ type Goal = { at: THREE.Vector3; heading: number };
 
 // When an obstacle is selected, its card open, the view glides so the obstacle stands at the middle of the floor's view, keeping the height and distance it's seen from. If something would hide it there, the view also turns the shorter way round to the nearest heading where nothing does, or where the least of it is hidden when no heading is clear.
 const useFocus = () => {
-  const { obstacles, selected } = useFloorContext();
+  const { obstacles, selected } = useHomeContext();
   const goalRef = useRef<Goal | null>(null);
   // Only a new selection moves the view; the obstacle moving under a drag doesn't.
   const focusedRef = useRef<string | null>(null);
