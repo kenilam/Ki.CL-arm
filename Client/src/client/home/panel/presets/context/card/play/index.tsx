@@ -7,14 +7,14 @@ import { Button, CardAction } from 'design/components';
 import { usePlay } from './use-play';
 
 const Play: React.FunctionComponent = () => {
-  const { label, playing, started, play } = usePlay();
+  const { label, onClick, playing, started } = usePlay();
 
   return (
     <CardAction>
       <Button
         aria-label={label}
         disabled={playing && !started}
-        onClick={play}
+        onClick={onClick}
         size='small'
         variant='secondary'
       >

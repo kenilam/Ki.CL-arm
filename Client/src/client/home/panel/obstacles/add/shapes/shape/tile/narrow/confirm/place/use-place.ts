@@ -1,3 +1,5 @@
+import type { ButtonProps } from 'design/components';
+
 import { sized, useHomeContext } from 'arm/client/home/context';
 
 import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/context';
@@ -9,7 +11,7 @@ const usePlace = () => {
   const { name, size } = useShapeContext();
   const { close } = useNarrowContext();
 
-  return () => {
+  const onClick: ButtonProps['onClick'] = () => {
     if (
       add({
         at: centreRef.current,
@@ -22,6 +24,8 @@ const usePlace = () => {
 
     close();
   };
+
+  return { onClick };
 };
 
 export { usePlace };

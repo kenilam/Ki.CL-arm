@@ -1,3 +1,4 @@
+import type { ButtonProps } from 'design/components';
 import { useTranslation } from 'design/hooks';
 import { useNavigate } from 'design/router';
 
@@ -14,9 +15,9 @@ const usePlay = () => {
     label: t('preset', { context: playing ? 'restart' : 'play' }),
     playing,
     started: useStarted(),
-    play: () => {
+    onClick: (() => {
       return playing ? restart() : navigate(`../${preset.id}`);
-    },
+    }) satisfies ButtonProps['onClick'],
   };
 };
 

@@ -5,6 +5,8 @@ import { useHomeContext } from 'arm/client/home/context';
 
 import { DRAG } from 'arm/client/home/stage/scene/context';
 
+type Group = Fiber.ThreeElements['group'];
+
 // A click adds the case to its pallet's queue; the arm that works that pallet takes it from there (D68).
 const useSend = ({ id }: Pick<Case, 'id'>) => {
   const { hub, targets } = useHomeContext();
@@ -15,7 +17,7 @@ const useSend = ({ id }: Pick<Case, 'id'>) => {
   });
 
   return {
-    send: (event: Fiber.ThreeEvent<MouseEvent>) => {
+    onClick: ((event: Fiber.ThreeEvent<MouseEvent>) => {
       event.stopPropagation();
 
       // A drag to turn the view that ends on a case isn't a click on it.
@@ -24,14 +26,14 @@ const useSend = ({ id }: Pick<Case, 'id'>) => {
       }
 
       hub.send({ type: 'plan', id: target.id, queue: [...target.queue, id] });
-    },
-    hover: (event: Fiber.ThreeEvent<PointerEvent>) => {
+    }) satisfies Group['onClick'],
+    onPointerOver: ((event: Fiber.ThreeEvent<PointerEvent>) => {
       event.stopPropagation();
       document.body.style.cursor = target ? 'pointer' : 'default';
-    },
-    leave: () => {
+    }) satisfies Group['onPointerOver'],
+    onPointerOut: (() => {
       document.body.style.cursor = '';
-    },
+    }) satisfies Group['onPointerOut'],
   };
 };
 

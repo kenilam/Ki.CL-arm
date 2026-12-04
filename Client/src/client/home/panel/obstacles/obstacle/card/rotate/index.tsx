@@ -33,7 +33,7 @@ const Rotate: React.FunctionComponent = () => {
       <Button
         aria-label={t('obstacle_rotate', { angle: rotation.angle })}
         block
-        onClick={rotation.rotate}
+        onClick={rotation.onClick}
         size='small'
         variant='secondary'
       >

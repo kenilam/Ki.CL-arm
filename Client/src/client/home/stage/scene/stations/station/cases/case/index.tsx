@@ -23,7 +23,7 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
     });
   };
   const own = find();
-  const { hover, leave, send } = useSend({ id });
+  const { onClick, onPointerOut, onPointerOver } = useSend({ id });
 
   const pose = () => {
     const now = find();
@@ -39,7 +39,11 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
       own={own}
       pose={pose}
     >
-      <group onClick={send} onPointerOut={leave} onPointerOver={hover}>
+      <group
+        onClick={onClick}
+        onPointerOut={onPointerOut}
+        onPointerOver={onPointerOver}
+      >
         <Drawn />
       </group>
     </CaseProvider>

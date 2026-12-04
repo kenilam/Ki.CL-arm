@@ -7,7 +7,7 @@ import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstac
 import { onAnchor } from 'arm/client/home/stage/scene/obstacles/obstacle/body/use-body/on-anchor';
 import { onFloor } from './on-floor';
 
-type Event = Fiber.ThreeEvent<PointerEvent>;
+type Mesh = Fiber.ThreeElements['mesh'];
 
 // Pressed and dragged by its body, the obstacle slides across the floor under the pointer.
 const useDrag = () => {
@@ -15,7 +15,7 @@ const useDrag = () => {
   const offsetRef = useRef<THREE.Vector3 | null>(null);
 
   return {
-    onPointerDown: (event: Event) => {
+    onPointerDown: ((event: Fiber.ThreeEvent<PointerEvent>) => {
       // An anchor under the pointer takes the press, even inside the body.
       if (onAnchor(event)) {
         return;
@@ -31,8 +31,8 @@ const useDrag = () => {
       event.stopPropagation();
       (event.target as Element).setPointerCapture(event.pointerId);
       offsetRef.current = at.sub(point);
-    },
-    onPointerMove: (event: Event) => {
+    }) satisfies Mesh['onPointerDown'],
+    onPointerMove: ((event: Fiber.ThreeEvent<PointerEvent>) => {
       const point = onFloor(event);
 
       if (!point || !offsetRef.current || !dragRef.current?.held) {
@@ -40,8 +40,8 @@ const useDrag = () => {
       }
 
       move(point.add(offsetRef.current));
-    },
-    onPointerUp: (event: Event) => {
+    }) satisfies Mesh['onPointerMove'],
+    onPointerUp: ((event: Fiber.ThreeEvent<PointerEvent>) => {
       if (!offsetRef.current) {
         return;
       }
@@ -49,7 +49,7 @@ const useDrag = () => {
       (event.target as Element).releasePointerCapture(event.pointerId);
       offsetRef.current = null;
       release();
-    },
+    }) satisfies Mesh['onPointerUp'],
   };
 };
 

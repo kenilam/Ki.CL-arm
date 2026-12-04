@@ -10,7 +10,7 @@ import { useSubmit } from './use-submit';
 
 const Unsaved: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const submit = useSubmit();
+  const { onSubmit } = useSubmit();
 
   return (
     <Layout
@@ -22,7 +22,7 @@ const Unsaved: React.FunctionComponent = () => {
       <form
         aria-label={t('draft_label')}
         className='kicl-inline-size-full'
-        onSubmit={submit}
+        onSubmit={onSubmit}
       >
         <Name />
         <Save />

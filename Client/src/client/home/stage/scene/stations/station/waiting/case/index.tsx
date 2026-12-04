@@ -19,7 +19,7 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   const waiting = useWaiting().find(({ own }) => {
     return own.id === id;
   });
-  const { hover, leave, send } = useSend({ id });
+  const { onClick, onPointerOut, onPointerOver } = useSend({ id });
 
   if (!waiting) {
     return null;
@@ -35,7 +35,11 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
         return waiting.pose;
       }}
     >
-      <group onClick={send} onPointerOut={leave} onPointerOver={hover}>
+      <group
+        onClick={onClick}
+        onPointerOut={onPointerOut}
+        onPointerOver={onPointerOver}
+      >
         <Drawn />
       </group>
     </CaseProvider>

@@ -22,7 +22,7 @@ const useBody = () => {
     handlers: {
       ...useDrag(),
       ...useCursor(),
-      onClick: (event: Fiber.ThreeEvent<MouseEvent>) => {
+      onClick: ((event: Fiber.ThreeEvent<MouseEvent>) => {
         if (!box || onAnchor(event)) {
           return;
         }
@@ -33,7 +33,7 @@ const useBody = () => {
         if (event.delta <= DRAG) {
           select(box.id);
         }
-      },
+      }) satisfies Fiber.ThreeElements['mesh']['onClick'],
     },
   };
 };

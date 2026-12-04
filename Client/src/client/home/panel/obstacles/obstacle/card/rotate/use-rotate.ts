@@ -1,3 +1,5 @@
+import type { ButtonProps } from 'design/components';
+
 import * as place from 'arm/hub/room';
 
 import { useHomeContext } from 'arm/client/home/context';
@@ -28,7 +30,7 @@ const useRotate = () => {
     angle: ((spin % 360) + 360) % 360,
     blocked,
     spin,
-    rotate: () => {
+    onClick: (() => {
       const turned = place.turned(box);
 
       if (place.fits(room(), turned)) {
@@ -38,7 +40,7 @@ const useRotate = () => {
       }
 
       blocked.flash();
-    },
+    }) satisfies ButtonProps['onClick'],
   };
 };
 

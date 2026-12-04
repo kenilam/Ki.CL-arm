@@ -6,7 +6,7 @@ const useHold = () => {
     return state.get;
   });
 
-  return (on: boolean) => {
+  const hold = (on: boolean) => {
     const { controls } = get() as unknown as {
       controls: { enabled: boolean } | null;
     };
@@ -17,6 +17,8 @@ const useHold = () => {
 
     document.body.style.cursor = on ? 'grabbing' : 'grab';
   };
+
+  return { hold };
 };
 
 export { useHold };

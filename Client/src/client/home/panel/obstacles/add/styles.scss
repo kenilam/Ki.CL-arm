@@ -2,10 +2,3 @@
 .kicl--arm__add {
   --kicl--arm--preview-size: var(--kicl-size-4x);
 }
-
-// A tile's button holds only the preview, which fills it; the shape's name sits under it, centred.
-.kicl--arm__shape {
-  block-size: auto;
-  inline-size: 100%;
-  padding: var(--kicl-gutter-narrowest);
-}

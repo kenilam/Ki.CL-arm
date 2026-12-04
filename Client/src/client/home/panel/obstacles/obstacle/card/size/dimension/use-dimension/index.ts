@@ -1,3 +1,4 @@
+import type { InputProps } from 'design/components';
 import { useState } from 'react';
 
 import { useHomeContext } from 'arm/client/home/context';
@@ -48,16 +49,16 @@ const useDimension = ({ dimension }: { dimension: Dimension }) => {
       value: draft ?? size,
       max: limit.max,
       min: MIN,
-      onFocus: () => {
+      onFocus: (() => {
         setFocused(true);
-      },
-      onBlur: () => {
+      }) satisfies InputProps['onFocus'],
+      onBlur: (() => {
         setFocused(false);
         commit();
-      },
-      onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+      }) satisfies InputProps['onBlur'],
+      onChange: ((event: React.ChangeEvent<HTMLInputElement>) => {
         setDraft(event.target.value);
-      },
+      }) satisfies InputProps['onChange'],
       ...keys({ ...applying, draft, setDraft, commit, limit }),
     },
   };

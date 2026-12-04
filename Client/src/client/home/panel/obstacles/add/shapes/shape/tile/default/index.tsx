@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { Button } from 'design/components';
+import classNames from 'classnames';
 
-import { CLASS_NAME } from 'arm/constants';
+import { Button } from 'design/components';
 
 import { DROP_TYPE, sized, useHomeContext } from 'arm/client/home/context';
 
@@ -16,7 +16,7 @@ const Default: React.FunctionComponent = () => {
   return (
     <Button
       aria-labelledby={label}
-      className={`${CLASS_NAME}__shape`}
+      className={classNames('kicl-inline-size-full', 'kicl-padding-narrowest')}
       disabled={!fits}
       draggable={fits}
       onClick={(event) => {

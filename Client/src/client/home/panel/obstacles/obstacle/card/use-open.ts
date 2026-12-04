@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import type { DetailsProps } from 'design/components';
+
 import { useHomeContext } from 'arm/client/home/context';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
@@ -28,7 +30,7 @@ const useOpen = () => {
   return {
     open,
     ref,
-    onToggle: (event: React.SyntheticEvent<HTMLDetailsElement>) => {
+    onToggle: ((event: React.SyntheticEvent<HTMLDetailsElement>) => {
       if (event.currentTarget.open && !open) {
         select(id);
 
@@ -38,7 +40,7 @@ const useOpen = () => {
       if (!event.currentTarget.open && open) {
         select(null);
       }
-    },
+    }) satisfies DetailsProps['onToggle'],
   };
 };
 

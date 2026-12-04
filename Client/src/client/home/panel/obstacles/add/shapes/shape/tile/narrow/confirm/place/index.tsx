@@ -7,11 +7,11 @@ import { usePlace } from './use-place';
 
 const Place: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const place = usePlace();
+  const { onClick } = usePlace();
 
   return (
     <ListItem>
-      <Button onClick={place} size='small'>
+      <Button onClick={onClick} size='small'>
         {t('obstacle_place')}
       </Button>
     </ListItem>

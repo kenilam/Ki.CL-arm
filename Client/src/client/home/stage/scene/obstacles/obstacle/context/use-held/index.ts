@@ -14,7 +14,7 @@ import { useHold } from './use-hold';
 // The obstacle while it's held, by its body on the floor or by an anchor: where it's drawn, kept after release until the hub has it there (D68).
 const useHeld = ({ id }: Pick<Box, 'id'>) => {
   const { obstacles, place, room } = useHomeContext();
-  const hold = useHold();
+  const { hold } = useHold();
   const box = obstacles.find((one) => {
     return one.id === id;
   });
