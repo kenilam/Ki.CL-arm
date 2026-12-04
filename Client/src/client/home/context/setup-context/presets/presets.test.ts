@@ -65,25 +65,6 @@ describe('the presets', () => {
     });
   });
 
-  test('build a draft from the cases left on each pallet, leaving out one with none', () => {
-    const [preset] = PRESETS.filter(({ pallets }) => {
-      return pallets.length > 1;
-    });
-    const full = floor(preset);
-    const [first, second] = full.pallets;
-    const left = floor(preset, {
-      [first.id]: first.cases.slice(0, 2),
-      [second.id]: [],
-    });
-
-    assert.deepEqual(
-      left.pallets.map(({ id, cases }) => {
-        return [id, cases.length];
-      }),
-      [[first.id, 2]]
-    );
-  });
-
   test('deliver a case from every pallet to the arm at the end of its belt', () => {
     PRESETS.forEach((preset) => {
       const { hub, notes, pallets, run } = build(preset);

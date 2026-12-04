@@ -8,6 +8,7 @@ import * as layer from './layer';
 import { random } from './random';
 import { seed } from './seed';
 
+// An arm across the belt finds no path to a case above the third layer.
 const LAYERS = 3;
 
 const build = ({ id, count }: { id: string; count: number }) => {
@@ -35,7 +36,6 @@ const build = ({ id, count }: { id: string; count: number }) => {
   ).cases;
 };
 
-// A pallet for the board with nothing queued, named by its slot, which seeds its pile: each case goes once the visitor clicks it.
 const pallet = ({ at, to, count }: Preset['pallets'][number]) => {
   const id = childIndex(at);
 

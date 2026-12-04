@@ -9,7 +9,6 @@ const CATALOG: { size: Case['size']; mass: number }[] = [
 
 const GAP = 0.01;
 
-// One size a layer, in rows and columns over the boards, up to `room` cases.
 const lay = ({
   id,
   index,

@@ -17,7 +17,7 @@ const CONTENTS = {
   obstacles: <Obstacles />,
 };
 
-// What the panel is in either version: its name, its tabs, the open tab's contents and, while the draft plays at the root, a footer to save or reset it; manual is empty for now.
+// What the panel is in either version; manual is empty for now.
 const useSheet = () => {
   const { t } = useTranslation('arm');
   const { id } = useParams();

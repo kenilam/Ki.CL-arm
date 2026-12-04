@@ -5,7 +5,7 @@ const B = { q: 1, r: 0 };
 const C = { q: 2, r: 0 };
 const ACROSS = { q: 2, r: -1 };
 
-// The presets that come with the page. A belt delivers only to an arm at its end, so each has one there to take the cases off.
+// A belt delivers only to an arm at its end, so each preset has one there.
 const PRESETS = [
   {
     id: 'one-pallet' as const,
@@ -47,7 +47,6 @@ const PRESETS = [
   },
 ] satisfies Preset[];
 
-// The ids of the presets that come with the page, which name them in the words.
 type Shipped = (typeof PRESETS)[number]['id'];
 
 export { PRESETS };

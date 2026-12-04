@@ -1,71 +1,59 @@
 import { useEffect, useRef } from 'react';
 
-import { useNavigate } from 'design/router';
+import { useNavigate, useParams } from 'design/router';
 
 import type { useConsoleContext } from 'arm/client/home/context/console-context';
 
-import { floor, PRESETS } from './presets';
-import type * as stored from './stored';
+import { floor, type Preset, PRESETS } from './presets';
+import type { useDraft } from './use-draft';
 
-// Builds what plays on the hub whenever the address names something else: a preset as it comes, the draft as it last stood. With nothing to play, moves to the root, or from the root to the first preset.
 const useSend = ({
   hub,
-  id,
-  setup,
-  latest,
+  preset,
+  draft,
 }: Pick<ReturnType<typeof useConsoleContext>, 'hub'> & {
-  id: string | undefined;
-  setup: stored.Draft | null;
-  latest: () => stored.Draft | null;
+  preset: Preset | undefined;
+  draft: ReturnType<typeof useDraft>;
 }) => {
+  const { id = '' } = useParams();
   const navigate = useNavigate();
-  // The address whose floor is on the hub, and the one the hub's floor is about to be known by while the address moves there.
-  const on = useRef<{ key: string | null; next: string | null }>({
-    key: null,
-    next: null,
-  });
+  const { latest } = draft;
+  const sent = useRef<string | null>(null);
 
-  // The worker starts again with the page, empty, so what it was sent no longer counts.
+  // The worker starts again with the page, empty, so it needs the floor again.
   useEffect(() => {
     return () => {
-      on.current = { key: null, next: null };
+      sent.current = null;
     };
   }, []);
 
   useEffect(() => {
-    const key = id ?? '';
-
-    if (key === on.current.next) {
-      on.current = { key, next: null };
-
+    if (sent.current === id) {
       return;
     }
 
-    if (key === on.current.key) {
-      return;
-    }
+    const kept = latest();
+    const built = id
+      ? preset && floor(preset)
+      : kept && floor(kept.preset, kept.pallets);
 
-    if (!setup) {
+    if (!built) {
       navigate(id ? '..' : PRESETS[0].id, { replace: true });
 
       return;
     }
 
-    const playing = id ? setup : (latest() ?? setup);
-
-    on.current = { key, next: null };
-    hub.send({ type: 'floor', floor: floor(playing.preset, playing.cases) });
-  }, [hub, id, latest, navigate, setup]);
+    sent.current = id;
+    hub.send({ type: 'floor', floor: built });
+  }, [hub, id, latest, navigate, preset]);
 
   return {
-    // Takes the floor on the hub as what `id` names (the draft when none), so moving there doesn't build it again.
-    hold: (id?: string) => {
-      on.current = { ...on.current, next: id ?? '' };
+    // An edit or a save moves the address while the hub keeps its floor.
+    hold: (next = '') => {
+      sent.current = next;
     },
     restart: () => {
-      return setup
-        ? hub.send({ type: 'floor', floor: floor(setup.preset, setup.cases) })
-        : null;
+      return preset ? hub.send({ type: 'floor', floor: floor(preset) }) : null;
     },
   };
 };

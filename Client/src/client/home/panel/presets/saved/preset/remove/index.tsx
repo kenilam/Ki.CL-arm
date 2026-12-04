@@ -8,16 +8,16 @@ import { useTranslation } from 'design/hooks';
 import { useFloorContext } from 'arm/client/home/context';
 import type { Saved } from 'arm/client/home/context/setup-context/presets';
 
-const Remove: React.FunctionComponent<Pick<Saved, 'id' | 'name'>> = ({
-  id,
-  name,
-}) => {
+import { useSaved } from 'arm/client/home/panel/presets/saved/context';
+
+const Remove: React.FunctionComponent<Pick<Saved, 'id'>> = ({ id }) => {
   const { t } = useTranslation('arm');
   const { saved } = useFloorContext();
+  const preset = useSaved({ id });
 
   return (
     <Button
-      aria-label={t('preset_remove', { name })}
+      aria-label={t('preset_remove', { name: preset?.name })}
       level='error'
       onClick={() => {
         saved.discard(id);

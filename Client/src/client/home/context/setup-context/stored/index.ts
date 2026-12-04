@@ -1,4 +1,4 @@
-import type { Case } from 'arm/station/spec';
+import type { Target } from 'arm/hub';
 
 import type {
   Preset,
@@ -10,16 +10,15 @@ const KEYS = { draft: 'kicl--arm--draft', presets: 'kicl--arm--presets' };
 // Raised whenever the floor's shape changes, so what an older page stored is dropped rather than read wrong.
 const VERSION = 1;
 
-// The floor the visitor changed and hasn't saved: the preset it came from, the floor as it stands, and the cases left on each pallet, or full piles before any are counted.
 type Draft = {
   origin: string;
   preset: Preset;
-  cases?: Record<string, Case[]>;
+  pallets?: Target[];
 };
 
 type Stored = { draft: Draft; presets: Saved[] };
 
-// What this browser keeps under `key`, or nothing; what an older page stored, or what can't be read, is reported as stale, for the caller to remove.
+// Reading never removes: strict mode reads twice, and the second read would miss what the first removed.
 const read = <Key extends keyof Stored>(
   key: Key
 ): { value: Stored[Key] | null; stale: boolean } => {

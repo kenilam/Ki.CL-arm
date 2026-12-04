@@ -1,16 +1,16 @@
 import React from 'react';
 
-import * as Tb from 'react-icons/tb';
-
-import { Button, Input, Layout } from 'design/components';
+import { Layout } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { Name } from './name';
+import { Reset } from './reset';
+import { Save } from './save';
+import { useSubmit } from './use-submit';
 
-// Once the floor has changed: saves it as the visitor's own preset under the name typed, or resets it to the preset it came from.
 const Unsaved: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { obstacles, reset, save } = useFloorContext();
+  const submit = useSubmit();
 
   return (
     <Layout
@@ -22,31 +22,11 @@ const Unsaved: React.FunctionComponent = () => {
       <form
         aria-label={t('draft_label')}
         className='kicl-inline-size-full'
-        onSubmit={(event) => {
-          event.preventDefault();
-          save({
-            name: String(new FormData(event.currentTarget).get('name')),
-            obstacles,
-          });
-        }}
+        onSubmit={submit}
       >
-        <Input
-          aria-label={t('draft_name')}
-          name='name'
-          placeholder={t('draft_name')}
-          required
-        />
-        <Button aria-label={t('draft_save')} size='small' type='submit'>
-          <Tb.TbDeviceFloppy aria-hidden />
-        </Button>
-        <Button
-          aria-label={t('draft_reset')}
-          onClick={reset}
-          size='small'
-          variant='tertiary'
-        >
-          <Tb.TbArrowBackUp aria-hidden />
-        </Button>
+        <Name />
+        <Save />
+        <Reset />
       </form>
     </Layout>
   );

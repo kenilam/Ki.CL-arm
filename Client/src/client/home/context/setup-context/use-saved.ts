@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import type { Saved } from './presets';
 import * as stored from './stored';
 
-// The visitor's own presets, kept in this browser, and whether what was stored came from an older page.
 const useSaved = () => {
   const [initial] = useState(() => {
     return stored.read('presets');

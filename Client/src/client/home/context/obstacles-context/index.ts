@@ -4,7 +4,7 @@ import type { Box } from 'arm/protocol';
 import type { useConsoleContext } from 'arm/client/home/context/console-context';
 import type { useSetupContext } from 'arm/client/home/context/setup-context';
 
-// The obstacles as the hub last applied them, and the intents that move and remove one (D68): the hub keeps any that can't stand where it was. Either intent changes the floor, so a preset becomes the draft.
+// The obstacles as the hub last applied them, and the intents that move and remove one (D68): the hub keeps any that can't stand where it was.
 const useObstaclesContext = ({
   hub,
   edit,

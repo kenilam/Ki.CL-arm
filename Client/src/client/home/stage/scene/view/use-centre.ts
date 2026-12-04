@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
 
+import { useParams } from 'design/router';
+
 import * as hex from 'arm/grid/hex';
 
 import { useFloorContext } from 'arm/client/home/context';
 
-// Framed on the stations of what's playing: an arm added or moved later doesn't move the view.
 const useCentre = () => {
-  const { setup } = useFloorContext();
-  const stations = setup?.preset.stations;
+  const { id } = useParams();
+  const { draft, preset } = useFloorContext();
+  const stations = (id ? preset : draft.value?.preset)?.stations;
 
   return useMemo(() => {
     const points = (stations ?? []).map(({ hex: at }) => {
