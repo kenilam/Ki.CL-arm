@@ -8,6 +8,7 @@ import { useAlarmsContext } from './alarms-context';
 import { useBoardContext } from './board-context';
 import { useCellsContext } from './cells-context';
 import { useConsoleContext } from './console-context';
+import { useDraftContext } from './draft-context';
 import { useLayoutContext } from './layout-context';
 import { useObstaclesContext } from './obstacles-context';
 import { usePalletsContext } from './pallets-context';
@@ -40,13 +41,15 @@ const FloorProvider: React.FunctionComponent<PropsWithChildren> = ({
   children,
 }) => {
   const connection = useConsoleContext();
-  const obstacles = useObstaclesContext(connection);
+  const setup = useSetupContext(connection);
+  const obstacles = useObstaclesContext({ ...connection, ...setup });
+  const board = useBoardContext(connection);
   const panel = usePanelContext();
   const value = {
     ...connection,
-    ...useSetupContext(connection),
+    ...setup,
     ...useLayoutContext(connection),
-    ...useBoardContext(connection),
+    ...board,
     ...usePalletsContext(connection),
     ...useCellsContext(connection),
     ...useRidersContext(connection),
@@ -58,6 +61,8 @@ const FloorProvider: React.FunctionComponent<PropsWithChildren> = ({
     ...useSelectionContext({ ...obstacles, ...panel }),
     ...useViewContext(),
   };
+
+  useDraftContext({ ...setup, ...obstacles, ...board });
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 };
