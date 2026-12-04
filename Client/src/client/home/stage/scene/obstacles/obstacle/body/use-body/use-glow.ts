@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { Box } from 'arm/protocol';
 
 import { Fiber, THREE } from 'arm/three';
 
@@ -12,7 +13,7 @@ const DARK = new THREE.Color('#000000');
 const LIT = 2500;
 
 // Grey, lit orange when it's in a move's way and for as long as a case waits because of it.
-const useGlow = (id: string) => {
+const useGlow = ({ id }: Pick<Box, 'id'>) => {
   const { obstructing, refusals } = useHomeContext();
   const material = useMemo(() => {
     return new THREE.MeshStandardMaterial({

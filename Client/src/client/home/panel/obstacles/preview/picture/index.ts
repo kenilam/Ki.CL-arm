@@ -8,7 +8,7 @@ const pictures = new Map<string, string>();
 let renderer: THREE.WebGLRenderer | null = null;
 
 // A shape at a size as a picture, turned to show three faces. Every preview is drawn by one renderer, so the panel holds one WebGL context however many obstacles there are; the browser drops the oldest past its limit, which would be the floor's.
-const picture = (shape: Shape, size: Size) => {
+const picture = ({ shape, size }: { shape: Shape; size: Size }) => {
   const key = `${shape} ${size.join(' ')}`;
   const drawn = pictures.get(key);
 

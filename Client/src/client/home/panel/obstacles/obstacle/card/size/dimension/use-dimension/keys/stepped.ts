@@ -4,7 +4,7 @@ const STEP = 0.1;
 const ARROWS: Record<string, number> = { ArrowUp: 1, ArrowDown: -1 };
 
 /** The size an arrow `key` asks for from `from`: one step up or down, back onto the step's grid, so a size clamped to a limit steps on from a round number; null for any other key. */
-const stepped = (key: string, from: number) => {
+const stepped = ({ key, from }: { key: string; from: number }) => {
   if (!Object.hasOwn(ARROWS, key)) {
     return null;
   }

@@ -40,7 +40,15 @@ const useFocus = () => {
       focusedRef.current = selected;
       goalRef.current =
         box && at
-          ? { at, heading: clearHeading({ camera, scene }, at, offset, box) }
+          ? {
+              at,
+              heading: clearHeading({
+                view: { camera, scene },
+                centre: at,
+                offset,
+                box,
+              }),
+            }
           : null;
     }
 

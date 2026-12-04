@@ -20,7 +20,7 @@ const useBody = () => {
   return {
     box,
     chosen: !!box && selected === box.id,
-    material: useGlow(box?.id ?? ''),
+    material: useGlow({ id: box?.id ?? '' }),
     mesh: usePlace(),
     handlers: {
       ...drag,

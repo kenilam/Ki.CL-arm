@@ -46,15 +46,20 @@ const useHeld = ({ id }: Pick<Box, 'id'>) => {
         return;
       }
 
-      dragRef.current.at = step(room(), box, dragRef.current.at, to);
-      place(centred(box, dragRef.current.at));
+      dragRef.current.at = step({
+        room: room(),
+        box,
+        from: dragRef.current.at,
+        to,
+      });
+      place(centred({ box, at: dragRef.current.at }));
     },
     release: () => {
       if (!box || !dragRef.current?.held) {
         return;
       }
 
-      place(centred(box, dragRef.current.at));
+      place(centred({ box, at: dragRef.current.at }));
       dragRef.current.held = false;
       hold(false);
     },

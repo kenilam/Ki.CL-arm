@@ -32,7 +32,10 @@ const keys = ({
       setDraft(null);
     }) satisfies InputProps['onKeyDownCapture'],
     onKeyDown: ((event: React.KeyboardEvent<HTMLInputElement>) => {
-      const asked = stepped(event.key, sentRef.current ?? limit.value);
+      const asked = stepped({
+        key: event.key,
+        from: sentRef.current ?? limit.value,
+      });
 
       if (asked !== null) {
         event.preventDefault();

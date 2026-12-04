@@ -21,7 +21,6 @@ import { useDimension } from './use-dimension';
 
 import './styles.scss';
 
-// The size as a badge, its edge marked on the shape, with the number typed in place. The number and its unit label the field as one value, and the field's hint spells the unit out.
 const Dimension: React.FunctionComponent<{ dimension: Dimension }> = ({
   dimension,
 }) => {

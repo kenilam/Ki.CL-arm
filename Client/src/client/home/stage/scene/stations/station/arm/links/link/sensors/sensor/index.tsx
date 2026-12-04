@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 
 import * as arm from 'arm/model/arm';
-import type { Sensor } from 'arm/model/description';
+import type { Sensor as Spec } from 'arm/model/description';
 import { CONE, RANGE } from 'arm/controller/sensors';
 
 import { THREE } from 'arm/three';
@@ -11,7 +11,7 @@ import { ALERT, useSight } from './use-sight';
 const UP = new THREE.Vector3(0, 1, 0);
 
 // A sensor, as a small puck in its link's frame facing the way it looks. While something is in its reach it lights red and shows that reach as a faint half sphere.
-const Mount: React.FunctionComponent<Pick<Sensor, 'id'>> = ({ id }) => {
+const Sensor: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   const sensor = arm.MODEL.sensors.find((one) => {
     return one.id === id;
   });
@@ -21,7 +21,7 @@ const Mount: React.FunctionComponent<Pick<Sensor, 'id'>> = ({ id }) => {
       new THREE.Vector3(...(sensor?.direction ?? [0, 1, 0])).normalize()
     );
   }, [sensor]);
-  const { puck, reach } = useSight(id);
+  const { puck, reach } = useSight({ id });
 
   return sensor ? (
     <group position={sensor.position} quaternion={facing}>
@@ -42,4 +42,4 @@ const Mount: React.FunctionComponent<Pick<Sensor, 'id'>> = ({ id }) => {
   ) : null;
 };
 
-export { Mount };
+export { Sensor };

@@ -5,7 +5,6 @@ import { useTranslation } from 'design/hooks';
 import { shapeOf } from 'arm/client/home/shapes';
 import { useHomeContext } from 'arm/client/home/context';
 
-// An obstacle's name: its shape and its place in the list.
 const useName = ({ id }: Pick<Box, 'id'>) => {
   const { t } = useTranslation('arm');
   const { obstacles } = useHomeContext();

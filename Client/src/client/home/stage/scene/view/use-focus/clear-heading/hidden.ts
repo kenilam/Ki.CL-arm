@@ -43,7 +43,15 @@ const sights = (bounds: THREE.Box3) => {
 };
 
 // How many of the obstacle's sight points something drawn hides from `from`. Its own anchors don't count, and nothing below the camera and the obstacle can cross the line to the floor.
-const hidden = ({ camera, scene }: View, from: THREE.Vector3, turned: Box) => {
+const hidden = ({
+  view: { camera, scene },
+  from,
+  turned,
+}: {
+  view: View;
+  from: THREE.Vector3;
+  turned: Box;
+}) => {
   const box = place.enclose(turned);
   const bounds = new THREE.Box3(
     new THREE.Vector3(box.min.x, box.min.y, box.min.z),

@@ -14,7 +14,6 @@ import { useOpen } from './use-open';
 
 import './styles.scss';
 
-// One obstacle in a card: its shape in 3D beside its name, then its size, a button that turns it and one that deletes it.
 const Card: React.FunctionComponent = () => {
   const { onToggle, open, ref } = useOpen();
 

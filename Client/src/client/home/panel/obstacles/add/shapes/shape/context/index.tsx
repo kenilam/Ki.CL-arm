@@ -22,7 +22,6 @@ const useShape = ({ name }: { name: Shape }) => {
 
 const Context = createContext<ReturnType<typeof useShape> | null>(null);
 
-// What a tile's versions share: its shape, preset size, whether it fits, and the id of the name under it.
 const ShapeProvider: React.FunctionComponent<
   PropsWithChildren<{ name: Shape }>
 > = ({ children, name }) => {

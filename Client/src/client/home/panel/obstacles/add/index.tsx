@@ -10,7 +10,6 @@ import { CLASS_NAME } from 'arm/constants';
 import { AddProvider } from './context';
 import { Shapes } from './shapes';
 
-// A card to add an obstacle, closed until it's wanted: its shapes show only while it's open.
 const Add: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
   const [open, setOpen] = useState(false);

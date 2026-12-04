@@ -31,7 +31,6 @@ const DRAWINGS: Record<
   },
 };
 
-// The obstacle's shape with the edge `dimension` measures drawn in its axis's colour, as the anchors on the floor are.
 const Icon: React.FunctionComponent<{ dimension: Dimension }> = ({
   dimension,
 }) => {

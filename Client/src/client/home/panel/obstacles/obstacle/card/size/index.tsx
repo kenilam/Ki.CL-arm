@@ -14,7 +14,6 @@ const DIMENSIONS = {
   other: ['width', 'height', 'depth'],
 } as const;
 
-// Its size, side by side; where it stands is for the anchors and dragging.
 const Size: React.FunctionComponent = () => {
   const { id } = useObstacleContext();
   const dimensions = DIMENSIONS[shapeOf({ id }) === 'cone' ? 'cone' : 'other'];

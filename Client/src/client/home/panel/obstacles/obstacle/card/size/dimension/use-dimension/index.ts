@@ -1,5 +1,6 @@
-import type { InputProps } from 'design/components';
 import { useState } from 'react';
+
+import type { InputProps } from 'design/components';
 
 import { useHomeContext } from 'arm/client/home/context';
 
@@ -33,7 +34,7 @@ const useDimension = ({ dimension }: { dimension: Dimension }) => {
     return null;
   }
 
-  const limit = limits(box, dimension, reach);
+  const limit = limits({ box, dimension, reach });
   const size = String(Number(limit.value.toFixed(2)));
   const commit = () => {
     if (draft !== null) {

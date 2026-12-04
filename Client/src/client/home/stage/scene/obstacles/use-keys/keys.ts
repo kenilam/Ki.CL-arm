@@ -22,7 +22,7 @@ const KEYS: Record<string, (pressed: Pressed) => void> = {
     const from = centre(box);
     const to = from.clone().setY((box.max.y - box.min.y) / 2);
 
-    place(centred(box, step(room(), box, from, to)));
+    place(centred({ box, at: step({ room: room(), box, from, to }) }));
   },
   Delete: ({ box, remove }) => {
     remove(box);

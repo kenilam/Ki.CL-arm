@@ -7,7 +7,7 @@ import { Fiber, type THREE } from 'arm/three';
 
 import { useArmContext } from 'arm/client/home/stage/scene/stations/station/arm/context';
 import { Meshes } from './meshes';
-import { Mounts } from './mounts';
+import { Sensors } from './sensors';
 
 type Spec = Description['links'][number];
 
@@ -31,7 +31,7 @@ const Link: React.FunctionComponent<Pick<Spec, 'name'>> = ({ name }) => {
   return link ? (
     <group matrixAutoUpdate={false} ref={group}>
       <Meshes name={name} />
-      <Mounts name={name} />
+      <Sensors name={name} />
     </group>
   ) : null;
 };

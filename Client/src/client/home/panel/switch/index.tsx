@@ -5,7 +5,6 @@ import { useTranslation } from 'design/hooks';
 
 import { useHomeContext, type Tab, TABS } from 'arm/client/home/context';
 
-// Switches the panel between its tabs.
 const Switch: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
   const { setTab, tab } = useHomeContext();

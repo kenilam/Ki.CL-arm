@@ -17,7 +17,6 @@ import { useRotate } from './use-rotate';
 
 import './styles.scss';
 
-// Turns the obstacle 45 degrees at a time. Its icon turns with it, and its tooltip shows the angle.
 const Rotate: React.FunctionComponent = () => {
   const { id } = useObstacleContext();
   const { t } = useTranslation('arm');

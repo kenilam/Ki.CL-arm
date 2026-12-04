@@ -9,12 +9,16 @@ const STEP = Math.PI / 12;
 const STEPS = 12;
 
 // The heading closest to `offset`'s, trying both ways round, from which the fewest of the obstacle's sight points are hidden when the view is centred on it at the same height and distance; the first with none hidden wins.
-const clearHeading = (
-  view: Parameters<typeof hidden>[0],
-  centre: THREE.Vector3,
-  offset: THREE.Spherical,
-  box: Box
-) => {
+const clearHeading = ({
+  view,
+  centre,
+  offset,
+  box,
+}: Pick<Parameters<typeof hidden>[0], 'view'> & {
+  centre: THREE.Vector3;
+  offset: THREE.Spherical;
+  box: Box;
+}) => {
   const from = new THREE.Spherical().copy(offset);
   let best = { heading: offset.theta, hides: Infinity };
 
@@ -22,11 +26,11 @@ const clearHeading = (
     for (const way of step ? [1, -1] : [0]) {
       from.theta = offset.theta + way * step * STEP;
 
-      const hides = hidden(
+      const hides = hidden({
         view,
-        new THREE.Vector3().setFromSpherical(from).add(centre),
-        box
-      );
+        from: new THREE.Vector3().setFromSpherical(from).add(centre),
+        turned: box,
+      });
 
       if (hides < best.hides) {
         best = { heading: from.theta, hides };

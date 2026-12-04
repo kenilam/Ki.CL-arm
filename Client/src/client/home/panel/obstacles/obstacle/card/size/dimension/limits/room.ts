@@ -21,7 +21,7 @@ const room = ({ axis, box, reach, round }: Props) => {
     low: box.min[axis],
     high: box.max[axis],
   };
-  const middle = centre(box, axis);
+  const middle = centre({ box, axis });
 
   return Math.min(
     place.SPAN,

@@ -7,7 +7,15 @@ import { resize } from './resize';
 import { room } from './room';
 
 /** How far `dimension` of `box` can go, as the field shows it, and the box at a given value of it. `reach` is how far each side can go, when it's been worked out. */
-const limits = (box: Box, dimension: Dimension, reach: Reach) => {
+const limits = ({
+  box,
+  dimension,
+  reach,
+}: {
+  box: Box;
+  dimension: Dimension;
+  reach: Reach;
+}) => {
   const axes = AXES[dimension];
   const scale = SCALE[dimension];
   const round = axes.length > 1;

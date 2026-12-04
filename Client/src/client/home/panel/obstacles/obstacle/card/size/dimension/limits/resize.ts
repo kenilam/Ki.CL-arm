@@ -19,7 +19,7 @@ const resize = ({ axes, box, size, reach, round }: Props) => {
       return box.min.y;
     }
 
-    const middle = centre(box, axis);
+    const middle = centre({ box, axis });
 
     if (round) {
       return middle - size / 2;
