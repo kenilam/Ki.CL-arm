@@ -1,15 +1,20 @@
 import React, { useMemo, useRef } from 'react';
 
+import type { Case as Spec } from 'arm/station/spec';
+
 import { Fiber, THREE } from 'arm/three';
 
 import { GLOW, MATERIAL } from 'arm/client/home/stage/scene/materials';
 
-import { useCaseContext } from './context';
-
 const TAPE = 0.06;
 
-const Case: React.FunctionComponent = () => {
-  const { glow, own, pose } = useCaseContext();
+type Pose = { at: { x: number; y: number; z: number }; yaw: number };
+
+const Case: React.FunctionComponent<{
+  own: Spec;
+  pose: () => Pose | null;
+  glow: () => keyof typeof GLOW;
+}> = ({ glow, own, pose }) => {
   const group = useRef<THREE.Group>(null);
   const cardboard = useMemo(() => {
     return new THREE.MeshStandardMaterial({
@@ -57,4 +62,4 @@ const Case: React.FunctionComponent = () => {
 };
 
 export { Case };
-export { CaseProvider, type Pose } from './context';
+export type { Pose };
