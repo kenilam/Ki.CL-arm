@@ -4,7 +4,7 @@ import * as kinematics from 'arm/model/kinematics';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import { Case as Drawn } from 'arm/client/home/stage/scene/case';
+import * as Case from 'arm/client/home/stage/scene/case';
 import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
 
 // Under the pad as the arm is drawn this frame, not as last reported, so it never runs ahead of the gripper.
@@ -30,7 +30,7 @@ const Held: React.FunctionComponent = () => {
   };
 
   return holding ? (
-    <Drawn highlight='queued' key={holding.id} spec={holding} pose={pose} />
+    <Case.Queued {...holding} key={holding.id} pose={pose} />
   ) : null;
 };
 

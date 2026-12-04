@@ -5,7 +5,7 @@ import type { Rider as Spec } from 'arm/station/events';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import { Case } from 'arm/client/home/stage/scene/case';
+import * as Case from 'arm/client/home/stage/scene/case';
 import { useLineContext } from 'arm/client/home/stage/scene/lines/line/context';
 
 // At most this far past the hub's last word, in seconds: a missed message or two, not a runaway.
@@ -41,7 +41,7 @@ const Rider: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
     };
   };
 
-  return spec ? <Case highlight='none' spec={spec} pose={pose} /> : null;
+  return spec ? <Case.None {...spec} pose={pose} /> : null;
 };
 
 export { Rider };
