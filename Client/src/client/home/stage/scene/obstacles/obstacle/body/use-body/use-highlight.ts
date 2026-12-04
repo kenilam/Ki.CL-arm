@@ -13,7 +13,7 @@ const DARK = new THREE.Color('#000000');
 // How long an obstacle stays lit after it was last in a move's way, in milliseconds.
 const LIT = 2500;
 
-const useGlow = ({ id }: Pick<Box, 'id'>) => {
+const useHighlight = ({ id }: Pick<Box, 'id'>) => {
   const { obstructing, refusals } = useHomeContext();
   const material = useMemo(() => {
     return new THREE.MeshStandardMaterial({
@@ -36,4 +36,4 @@ const useGlow = ({ id }: Pick<Box, 'id'>) => {
   return material;
 };
 
-export { useGlow };
+export { useHighlight };

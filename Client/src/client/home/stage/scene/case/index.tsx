@@ -4,7 +4,7 @@ import type { Case as Spec } from 'arm/station/spec';
 
 import { Fiber, THREE } from 'arm/three';
 
-import { GLOW, MATERIAL } from 'arm/client/home/stage/scene/materials';
+import { HIGHLIGHT, MATERIAL } from 'arm/client/home/stage/scene/materials';
 
 const TAPE = 0.06;
 
@@ -13,13 +13,13 @@ type Pose = { at: { x: number; y: number; z: number }; yaw: number };
 const Case: React.FunctionComponent<{
   spec: Spec;
   pose: () => Pose | null;
-  glow: () => keyof typeof GLOW;
-}> = ({ glow, pose, spec }) => {
+  highlight: () => keyof typeof HIGHLIGHT;
+}> = ({ highlight, pose, spec }) => {
   const group = useRef<THREE.Group>(null);
   const cardboard = useMemo(() => {
     return new THREE.MeshStandardMaterial({
       color: MATERIAL.cardboard,
-      emissive: GLOW.none,
+      emissive: HIGHLIGHT.none,
       emissiveIntensity: 0.55,
       roughness: 0.9,
     });
@@ -28,7 +28,7 @@ const Case: React.FunctionComponent<{
   Fiber.useFrame(() => {
     const now = pose();
 
-    cardboard.emissive.copy(GLOW[glow()]);
+    cardboard.emissive.copy(HIGHLIGHT[highlight()]);
 
     if (!group.current) {
       return;

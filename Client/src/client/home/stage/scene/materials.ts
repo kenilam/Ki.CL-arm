@@ -37,10 +37,10 @@ const MATERIAL = {
   }),
 };
 
-const GLOW = {
+const HIGHLIGHT = {
   none: new THREE.Color('#000000'),
   queued: new THREE.Color('#4ac290'),
   stuck: new THREE.Color('#ce6565'),
 };
 
-export { GLOW, MATERIAL };
+export { HIGHLIGHT, MATERIAL };

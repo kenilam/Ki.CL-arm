@@ -11,7 +11,7 @@ import { useWaiting } from 'arm/client/home/stage/scene/stations/station/cases/u
 const useCase = ({ id }: Pick<Case, 'id'>) => {
   const { cells } = useHomeContext();
   const { station } = useStationContext();
-  const { glow, ...handlers } = useQueue({ id });
+  const { highlight, ...handlers } = useQueue({ id });
   const waiting = useWaiting().find(({ spec }) => {
     return spec.id === id;
   });
@@ -22,7 +22,7 @@ const useCase = ({ id }: Pick<Case, 'id'>) => {
   };
 
   return {
-    glow,
+    highlight,
     handlers,
     spec: live() ?? waiting?.spec,
     pose: () => {

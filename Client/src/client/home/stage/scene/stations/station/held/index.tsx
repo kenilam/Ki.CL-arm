@@ -31,7 +31,7 @@ const Held: React.FunctionComponent = () => {
 
   return holding ? (
     <Drawn
-      glow={() => {
+      highlight={() => {
         return 'queued';
       }}
       key={holding.id}

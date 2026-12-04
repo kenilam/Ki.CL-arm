@@ -43,7 +43,7 @@ const Rider: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
 
   return spec ? (
     <Case
-      glow={() => {
+      highlight={() => {
         return 'none';
       }}
       spec={spec}

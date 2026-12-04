@@ -7,7 +7,7 @@ import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstac
 import { onAnchor } from './on-anchor';
 import { useCursor } from './use-cursor';
 import { useDrag } from './use-drag';
-import { useGlow } from './use-glow';
+import { useHighlight } from './use-highlight';
 import { usePlace } from './use-place';
 
 const useBody = () => {
@@ -19,7 +19,7 @@ const useBody = () => {
   return {
     box,
     chosen: !!box && selected === box.id,
-    material: useGlow({ id: box?.id ?? '' }),
+    material: useHighlight({ id: box?.id ?? '' }),
     mesh: usePlace(),
     handlers: {
       ...drag,

@@ -16,7 +16,7 @@ const useQueue = ({ id }: Pick<Case, 'id'>) => {
   });
 
   return {
-    glow: (): 'queued' | 'none' => {
+    highlight: (): 'queued' | 'none' => {
       return targets.some(({ queue }) => {
         return queue.includes(id);
       })
