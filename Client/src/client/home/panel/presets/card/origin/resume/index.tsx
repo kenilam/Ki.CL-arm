@@ -1,17 +1,23 @@
 import React from 'react';
 
-import { Badge, HyperLink } from 'design/components';
+import * as Tb from 'react-icons/tb';
+
+import { HyperLink } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-// The draft plays at the root, so the badge goes back to it.
+// The draft plays at the root, so this goes back to it.
 const Resume: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
 
   return (
-    <HyperLink className='kicl-display-grid' to='..' unstyled>
-      <Badge level='confirm' size='small'>
-        {t('preset_origin')}
-      </Badge>
+    <HyperLink
+      aria-label={t('preset_resume')}
+      lookLikeButton
+      size='small'
+      to='..'
+      variant='secondary'
+    >
+      <Tb.TbArrowBackUp aria-hidden />
     </HyperLink>
   );
 };
