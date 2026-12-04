@@ -14,7 +14,7 @@ const Contents = React.lazy(async () => {
 
 const Home = (
   <Route
-    index
+    path=':id?'
     element={
       <Suspense fallback={<Spinner />}>
         <Contents />
