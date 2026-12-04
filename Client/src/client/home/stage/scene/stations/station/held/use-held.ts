@@ -1,0 +1,32 @@
+import * as kinematics from 'arm/model/kinematics';
+
+import { useHomeContext } from 'arm/client/home/context';
+
+import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
+
+// Under the pad as the arm is drawn this frame, not as last reported, so it never runs ahead of the gripper.
+const useHeld = () => {
+  const { cells, drawn } = useHomeContext();
+  const { station } = useStationContext();
+  const holding = cells.current.get(station.arm)?.holding;
+
+  const pose = () => {
+    const joints = drawn.current.get(station.arm);
+    const held = cells.current.get(station.arm)?.holding;
+
+    if (!joints || !held) {
+      return null;
+    }
+
+    const pad = kinematics.forward(joints);
+
+    return {
+      at: { x: pad.x, y: pad.y - held.size[1] / 2, z: pad.z },
+      yaw: kinematics.bearing(joints),
+    };
+  };
+
+  return { holding, pose };
+};
+
+export { useHeld };

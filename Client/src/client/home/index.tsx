@@ -1,9 +1,7 @@
 import React, { Suspense } from 'react';
 
-// Routes
 import { Route } from 'design/router';
 
-// Components
 import { Spinner } from 'design/components';
 
 const Contents = React.lazy(async () => {

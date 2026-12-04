@@ -1,0 +1,49 @@
+import { useRef } from 'react';
+
+import type { Fiber, THREE } from 'arm/three';
+
+import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
+
+import { onFloor } from './on-floor';
+
+type Mesh = Fiber.ThreeElements['mesh'];
+
+const useDrag = () => {
+  const { dragRef, grab, move, release } = useObstacleContext();
+  const offsetRef = useRef<THREE.Vector3 | null>(null);
+
+  return {
+    onPointerDown: ((event: Fiber.ThreeEvent<PointerEvent>) => {
+      const point = onFloor(event);
+      const at = grab();
+
+      if (!point || !at) {
+        return;
+      }
+
+      event.stopPropagation();
+      (event.target as Element).setPointerCapture(event.pointerId);
+      offsetRef.current = at.sub(point);
+    }) satisfies Mesh['onPointerDown'],
+    onPointerMove: ((event: Fiber.ThreeEvent<PointerEvent>) => {
+      const point = onFloor(event);
+
+      if (!point || !offsetRef.current || !dragRef.current?.held) {
+        return;
+      }
+
+      move(point.add(offsetRef.current));
+    }) satisfies Mesh['onPointerMove'],
+    onPointerUp: ((event: Fiber.ThreeEvent<PointerEvent>) => {
+      if (!offsetRef.current) {
+        return;
+      }
+
+      (event.target as Element).releasePointerCapture(event.pointerId);
+      offsetRef.current = null;
+      release();
+    }) satisfies Mesh['onPointerUp'],
+  };
+};
+
+export { useDrag };

@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 // When a deleted obstacle's card takes the focus with it, the newest obstacle left, at the top, is selected and its card takes the focus, or the card that adds one when none is left.
 const useRefocus = () => {
-  const { obstacles, select } = useFloorContext();
+  const { obstacles, select } = useHomeContext();
   const ref = useRef<HTMLUListElement>(null);
   const insideRef = useRef(false);
   const countRef = useRef(obstacles.length);

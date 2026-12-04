@@ -1,10 +1,10 @@
 import { Fiber } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 // Keeps the floor point at the centre of the view, the orbit's target, for what's placed from outside the canvas.
 const useTrack = () => {
-  const { centreRef } = useFloorContext();
+  const { centreRef } = useHomeContext();
 
   Fiber.useFrame(({ controls }) => {
     const target = (

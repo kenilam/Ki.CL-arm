@@ -3,37 +3,34 @@ import React from 'react';
 import { Drei } from 'arm/three';
 
 import { useCentre } from './use-centre';
+import { useCover } from './use-cover';
+import { useFit } from './use-fit';
 import { useFocus } from './use-focus';
 import { useFov } from './use-fov';
 import { useShift } from './use-shift';
 import { useTrack } from './use-track';
 
-// On the belt's side, looking across the row of arms.
-const OFFSET = { x: 2, y: 8, z: -13 };
+const START: [number, number, number] = [2, 8, -13];
 
 const View: React.FunctionComponent = () => {
   const at = useCentre();
   const fov = useFov();
+  const coverRef = useCover();
 
-  useShift();
+  useShift({ coverRef });
+  useFit({ coverRef });
   useFocus();
   useTrack();
 
   return (
     <>
-      <Drei.PerspectiveCamera
-        fov={fov}
-        makeDefault
-        position={[at.x + OFFSET.x, OFFSET.y, at.z + OFFSET.z]}
-      />
+      <Drei.PerspectiveCamera fov={fov} makeDefault position={START} />
       <Drei.OrbitControls
         dampingFactor={0.08}
         enableDamping
         makeDefault
-        maxDistance={30}
         maxPolarAngle={Math.PI / 2 - 0.05}
         minDistance={3}
-        target={[at.x, 0.5, at.z]}
       />
       <ambientLight intensity={0.45} />
       <hemisphereLight args={['#ffffff', '#d9d9d9', 0.6]} />

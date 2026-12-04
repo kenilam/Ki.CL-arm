@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Drei } from 'arm/three';
 
-import { MATERIAL } from 'arm/client/home/stage/scene/context';
+import { MATERIAL } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/materials';
 
 import {
   GRIPPER,
@@ -14,7 +14,6 @@ import { HEIGHT, MIDDLE } from './constants';
 import { Light } from './light';
 import { Plate } from './plate';
 
-// A vacuum box gripper; its pad face is the arm's tool point.
 const Gripper: React.FunctionComponent = () => {
   return (
     <group>

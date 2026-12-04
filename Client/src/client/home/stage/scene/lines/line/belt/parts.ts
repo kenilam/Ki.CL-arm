@@ -8,10 +8,9 @@ type Part = {
   at: [number, number, number];
   size: [number, number, number];
   material: 'housing' | 'metal';
-  roller?: boolean;
+  shape: 'box' | 'roller';
 };
 
-// The belt in its own frame, along +x: the deck, a rail and legs each side, and a roller at each end.
 const parts = ({ line }: { line: Line }): Part[] => {
   const length = line.end - line.start;
   const count = Math.max(1, Math.floor(length));
@@ -25,6 +24,7 @@ const parts = ({ line }: { line: Line }): Part[] => {
       at: [0, line.height - BELT / 2, 0],
       size: [length, BELT, line.width],
       material: 'housing',
+      shape: 'box',
     },
     ...sides.flatMap((z): Part[] => {
       return [
@@ -33,6 +33,7 @@ const parts = ({ line }: { line: Line }): Part[] => {
           at: [0, line.height + RAIL.lip - RAIL.height / 2, z],
           size: [length, RAIL.height, RAIL.width],
           material: 'metal',
+          shape: 'box',
         },
         ...Array.from({ length: count + 1 }, (_, index): Part => {
           const x = -length / 2 + 0.1 + (index * (length - 0.2)) / count;
@@ -42,6 +43,7 @@ const parts = ({ line }: { line: Line }): Part[] => {
             at: [x, (line.height - BELT) / 2, z],
             size: [0.05, line.height - BELT, 0.05],
             material: 'metal',
+            shape: 'box',
           };
         }),
       ];
@@ -52,7 +54,7 @@ const parts = ({ line }: { line: Line }): Part[] => {
         at: [(end * length) / 2, line.height - BELT / 2, 0],
         size: [BELT * 0.75, line.width, 0],
         material: 'metal',
-        roller: true,
+        shape: 'roller',
       };
     }),
   ];

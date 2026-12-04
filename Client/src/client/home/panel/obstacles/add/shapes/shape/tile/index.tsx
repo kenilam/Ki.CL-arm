@@ -1,32 +1,29 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 
-import { Button } from 'design/components';
+import { useResponsive } from 'design/hooks';
 
-import { CLASS_NAME } from 'arm/constants';
+// A wide screen drags the shape onto the floor beside the panel; a small one, where the panel fills the screen, taps and confirms.
+const VERSIONS = {
+  true: React.lazy(async () => {
+    const { Narrow } = await import('./narrow');
 
-import { Preview } from 'arm/client/home/panel/obstacles/context';
+    return { default: Narrow };
+  }),
+  false: React.lazy(async () => {
+    const { Default } = await import('./default');
 
-import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/context';
+    return { default: Default };
+  }),
+};
 
-type Props = Pick<
-  React.ComponentProps<typeof Button>,
-  'draggable' | 'onClick' | 'onDragStart' | 'onKeyDown'
->;
-
-// The tile itself: the shape's preview in a button named by the label under it, disabled when the shape fits nowhere. Each version adds how it's used.
-const Tile: React.FunctionComponent<Props> = (props) => {
-  const { fits, label, name, size } = useShapeContext();
+const Tile: React.FunctionComponent = () => {
+  const { isNarrow } = useResponsive();
+  const Version = VERSIONS[String(isNarrow) as 'true' | 'false'];
 
   return (
-    <Button
-      {...props}
-      aria-labelledby={label}
-      className={`${CLASS_NAME}__shape`}
-      disabled={!fits}
-      unstyled
-    >
-      <Preview shape={name} size={size} />
-    </Button>
+    <Suspense fallback={null}>
+      <Version />
+    </Suspense>
   );
 };
 

@@ -43,6 +43,9 @@ test:
 	yarn run test
 	@echo done
 
+structure:
+	node scripts/structure.mjs
+
 typecheck:
 	@echo ⌛ type checking...
 	yarn run typecheck

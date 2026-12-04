@@ -1,20 +1,20 @@
 import React from 'react';
 
-import { Back } from 'arm/client/back';
+import { Back } from './back';
 
-import { FloorProvider } from './context';
+import { HomeProvider } from './context';
 import { Panel } from './panel';
 import { Stage } from './stage';
 import { Title } from './title';
 
 const Contents: React.FunctionComponent = () => {
   return (
-    <FloorProvider>
+    <HomeProvider>
       <Title />
       <Stage />
       <Back />
       <Panel />
-    </FloorProvider>
+    </HomeProvider>
   );
 };
 

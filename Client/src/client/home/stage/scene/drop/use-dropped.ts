@@ -6,14 +6,14 @@ import {
   DROP_TYPE,
   type Shape,
   type Size,
-  useAdding,
-} from 'arm/client/home/context';
+  sized,
+} from 'arm/client/home/shapes';
+import { useHomeContext } from 'arm/client/home/context';
 
-const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+import { PLANE } from 'arm/client/home/stage/scene/floor';
 
-// A shape dragged from the panel and dropped on the floor goes at the free place nearest where it landed, and is selected, which centres the view on it.
 const useDropped = () => {
-  const adding = useAdding();
+  const { add, obstacles } = useHomeContext();
   const { camera, gl } = Fiber.useThree();
 
   useEffect(() => {
@@ -49,8 +49,12 @@ const useDropped = () => {
         camera
       );
 
-      if (ray.ray.intersectPlane(FLOOR, point)) {
-        adding({ at: point, reveal: true, shape, size });
+      if (ray.ray.intersectPlane(PLANE, point)) {
+        add({
+          at: point,
+          box: sized({ obstacles, shape, size }),
+          reveal: true,
+        });
       }
     };
 
@@ -61,7 +65,7 @@ const useDropped = () => {
       canvas.removeEventListener('dragover', over);
       canvas.removeEventListener('drop', drop);
     };
-  }, [adding, camera, gl]);
+  }, [add, camera, gl, obstacles]);
 };
 
 export { useDropped };

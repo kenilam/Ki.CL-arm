@@ -7,7 +7,7 @@ import * as kinematics from 'arm/model/kinematics';
 
 import { Fiber } from 'arm/three';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
 import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
 
@@ -19,7 +19,7 @@ const RESTING = chain.frames({ description: arm.MODEL, values: REST });
 
 // Telemetry comes from another thread at its own rate, so each joint eases toward the last report rather than jumping.
 const useEase = () => {
-  const { drawn, telemetry } = useFloorContext();
+  const { drawn, telemetry } = useHomeContext();
   const { station } = useStationContext();
   const values = useRef(REST);
   const frames = useRef<Record<string, matrix.Matrix>>(RESTING);

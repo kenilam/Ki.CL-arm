@@ -8,11 +8,10 @@ import { useTranslation } from 'design/hooks';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { PANEL } from 'arm/client/home/panel/constants';
+import { PANEL } from 'arm/client/home/constants';
 
 import './styles.scss';
 
-// The setup panel's button, in the frame's corner.
 const Open: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
 

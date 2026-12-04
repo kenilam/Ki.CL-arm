@@ -1,0 +1,68 @@
+import { useState } from 'react';
+
+import type { InputProps } from 'design/components';
+
+import { useHomeContext } from 'arm/client/home/context';
+
+import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
+
+import { useFlash } from 'arm/client/home/panel/obstacles/obstacle/card/use-flash';
+
+import {
+  type Dimension,
+  limits,
+  MIN,
+} from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/limits';
+import { useApply } from './use-apply';
+import { keys } from './keys';
+import { useReach } from './use-reach';
+
+// A typed number applies on Enter or on leaving the field, so the digits on the way to it never do.
+const useDimension = ({ dimension }: { dimension: Dimension }) => {
+  const { id } = useObstacleContext();
+  const { obstacles } = useHomeContext();
+  const blocked = useFlash();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  const box = obstacles.find((one) => {
+    return one.id === id;
+  });
+  const applying = useApply({ box, flash: blocked.flash });
+  const reach = useReach({ box, dimension, focused });
+
+  if (!box) {
+    return null;
+  }
+
+  const limit = limits({ box, dimension, reach });
+  const size = String(Number(limit.value.toFixed(2)));
+  const commit = () => {
+    if (draft !== null) {
+      applying.apply({ typed: draft, limit });
+    }
+
+    setDraft(null);
+  };
+
+  return {
+    blocked,
+    input: {
+      value: draft ?? size,
+      max: limit.max,
+      min: MIN,
+      onFocus: (() => {
+        setFocused(true);
+      }) satisfies InputProps['onFocus'],
+      onBlur: (() => {
+        setFocused(false);
+        commit();
+      }) satisfies InputProps['onBlur'],
+      onChange: ((event: React.ChangeEvent<HTMLInputElement>) => {
+        setDraft(event.target.value);
+      }) satisfies InputProps['onChange'],
+      ...keys({ ...applying, draft, setDraft, commit, limit }),
+    },
+  };
+};
+
+export { useDimension };

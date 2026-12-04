@@ -2,11 +2,10 @@ import React from 'react';
 
 import { List } from 'design/components';
 
-import { SHAPES, type Shape as Name } from 'arm/client/home/context';
+import { SHAPES, type Shape as Name } from 'arm/client/home/shapes';
 
 import { Shape } from './shape';
 
-// The shapes to add, each a tile showing it at its preset size (D70).
 const Shapes: React.FunctionComponent = () => {
   return (
     <List

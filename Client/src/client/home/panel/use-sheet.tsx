@@ -1,24 +1,37 @@
+import { SheetFooter } from 'design/components';
 import { useTranslation } from 'design/hooks';
+import { useParams } from 'design/router';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { useFloorContext } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
+import { PANEL } from 'arm/client/home/constants';
 
-import { PANEL } from './constants';
 import { Obstacles } from './obstacles';
+import { Presets } from './presets';
 import { Switch } from './switch';
+import { Unsaved } from './unsaved';
 
-const CONTENTS = { preset: null, manual: null, obstacles: <Obstacles /> };
+const CONTENTS = {
+  preset: <Presets />,
+  manual: null,
+  obstacles: <Obstacles />,
+};
 
-// What the panel is in either version: its name, its tabs and the open tab's contents; preset and manual are empty for now.
 const useSheet = () => {
   const { t } = useTranslation('arm');
-  const { panelRef, tab } = useFloorContext();
+  const { id } = useParams();
+  const { panelRef, tab } = useHomeContext();
 
   return {
     'aria-label': t('setup'),
     children: CONTENTS[tab],
     className: `${CLASS_NAME}__panel`,
+    footer: id ? null : (
+      <SheetFooter justifyContent='stretch'>
+        <Unsaved />
+      </SheetFooter>
+    ),
     header: <Switch />,
     id: PANEL,
     ref: panelRef,

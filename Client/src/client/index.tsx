@@ -1,9 +1,7 @@
 import React from 'react';
 
-// Routes
 import { Navigate, Route, Routes } from 'design/router';
 
-// Partials
 import { Home } from './home';
 
 const Arm: React.FunctionComponent = () => {

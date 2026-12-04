@@ -1,11 +1,14 @@
 import React from 'react';
 
 import * as arm from 'arm/model/arm';
+import type { Description } from 'arm/model/description';
 
 import { identify } from './identify';
 import { Visual } from './visual';
 
-const Visuals: React.FunctionComponent<{ name: string }> = ({ name }) => {
+type Spec = Description['links'][number];
+
+const Visuals: React.FunctionComponent<Pick<Spec, 'name'>> = ({ name }) => {
   const link = arm.MODEL.links.find((one) => {
     return one.name === name;
   });

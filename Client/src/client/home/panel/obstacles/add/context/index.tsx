@@ -10,7 +10,6 @@ const Context = createContext<{ fits: ReturnType<typeof useFits> } | null>(
   null
 );
 
-// What the add card's tiles share: which shapes have room on the floor.
 const AddProvider: React.FunctionComponent<PropsWithChildren> = ({
   children,
 }) => {
