@@ -47,4 +47,3 @@ const usePresetContext = () => {
 };
 
 export { PresetProvider, usePresetContext };
-export { Card } from './card';

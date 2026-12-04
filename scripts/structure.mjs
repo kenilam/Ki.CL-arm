@@ -348,6 +348,24 @@ ROOTS.flatMap(walk)
     }
   });
 
+// A context folder holds its provider and the hooks that build its value; a component drawn from it lives outside.
+ROOTS.flatMap(walk)
+  .filter((file) => {
+    return (
+      /\/context\/.+\.tsx$/.test(file) && !/\/context\/index\.tsx$/.test(file)
+    );
+  })
+  .filter((file) => {
+    return /^const [A-Z]\w*: React\.FunctionComponent/m.test(
+      readFileSync(file, 'utf8')
+    );
+  })
+  .forEach((file) => {
+    findings.push(
+      `${relative(SRC, file)}  is a component inside a context folder`
+    );
+  });
+
 // A module kept where a folder shares things (a file directly in it, or its context) belongs inside
 // the one child that uses it, when only that child does.
 importers.forEach((users, module) => {

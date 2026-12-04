@@ -4,7 +4,8 @@ import { useTranslation } from 'design/hooks';
 
 import { PRESETS, type Shipped } from 'arm/client/home/context';
 
-import { Card, PresetProvider } from 'arm/client/home/panel/presets/context';
+import { Card } from 'arm/client/home/panel/presets/card';
+import { PresetProvider } from 'arm/client/home/panel/presets/context';
 
 const Preset: React.FunctionComponent<{ id: Shipped }> = ({ id }) => {
   const { t } = useTranslation('arm');
