@@ -34,7 +34,7 @@
   "preset_play": "Start preset",
   "preset_remove": "Remove {{name}}",
   "preset_restart": "Start over",
-  "preset_resume": "Resume changes",
+  "preset_resume": "Resume your changes",
   "presets_stale": "Your saved setups came from an older version of this page and were removed.",
   "scene": "The factory floor: arms moving cases from pallets onto belts",
   "session_failed": "Could not start a session",

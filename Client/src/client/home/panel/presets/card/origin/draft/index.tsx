@@ -1,8 +1,10 @@
 import React from 'react';
 
+import classNames from 'classnames';
+
 import * as Tb from 'react-icons/tb';
 
-import { Badge, Popover, PopoverHint, PopoverTrigger } from 'design/components';
+import { Popover, PopoverHint, PopoverTrigger } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 const Draft: React.FunctionComponent = () => {
@@ -12,9 +14,14 @@ const Draft: React.FunctionComponent = () => {
   return (
     <Popover inline>
       <PopoverTrigger asChild>
-        <Badge variant='secondary'>
-          <Tb.TbFilePencil aria-label={label} role='img' />
-        </Badge>
+        <Tb.TbPaperclip
+          aria-label={label}
+          className={classNames(
+            'kicl-margin-block-narrower',
+            'kicl-margin-inline-narrower'
+          )}
+          role='img'
+        />
       </PopoverTrigger>
       <PopoverHint aria-hidden>{label}</PopoverHint>
     </Popover>
