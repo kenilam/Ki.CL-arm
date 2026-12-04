@@ -4,10 +4,7 @@ import type { Case as Spec } from 'arm/station/spec';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import {
-  Case as Drawn,
-  CaseProvider,
-} from 'arm/client/home/stage/scene/context';
+import { Case as Drawn, CaseProvider } from 'arm/client/home/stage/scene/case';
 import {
   useSend,
   useStationContext,

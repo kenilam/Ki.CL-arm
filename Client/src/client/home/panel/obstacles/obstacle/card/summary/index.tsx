@@ -4,13 +4,13 @@ import { List, ListItem } from 'design/components';
 
 import { shapeOf } from 'arm/client/home/context';
 
-import { Preview } from 'arm/client/home/panel/obstacles/context';
+import { Preview } from 'arm/client/home/panel/obstacles/preview';
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
-import { useExtent } from './use-extent';
+import { useSize } from './use-size';
 
 const Summary: React.FunctionComponent = () => {
   const { id, name } = useObstacleContext();
-  const extent = useExtent();
+  const size = useSize();
 
   return (
     <List
@@ -20,7 +20,7 @@ const Summary: React.FunctionComponent = () => {
       gap='narrow'
     >
       <ListItem>
-        <Preview shape={shapeOf({ id })} size={extent} />
+        <Preview shape={shapeOf({ id })} size={size} />
       </ListItem>
       <ListItem>{name}</ListItem>
     </List>

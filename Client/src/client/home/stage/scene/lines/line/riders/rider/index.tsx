@@ -5,7 +5,7 @@ import type { Rider as Spec } from 'arm/station/events';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import { Case, CaseProvider } from 'arm/client/home/stage/scene/context';
+import { Case, CaseProvider } from 'arm/client/home/stage/scene/case';
 import { useLineContext } from 'arm/client/home/stage/scene/lines/line/context';
 
 // At most this far past the hub's last word, in seconds: a missed message or two, not a runaway.

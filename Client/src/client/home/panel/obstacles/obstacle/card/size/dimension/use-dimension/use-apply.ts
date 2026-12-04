@@ -8,7 +8,7 @@ import { useHomeContext } from 'arm/client/home/context';
 import {
   type limits,
   MIN,
-} from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/context';
+} from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/limits';
 
 // A size past a limit is taken as that limit, and one the obstacle can't take where it stands (D69) isn't applied; either way `flash` runs. What it last sent is kept until the hub's answer arrives, so the next step counts from it.
 const useApply = ({ box, flash }: { box?: Box; flash: () => void }) => {

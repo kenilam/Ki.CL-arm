@@ -5,13 +5,13 @@ import { useHomeContext } from 'arm/client/home/context';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 
-import { useFlash } from 'arm/client/home/panel/obstacles/context';
+import { useFlash } from 'arm/client/home/panel/obstacles/obstacle/card/use-flash';
 
 import {
   type Dimension,
   limits,
   MIN,
-} from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/context';
+} from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/limits';
 import { useApply } from './use-apply';
 import { keys } from './keys';
 import { useReach } from './use-reach';

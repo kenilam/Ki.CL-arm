@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Drei } from 'arm/three';
 
-import { MATERIAL } from 'arm/client/home/stage/scene/context';
+import { MATERIAL } from 'arm/client/home/stage/scene/materials';
 
 const Pedestal: React.FunctionComponent = () => {
   return (

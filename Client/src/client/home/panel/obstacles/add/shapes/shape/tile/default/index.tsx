@@ -6,7 +6,7 @@ import { Button } from 'design/components';
 
 import { DROP_TYPE, sized, useHomeContext } from 'arm/client/home/context';
 
-import { Preview } from 'arm/client/home/panel/obstacles/context';
+import { Preview } from 'arm/client/home/panel/obstacles/preview';
 import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/context';
 
 const Default: React.FunctionComponent = () => {

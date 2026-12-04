@@ -1,8 +1,8 @@
 // Checks the page's code against the Structure and Code rules in Ki.CL's CLAUDE.md, so they're found
 // by a command rather than by review. It reports and changes nothing; what a script can't judge
 // (whether a split follows what differs, whether a comment gives a reason) is left to review.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve } from 'node:path';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { parseAst } from 'rolldown/parseAst';
 
@@ -123,12 +123,8 @@ const checkFile = (file) => {
     }
 
     const above = `${dirname(file)}/`.startsWith(`${dirname(to)}/`);
-    const entry = ['index.ts', 'index.tsx'].some((name) => {
-      return existsSync(join(to, name));
-    });
-
-    // What a folder shares sits directly in it: a file there, or its context entry.
-    if (above && (!entry || basename(to) === 'context')) {
+    // What a folder shares sits directly in it, as a file or a folder of its own.
+    if (above) {
       return;
     }
 
@@ -319,13 +315,37 @@ const checkFile = (file) => {
 
 ROOTS.flatMap(walk).forEach(checkFile);
 
+// A folder named context holds a context; shared helpers and parts are named for what they are.
+ROOTS.flatMap(walk)
+  .filter((file) => {
+    return /\/context\/index\.tsx?$/.test(file);
+  })
+  .forEach((entry) => {
+    const folder = dirname(entry);
+    const holds = readdirSync(folder, { recursive: true }).some((name) => {
+      const path = join(folder, String(name));
+
+      return (
+        /\.tsx?$/.test(path) &&
+        readFileSync(path, 'utf8').includes('createContext')
+      );
+    });
+
+    if (!holds) {
+      findings.push(
+        `${relative(SRC, folder)}  is named context but creates none`
+      );
+    }
+  });
+
 // A module kept where a folder shares things (a file directly in it, or its context) belongs inside
 // the one child that uses it, when only that child does.
 importers.forEach((users, module) => {
   const folder = dirname(module);
   const outside = users.filter((user) => {
     return (
-      dirname(user) !== folder && !/\/index\.tsx?$/.test(user.slice(folder.length))
+      dirname(user) !== folder &&
+      !/\/index\.tsx?$/.test(user.slice(folder.length))
     );
   });
   const children = new Set(

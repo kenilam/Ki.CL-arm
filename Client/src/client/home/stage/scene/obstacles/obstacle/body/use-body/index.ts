@@ -1,7 +1,7 @@
 import { useHomeContext } from 'arm/client/home/context';
 import type { Fiber } from 'arm/three';
 
-import { DRAG } from 'arm/client/home/stage/scene/context';
+import { DRAG } from 'arm/client/home/stage/scene/constants';
 import { onAnchor } from './on-anchor';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 

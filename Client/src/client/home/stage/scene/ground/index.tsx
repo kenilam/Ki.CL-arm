@@ -4,7 +4,7 @@ import { FLOOR } from 'arm/hub/room';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import { DRAG } from 'arm/client/home/stage/scene/context';
+import { DRAG } from 'arm/client/home/stage/scene/constants';
 
 const Ground: React.FunctionComponent = () => {
   const { select } = useHomeContext();

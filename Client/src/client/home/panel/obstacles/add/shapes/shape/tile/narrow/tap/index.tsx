@@ -4,7 +4,7 @@ import classNames from 'classnames';
 
 import { Button } from 'design/components';
 
-import { Preview } from 'arm/client/home/panel/obstacles/context';
+import { Preview } from 'arm/client/home/panel/obstacles/preview';
 import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/context';
 import { useNarrowContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/tile/narrow/context';
 

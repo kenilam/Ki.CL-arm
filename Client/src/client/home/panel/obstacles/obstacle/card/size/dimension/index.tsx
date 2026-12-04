@@ -16,7 +16,7 @@ import { useTranslation } from 'design/hooks';
 import { CLASS_NAME } from 'arm/constants';
 
 import { Icon } from './icon';
-import type { Dimension } from './context';
+import type { Dimension } from './limits';
 import { useDimension } from './use-dimension';
 
 import './styles.scss';

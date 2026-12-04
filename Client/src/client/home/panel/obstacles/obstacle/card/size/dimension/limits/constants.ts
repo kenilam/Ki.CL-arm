@@ -6,7 +6,7 @@ const AXES = {
   radius: ['x', 'z'],
 } as const;
 
-// A field's value against the extent it sets: a radius is half of it.
+// A field's value against the size it sets: a radius is half of it.
 const SCALE = { width: 1, height: 1, depth: 1, radius: 0.5 };
 
 const MIN = 0.05;

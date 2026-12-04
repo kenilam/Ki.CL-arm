@@ -1,1 +1,0 @@
-export { Hose } from './hose';

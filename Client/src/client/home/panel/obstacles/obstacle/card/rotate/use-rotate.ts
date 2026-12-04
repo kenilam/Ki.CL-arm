@@ -6,7 +6,7 @@ import { useHomeContext } from 'arm/client/home/context';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 
-import { useFlash } from 'arm/client/home/panel/obstacles/context';
+import { useFlash } from 'arm/client/home/panel/obstacles/obstacle/card/use-flash';
 
 const DEGREES = 180 / Math.PI;
 

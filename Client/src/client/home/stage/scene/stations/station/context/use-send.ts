@@ -3,7 +3,7 @@ import type { Case } from 'arm/station/spec';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import { DRAG } from 'arm/client/home/stage/scene/context';
+import { DRAG } from 'arm/client/home/stage/scene/constants';
 
 type Group = Fiber.ThreeElements['group'];
 

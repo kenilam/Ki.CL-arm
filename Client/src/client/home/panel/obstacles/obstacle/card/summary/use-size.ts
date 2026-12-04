@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 
-import { useHomeContext } from 'arm/client/home/context';
+import { type Size, useHomeContext } from 'arm/client/home/context';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 
-// The obstacle's width, height and depth, in metres; the same array until one changes.
-const useExtent = (): [number, number, number] => {
+const useSize = (): Size => {
   const { id } = useObstacleContext();
   const box = useHomeContext().obstacles.find((one) => {
     return one.id === id;
@@ -19,4 +18,4 @@ const useExtent = (): [number, number, number] => {
   }, [w, h, d]);
 };
 
-export { useExtent };
+export { useSize };

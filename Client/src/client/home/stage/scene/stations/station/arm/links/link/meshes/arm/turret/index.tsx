@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { MATERIAL } from 'arm/client/home/stage/scene/context';
+import { MATERIAL } from 'arm/client/home/stage/scene/materials';
 
 import {
   LINK,

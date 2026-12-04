@@ -24,7 +24,7 @@ const limits = (box: Box, dimension: Dimension, reach: Reach) => {
     max,
     value,
     at: (next: number) => {
-      return resize({ axes, box, extent: next / scale, reach, round });
+      return resize({ axes, box, size: next / scale, reach, round });
     },
   };
 };

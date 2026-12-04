@@ -9,7 +9,7 @@ import {
   AXES,
   type Dimension,
   type Reach,
-} from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/context';
+} from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/limits';
 
 type Props = { box?: Box; dimension: Dimension; focused: boolean };
 

@@ -2,9 +2,9 @@ import React from 'react';
 
 import { Drei } from 'arm/three';
 
-import { MATERIAL } from 'arm/client/home/stage/scene/context';
+import { MATERIAL } from 'arm/client/home/stage/scene/materials';
 
-import { Hose } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/context';
+import { Hose } from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/hose';
 import {
   LINK,
   QUARTER,

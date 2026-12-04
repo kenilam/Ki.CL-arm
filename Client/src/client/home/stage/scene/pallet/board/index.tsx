@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { MATERIAL } from 'arm/client/home/stage/scene/context';
+import { MATERIAL } from 'arm/client/home/stage/scene/materials';
 
-import { BOARDS } from 'arm/client/home/stage/scene/context/pallet/context';
+import { BOARDS } from 'arm/client/home/stage/scene/pallet/context';
 
 const Board: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const board = BOARDS.find(({ at }) => {

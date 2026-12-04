@@ -1,6 +1,6 @@
 import type { InputProps } from 'design/components';
 
-import type { limits } from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/context';
+import type { limits } from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/limits';
 
 import { stepped } from './stepped';
 

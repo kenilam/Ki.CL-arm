@@ -7,7 +7,7 @@ import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/con
 import {
   AXES,
   type Dimension,
-} from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/context';
+} from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/limits';
 
 // A cone, or a cube for every other shape, seen as the floor's camera sees it: x to the left, y up, z going back.
 const DRAWINGS: Record<
