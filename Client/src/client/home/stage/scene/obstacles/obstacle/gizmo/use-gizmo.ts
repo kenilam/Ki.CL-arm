@@ -1,10 +1,8 @@
-import { useMemo, useRef } from 'react';
-
-import type React from 'react';
+import { type ComponentProps, useMemo, useRef } from 'react';
 
 import { type Drei, THREE } from 'arm/three';
 
-type Pivot = React.ComponentProps<typeof Drei.PivotControls>;
+type Pivot = ComponentProps<typeof Drei.PivotControls>;
 
 import { useHomeContext } from 'arm/client/home/context';
 
