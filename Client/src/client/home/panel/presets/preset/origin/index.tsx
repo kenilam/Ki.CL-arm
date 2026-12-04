@@ -12,7 +12,11 @@ const Origin: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
   const { t } = useTranslation('arm');
   const { origin } = usePreset({ id });
 
-  return origin ? <Badge size='small'>{t('preset_origin')}</Badge> : null;
+  return origin ? (
+    <Badge size='small' level='confirm'>
+      {t('preset_origin')}
+    </Badge>
+  ) : null;
 };
 
 export { Origin };

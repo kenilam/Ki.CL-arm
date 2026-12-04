@@ -18,19 +18,19 @@ const Preset: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
     <Card
       header={
         <>
-          <Layout gap='narrowest' justifyItems='start'>
-            <CardTitle is='span'>
+          <CardTitle is='span'>{name}</CardTitle>
+          <Layout gap='narrow'>
+            <aside>
               <Origin id={id} />
-              {name}
-            </CardTitle>
+              <Play id={id} />
+            </aside>
           </Layout>
-          <Summary id={id} />
-          <Play id={id} />
         </>
       }
       is='li'
       level={playing ? 'confirm' : undefined}
     >
+      <Summary id={id} />
       {preset?.name ? <Remove id={id} /> : null}
     </Card>
   );
