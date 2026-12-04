@@ -10,7 +10,6 @@ const COLUMNS = [-0.5, 0, 0.5].map((column) => {
   return column * (WIDTH - 0.1);
 });
 
-// Seven boards on top, then under each of three rows a board, a block per column and a board.
 const BOARDS = [
   ...Array.from({ length: 7 }, (_, index) => {
     return {

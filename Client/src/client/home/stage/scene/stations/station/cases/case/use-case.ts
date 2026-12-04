@@ -8,13 +8,12 @@ import {
 } from 'arm/client/home/stage/scene/stations/station/context';
 import { useWaiting } from 'arm/client/home/stage/scene/stations/station/cases/use-waiting';
 
-// A case on the cell stands where its arm reports it; one waiting on a pallet where the board says.
 const useCase = ({ id }: Pick<Case, 'id'>) => {
   const { cells } = useHomeContext();
   const { station } = useStationContext();
   const { glow, ...handlers } = useQueue({ id });
-  const waiting = useWaiting().find(({ own }) => {
-    return own.id === id;
+  const waiting = useWaiting().find(({ spec }) => {
+    return spec.id === id;
   });
   const live = () => {
     return cells.current.get(station.arm)?.cases.find((one) => {
@@ -25,7 +24,7 @@ const useCase = ({ id }: Pick<Case, 'id'>) => {
   return {
     glow,
     handlers,
-    own: live() ?? waiting?.own,
+    spec: live() ?? waiting?.spec,
     pose: () => {
       const now = live();
 

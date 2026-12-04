@@ -8,7 +8,6 @@ import { hidden } from './hidden';
 const STEP = Math.PI / 12;
 const STEPS = 12;
 
-// The heading closest to `offset`'s, trying both ways round, from which the fewest of the obstacle's sight points are hidden when the view is centred on it at the same height and distance; the first with none hidden wins.
 const clearHeading = ({
   view,
   centre,

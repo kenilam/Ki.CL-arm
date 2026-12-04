@@ -38,7 +38,7 @@ const useDimension = ({ dimension }: { dimension: Dimension }) => {
   const size = String(Number(limit.value.toFixed(2)));
   const commit = () => {
     if (draft !== null) {
-      applying.apply(draft, limit);
+      applying.apply({ typed: draft, limit });
     }
 
     setDraft(null);

@@ -2,7 +2,6 @@ import type { Box } from 'arm/protocol';
 
 import type { Shape, Size } from './constants';
 
-/** A new obstacle of `shape` at `size`, standing on the floor round the origin, its id the shape's next free number. */
 const sized = ({
   obstacles,
   shape,

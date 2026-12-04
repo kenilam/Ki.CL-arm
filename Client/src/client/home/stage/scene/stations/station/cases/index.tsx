@@ -13,8 +13,8 @@ const Cases: React.FunctionComponent = () => {
   const waiting = useWaiting();
   const ids = [
     ...(cells.current.get(station.arm)?.cases ?? []),
-    ...waiting.map(({ own }) => {
-      return own;
+    ...waiting.map(({ spec }) => {
+      return spec;
     }),
   ].map(({ id }) => {
     return id;

@@ -9,7 +9,6 @@ const spread = (values: number[]) => {
   return Math.max(...values) - Math.min(...values);
 };
 
-// The camera at the preview's corner, zoomed so the whole box fills the frame with a margin.
 const fitted = ([w, h, d]: Size) => {
   const camera = new THREE.OrthographicCamera(
     -PIXELS / 2,

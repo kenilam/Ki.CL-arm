@@ -4,7 +4,7 @@ const TABS = ['preset', 'manual', 'obstacles'] as const;
 
 type Tab = (typeof TABS)[number];
 
-// The setup panel's tab, and the panel itself. It starts open by its `open` attribute and opens again as a popover from its button, so each of these reads and moves it either way.
+// It starts open by its `open` attribute and opens again as a popover from its button, so each of these reads and moves it either way.
 const usePanelContext = () => {
   const [tab, setTab] = useState<Tab>('preset');
   const panelRef = useRef<HTMLDialogElement>(null);

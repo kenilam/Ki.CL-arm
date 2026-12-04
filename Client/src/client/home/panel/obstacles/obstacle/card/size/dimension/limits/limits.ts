@@ -6,7 +6,6 @@ import type { Dimension, Reach } from './types';
 import { resize } from './resize';
 import { room } from './room';
 
-/** How far `dimension` of `box` can go, as the field shows it, and the box at a given value of it. `reach` is how far each side can go, when it's been worked out. */
 const limits = ({
   box,
   dimension,

@@ -72,4 +72,3 @@ const useDraft = () => {
 };
 
 export { useDraft };
-export type { Draft };

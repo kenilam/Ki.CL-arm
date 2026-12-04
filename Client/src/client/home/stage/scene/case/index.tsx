@@ -11,10 +11,10 @@ const TAPE = 0.06;
 type Pose = { at: { x: number; y: number; z: number }; yaw: number };
 
 const Case: React.FunctionComponent<{
-  own: Spec;
+  spec: Spec;
   pose: () => Pose | null;
   glow: () => keyof typeof GLOW;
-}> = ({ glow, own, pose }) => {
+}> = ({ glow, pose, spec }) => {
   const group = useRef<THREE.Group>(null);
   const cardboard = useMemo(() => {
     return new THREE.MeshStandardMaterial({
@@ -47,19 +47,18 @@ const Case: React.FunctionComponent<{
   return (
     <group ref={group}>
       <mesh castShadow material={cardboard} receiveShadow>
-        <boxGeometry args={own.size} />
+        <boxGeometry args={spec.size} />
       </mesh>
       <mesh
         castShadow
         material={MATERIAL.tape}
-        position-y={own.size[1] / 2 + 0.001}
+        position-y={spec.size[1] / 2 + 0.001}
         receiveShadow
       >
-        <boxGeometry args={[own.size[0] + 0.002, 0.002, TAPE]} />
+        <boxGeometry args={[spec.size[0] + 0.002, 0.002, TAPE]} />
       </mesh>
     </group>
   );
 };
 
 export { Case };
-export type { Pose };

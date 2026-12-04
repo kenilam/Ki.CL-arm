@@ -35,7 +35,7 @@ const Held: React.FunctionComponent = () => {
         return 'queued';
       }}
       key={holding.id}
-      own={holding}
+      spec={holding}
       pose={pose}
     />
   ) : null;

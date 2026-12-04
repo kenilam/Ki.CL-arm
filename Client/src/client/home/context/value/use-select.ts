@@ -2,7 +2,6 @@ import type { useObstaclesContext } from './obstacles-context';
 import type { usePanelContext } from './panel-context';
 import type { useSelectionContext } from './selection-context';
 
-// A selection clears once its obstacle is gone, and opens the panel on it unless `reveal` is false.
 const useSelect = ({
   obstacles,
   chosen,

@@ -1,4 +1,3 @@
-// How far one press of an arrow key changes a size, in metres.
 const STEP = 0.1;
 
 const ARROWS: Record<string, number> = { ArrowUp: 1, ArrowDown: -1 };

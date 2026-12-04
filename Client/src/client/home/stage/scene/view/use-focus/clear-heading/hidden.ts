@@ -21,7 +21,6 @@ const anchor = (object: THREE.Object3D) => {
   return false;
 };
 
-// The points the obstacle is seen by: its centre, the middle of its top, its top corners, and four points near its sides at half its height.
 const sights = (bounds: THREE.Box3) => {
   const centre = bounds.getCenter(new THREE.Vector3());
   const half = bounds.getSize(new THREE.Vector3()).multiplyScalar(0.45);

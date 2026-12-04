@@ -1,9 +1,7 @@
-// The icon turns with the obstacle.
 .kicl--arm__turn {
   transition: rotate var(--kicl-transition-duration-fast) ease-out;
 }
 
-// A turn that something on the floor blocked flashes the icon red.
 @keyframes kicl--arm--blocked-icon {
   from {
     color: var(--kicl-color-error);

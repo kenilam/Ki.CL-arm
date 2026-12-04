@@ -18,7 +18,6 @@
   }
 }
 
-// A size that something on the floor blocked flashes the field's outline red, following its rounded corners.
 @keyframes kicl--arm--blocked-field {
   from {
     outline-color: var(--kicl-color-error);

@@ -14,7 +14,7 @@ const AHEAD = 0.2;
 const Rider: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   const { riders } = useHomeContext();
   const { line } = useLineContext();
-  const own = riders.current.get(line.id)?.riders.find((one) => {
+  const spec = riders.current.get(line.id)?.riders.find((one) => {
     return one.id === id;
   })?.own;
 
@@ -24,7 +24,7 @@ const Rider: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
       return one.id === id;
     });
 
-    if (!told || !now || !own) {
+    if (!told || !now || !spec) {
       return null;
     }
 
@@ -35,15 +35,18 @@ const Rider: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
       Math.min(line.end, now.at + (told.running ? line.speed * since : 0))
     );
 
-    return { at: { ...point, y: line.height + own.size[1] / 2 }, yaw: now.yaw };
+    return {
+      at: { ...point, y: line.height + spec.size[1] / 2 },
+      yaw: now.yaw,
+    };
   };
 
-  return own ? (
+  return spec ? (
     <Case
       glow={() => {
         return 'none';
       }}
-      own={own}
+      spec={spec}
       pose={pose}
     />
   ) : null;

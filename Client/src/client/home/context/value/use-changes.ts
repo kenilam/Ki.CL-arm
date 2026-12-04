@@ -3,7 +3,6 @@ import type { Box } from 'arm/protocol';
 import type { useObstaclesContext } from './obstacles-context';
 import type { useSetupContext } from './setup-context';
 
-// Any change to the obstacles makes a preset the draft.
 const useChanges = ({
   obstacles,
   block,

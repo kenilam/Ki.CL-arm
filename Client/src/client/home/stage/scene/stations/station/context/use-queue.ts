@@ -10,8 +10,8 @@ type Group = Fiber.ThreeElements['group'];
 const useQueue = ({ id }: Pick<Case, 'id'>) => {
   const { hub, targets } = useHomeContext();
   const target = targets.find((one) => {
-    return one.cases.some((own) => {
-      return own.id === id;
+    return one.cases.some((spec) => {
+      return spec.id === id;
     });
   });
 

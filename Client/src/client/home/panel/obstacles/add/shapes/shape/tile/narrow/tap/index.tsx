@@ -4,12 +4,12 @@ import classNames from 'classnames';
 
 import { Button } from 'design/components';
 
-import { Preview } from 'arm/client/home/panel/obstacles/preview';
+import { Preview } from 'arm/client/home/panel/obstacles/add/shapes/shape/tile/preview';
 import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/context';
 import { useNarrowContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/tile/narrow/context';
 
 const Tap: React.FunctionComponent = () => {
-  const { fits, label, name, size } = useShapeContext();
+  const { fits, label } = useShapeContext();
   const { ask } = useNarrowContext();
 
   return (
@@ -20,7 +20,7 @@ const Tap: React.FunctionComponent = () => {
       onClick={ask}
       unstyled
     >
-      <Preview shape={name} size={size} />
+      <Preview />
     </Button>
   );
 };

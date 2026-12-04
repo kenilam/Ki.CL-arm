@@ -2,8 +2,7 @@ import React from 'react';
 
 import { Drei } from 'arm/three';
 
-import { Geometry, shapeOf, sizeOf } from 'arm/client/home/shapes';
-
+import { Geometry } from './geometry';
 import { useBody } from './use-body';
 
 const Body: React.FunctionComponent = () => {
@@ -20,7 +19,7 @@ const Body: React.FunctionComponent = () => {
       ref={mesh}
       renderOrder={chosen ? 1 : 0}
     >
-      <Geometry shape={shapeOf(box)} size={sizeOf(box)} />
+      <Geometry />
       {chosen ? (
         // The contour only, rounded at the corners; pulled toward the camera so the floor it stands on doesn't hide its bottom edge.
         <Drei.Outlines

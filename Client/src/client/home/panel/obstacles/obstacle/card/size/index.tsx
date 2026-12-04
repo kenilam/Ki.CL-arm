@@ -8,7 +8,6 @@ import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/con
 
 import { Dimension } from './dimension';
 
-// A cone is round: its radius and height. Every other shape: its width, height and depth.
 const DIMENSIONS = {
   cone: ['radius', 'height'],
   other: ['width', 'height', 'depth'],

@@ -10,7 +10,6 @@ import { useFlash } from 'arm/client/home/panel/obstacles/obstacle/card/use-flas
 
 const DEGREES = 180 / Math.PI;
 
-// A 45 degree turn about the obstacle's centre. When the turned obstacle wouldn't fit where it stands, against a belt, a pallet, a case, an arm or another obstacle (D69), it isn't turned and the button flashes instead. The hub checks it again.
 const useRotate = () => {
   const { id } = useObstacleContext();
   const { obstacles, place: put, room } = useHomeContext();

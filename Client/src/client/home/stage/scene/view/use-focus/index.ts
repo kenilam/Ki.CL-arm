@@ -14,7 +14,6 @@ const EASE = 5;
 type Orbit = { target: THREE.Vector3; update: () => void };
 type Goal = { at: THREE.Vector3; heading: number };
 
-// When an obstacle is selected, its card open, the view glides so the obstacle stands at the middle of the floor's view, keeping the height and distance it's seen from. If something would hide it there, the view also turns the shorter way round to the nearest heading where nothing does, or where the least of it is hidden when no heading is clear.
 const useFocus = () => {
   const { obstacles, selected } = useHomeContext();
   const goalRef = useRef<Goal | null>(null);

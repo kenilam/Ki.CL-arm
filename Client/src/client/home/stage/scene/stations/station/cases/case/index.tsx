@@ -7,11 +7,11 @@ import { Case as Drawn } from 'arm/client/home/stage/scene/case';
 import { useCase } from './use-case';
 
 const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
-  const { glow, handlers, own, pose } = useCase({ id });
+  const { glow, handlers, pose, spec } = useCase({ id });
 
-  return own ? (
+  return spec ? (
     <group {...handlers}>
-      <Drawn glow={glow} own={own} pose={pose} />
+      <Drawn glow={glow} spec={spec} pose={pose} />
     </group>
   ) : null;
 };

@@ -15,7 +15,7 @@ const keys = ({
   commit,
   limit,
 }: {
-  apply: (typed: string, limit: Limit) => void;
+  apply: (arg: { typed: string; limit: Limit }) => void;
   sentRef: { current: number | null };
   draft: string | null;
   setDraft: (draft: string | null) => void;
@@ -39,7 +39,7 @@ const keys = ({
 
       if (asked !== null) {
         event.preventDefault();
-        apply(String(asked), limit);
+        apply({ typed: String(asked), limit });
         setDraft(null);
 
         return;

@@ -18,12 +18,12 @@ const useWaiting = () => {
     .flatMap(({ at, cases }) => {
       const [x, y, z] = layout.slot(at.slot);
 
-      return cases.map((own) => {
+      return cases.map((spec) => {
         return {
-          own,
+          spec,
           pose: {
-            at: { x: own.at.x + x, y: own.at.y + y, z: own.at.z + z },
-            yaw: own.yaw,
+            at: { x: spec.at.x + x, y: spec.at.y + y, z: spec.at.z + z },
+            yaw: spec.yaw,
           },
         };
       });

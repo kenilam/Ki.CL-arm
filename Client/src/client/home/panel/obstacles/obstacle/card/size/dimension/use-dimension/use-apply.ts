@@ -19,7 +19,13 @@ const useApply = ({ box, flash }: { box?: Box; flash: () => void }) => {
     sentRef.current = null;
   }, [box]);
 
-  const apply = (typed: string, { at, max }: ReturnType<typeof limits>) => {
+  const apply = ({
+    typed,
+    limit: { at, max },
+  }: {
+    typed: string;
+    limit: ReturnType<typeof limits>;
+  }) => {
     const asked = Number(typed);
 
     if (typed === '' || !Number.isFinite(asked)) {

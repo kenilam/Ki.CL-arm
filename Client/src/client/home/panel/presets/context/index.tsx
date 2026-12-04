@@ -21,7 +21,6 @@ type ContextValue = Omit<ReturnType<typeof useHomeContext>, 'preset'> &
 
 const Context = createContext<ContextValue | null>(null);
 
-// Each list feeds its own preset and name: the shipped ones are named in the words, the saved ones by the visitor.
 const PresetProvider: React.FunctionComponent<PropsWithChildren<Props>> = ({
   children,
   preset,
