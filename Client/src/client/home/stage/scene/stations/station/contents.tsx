@@ -8,7 +8,6 @@ import { useStationContext } from './context';
 import { Held } from './held';
 import { Hex } from './hex';
 import { Pallets } from './pallets';
-import { Waiting } from './waiting';
 
 // Everything in a cell is in the cell's own frame, its arm's base at the middle.
 const Contents: React.FunctionComponent = () => {
@@ -21,7 +20,6 @@ const Contents: React.FunctionComponent = () => {
       <Arm />
       <Pallets />
       <Cases />
-      <Waiting />
       <Held />
     </group>
   );
