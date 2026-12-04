@@ -1,7 +1,5 @@
 import React from 'react';
 
-import { CardAction } from 'design/components';
-
 import { usePresetContext } from 'arm/client/home/panel/presets/context';
 
 import { Restart } from './restart';
@@ -13,11 +11,7 @@ const Play: React.FunctionComponent = () => {
   const Variant =
     VARIANTS[String(usePresetContext().playing) as 'true' | 'false'];
 
-  return (
-    <CardAction>
-      <Variant />
-    </CardAction>
-  );
+  return <Variant />;
 };
 
 export { Play };

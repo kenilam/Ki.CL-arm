@@ -2,7 +2,7 @@ import React from 'react';
 
 import * as Tb from 'react-icons/tb';
 
-import { Button } from 'design/components';
+import { Button, CardAction } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { usePresetContext } from 'arm/client/home/panel/presets/context';
@@ -14,15 +14,17 @@ const Restart: React.FunctionComponent = () => {
   const { restart } = usePresetContext();
 
   return (
-    <Button
-      aria-label={t('preset_restart')}
-      disabled={!useStarted()}
-      onClick={restart}
-      size='small'
-      variant='secondary'
-    >
-      <Tb.TbRotate aria-hidden />
-    </Button>
+    <CardAction>
+      <Button
+        aria-label={t('preset_restart')}
+        disabled={!useStarted()}
+        onClick={restart}
+        size='small'
+        variant='secondary'
+      >
+        <Tb.TbRotate aria-hidden />
+      </Button>
+    </CardAction>
   );
 };
 

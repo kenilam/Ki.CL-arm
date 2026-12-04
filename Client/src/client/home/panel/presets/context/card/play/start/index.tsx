@@ -2,7 +2,7 @@ import React from 'react';
 
 import * as Tb from 'react-icons/tb';
 
-import { Button } from 'design/components';
+import { Button, CardAction } from 'design/components';
 import { useTranslation } from 'design/hooks';
 import { useNavigate } from 'design/router';
 
@@ -14,16 +14,18 @@ const Start: React.FunctionComponent = () => {
   const { preset } = usePresetContext();
 
   return (
-    <Button
-      aria-label={t('preset_play')}
-      onClick={() => {
-        navigate(`../${preset.id}`);
-      }}
-      size='small'
-      variant='secondary'
-    >
-      <Tb.TbPlayerPlay aria-hidden />
-    </Button>
+    <CardAction>
+      <Button
+        aria-label={t('preset_play')}
+        onClick={() => {
+          navigate(`../${preset.id}`);
+        }}
+        size='small'
+        variant='secondary'
+      >
+        <Tb.TbPlayerPlay aria-hidden />
+      </Button>
+    </CardAction>
   );
 };
 
