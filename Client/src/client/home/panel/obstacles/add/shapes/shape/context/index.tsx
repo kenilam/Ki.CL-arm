@@ -6,7 +6,7 @@ import React, {
   useMemo,
 } from 'react';
 
-import { SHAPES, type Shape } from 'arm/client/home/context';
+import { SHAPES, type Shape } from 'arm/client/home/shapes';
 
 import { useAddContext } from 'arm/client/home/panel/obstacles/add/context';
 

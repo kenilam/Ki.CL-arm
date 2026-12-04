@@ -1,8 +1,6 @@
 import type { Box } from 'arm/protocol';
 
-import type { Shape } from './constants';
-
-type Size = [number, number, number];
+import type { Shape, Size } from './constants';
 
 /** A new obstacle of `shape` at `size`, standing on the floor round the origin, its id the shape's next free number. */
 const sized = ({
@@ -32,4 +30,3 @@ const sized = ({
 };
 
 export { sized };
-export type { Size };

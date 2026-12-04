@@ -4,7 +4,7 @@ import classNames from 'classnames';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import type { Shape, Size } from 'arm/client/home/context';
+import type { Shape, Size } from 'arm/client/home/shapes';
 
 import { picture } from './picture';
 

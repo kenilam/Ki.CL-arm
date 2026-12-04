@@ -6,7 +6,6 @@ import type { useBoardContext } from './board-context';
 import type { useObstaclesContext } from './obstacles-context';
 import type { useSetupContext } from './setup-context';
 
-// Notes the draft as it stands while it plays at the root.
 const useNote = ({
   draft,
   obstacles,

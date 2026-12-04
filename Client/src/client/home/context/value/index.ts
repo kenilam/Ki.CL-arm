@@ -18,7 +18,6 @@ import { useRoom } from './use-room';
 import { useSelect } from './use-select';
 import { useViewContext } from './view-context';
 
-// Each slice keeps to its own logic; what mixes them is worked out here.
 const useValue = () => {
   const { hub } = useConsoleContext();
   const setup = useSetupContext(hub);

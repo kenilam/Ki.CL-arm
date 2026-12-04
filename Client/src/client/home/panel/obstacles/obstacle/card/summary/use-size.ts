@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
-import { type Size, useHomeContext } from 'arm/client/home/context';
+import { type Size } from 'arm/client/home/shapes';
+import { useHomeContext } from 'arm/client/home/context';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 

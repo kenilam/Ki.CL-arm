@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Drei } from 'arm/three';
 
-import { Geometry, shapeOf } from 'arm/client/home/context';
+import { Geometry, shapeOf } from 'arm/client/home/shapes';
 
 import { useBody } from './use-body';
 

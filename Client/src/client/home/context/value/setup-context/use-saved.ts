@@ -27,7 +27,7 @@ const useSaved = () => {
     keep: (preset: Saved) => {
       change([...presets, preset]);
     },
-    discard: (id: string) => {
+    discard: ({ id }: Pick<Saved, 'id'>) => {
       change(
         presets.filter((one) => {
           return one.id !== id;

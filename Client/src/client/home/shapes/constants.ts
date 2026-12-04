@@ -8,7 +8,10 @@ const SHAPES = {
 
 type Shape = keyof typeof SHAPES;
 
+// Width, height and depth, in metres.
+type Size = [number, number, number];
+
 // What a shape dragged from the panel carries to the floor: its shape and size, as JSON.
 const DROP_TYPE = 'application/x-kicl-arm-obstacle';
 
-export { DROP_TYPE, SHAPES, type Shape };
+export { DROP_TYPE, SHAPES, type Shape, type Size };

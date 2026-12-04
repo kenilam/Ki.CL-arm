@@ -12,14 +12,14 @@ import type { useTelemetryContext } from './telemetry-context';
 // Read when asked, since the cells and joints change every frame; the function keeps its identity until what's on the floor changes, so what's worked out from it isn't redone on every render.
 const useRoom = ({
   cells,
-  extras,
+  outbound,
   lines,
   obstacles,
   stations,
   targets,
   telemetry,
 }: Pick<ReturnType<typeof useCellsContext>, 'cells'> &
-  Pick<ReturnType<typeof usePalletsContext>, 'extras'> &
+  Pick<ReturnType<typeof usePalletsContext>, 'outbound'> &
   Pick<ReturnType<typeof useLayoutContext>, 'lines' | 'stations'> &
   Pick<ReturnType<typeof useObstaclesContext>, 'obstacles'> &
   Pick<ReturnType<typeof useBoardContext>, 'targets'> &
@@ -31,7 +31,7 @@ const useRoom = ({
           hex,
           layout,
           cases: cells.current.get(arm)?.cases ?? [],
-          outbound: extras[arm] ?? [],
+          outbound: outbound[arm] ?? [],
           joints: telemetry.current.get(arm)?.joints ?? null,
         };
       }),
@@ -39,7 +39,7 @@ const useRoom = ({
       targets,
       obstacles,
     };
-  }, [cells, extras, lines, obstacles, stations, targets, telemetry]);
+  }, [cells, lines, obstacles, outbound, stations, targets, telemetry]);
 
   return { room };
 };

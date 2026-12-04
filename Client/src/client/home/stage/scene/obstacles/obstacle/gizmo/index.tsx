@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Drei } from 'arm/three';
 
-import { AXIS_COLORS } from 'arm/client/home/context';
+import { AXIS_COLORS } from 'arm/client/home/axes';
 
 import { useGizmo } from './use-gizmo';
 

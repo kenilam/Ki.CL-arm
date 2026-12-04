@@ -1,6 +1,6 @@
 import { THREE } from 'arm/three';
 
-import type { Size } from 'arm/client/home/context';
+import type { Size } from 'arm/client/home/shapes';
 
 // The picture's width and height in pixels, enough for a preview at twice the screen's density.
 const PIXELS = 256;

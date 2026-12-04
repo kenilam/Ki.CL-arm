@@ -16,7 +16,7 @@ const Remove: React.FunctionComponent = () => {
       aria-label={t('preset_remove', { name })}
       level='error'
       onClick={() => {
-        saved.discard(preset.id);
+        saved.discard(preset);
       }}
       size='small'
       variant='tertiary'

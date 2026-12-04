@@ -5,8 +5,7 @@ import { useNavigate, useParams } from 'design/router';
 import type { consoles } from 'arm/hub';
 
 import { floor, type Preset, PRESETS } from './presets';
-
-type Played = { preset: Preset; targets?: Parameters<typeof floor>[1] };
+import type { useDraft } from './use-draft';
 
 const useSend = ({
   hub,
@@ -15,7 +14,7 @@ const useSend = ({
 }: {
   hub: consoles.Console;
   preset: Preset | undefined;
-  draft: { latest: () => Played | null };
+  draft: ReturnType<typeof useDraft>;
 }) => {
   const { id = '' } = useParams();
   const navigate = useNavigate();

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { List } from 'design/components';
 
-import { SHAPES, type Shape as Name } from 'arm/client/home/context';
+import { SHAPES, type Shape as Name } from 'arm/client/home/shapes';
 
 import { Shape } from './shape';
 

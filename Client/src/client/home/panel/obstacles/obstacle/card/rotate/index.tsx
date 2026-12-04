@@ -9,7 +9,7 @@ import { useTranslation } from 'design/hooks';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { shapeOf } from 'arm/client/home/context';
+import { shapeOf } from 'arm/client/home/shapes';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 

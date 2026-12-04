@@ -3,7 +3,8 @@ import { useParams } from 'design/router';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { useHomeContext, PANEL } from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
+import { PANEL } from 'arm/client/home/constants';
 
 import { Obstacles } from './obstacles';
 import { Presets } from './presets';

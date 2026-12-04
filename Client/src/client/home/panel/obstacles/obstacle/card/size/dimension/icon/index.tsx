@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { AXIS_COLORS, shapeOf } from 'arm/client/home/context';
+import { AXIS_COLORS } from 'arm/client/home/axes';
+import { shapeOf } from 'arm/client/home/shapes';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 

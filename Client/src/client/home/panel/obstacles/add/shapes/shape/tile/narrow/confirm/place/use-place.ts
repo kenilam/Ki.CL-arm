@@ -1,6 +1,7 @@
 import type { ButtonProps } from 'design/components';
 
-import { sized, useHomeContext } from 'arm/client/home/context';
+import { sized } from 'arm/client/home/shapes';
+import { useHomeContext } from 'arm/client/home/context';
 
 import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/context';
 import { useNarrowContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/tile/narrow/context';

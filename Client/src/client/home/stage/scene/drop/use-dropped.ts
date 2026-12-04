@@ -7,8 +7,8 @@ import {
   type Shape,
   type Size,
   sized,
-  useHomeContext,
-} from 'arm/client/home/context';
+} from 'arm/client/home/shapes';
+import { useHomeContext } from 'arm/client/home/context';
 
 const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 

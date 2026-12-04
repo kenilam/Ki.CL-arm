@@ -27,14 +27,3 @@ export {
   type Saved,
   type Shipped,
 } from './value/setup-context/presets';
-export { AXIS_COLORS } from './axes';
-export {
-  DROP_TYPE,
-  Geometry,
-  SHAPES,
-  type Shape,
-  type Size,
-  shapeOf,
-  sized,
-} from './shapes';
-export { PANEL } from './constants';

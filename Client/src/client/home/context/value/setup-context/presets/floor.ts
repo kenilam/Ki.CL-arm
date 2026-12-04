@@ -1,4 +1,4 @@
-import type { Cell, Floor, Line } from 'arm/hub';
+import type { Cell, Floor, Line, Target } from 'arm/hub';
 import type { Box } from 'arm/protocol';
 
 import * as pile from './pile';
@@ -15,7 +15,7 @@ const floor = (
     pallets: Parameters<typeof pile.pallet>[0][];
     obstacles: Box[];
   },
-  targets?: Floor['pallets']
+  targets?: Target[]
 ): Floor => {
   return {
     cells: stations,

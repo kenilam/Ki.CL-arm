@@ -2,7 +2,7 @@ import React from 'react';
 
 import { List, ListItem } from 'design/components';
 
-import { shapeOf } from 'arm/client/home/context';
+import { shapeOf } from 'arm/client/home/shapes';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 
