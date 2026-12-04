@@ -6,9 +6,9 @@ const C = { q: 2, r: 0 };
 const ACROSS = { q: 2, r: -1 };
 
 // The presets that come with the page. A belt delivers only to an arm at its end, so each has one there to take the cases off.
-const PRESETS: Preset[] = [
+const PRESETS = [
   {
-    id: 'one-pallet',
+    id: 'one-pallet' as const,
     stations: [
       { hex: A, arm: 'arm-a' },
       { hex: B, arm: 'arm-b' },
@@ -18,7 +18,7 @@ const PRESETS: Preset[] = [
     obstacles: [],
   },
   {
-    id: 'several-pallets',
+    id: 'several-pallets' as const,
     stations: [
       { hex: A, arm: 'arm-a' },
       { hex: B, arm: 'arm-b' },
@@ -32,7 +32,7 @@ const PRESETS: Preset[] = [
     obstacles: [],
   },
   {
-    id: 'both-sides',
+    id: 'both-sides' as const,
     stations: [
       { hex: A, arm: 'arm-a' },
       { hex: ACROSS, arm: 'arm-b' },
@@ -45,8 +45,12 @@ const PRESETS: Preset[] = [
     ],
     obstacles: [],
   },
-];
+] satisfies Preset[];
+
+// The ids of the presets that come with the page, which name them in the words.
+type Shipped = (typeof PRESETS)[number]['id'];
 
 export { PRESETS };
+export type { Shipped };
 export { floor } from './floor';
 export type { Preset } from './types';

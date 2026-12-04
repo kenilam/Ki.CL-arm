@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 
 import { useNavigate, useParams } from 'design/router';
 
 import type { useConsoleContext } from 'arm/client/home/context/console-context';
+import type { Box } from 'arm/protocol';
 
-import * as drafts from './draft';
-import { floor, PRESETS } from './presets';
-
-// Where the floor on the hub came from, so the draft a change just made isn't sent again.
-const DRAFT = 'draft';
+import { type Preset, PRESETS } from './presets';
+import type * as stored from './stored';
+import { useDraft } from './use-draft';
+import { useSaved } from './use-saved';
+import { useSend } from './use-send';
 
 // What plays is in the address: `/:id` a preset, the bare root the visitor's draft, or the first preset when there's none. A change to a preset makes it the draft, which keeps the preset as its origin.
 const useSetupContext = ({
@@ -16,55 +17,60 @@ const useSetupContext = ({
 }: Pick<ReturnType<typeof useConsoleContext>, 'hub'>) => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [stale] = useState(() => {
-    return drafts.read().stale;
-  });
-  const setup = useMemo<drafts.Draft | null>(() => {
-    const preset = PRESETS.find((one) => {
+  const { draft, stale, note, latest, begin, drop } = useDraft();
+  const saved = useSaved();
+  const presets = useMemo<Preset[]>(() => {
+    return [...PRESETS, ...saved.saved];
+  }, [saved.saved]);
+  const setup = useMemo<stored.Draft | null>(() => {
+    const preset = presets.find((one) => {
       return one.id === id;
     });
 
-    return id ? (preset ? { origin: id, preset } : null) : drafts.read().draft;
-  }, [id]);
-  const sent = useRef<string | null>(null);
-
-  // The worker starts again with the page, empty, so what it was sent no longer counts.
-  useEffect(() => {
-    return () => {
-      sent.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    const key = id ?? DRAFT;
-
-    if (!setup) {
-      navigate(id ? '..' : PRESETS[0].id, { replace: true });
-
-      return;
-    }
-
-    if (sent.current === key) {
-      return;
-    }
-
-    sent.current = key;
-    hub.send({ type: 'floor', floor: floor(setup.preset, setup.cases) });
-  }, [hub, id, navigate, setup]);
-
+    return id ? (preset ? { origin: id, preset } : null) : draft;
+  }, [draft, id, presets]);
+  const send = useSend({ hub, id, setup, latest });
   return {
     setup,
+    presets,
     drafting: !id,
-    stale,
+    drafted: draft?.origin ?? null,
+    stale: stale || saved.stale,
+    note,
+    restart: send.restart,
+    discard: saved.discard,
     // Makes a changed preset the draft, its origin kept, and moves to the draft's address without building the floor again.
     edit: () => {
       if (!id || !setup) {
         return;
       }
 
-      drafts.write({ origin: id, preset: setup.preset });
-      sent.current = DRAFT;
+      begin({ origin: id, preset: setup.preset });
+      send.hold();
       navigate('..');
+    },
+    // Keeps the floor as it stands as the visitor's own preset, and moves to it without building the floor again.
+    save: ({ name, obstacles }: { name: string; obstacles: Box[] }) => {
+      if (!setup) {
+        return;
+      }
+
+      const preset = {
+        ...setup.preset,
+        id: crypto.randomUUID(),
+        name,
+        obstacles,
+      };
+
+      saved.keep(preset);
+      drop();
+      send.hold(preset.id);
+      navigate(`../${preset.id}`);
+    },
+    // Plays the preset the draft came from again, and drops the draft.
+    reset: () => {
+      drop();
+      navigate(`../${setup?.origin ?? PRESETS[0].id}`);
     },
   };
 };

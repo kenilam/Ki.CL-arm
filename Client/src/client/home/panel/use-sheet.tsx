@@ -6,19 +6,26 @@ import { useFloorContext } from 'arm/client/home/context';
 
 import { PANEL } from './constants';
 import { Obstacles } from './obstacles';
+import { Presets } from './presets';
 import { Switch } from './switch';
+import { Unsaved } from './unsaved';
 
-const CONTENTS = { preset: null, manual: null, obstacles: <Obstacles /> };
+const CONTENTS = {
+  preset: <Presets />,
+  manual: null,
+  obstacles: <Obstacles />,
+};
 
-// What the panel is in either version: its name, its tabs and the open tab's contents; preset and manual are empty for now.
+// What the panel is in either version: its name, its tabs, the open tab's contents and, once the floor has changed, a footer to save or reset it; manual is empty for now.
 const useSheet = () => {
   const { t } = useTranslation('arm');
-  const { panelRef, tab } = useFloorContext();
+  const { drafting, panelRef, tab } = useFloorContext();
 
   return {
     'aria-label': t('setup'),
     children: CONTENTS[tab],
     className: `${CLASS_NAME}__panel`,
+    footer: drafting ? <Unsaved /> : null,
     header: <Switch />,
     id: PANEL,
     ref: panelRef,
