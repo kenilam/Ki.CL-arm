@@ -1,5 +1,7 @@
 import React from 'react';
 
+import * as Tb from 'react-icons/tb';
+
 import { Button, Input, Layout } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
@@ -34,11 +36,16 @@ const Unsaved: React.FunctionComponent = () => {
           placeholder={t('draft_name')}
           required
         />
-        <Button size='small' type='submit'>
-          {t('draft_save')}
+        <Button aria-label={t('draft_save')} size='small' type='submit'>
+          <Tb.TbDeviceFloppy aria-hidden />
         </Button>
-        <Button onClick={reset} size='small' variant='tertiary'>
-          {t('draft_reset')}
+        <Button
+          aria-label={t('draft_reset')}
+          onClick={reset}
+          size='small'
+          variant='tertiary'
+        >
+          <Tb.TbArrowBackUp aria-hidden />
         </Button>
       </form>
     </Layout>

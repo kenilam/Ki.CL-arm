@@ -35,7 +35,7 @@ const Play: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
         {playing ? (
           <Tb.TbRotate aria-hidden />
         ) : (
-          <Tb.TbPlayerPlayFilled aria-hidden />
+          <Tb.TbPlayerPlay aria-hidden />
         )}
       </Button>
     </CardAction>

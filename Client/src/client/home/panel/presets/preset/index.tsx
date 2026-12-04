@@ -30,8 +30,18 @@ const Preset: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
       is='li'
       level={playing ? 'confirm' : undefined}
     >
-      <Summary id={id} />
-      {preset?.name ? <Remove id={id} /> : null}
+      <Layout
+        alignItems='center'
+        autoFlow='column'
+        frames='auto--max-content'
+        gap='narrower'
+        justifyContent='start'
+      >
+        <section>
+          <Summary id={id} />
+          {preset?.name ? <Remove id={id} /> : null}
+        </section>
+      </Layout>
     </Card>
   );
 };

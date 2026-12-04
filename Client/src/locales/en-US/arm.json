@@ -34,7 +34,6 @@
   "preset_remove": "Remove {{name}}",
   "preset_restart": "Start over",
   "preset_several-pallets": "Several pallets",
-  "preset_summary": "$t(count_arm, {\"count\": {{arms}} }) · $t(count_pallet, {\"count\": {{pallets}} }) · $t(count_obstacle, {\"count\": {{obstacles}} })",
   "presets_stale": "Your saved setups came from an older version of this page and were removed.",
   "scene": "The factory floor: arms moving cases from pallets onto belts",
   "session_failed": "Could not start a session",

@@ -1,10 +1,7 @@
-import React, {
-  createContext,
-  useContext,
-  type PropsWithChildren,
-} from 'react';
+import React, { useContext, type PropsWithChildren } from 'react';
 
 import { useAlarmsContext } from './alarms-context';
+import { Context } from './context';
 import { useBoardContext } from './board-context';
 import { useCellsContext } from './cells-context';
 import { useConsoleContext } from './console-context';
@@ -19,23 +16,6 @@ import { useRidersContext } from './riders-context';
 import { useSetupContext } from './setup-context';
 import { useTelemetryContext } from './telemetry-context';
 import { useViewContext } from './view-context';
-
-type ContextValue = ReturnType<typeof useConsoleContext> &
-  ReturnType<typeof useSetupContext> &
-  ReturnType<typeof useLayoutContext> &
-  ReturnType<typeof useBoardContext> &
-  ReturnType<typeof usePalletsContext> &
-  ReturnType<typeof useCellsContext> &
-  ReturnType<typeof useRidersContext> &
-  ReturnType<typeof useTelemetryContext> &
-  ReturnType<typeof useAlarmsContext> &
-  ReturnType<typeof useObstaclesContext> &
-  ReturnType<typeof useRefusalsContext> &
-  ReturnType<typeof useSelectionContext> &
-  ReturnType<typeof usePanelContext> &
-  ReturnType<typeof useViewContext>;
-
-const Context = createContext<ContextValue | null>(null);
 
 const FloorProvider: React.FunctionComponent<PropsWithChildren> = ({
   children,
