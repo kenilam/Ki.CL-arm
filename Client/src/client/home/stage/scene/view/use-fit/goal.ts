@@ -18,7 +18,7 @@ type Props = {
 const goalOf = ({ cover, size, sphere, view }: Props) => {
   const half = THREE.MathUtils.degToRad(view.fov / 2);
   const across = Math.atan(
-    (Math.tan(half) * Math.max(1, size.width - cover)) / size.height
+    (Math.tan(half) * Math.max(1, size.width - Math.abs(cover))) / size.height
   );
 
   return {

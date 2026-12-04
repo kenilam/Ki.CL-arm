@@ -9,7 +9,7 @@ const EASE = 6;
 
 type Props = { coverRef: ReturnType<typeof useCover> };
 
-// While the setup panel covers part of the floor, the view eases left by half the width it covers, so the floor sits in the middle of the room left beside it; it eases back once the panel closes.
+// While the setup panel covers part of the floor, the view eases away from it by half the width it covers, so the floor sits in the middle of the room left beside it; it eases back once the panel closes.
 const useShift = ({ coverRef }: Props) => {
   const shiftRef = useRef(0);
 
