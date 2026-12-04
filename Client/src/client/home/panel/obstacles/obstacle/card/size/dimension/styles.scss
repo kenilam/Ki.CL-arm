@@ -17,3 +17,20 @@
     }
   }
 }
+
+// A size that something on the floor blocked flashes the field's outline red, following its rounded corners.
+@keyframes kicl--arm--blocked-field {
+  from {
+    outline-color: var(--kicl-color-error);
+  }
+
+  to {
+    outline-color: transparent;
+  }
+}
+
+.kicl--arm__blocked-field {
+  animation: kicl--arm--blocked-field var(--kicl-transition-duration-slow)
+    ease-out;
+  outline: var(--kicl-size-1px) solid transparent;
+}
