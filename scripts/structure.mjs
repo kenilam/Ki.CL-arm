@@ -352,7 +352,7 @@ ROOTS.flatMap(walk)
 ROOTS.flatMap(walk)
   .filter((file) => {
     return (
-      /\/context\/.+\.tsx$/.test(file) && !/\/context\/index\.tsx$/.test(file)
+      /\/context\/.+\.tsx$/.test(file) && !file.endsWith('/context/index.tsx')
     );
   })
   .filter((file) => {

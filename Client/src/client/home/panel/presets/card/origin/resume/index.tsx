@@ -8,7 +8,7 @@ const Resume: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
 
   return (
-    <HyperLink to='..' unstyled>
+    <HyperLink className='kicl-display-grid' to='..' unstyled>
       <Badge level='confirm' size='small'>
         {t('preset_origin')}
       </Badge>

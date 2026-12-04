@@ -16,7 +16,7 @@ const Card: React.FunctionComponent<PropsWithChildren> = ({ children }) => {
       header={
         <>
           <CardTitle is='span'>{name}</CardTitle>
-          <Layout gap='narrow'>
+          <Layout gap='narrow' alignItems='center'>
             <aside>
               <Origin />
               <Play />
