@@ -123,6 +123,16 @@ const checkFile = (file) => {
     }
 
     const above = `${dirname(file)}/`.startsWith(`${dirname(to)}/`);
+    // A piece inside a hook's folder belongs to that hook; mixing it with another is the parent's work.
+    if (above && /\/use-[^/]+\/[^/]+$/.test(to)) {
+      report(
+        node,
+        `reaches into another hook's pieces at ${spec}; let their parent compose them`
+      );
+
+      return;
+    }
+
     // What a folder shares sits directly in it, as a file or a folder of its own.
     if (above) {
       return;

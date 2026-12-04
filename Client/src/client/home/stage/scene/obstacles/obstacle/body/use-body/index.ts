@@ -14,14 +14,24 @@ const useBody = () => {
   const { select, selected } = useHomeContext();
   const { box } = useObstacleContext();
 
+  const drag = useDrag();
+  const cursor = useCursor();
+
   return {
     box,
     chosen: !!box && selected === box.id,
     material: useGlow(box?.id ?? ''),
     mesh: usePlace(),
     handlers: {
-      ...useDrag(),
-      ...useCursor(),
+      ...drag,
+      ...cursor,
+      // An anchor sits inside the body, so a press or hover on it is the anchor's, not the body's.
+      onPointerDown: ((event: Fiber.ThreeEvent<PointerEvent>) => {
+        return onAnchor(event) ? null : drag.onPointerDown(event);
+      }) satisfies Fiber.ThreeElements['mesh']['onPointerDown'],
+      onPointerOver: ((event: Fiber.ThreeEvent<PointerEvent>) => {
+        return onAnchor(event) ? null : cursor.onPointerOver(event);
+      }) satisfies Fiber.ThreeElements['mesh']['onPointerOver'],
       onClick: ((event: Fiber.ThreeEvent<MouseEvent>) => {
         if (!box || onAnchor(event)) {
           return;

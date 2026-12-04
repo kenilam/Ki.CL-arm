@@ -2,23 +2,21 @@ import { useEffect, useRef } from 'react';
 
 import { useNavigate, useParams } from 'design/router';
 
-import type { consoles } from 'arm/hub';
+import type { Target, consoles } from 'arm/hub';
 
 import { floor, type Preset, PRESETS } from './presets';
-import type { useDraft } from './use-draft';
 
 const useSend = ({
   hub,
   preset,
-  draft,
+  latest,
 }: {
   hub: consoles.Console;
   preset: Preset | undefined;
-  draft: ReturnType<typeof useDraft>;
+  latest: () => { preset: Preset; targets?: Target[] } | null;
 }) => {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { latest } = draft;
   const sent = useRef<string | null>(null);
 
   // The worker starts again with the page, empty, so it needs the floor again.

@@ -19,7 +19,7 @@ const useSetupContext = (hub: consoles.Console) => {
     saved.presets.find((one) => {
       return one.id === id;
     });
-  const send = useSend({ hub, preset, draft });
+  const send = useSend({ hub, preset, latest: draft.latest });
 
   return {
     saved,
