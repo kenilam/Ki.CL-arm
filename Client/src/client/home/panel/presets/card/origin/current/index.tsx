@@ -12,8 +12,8 @@ const Current: React.FunctionComponent = () => {
   return (
     <Popover inline>
       <PopoverTrigger asChild>
-        <Badge level='confirm' size='small'>
-          <Tb.TbCircleCheck aria-label={label} role='img' />
+        <Badge level='confirm'>
+          <Tb.TbBookmark aria-label={label} role='img' />
         </Badge>
       </PopoverTrigger>
       <PopoverHint aria-hidden>{label}</PopoverHint>
