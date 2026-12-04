@@ -3,13 +3,11 @@ import React from 'react';
 import { Badge } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import type { Preset } from 'arm/client/home/context/setup-context/presets';
+import { usePresetContext } from 'arm/client/home/panel/presets/context';
 
-import { usePlaying } from 'arm/client/home/panel/presets/context/use-playing';
-
-const Origin: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
+const Origin: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { origin } = usePlaying({ id });
+  const { origin } = usePresetContext();
 
   return origin ? (
     <Badge level='confirm' size='small'>

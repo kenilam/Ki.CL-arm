@@ -4,12 +4,10 @@ import * as Tb from 'react-icons/tb';
 
 import { Button, CardAction } from 'design/components';
 
-import type { Preset } from 'arm/client/home/context/setup-context/presets';
-
 import { usePlay } from './use-play';
 
-const Play: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
-  const { label, playing, started, play } = usePlay({ id });
+const Play: React.FunctionComponent = () => {
+  const { label, playing, started, play } = usePlay();
 
   return (
     <CardAction>

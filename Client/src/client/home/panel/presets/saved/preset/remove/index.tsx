@@ -5,22 +5,18 @@ import * as Tb from 'react-icons/tb';
 import { Button } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { useFloorContext } from 'arm/client/home/context';
-import type { Saved } from 'arm/client/home/context/setup-context/presets';
+import { usePresetContext } from 'arm/client/home/panel/presets/context';
 
-import { useSaved } from 'arm/client/home/panel/presets/saved/context';
-
-const Remove: React.FunctionComponent<Pick<Saved, 'id'>> = ({ id }) => {
+const Remove: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { saved } = useFloorContext();
-  const preset = useSaved({ id });
+  const { name, preset, saved } = usePresetContext();
 
   return (
     <Button
-      aria-label={t('preset_remove', { name: preset?.name })}
+      aria-label={t('preset_remove', { name })}
       level='error'
       onClick={() => {
-        saved.discard(id);
+        saved.discard(preset.id);
       }}
       size='small'
       variant='tertiary'
