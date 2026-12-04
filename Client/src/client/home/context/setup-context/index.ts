@@ -34,7 +34,6 @@ const useSetupContext = ({
     setup,
     presets,
     drafting: !id,
-    drafted: draft?.origin ?? null,
     stale: stale || saved.stale,
     note,
     restart: send.restart,

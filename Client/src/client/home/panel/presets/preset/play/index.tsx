@@ -16,12 +16,12 @@ const Play: React.FunctionComponent<Pick<Preset, 'id'>> = ({ id }) => {
   const { t } = useTranslation('arm');
   const navigate = useNavigate();
   const { restart } = useFloorContext();
-  const { name, playing } = usePreset({ id });
+  const { playing } = usePreset({ id });
 
   return (
     <CardAction>
       <Button
-        aria-label={t(playing ? 'preset_restart' : 'preset_play', { name })}
+        aria-label={t(playing ? 'preset_restart' : 'preset_play')}
         onClick={() => {
           return playing ? restart() : navigate(`../${id}`);
         }}
