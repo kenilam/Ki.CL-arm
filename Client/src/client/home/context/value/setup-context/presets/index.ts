@@ -3,7 +3,8 @@ import { floor } from './floor';
 // A pallet's pile is built from its slot and count, so it isn't stored and comes back the same.
 type Preset = { id: string } & Parameters<typeof floor>[0];
 
-type Saved = Preset & { name: string };
+// `origin` is the preset it was made from.
+type Saved = Preset & { name: string; origin: string };
 
 const A = { q: 0, r: 0 };
 const B = { q: 1, r: 0 };
@@ -13,7 +14,7 @@ const ACROSS = { q: 2, r: -1 };
 // A belt delivers only to an arm at its end, so each preset has one there.
 const PRESETS = [
   {
-    id: 'one-pallet' as const,
+    id: 'dc5a1a99-385c-451e-964f-f6859c2a3ed8' as const,
     stations: [
       { hex: A, arm: 'arm-a' },
       { hex: B, arm: 'arm-b' },
@@ -23,7 +24,7 @@ const PRESETS = [
     obstacles: [],
   },
   {
-    id: 'several-pallets' as const,
+    id: '33a7dd70-45da-4ad5-8608-8f54b2d330f8' as const,
     stations: [
       { hex: A, arm: 'arm-a' },
       { hex: B, arm: 'arm-b' },
@@ -37,7 +38,7 @@ const PRESETS = [
     obstacles: [],
   },
   {
-    id: 'both-sides' as const,
+    id: 'e8cd1563-7827-4f35-803c-dd941f5b4c53' as const,
     stations: [
       { hex: A, arm: 'arm-a' },
       { hex: ACROSS, arm: 'arm-b' },

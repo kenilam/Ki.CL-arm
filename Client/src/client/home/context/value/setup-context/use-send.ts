@@ -36,7 +36,9 @@ const useSend = ({
       ? preset && floor(preset)
       : kept && floor(kept.preset, kept.targets);
 
+    // Nothing was sent, so arriving back at the root works out again what it plays.
     if (!built) {
+      sent.current = null;
       navigate(id ? '..' : PRESETS[0].id, { replace: true });
 
       return;

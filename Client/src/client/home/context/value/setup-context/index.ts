@@ -45,6 +45,7 @@ const useSetupContext = (hub: consoles.Console) => {
         id: crypto.randomUUID(),
         name,
         obstacles,
+        origin: draft.value.origin,
       };
 
       saved.keep(kept);
