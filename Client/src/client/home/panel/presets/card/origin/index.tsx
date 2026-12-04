@@ -4,13 +4,17 @@ import { useParams } from 'design/router';
 
 import { usePresetContext } from 'arm/client/home/panel/presets/context';
 
+import { Draft } from './draft';
 import { Resume } from './resume';
+
+const VARIANTS = { true: Resume, false: Draft };
 
 const Origin: React.FunctionComponent = () => {
   const { id } = useParams();
   const { origin } = usePresetContext();
+  const Variant = VARIANTS[String(!!id) as 'true' | 'false'];
 
-  return origin && !!id ? <Resume /> : null;
+  return origin ? <Variant /> : null;
 };
 
 export { Origin };
