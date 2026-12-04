@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import type { consoles } from 'arm/hub';
 
-// Read every frame by each obstacle's glow, so refs: each refused case, by arm, with the obstacles in its way, and when each obstacle was last in the way of one.
+// Read every frame by each obstacle's highlight, so refs: each refused case, by arm, with the obstacles in its way, and when each obstacle was last in the way of one.
 const useRefusalsContext = (hub: consoles.Console) => {
   const refusals = useRef(new Map<string, string[]>());
   const obstructing = useRef(new Map<string, number>());
