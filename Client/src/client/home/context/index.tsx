@@ -20,8 +20,13 @@ const useHomeContext = () => {
 };
 
 export { HomeProvider, useHomeContext };
-export type { Tab } from './value/panel-context';
-export type { Preset, Saved, Shipped } from './value/setup-context/presets';
+export { TABS, type Tab } from './value/panel-context';
+export {
+  PRESETS,
+  type Preset,
+  type Saved,
+  type Shipped,
+} from './value/setup-context/presets';
 export { AXIS_COLORS } from './axes';
 export {
   DROP_TYPE,
@@ -31,5 +36,5 @@ export {
   type Size,
   shapeOf,
   sized,
-} from './value/shapes';
+} from './shapes';
 export { PANEL } from './constants';

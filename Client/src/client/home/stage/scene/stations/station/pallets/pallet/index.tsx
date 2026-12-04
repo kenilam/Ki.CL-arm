@@ -4,7 +4,7 @@ import {
   Pallet as Drawn,
   PalletProvider,
 } from 'arm/client/home/stage/scene/context';
-import { usePlaced } from 'arm/client/home/stage/scene/stations/station/pallets/context';
+import { usePlaced } from 'arm/client/home/stage/scene/stations/station/pallets/use-placed';
 
 const Pallet: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const placed = usePlaced().find((one) => {

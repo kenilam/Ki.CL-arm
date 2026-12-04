@@ -22,7 +22,6 @@ const useSetupContext = (hub: consoles.Console) => {
   const send = useSend({ hub, preset, draft });
 
   return {
-    presets: PRESETS,
     saved,
     draft,
     preset,

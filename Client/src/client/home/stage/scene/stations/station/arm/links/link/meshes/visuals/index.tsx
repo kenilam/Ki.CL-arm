@@ -2,7 +2,7 @@ import React from 'react';
 
 import * as arm from 'arm/model/arm';
 
-import { identify } from './context';
+import { identify } from './identify';
 import { Visual } from './visual';
 
 const Visuals: React.FunctionComponent<{ name: string }> = ({ name }) => {

@@ -1,34 +1,26 @@
 import * as place from 'arm/hub/room';
-import type { Room } from 'arm/hub/room';
 import type { Box } from 'arm/protocol';
-
-import type { useObstaclesContext } from './obstacles-context';
-import { type Shape, type Size, sized } from './shapes';
 
 // `reveal` opens the panel on the new obstacle, which a full-screen panel on a small screen leaves shut.
 const useAdd = ({
-  obstacles,
   place: put,
   room,
   select,
-}: Pick<ReturnType<typeof useObstaclesContext>, 'obstacles'> & {
+}: {
   place: (box: Box) => void;
-  room: () => Room;
+  room: () => place.Room;
   select: (id: string, options: { reveal: boolean }) => void;
 }) => {
   return {
     add: ({
       at,
+      box,
       reveal,
-      shape,
-      size,
     }: {
       at: { x: number; z: number };
+      box: Box;
       reveal: boolean;
-      shape: Shape;
-      size: Size;
     }) => {
-      const box = sized({ obstacles, shape, size });
       const spot = place.nearest(room(), box, at);
 
       if (!spot) {

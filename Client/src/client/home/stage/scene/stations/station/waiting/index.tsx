@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Case } from './case';
-import { useWaiting } from './context';
+import { useWaiting } from './use-waiting';
 
 const Waiting: React.FunctionComponent = () => {
   return useWaiting().map(({ own }) => {

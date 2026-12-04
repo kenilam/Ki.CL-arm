@@ -6,13 +6,14 @@ import {
   DROP_TYPE,
   type Shape,
   type Size,
+  sized,
   useHomeContext,
 } from 'arm/client/home/context';
 
 const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
 const useDropped = () => {
-  const { add } = useHomeContext();
+  const { add, obstacles } = useHomeContext();
   const { camera, gl } = Fiber.useThree();
 
   useEffect(() => {
@@ -49,7 +50,11 @@ const useDropped = () => {
       );
 
       if (ray.ray.intersectPlane(FLOOR, point)) {
-        add({ at: point, reveal: true, shape, size });
+        add({
+          at: point,
+          box: sized({ obstacles, shape, size }),
+          reveal: true,
+        });
       }
     };
 
@@ -60,7 +65,7 @@ const useDropped = () => {
       canvas.removeEventListener('dragover', over);
       canvas.removeEventListener('drop', drop);
     };
-  }, [add, camera, gl]);
+  }, [add, camera, gl, obstacles]);
 };
 
 export { useDropped };

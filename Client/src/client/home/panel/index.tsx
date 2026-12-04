@@ -1,29 +1,16 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 
+import { Sheet } from 'design/components';
 import { useResponsive } from 'design/hooks';
 
-// How the floor is set up, folding away: beside the floor where there's room for both, over it on a small screen.
-const VERSIONS = {
-  true: React.lazy(async () => {
-    const { Narrow } = await import('./narrow');
+import { useSheet } from './use-sheet';
 
-    return { default: Narrow };
-  }),
-  false: React.lazy(async () => {
-    const { Default } = await import('./default');
-
-    return { default: Default };
-  }),
-};
-
+// Beside the floor where there's room for both, so it starts open; over the whole floor on a small screen, so it starts closed and opens from its button. Keyed so crossing the breakpoint starts it again in that state.
 const Panel: React.FunctionComponent = () => {
   const { isNarrow } = useResponsive();
-  const Version = VERSIONS[String(isNarrow) as 'true' | 'false'];
 
   return (
-    <Suspense fallback={null}>
-      <Version />
-    </Suspense>
+    <Sheet {...useSheet()} defaultOpen={!isNarrow} key={String(isNarrow)} />
   );
 };
 

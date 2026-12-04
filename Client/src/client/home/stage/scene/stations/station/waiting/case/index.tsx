@@ -8,9 +8,11 @@ import {
   Case as Drawn,
   CaseProvider,
 } from 'arm/client/home/stage/scene/context';
-import { useSend } from 'arm/client/home/stage/scene/stations/station/context';
-import * as glow from 'arm/client/home/stage/scene/stations/station/context';
-import { useWaiting } from 'arm/client/home/stage/scene/stations/station/waiting/context';
+import {
+  useSend,
+  queued,
+} from 'arm/client/home/stage/scene/stations/station/context';
+import { useWaiting } from 'arm/client/home/stage/scene/stations/station/waiting/use-waiting';
 
 const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   const { targets } = useHomeContext();
@@ -26,7 +28,7 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   return (
     <CaseProvider
       glow={() => {
-        return glow.queued({ id, targets });
+        return queued({ id, targets });
       }}
       own={waiting.own}
       pose={() => {

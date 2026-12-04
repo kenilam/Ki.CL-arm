@@ -1,0 +1,27 @@
+import { sized, useHomeContext } from 'arm/client/home/context';
+
+import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/context';
+import { useNarrowContext } from 'arm/client/home/panel/obstacles/add/shapes/shape/tile/narrow/context';
+
+// The obstacle goes to the free place nearest the centre of the view, and the panel closes so it shows.
+const usePlace = () => {
+  const { add, centreRef, hidePanel, obstacles } = useHomeContext();
+  const { name, size } = useShapeContext();
+  const { close } = useNarrowContext();
+
+  return () => {
+    if (
+      add({
+        at: centreRef.current,
+        box: sized({ obstacles, shape: name, size }),
+        reveal: false,
+      })
+    ) {
+      hidePanel();
+    }
+
+    close();
+  };
+};
+
+export { usePlace };

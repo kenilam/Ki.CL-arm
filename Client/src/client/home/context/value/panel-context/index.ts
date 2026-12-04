@@ -13,7 +13,6 @@ const usePanelContext = () => {
     panelRef,
     setTab,
     tab,
-    tabs: TABS,
     isPanelOpen: () => {
       const panel = panelRef.current;
 
@@ -45,4 +44,5 @@ const usePanelContext = () => {
 };
 
 export { usePanelContext };
+export { TABS };
 export type { Tab };

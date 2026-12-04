@@ -1,1 +1,0 @@
-export { corners } from './corners';

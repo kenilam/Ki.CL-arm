@@ -1,0 +1,35 @@
+import { useTranslation } from 'design/hooks';
+import { useParams } from 'design/router';
+
+import { CLASS_NAME } from 'arm/constants';
+
+import { useHomeContext, PANEL } from 'arm/client/home/context';
+
+import { Obstacles } from './obstacles';
+import { Presets } from './presets';
+import { Switch } from './switch';
+import { Unsaved } from './unsaved';
+
+const CONTENTS = {
+  preset: <Presets />,
+  manual: null,
+  obstacles: <Obstacles />,
+};
+
+const useSheet = () => {
+  const { t } = useTranslation('arm');
+  const { id } = useParams();
+  const { panelRef, tab } = useHomeContext();
+
+  return {
+    'aria-label': t('setup'),
+    children: CONTENTS[tab],
+    className: `${CLASS_NAME}__panel`,
+    footer: id ? null : <Unsaved />,
+    header: <Switch />,
+    id: PANEL,
+    ref: panelRef,
+  };
+};
+
+export { useSheet };

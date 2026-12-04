@@ -11,8 +11,8 @@ import {
 import {
   useSend,
   useStationContext,
+  queued,
 } from 'arm/client/home/stage/scene/stations/station/context';
-import * as glow from 'arm/client/home/stage/scene/stations/station/context';
 
 const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   const { cells, targets } = useHomeContext();
@@ -34,7 +34,7 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   return own ? (
     <CaseProvider
       glow={() => {
-        return glow.queued({ id, targets });
+        return queued({ id, targets });
       }}
       own={own}
       pose={pose}

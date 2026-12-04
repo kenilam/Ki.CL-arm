@@ -9,7 +9,7 @@ import {
   LINK,
   QUARTER,
   SIDE,
-} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/context';
+} from 'arm/client/home/stage/scene/stations/station/arm/links/link/meshes/arm/constants';
 
 const Upper: React.FunctionComponent = () => {
   return (
