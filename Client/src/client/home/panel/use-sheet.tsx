@@ -1,3 +1,4 @@
+import { SheetFooter } from 'design/components';
 import { useTranslation } from 'design/hooks';
 import { useParams } from 'design/router';
 
@@ -26,7 +27,11 @@ const useSheet = () => {
     'aria-label': t('setup'),
     children: CONTENTS[tab],
     className: `${CLASS_NAME}__panel`,
-    footer: id ? null : <Unsaved />,
+    footer: id ? null : (
+      <SheetFooter justifyContent='stretch'>
+        <Unsaved />
+      </SheetFooter>
+    ),
     header: <Switch />,
     id: PANEL,
     ref: panelRef,

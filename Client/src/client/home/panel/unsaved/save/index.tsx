@@ -9,7 +9,7 @@ const Save: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
 
   return (
-    <Button aria-label={t('draft_save')} size='small' type='submit'>
+    <Button aria-label={t('draft_save')} block type='submit'>
       <Tb.TbDeviceFloppy aria-hidden />
     </Button>
   );

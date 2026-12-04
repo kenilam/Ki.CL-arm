@@ -14,11 +14,11 @@ const Reset: React.FunctionComponent = () => {
   return (
     <Button
       aria-label={t('draft_reset')}
+      block
       onClick={reset}
-      size='small'
-      variant='tertiary'
+      variant='secondary'
     >
-      <Tb.TbArrowBackUp aria-hidden />
+      <Tb.TbReload aria-hidden />
     </Button>
   );
 };
