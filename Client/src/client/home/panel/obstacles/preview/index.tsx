@@ -2,15 +2,11 @@ import React, { useMemo } from 'react';
 
 import classNames from 'classnames';
 
-import { CLASS_NAME } from 'arm/constants';
-
 import type { Shape, Size } from 'arm/client/home/shapes';
 
 import { picture } from './picture';
 
-import './styles.scss';
-
-// A shape at a size, turned to show three faces, filling its square. Its width is the part's own `--kicl--arm--preview-size`.
+// A shape at a size, turned to show three faces, filling the width it's given.
 const Preview: React.FunctionComponent<{ shape: Shape; size: Size }> = ({
   shape,
   size,
@@ -24,7 +20,7 @@ const Preview: React.FunctionComponent<{ shape: Shape; size: Size }> = ({
     <img
       alt=''
       className={classNames(
-        `${CLASS_NAME}__preview`,
+        'kicl-inline-size-full',
         'kicl-aspect-ratio-square'
       )}
       src={src}
