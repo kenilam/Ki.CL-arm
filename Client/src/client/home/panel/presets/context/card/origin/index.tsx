@@ -1,19 +1,20 @@
 import React from 'react';
 
-import { Badge } from 'design/components';
-import { useTranslation } from 'design/hooks';
+import { useParams } from 'design/router';
 
 import { usePresetContext } from 'arm/client/home/panel/presets/context';
 
-const Origin: React.FunctionComponent = () => {
-  const { t } = useTranslation('arm');
-  const { origin } = usePresetContext();
+import { Current } from './current';
+import { Resume } from './resume';
 
-  return origin ? (
-    <Badge level='confirm' size='small'>
-      {t('preset_origin')}
-    </Badge>
-  ) : null;
+const VARIANTS = { true: Resume, false: Current };
+
+const Origin: React.FunctionComponent = () => {
+  const { id } = useParams();
+  const { origin } = usePresetContext();
+  const Variant = VARIANTS[String(!!id) as 'true' | 'false'];
+
+  return origin ? <Variant /> : null;
 };
 
 export { Origin };

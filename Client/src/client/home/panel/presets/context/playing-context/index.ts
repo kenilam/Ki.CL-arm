@@ -8,7 +8,7 @@ const usePlayingContext = ({ id: preset }: Pick<Preset, 'id'>) => {
 
   return {
     playing: id === preset,
-    origin: !id && draft.value?.origin === preset,
+    origin: draft.value?.origin === preset,
   };
 };
 
