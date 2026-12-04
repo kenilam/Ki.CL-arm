@@ -2,46 +2,28 @@ import { useRef } from 'react';
 
 import { Fiber, type THREE } from 'arm/three';
 
-import { useHomeContext } from 'arm/client/home/context';
+import type { useCover } from './use-cover';
 
-// How fast the view eases toward its place, per second, and how often the panel's place is read, in seconds: reading it forces the page to lay out, which every frame would be too much.
+// How fast the view eases toward its place, per second.
 const EASE = 6;
-const READ = 0.1;
 
-// While the setup panel is open over the floor, the view eases left by half the width it covers, so the floor sits in the middle of the room left beside it; it eases back once the panel closes.
-const useShift = () => {
-  const { isPanelOpen, panelRef } = useHomeContext();
+type Props = { coverRef: ReturnType<typeof useCover> };
+
+// While the setup panel covers part of the floor, the view eases left by half the width it covers, so the floor sits in the middle of the room left beside it; it eases back once the panel closes.
+const useShift = ({ coverRef }: Props) => {
   const shiftRef = useRef(0);
-  const targetRef = useRef(0);
-  const sinceRef = useRef(READ);
 
-  Fiber.useFrame(({ camera, gl, size }, delta) => {
-    sinceRef.current += delta;
+  Fiber.useFrame(({ camera, size }, delta) => {
+    const target = coverRef.current / 2;
 
-    if (sinceRef.current >= READ) {
-      const panel = panelRef.current;
-      const frame = gl.domElement.getBoundingClientRect();
-
-      sinceRef.current = 0;
-      targetRef.current =
-        panel && isPanelOpen()
-          ? Math.max(
-              0,
-              frame.right -
-                Math.max(frame.left, panel.getBoundingClientRect().left)
-            ) / 2
-          : 0;
-    }
-
-    if (shiftRef.current === targetRef.current) {
+    if (shiftRef.current === target) {
       return;
     }
 
-    shiftRef.current +=
-      (targetRef.current - shiftRef.current) * Math.min(1, delta * EASE);
+    shiftRef.current += (target - shiftRef.current) * Math.min(1, delta * EASE);
 
-    if (Math.abs(targetRef.current - shiftRef.current) < 0.5) {
-      shiftRef.current = targetRef.current;
+    if (Math.abs(target - shiftRef.current) < 0.5) {
+      shiftRef.current = target;
     }
 
     const view = camera as THREE.PerspectiveCamera;
