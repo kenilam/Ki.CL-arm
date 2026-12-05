@@ -28,9 +28,7 @@ const Confirm: React.FunctionComponent = () => {
       open={asking}
       role='alertdialog'
     >
-      <Text>
-        {t('obstacle_confirm', { shape: t('shape', { context: name }) })}
-      </Text>
+      <Text>{t('obstacle_confirm', { context: name })}</Text>
     </Dialog>
   );
 };
