@@ -28,6 +28,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     stations: hub.stations,
     board: hub.board,
     floor: hub.floor,
+    bounds: hub.bounds,
     riders: hub.riders,
     running: hub.running,
     ...taken.create(hub),

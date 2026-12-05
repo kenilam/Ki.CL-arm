@@ -21,6 +21,12 @@ type Room = {
   lines: Line[];
   targets: Target[];
   obstacles: Box[];
+  bounds: Bounds;
 };
 
-export type { Room };
+type Bounds = {
+  min: { x: number; z: number };
+  max: { x: number; z: number };
+};
+
+export type { Bounds, Room };

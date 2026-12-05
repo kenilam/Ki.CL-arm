@@ -2,7 +2,7 @@ import type { Box } from 'arm/protocol';
 import { covers } from 'arm/grid/layout';
 
 import { collide } from './collide';
-import { CEILING, FLOOR, SPAN } from './constants';
+import { CEILING, SPAN } from './constants';
 import { enclose } from './enclose';
 import { solids } from './solids';
 import type { Room } from './types';
@@ -15,10 +15,10 @@ const clear = (room: Room, box: Box) => {
     box.max.y <= CEILING &&
     box.max.x - box.min.x <= SPAN &&
     box.max.z - box.min.z <= SPAN &&
-    around.min.x >= -FLOOR &&
-    around.max.x <= FLOOR &&
-    around.min.z >= -FLOOR &&
-    around.max.z <= FLOOR;
+    around.min.x >= room.bounds.min.x &&
+    around.max.x <= room.bounds.max.x &&
+    around.min.z >= room.bounds.min.z &&
+    around.max.z <= room.bounds.max.z;
 
   return (
     inside &&

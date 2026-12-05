@@ -1,13 +1,14 @@
 import React from 'react';
 
-import { FLOOR } from 'arm/hub/room';
-
 import { useHomeContext } from 'arm/client/home/context';
 
 import { DRAG } from 'arm/client/home/stage/scene/constants';
 
+import { useFade } from './use-fade';
+
 const Ground: React.FunctionComponent = () => {
-  const { select } = useHomeContext();
+  const { bounds, select } = useHomeContext();
+  const fade = useFade({ bounds });
 
   return (
     <mesh
@@ -17,11 +18,19 @@ const Ground: React.FunctionComponent = () => {
           select(null);
         }
       }}
+      position={[
+        (bounds.min.x + bounds.max.x) / 2,
+        0,
+        (bounds.min.z + bounds.max.z) / 2,
+      ]}
       receiveShadow
+      renderOrder={-1}
       rotation-x={-Math.PI / 2}
     >
-      <planeGeometry args={[FLOOR * 2, FLOOR * 2]} />
-      <meshStandardMaterial color='#e6e6e6' />
+      <planeGeometry
+        args={[bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z]}
+      />
+      <meshStandardMaterial color='#e6e6e6' transparent {...fade} />
     </mesh>
   );
 };

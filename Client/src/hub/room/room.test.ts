@@ -4,12 +4,18 @@ import { describe, test } from 'node:test';
 import { layout } from 'arm/grid/layout';
 import { forward, HOME } from 'arm/model/kinematics';
 
+import * as hex from 'arm/grid/hex';
+
+import { bounds } from './bounds';
+import { MARGIN } from './constants';
 import { fits } from './fits';
 import { moves } from './moves';
 import { enclose } from './enclose';
 import { turned } from './turned';
 import { reach } from './reach';
 import type { Room } from './types';
+
+const FLOOR = { min: { x: -20, z: -20 }, max: { x: 20, z: 20 } };
 
 const box = (id: string, x0: number, x1: number) => {
   return { id, min: { x: x0, y: 0, z: 0 }, max: { x: x1, y: 1, z: 1 } };
@@ -23,6 +29,7 @@ describe('the room', () => {
       lines: [],
       targets: [],
       obstacles: [crate, box('left', -2, -1), box('right', 1.5, 2.5)],
+      bounds: FLOOR,
     };
     const { low, high } = reach(room, crate, 'x');
 
@@ -54,6 +61,7 @@ describe('the room', () => {
       lines: [],
       targets: [],
       obstacles: [],
+      bounds: FLOOR,
     };
 
     assert.equal(fits(room, at(0)), false, 'round the gripper');
@@ -73,7 +81,7 @@ describe('the room', () => {
       max: { x: 1, y: 1, z: 0.1 },
     };
     const room = (obstacles: Room['obstacles']): Room => {
-      return { stations: [], lines: [], targets: [], obstacles };
+      return { stations: [], lines: [], targets: [], obstacles, bounds: FLOOR };
     };
     const beside = {
       id: 'block-1',
@@ -109,5 +117,20 @@ describe('the room', () => {
       false,
       'half a turn on, the other end does'
     );
+  });
+
+  test('sizes the floor from the setup, out to an obstacle past it with no margin', () => {
+    const reach = hex.RADIUS + MARGIN;
+    const stations = [{ hex: { q: 0, r: 0 } }];
+    const far = box('far', 30, 31);
+
+    assert.deepEqual(bounds({ stations, lines: [], obstacles: [] }), {
+      min: { x: -reach, z: -reach },
+      max: { x: reach, z: reach },
+    });
+    assert.deepEqual(bounds({ stations, lines: [], obstacles: [far] }), {
+      min: { x: -reach, z: -reach },
+      max: { x: 31, z: reach },
+    });
   });
 });

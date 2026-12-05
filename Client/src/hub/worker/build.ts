@@ -1,3 +1,4 @@
+import type { Box } from 'arm/protocol';
 import { connect } from 'arm/controller/link';
 import { type Cell, create, type Line } from 'arm/hub/hub';
 
@@ -11,7 +12,8 @@ const build = (
   session: Session,
   cells: Cell[],
   lines: Line[],
-  link?: string
+  link?: string,
+  obstacles?: Box[]
 ) => {
   session.hub?.close();
 
@@ -20,6 +22,7 @@ const build = (
   const hub = create({
     cells,
     lines,
+    obstacles,
     connect: (arm) => {
       const found = bridge ? bridge.link(arm) : connect(arm);
 
@@ -48,6 +51,7 @@ const build = (
         return { arm: id, hex, layout };
       }),
       lines: hub.floor,
+      bounds: hub.bounds,
     },
   ]);
 };
