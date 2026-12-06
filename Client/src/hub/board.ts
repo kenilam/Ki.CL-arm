@@ -20,6 +20,8 @@ type Target = {
   version: number;
   /** The arm working it, if one has picked it up. */
   claimed: string | null;
+  /** Taken off while an arm worked it: nothing more is queued, and it goes once the arm puts it back. */
+  leaving: boolean;
 };
 
 /** How many pallets an arm may pick up in a period, in seconds. */

@@ -20,6 +20,12 @@ const board = (targets: Map<string, Target>): Board => {
     release: (id, cases, queue) => {
       const target = targets.get(id);
 
+      if (target?.leaving) {
+        targets.delete(id);
+
+        return;
+      }
+
       if (target) {
         target.claimed = null;
         target.cases = cases;
