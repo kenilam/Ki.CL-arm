@@ -35,17 +35,18 @@ const useSetupContext = (hub: consoles.Console) => {
       send.hold();
       navigate('..');
     },
-    save: ({ name, obstacles }: Pick<Saved, 'name' | 'obstacles'>) => {
-      if (!draft.value) {
+    save: ({ name }: Pick<Saved, 'name'>) => {
+      const latest = draft.latest();
+
+      if (!latest) {
         return;
       }
 
       const kept = {
-        ...draft.value.preset,
+        ...latest.preset,
         id: crypto.randomUUID(),
         name,
-        obstacles,
-        origin: draft.value.origin,
+        origin: latest.origin,
       };
 
       saved.keep(kept);

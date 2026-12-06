@@ -11,6 +11,11 @@ const useLayoutContext = (hub: consoles.Console) => {
     min: { x: 0, z: 0 },
     max: { x: 0, z: 0 },
   });
+  const [structure, setStructure] = useState<Layouts['structure']>({
+    cells: [],
+    lines: [],
+    leaving: { cells: new Set(), lines: new Set() },
+  });
 
   useEffect(() => {
     return hub.listen((message) => {
@@ -21,10 +26,11 @@ const useLayoutContext = (hub: consoles.Console) => {
       setStations(message.stations);
       setLines(message.lines);
       setBounds(message.bounds);
+      setStructure(message.structure);
     });
   }, [hub]);
 
-  return { bounds, lines, stations };
+  return { bounds, lines, stations, structure };
 };
 
 export { useLayoutContext };

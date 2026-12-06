@@ -9,12 +9,13 @@ import { PANEL } from 'arm/client/home/constants';
 
 import { Obstacles } from './obstacles';
 import { Presets } from './presets';
+import { Stations } from './stations';
 import { Switch } from './switch';
 import { Unsaved } from './unsaved';
 
 const CONTENTS = {
   preset: <Presets />,
-  manual: null,
+  stations: <Stations />,
   obstacles: <Obstacles />,
 };
 

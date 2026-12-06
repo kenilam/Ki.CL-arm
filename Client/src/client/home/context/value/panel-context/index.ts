@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-const TABS = ['preset', 'manual', 'obstacles'] as const;
+const TABS = ['preset', 'stations', 'obstacles'] as const;
 
 type Tab = (typeof TABS)[number];
 

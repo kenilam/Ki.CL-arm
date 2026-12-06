@@ -21,6 +21,7 @@ const useHomeContext = () => {
 
 export { HomeProvider, useHomeContext };
 export { TABS, type Tab } from './value/panel-context';
+export * as pile from './value/pile';
 export {
   PRESETS,
   type Preset,

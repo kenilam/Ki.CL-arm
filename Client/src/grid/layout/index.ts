@@ -13,6 +13,7 @@ export {
   SLOT,
 } from './constants';
 export { covers } from './covers';
+export { destination } from './destination';
 export { extended } from './extended';
 export { free } from './free';
 export { layout } from './layout';
