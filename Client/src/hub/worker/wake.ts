@@ -31,6 +31,11 @@ const wake = (session: Session) => {
     out.push({ type: 'board', targets });
   }
 
+  if (hub.laid() !== session.laid) {
+    session.laid = hub.laid();
+    out.push({ type: 'layouts', ...hub.layouts() });
+  }
+
   rides(session, hub, out);
 
   const boxes = hub.obstacles();

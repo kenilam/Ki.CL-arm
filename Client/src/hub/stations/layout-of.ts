@@ -27,7 +27,11 @@ const layoutOf = (hub: Hub, hex: Hex) => {
           }),
           downstream: arms
             .filter((one) => {
-              return one.along > here.along + 1e-6;
+              return (
+                !hub.leaving.lines.has(found.id) &&
+                !hub.leaving.cells.has(index(one.hex)) &&
+                one.along > here.along + 1e-6
+              );
             })
             .map((one) => {
               return one.hex;

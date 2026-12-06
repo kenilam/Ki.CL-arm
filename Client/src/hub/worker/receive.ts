@@ -2,6 +2,7 @@ import { build } from './build';
 import { coalesce } from './coalesce';
 import { floor } from './floor';
 import { relink } from './relink';
+import { structure } from './structure';
 import type { Inbound, Session } from './types';
 
 /** What the console sent, done to the hub. */
@@ -15,6 +16,8 @@ const receive = (session: Session, data: Inbound) => {
       return build(session, data.cells, data.lines, data.link);
     case 'link':
       return relink(session, data.link);
+    case 'structure':
+      return structure(session, data.cells, data.lines);
     case 'load':
       return hub?.load(data.hex);
     case 'block':

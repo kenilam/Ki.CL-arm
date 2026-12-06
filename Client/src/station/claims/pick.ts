@@ -34,6 +34,7 @@ const pick = (station: state.Station, board: Board) => {
     }
 
     if (
+      station.leaving ||
       target.claimed ||
       !target.queue.length ||
       (remaining(station) <= 0 && !recent(station, target.id))

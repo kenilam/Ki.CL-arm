@@ -1,6 +1,7 @@
 import { parse } from 'arm/grid/hex';
 import * as lines from 'arm/hub/lines';
 import type { Hub } from 'arm/hub/state';
+import * as structure from 'arm/hub/structure';
 
 import { absorb } from './absorb';
 
@@ -34,6 +35,7 @@ const tick = (hub: Hub, dt: number) => {
   hub.stations.forEach((one) => {
     return one.pause(hub.alarms.size > 0);
   });
+  structure.settle(hub);
 };
 
 export { tick };

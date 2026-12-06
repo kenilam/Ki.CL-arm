@@ -1,5 +1,9 @@
 export { boot } from './boot';
+export { bound } from './bound';
 export { busy } from './busy';
+export { clash } from './clash';
+export { emptied } from './emptied';
+export { fit } from './fit';
 export { headroom } from './headroom';
 export { known } from './known';
 export { label } from './label';

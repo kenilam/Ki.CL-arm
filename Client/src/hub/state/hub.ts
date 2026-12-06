@@ -22,6 +22,8 @@ type Riding = Omit<Rider, 'distance'> & { at: number };
 type Hub = {
   cells: Cell[];
   lines: Line[];
+  leaving: { cells: Set<string>; lines: Set<string> };
+  laid: number;
   connect: (arm: string) => Link;
   /** Hands an arm's sensors the boxes round it, in its own frame: the simulation's side door. */
   feed: (arm: string, ...scene: Parameters<Feed>) => void;
