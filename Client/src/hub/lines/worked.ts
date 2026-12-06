@@ -2,8 +2,8 @@ import { beside, type Line as Geometry, reaches } from 'arm/grid/layout';
 import type { Hub } from 'arm/hub/state';
 
 /** The arms that work a line, nearest its origin first. */
-const worked = (hub: Hub, found: Geometry) => {
-  return hub.cells
+const worked = ({ cells }: Pick<Hub, 'cells'>, found: Geometry) => {
+  return cells
     .filter(({ hex }) => {
       return reaches(found, hex);
     })

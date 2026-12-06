@@ -15,6 +15,7 @@ const session: Session = {
   last: 0,
   shown: '',
   laid: 0,
+  edit: 0,
   loop: null,
   rode: new Map(),
   feeds: new Map(),

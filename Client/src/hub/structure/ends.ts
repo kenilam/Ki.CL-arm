@@ -3,8 +3,13 @@ import type { Line as Geometry } from 'arm/grid/layout';
 import * as lines from 'arm/hub/lines';
 import type { Hub } from 'arm/hub/state';
 
-const ends = (hub: Hub, proposed: Hub) => {
-  const ending = (on: Hub, found: Geometry) => {
+import type { proposed } from './proposed';
+
+const ends = (
+  current: Pick<Hub, 'cells' | 'floor'>,
+  after: ReturnType<typeof proposed>
+) => {
+  const ending = (on: Pick<Hub, 'cells'>, found: Geometry) => {
     return lines
       .last(on, found)
       .map(({ hex }) => {
@@ -14,11 +19,12 @@ const ends = (hub: Hub, proposed: Hub) => {
       .join(' ');
   };
 
-  for (const found of proposed.floor) {
-    const leaving = lines.last(proposed, found).find(({ hex }) => {
-      return proposed.leaving.cells.has(index(hex));
+  for (const found of after.floor) {
+    const stays = !after.leaving.lines.has(found.id);
+    const leaving = lines.last(after, found).find(({ hex }) => {
+      return stays && after.leaving.cells.has(index(hex));
     });
-    const was = hub.floor.find(({ id }) => {
+    const was = current.floor.find(({ id }) => {
       return id === found.id;
     });
 
@@ -26,7 +32,7 @@ const ends = (hub: Hub, proposed: Hub) => {
       return `arm ${leaving.arm} takes cases off belt ${found.id}`;
     }
 
-    if (was && ending(hub, was) !== ending(proposed, found)) {
+    if (was && ending(current, was) !== ending(after, found)) {
       return `the end of belt ${found.id} is fixed`;
     }
   }

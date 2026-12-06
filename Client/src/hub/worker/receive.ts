@@ -17,7 +17,7 @@ const receive = (session: Session, data: Inbound) => {
     case 'link':
       return relink(session, data.link);
     case 'structure':
-      return structure(session, data.cells, data.lines);
+      return structure(session, data);
     case 'load':
       return hub?.load(data.hex);
     case 'block':

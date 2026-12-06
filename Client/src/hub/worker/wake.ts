@@ -33,7 +33,7 @@ const wake = (session: Session) => {
 
   if (hub.laid() !== session.laid) {
     session.laid = hub.laid();
-    out.push({ type: 'layouts', ...hub.layouts() });
+    out.push({ type: 'layouts', edit: session.edit, ...hub.layouts() });
   }
 
   rides(session, hub, out);

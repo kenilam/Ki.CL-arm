@@ -4,7 +4,7 @@ import * as lines from 'arm/hub/lines';
 import type { Hub } from 'arm/hub/state';
 
 /** The layout of the cell at `hex`: the sides it shares with other cells, and each belt within its reach as it runs past. */
-const layoutOf = (hub: Hub, hex: Hex) => {
+const layoutOf = (hub: Pick<Hub, 'cells' | 'floor' | 'leaving'>, hex: Hex) => {
   return layout({
     shared: SIDES.filter((side) => {
       return hub.cells.some((other) => {

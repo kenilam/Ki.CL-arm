@@ -1,19 +1,22 @@
 import { index } from 'arm/grid/hex';
-import type { Cell, Hub } from 'arm/hub/state';
-import * as stations from 'arm/hub/stations';
+import type { Cell, Structure } from 'arm/hub/state';
 
-const held = (hub: Hub, cells: Cell[]) => {
+const held = ({ cells: running, leaving }: Structure, cells: Cell[]) => {
   for (const { arm, hex } of cells) {
     const key = index(hex);
-    const there = hub.stations.get(key);
-    const elsewhere = stations.find(hub, arm);
+    const there = running.find((one) => {
+      return index(one.hex) === key;
+    });
+    const elsewhere = running.find((one) => {
+      return one.arm === arm;
+    });
 
-    if (there && hub.leaving.cells.has(key)) {
-      return `arm ${there.id} on ${key} is still finishing its work`;
+    if (there && leaving.cells.has(key)) {
+      return `arm ${there.arm} on ${key} is still finishing its work`;
     }
 
-    if (there && there.id !== arm) {
-      return `${key} already runs arm ${there.id}`;
+    if (there && there.arm !== arm) {
+      return `${key} already runs arm ${there.arm}`;
     }
 
     if (elsewhere && index(elsewhere.hex) !== key) {

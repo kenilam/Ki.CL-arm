@@ -45,4 +45,6 @@ type Hub = {
   board: Board;
 };
 
-export type { Cell, Hub, Line, Riding, Tagged };
+type Structure = Pick<Hub, 'cells' | 'lines' | 'leaving'>;
+
+export type { Cell, Hub, Line, Riding, Structure, Tagged };

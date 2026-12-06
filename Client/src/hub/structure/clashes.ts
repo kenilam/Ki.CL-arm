@@ -1,7 +1,11 @@
-import type { Layout } from 'arm/grid/layout';
 import type { Hub } from 'arm/hub/state';
 
-const clashes = (hub: Hub, layouts: Map<string, Layout>) => {
+import type { proposed } from './proposed';
+
+const clashes = (
+  hub: Hub,
+  { layouts }: Pick<ReturnType<typeof proposed>, 'layouts'>
+) => {
   for (const [key, one] of hub.stations) {
     const [side] = one.clash(layouts.get(key)!);
 
