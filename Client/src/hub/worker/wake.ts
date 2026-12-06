@@ -31,8 +31,9 @@ const wake = (session: Session) => {
     out.push({ type: 'board', targets });
   }
 
-  if (hub.laid() !== session.laid) {
+  if (hub.laid() !== session.laid || session.edit !== session.answered) {
     session.laid = hub.laid();
+    session.answered = session.edit;
     out.push({ type: 'layouts', edit: session.edit, ...hub.layouts() });
   }
 

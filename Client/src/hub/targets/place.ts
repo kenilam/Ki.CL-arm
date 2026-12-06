@@ -1,4 +1,5 @@
 import { index } from 'arm/grid/hex';
+import type { Reason } from 'arm/grid/refused';
 import type { Target } from 'arm/hub/board';
 import type { Hub } from 'arm/hub/state';
 
@@ -8,7 +9,7 @@ import { taken } from './taken';
 const place = (
   hub: Hub,
   target: Omit<Target, 'claimed' | 'leaving' | 'version'>
-) => {
+): Reason | null => {
   if (taken(hub, target.at, target.id)) {
     hub.events.push({
       hex: target.at.parent,
@@ -21,7 +22,7 @@ const place = (
       },
     });
 
-    return;
+    return 'slot_taken';
   }
 
   hub.targets.set(target.id, {
@@ -30,6 +31,8 @@ const place = (
     claimed: null,
     leaving: false,
   });
+
+  return null;
 };
 
 export { place };
