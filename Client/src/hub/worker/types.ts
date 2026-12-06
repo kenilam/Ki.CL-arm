@@ -20,6 +20,7 @@ import type { Event } from 'arm/station/events';
 type Inbound =
   | { type: 'floor'; floor: Floor; link?: string }
   | { type: 'build'; cells: Cell[]; lines: Line[]; link?: string }
+  | { type: 'structure'; cells: Cell[]; lines: Line[] }
   | { type: 'link'; link?: string }
   | { type: 'load'; hex: Hex }
   | { type: 'block'; boxes: Box[]; moved: boolean }
@@ -43,6 +44,7 @@ type Outbound =
       bounds: Bounds;
     }
   | { type: 'board'; targets: Target[] }
+  | { type: 'refused'; detail: string }
   | { type: 'obstacles'; boxes: Box[] }
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
   | { type: 'event'; hex: Hex; arm: string; event: Event };
@@ -54,6 +56,7 @@ type Session = {
   wire: Wire | null;
   last: number;
   shown: string;
+  laid: number;
   loop: ReturnType<typeof setInterval> | null;
   /** What each line last carried, as the page was told it. */
   rode: Map<string, string>;

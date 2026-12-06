@@ -2,6 +2,7 @@ export { above } from './above';
 export { alongBelt } from './along-belt';
 export { apart } from './apart';
 export { beside } from './beside';
+export { buffer } from './buffer';
 export {
   APART,
   FINE,
@@ -23,6 +24,7 @@ export { own } from './own';
 export { reaches } from './reaches';
 export { slot } from './slot';
 export { stretch } from './stretch';
+export { under } from './under';
 export { unloading } from './unloading';
 export { INRADIUS } from 'arm/grid/hex';
 export type { Belt, Layout, Line, Pallet, Vector } from './types';

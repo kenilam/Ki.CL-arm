@@ -19,6 +19,8 @@ const boot = ({
   const hub: Hub = {
     cells,
     lines: given,
+    leaving: { cells: new Set(), lines: new Set() },
+    laid: 0,
     connect,
     feed,
     floor: [],

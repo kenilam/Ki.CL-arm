@@ -1,8 +1,7 @@
 import type { Side } from 'arm/grid/hex';
 
-import { slot } from './slot';
+import { buffer } from './buffer';
 import type { Belt, Layout } from './types';
-import { under } from './under';
 import { unloading } from './unloading';
 
 /**
@@ -21,21 +20,13 @@ const layout = ({
     return { pallets: [], buffer: null, belts, shared };
   }
 
-  const clear = ([5, 4, 3, 2, 1, 0] as Side[]).filter((side) => {
-    return !belts.some((belt) => {
-      return under(belt, side);
-    });
-  });
-  const bufferSide =
-    clear.find((side) => {
-      return !shared.includes(side);
-    }) ?? clear[0];
+  const at = buffer({ belts, shared });
 
-  if (bufferSide === undefined) {
+  if (!at) {
     throw new Error('no slot left for the buffer');
   }
 
-  return { pallets: [], buffer: slot(bufferSide), belts, shared };
+  return { pallets: [], buffer: at, belts, shared };
 };
 
 export { layout };

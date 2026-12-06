@@ -3,16 +3,21 @@ import * as reports from 'arm/station/reports';
 import * as state from 'arm/station/state';
 
 import * as blocked from './blocked';
+import * as bound from './bound';
+import * as clash from './clash';
 import * as clear from './clear';
 import * as close from './close';
 import * as configure from './configure';
 import * as drain from './drain';
+import * as emptied from './emptied';
+import * as leave from './leave';
 import * as load from './load';
 import * as obstacles from './obstacles';
 import * as order from './order';
 import * as pause from './pause';
 import * as ready from './ready';
 import * as receive from './receive';
+import * as relayout from './relayout';
 import * as relink from './relink';
 import * as snapshot from './snapshot';
 import * as switching from './switching';
@@ -49,9 +54,13 @@ const create = ({
     hex,
     layout,
     ...blocked.create(station),
+    ...bound.create(station),
+    ...clash.create(station),
     ...close.create(station),
     ...configure.create(station),
     ...drain.create(station),
+    ...emptied.create(station),
+    ...leave.create(station),
     ...load.create(station),
     ...obstacles.create(station),
     ...clear.create(station),
@@ -59,6 +68,7 @@ const create = ({
     ...pause.create(station),
     ...ready.create(station),
     ...receive.create(station),
+    ...relayout.create(station),
     ...relink.create(station),
     ...switching.create(station),
     ...snapshot.create(station),

@@ -40,6 +40,7 @@ const boot = ({
     halted: false,
     struck: [],
     paused: false,
+    leaving: false,
     parked: new Map(),
     waiting: new Set(),
     stalled: 0,

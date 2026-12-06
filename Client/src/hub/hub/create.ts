@@ -4,6 +4,8 @@ import * as block from './block';
 import * as close from './close';
 import * as configure from './configure';
 import * as drain from './drain';
+import * as laid from './laid';
+import * as layouts from './layouts';
 import * as load from './load';
 import * as obstacles from './obstacles';
 import * as place from './place';
@@ -11,6 +13,7 @@ import * as plan from './plan';
 import * as relink from './relink';
 import * as remove from './remove';
 import * as ride from './ride';
+import * as structure from './structure';
 import * as taken from './taken';
 import * as tick from './tick';
 import * as wake from './wake';
@@ -27,8 +30,6 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
   return {
     stations: hub.stations,
     board: hub.board,
-    floor: hub.floor,
-    bounds: hub.bounds,
     riders: hub.riders,
     running: hub.running,
     ...taken.create(hub),
@@ -36,6 +37,8 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     ...close.create(hub),
     ...configure.create(hub),
     ...drain.create(hub),
+    ...laid.create(hub),
+    ...layouts.create(hub),
     ...load.create(hub),
     ...obstacles.create(hub),
     ...place.create(hub),
@@ -44,6 +47,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     ...remove.create(hub),
     ...wake.create(hub),
     ...ride.create(hub),
+    ...structure.create(hub),
     ...tick.create(hub),
   };
 };

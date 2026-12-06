@@ -29,8 +29,18 @@ const lay = (hub: Hub) => {
         return hex;
       })
     ).end;
-    hub.riders.set(found.id, []);
+    hub.riders.set(found.id, hub.riders.get(found.id) ?? []);
   });
+  [...hub.riders.keys()]
+    .filter((id) => {
+      return !hub.floor.some((found) => {
+        return found.id === id;
+      });
+    })
+    .forEach((id) => {
+      hub.riders.delete(id);
+      hub.running.delete(id);
+    });
 
   // Belts never cross: a case on one would meet a case on the other.
   hub.floor.forEach((a, first) => {

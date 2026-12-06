@@ -308,7 +308,7 @@ describe('the hub', () => {
 
     // A pillar on the belt a metre ahead of the case.
     const rider = riding()[0];
-    const ahead = onLine(hub.floor[0], rider.at + 1);
+    const ahead = onLine(hub.layouts().lines[0], rider.at + 1);
     const pillar = {
       id: 'pillar',
       min: { x: ahead.x - 0.1, y: 0, z: ahead.z - 0.1 },
@@ -686,5 +686,199 @@ describe('the hub', () => {
     hub.block([moved], true);
     assert.deepEqual(hub.obstacles(), [moved], 'anywhere free');
     hub.close();
+  });
+});
+
+describe('the hub, changed while it runs', () => {
+  const a = { q: 0, r: 0 };
+  const b = neighbour(a, 0);
+  const cells = [
+    { hex: a, arm: 'arm-a' },
+    { hex: b, arm: 'arm-b' },
+  ];
+  const line = { id: 'line', cells: [a, b] };
+  const second = {
+    ...one(b, a),
+    id: 'p2',
+    at: { parent: a, slot: 4 as const },
+    queue: ['c2'],
+    cases: [{ ...one(b, a).cases[0], id: 'c2' }],
+  };
+  const claimed = (hub: ReturnType<typeof build>['hub'], id: string) => {
+    return hub.board.targets().find((target) => {
+      return target.id === id;
+    })?.claimed;
+  };
+  const running = (hub: ReturnType<typeof build>['hub'], arm: string) => {
+    return [...hub.stations.values()].some(({ id }) => {
+      return id === arm;
+    });
+  };
+
+  test('a station added beside a running arm gets its layout, and the arm shares that side', () => {
+    const { hub, log, run } = build([cells[0]], []);
+    const lines: string[] = [];
+
+    hub.place(one(a, a));
+    run(60, () => {
+      return claimed(hub, 'p1') === 'arm-a';
+    });
+
+    assert.equal(hub.structure(cells, []), null);
+
+    const { stations } = hub.layouts();
+
+    assert.deepEqual(
+      stations.find(({ arm }) => {
+        return arm === 'arm-a';
+      })?.layout.shared,
+      [0]
+    );
+    assert.ok(running(hub, 'arm-b'));
+
+    run(60, () => {
+      lines.push(...log());
+
+      return lines.some((each) => {
+        return each.includes('down own pallet');
+      });
+    });
+    assert.ok(
+      lines.some((each) => {
+        return each.includes('down own pallet');
+      }),
+      lines.join('\n')
+    );
+  });
+
+  test('a station taken off takes no new pallet, finishes the one it works, then goes', () => {
+    const { hub, log, run } = build(cells, [line]);
+    const lines: string[] = [];
+
+    hub.place(one(b, a));
+    run(60, () => {
+      return claimed(hub, 'p1') === 'arm-a';
+    });
+
+    assert.equal(hub.structure([cells[1]], [line]), null);
+    hub.place(second);
+    run(120, () => {
+      lines.push(...log());
+
+      return (
+        !running(hub, 'arm-a') &&
+        lines.some((each) => {
+          return each.startsWith('arm-b: c1 arrived');
+        })
+      );
+    });
+
+    assert.ok(!running(hub, 'arm-a'), lines.join('\n'));
+    assert.ok(
+      lines.some((each) => {
+        return each.startsWith('arm-b: c1 arrived');
+      }),
+      lines.join('\n')
+    );
+    assert.equal(claimed(hub, 'p2'), null);
+    assert.deepEqual(
+      hub.layouts().stations.map(({ arm }) => {
+        return arm;
+      }),
+      ['arm-b']
+    );
+  });
+
+  test('a belt taken off loads nothing more, carries what rides it to its end, then goes', () => {
+    const { hub, log, run } = build(cells, [line]);
+    const lines: string[] = [];
+
+    hub.place(one(b, a));
+    run(60, () => {
+      return (hub.riders.get('line')?.length ?? 0) > 0;
+    });
+
+    assert.equal(hub.structure(cells, []), null);
+    hub.place(second);
+    run(60, () => {
+      lines.push(...log());
+
+      return !hub.layouts().lines.length;
+    });
+
+    const { stations } = hub.layouts();
+
+    assert.equal(hub.layouts().lines.length, 0, lines.join('\n'));
+    assert.ok(
+      lines.some((each) => {
+        return each.startsWith('arm-b: c1 arrived');
+      }),
+      lines.join('\n')
+    );
+    assert.equal(claimed(hub, 'p2'), null);
+    assert.ok(
+      stations.every(({ layout }) => {
+        return !layout.belts.length;
+      })
+    );
+    assert.ok(
+      stations.every(({ layout }) => {
+        return layout.buffer;
+      })
+    );
+  });
+
+  test('refuses taking off the arm at the end of a belt, and keeps the floor as it was', () => {
+    const { hub } = build(cells, [line]);
+    const laid = hub.laid();
+
+    assert.equal(
+      hub.structure([cells[0]], [line]),
+      'arm arm-b takes cases off belt line'
+    );
+    assert.equal(hub.laid(), laid);
+    assert.ok(running(hub, 'arm-b'));
+  });
+
+  test('refuses moving the end of a belt', () => {
+    const { hub } = build(cells, [line]);
+
+    assert.equal(
+      hub.structure([...cells, { hex: neighbour(b, 1), arm: 'arm-c' }], [line]),
+      'the end of belt line is fixed'
+    );
+  });
+
+  test('refuses a station on a cell whose arm is still finishing its work', () => {
+    const { hub, run } = build(cells, [line]);
+
+    hub.place(one(b, a));
+    run(60, () => {
+      return claimed(hub, 'p1') === 'arm-a';
+    });
+
+    assert.equal(hub.structure([cells[1]], [line]), null);
+    assert.equal(
+      hub.structure(cells, [line]),
+      'arm arm-a on 0,0 is still finishing its work'
+    );
+  });
+
+  test('refuses a belt over a pallet', () => {
+    const c = neighbour(a, 2);
+    const { hub, run } = build([cells[0]], []);
+
+    hub.place(one(a, a));
+    run(60, () => {
+      return claimed(hub, 'p1') === 'arm-a';
+    });
+
+    assert.equal(
+      hub.structure(
+        [cells[0], { hex: c, arm: 'arm-c' }],
+        [{ id: 'line', cells: [a, c] }]
+      ),
+      'something stands on slot 3 of 0,0'
+    );
   });
 });

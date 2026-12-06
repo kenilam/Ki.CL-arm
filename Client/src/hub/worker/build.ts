@@ -44,16 +44,8 @@ const build = (
   session.loop ??= setInterval(() => {
     return wake(session);
   }, WAKE);
-  session.post([
-    {
-      type: 'layouts',
-      stations: [...hub.stations.values()].map(({ hex, id, layout }) => {
-        return { arm: id, hex, layout };
-      }),
-      lines: hub.floor,
-      bounds: hub.bounds,
-    },
-  ]);
+  session.laid = hub.laid();
+  session.post([{ type: 'layouts', ...hub.layouts() }]);
 };
 
 export { build };

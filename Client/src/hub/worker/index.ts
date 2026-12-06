@@ -14,6 +14,7 @@ const session: Session = {
   wire: null,
   last: 0,
   shown: '',
+  laid: 0,
   loop: null,
   rode: new Map(),
   feeds: new Map(),
