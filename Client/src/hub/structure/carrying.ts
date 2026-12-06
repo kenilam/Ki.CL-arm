@@ -1,7 +1,8 @@
+import type { Reason } from 'arm/grid/refused';
 import { index } from 'arm/grid/hex';
 import type { Hub, Line } from 'arm/hub/state';
 
-const carrying = (hub: Hub, lines: Line[]) => {
+const carrying = (hub: Hub, lines: Line[]): Reason | null => {
   const path = ({ cells }: Line) => {
     return cells.map(index).join(' ');
   };
@@ -20,7 +21,7 @@ const carrying = (hub: Hub, lines: Line[]) => {
     );
   });
 
-  return moved ? `belt ${moved.id} carries cases` : null;
+  return moved ? 'carrying' : null;
 };
 
 export { carrying };

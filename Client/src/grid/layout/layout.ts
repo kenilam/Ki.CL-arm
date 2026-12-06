@@ -1,4 +1,5 @@
 import type { Side } from 'arm/grid/hex';
+import { Refused } from 'arm/grid/refused';
 
 import { buffer } from './buffer';
 import type { Belt, Layout } from './types';
@@ -23,7 +24,7 @@ const layout = ({
   const at = buffer({ belts, shared });
 
   if (!at) {
-    throw new Error('no slot left for the buffer');
+    throw new Refused('no_buffer');
   }
 
   return { pallets: [], buffer: at, belts, shared };

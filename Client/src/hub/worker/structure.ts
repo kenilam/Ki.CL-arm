@@ -4,10 +4,10 @@ const structure = (
   session: Session,
   { cells, edit, lines }: Extract<Inbound, { type: 'structure' }>
 ) => {
-  const detail = session.hub?.structure(cells, lines);
+  const reason = session.hub?.structure(cells, lines);
 
-  if (detail) {
-    session.post([{ type: 'refused', edit, detail }]);
+  if (reason) {
+    session.post([{ type: 'refused', edit, reason }]);
 
     return;
   }

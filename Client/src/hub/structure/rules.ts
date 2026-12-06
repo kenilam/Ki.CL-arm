@@ -1,3 +1,4 @@
+import { Refused } from 'arm/grid/refused';
 import type { Cell, Hub, Line, Structure } from 'arm/hub/state';
 
 import { crowded } from './crowded';
@@ -20,7 +21,11 @@ const rules = (
   try {
     return ends(current, proposed(next(current, cells, lines)));
   } catch (error) {
-    return (error as Error).message;
+    if (error instanceof Refused) {
+      return error.reason;
+    }
+
+    throw error;
   }
 };
 
