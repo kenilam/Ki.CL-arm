@@ -45,6 +45,11 @@ export default defineConfig(({ command, mode }) => {
           zip: `${host}/i18n/client/@mf-types.zip`,
           api: `${host}/i18n/client/@mf-types.d.ts`,
         },
+        notification: {
+          alias: 'notification',
+          zip: `${host}/notification/client/@mf-types.zip`,
+          api: `${host}/notification/client/@mf-types.d.ts`,
+        },
       },
     };
   };
@@ -87,6 +92,13 @@ export default defineConfig(({ command, mode }) => {
             return requested.replace(/^\/i18n/, '');
           },
         },
+        '/notification': {
+          ...proxy,
+          target: read('KICL_NOTIFICATION_URL'),
+          rewrite: (requested) => {
+            return requested.replace(/^\/notification/, '');
+          },
+        },
         '/assets': { ...proxy, target: read('KICL_CORE_URL') },
       },
     };
@@ -117,6 +129,7 @@ export default defineConfig(({ command, mode }) => {
             services: {
               identity: read('KICL_IDENTITY_URL'),
               i18n: read('KICL_I18N_URL'),
+              notifications: read('KICL_NOTIFICATION_URL'),
             },
             key: read('KICL_CLIENT_KEY'),
           })
@@ -150,6 +163,11 @@ export default defineConfig(({ command, mode }) => {
             type: 'module',
             name: 'i18n',
             entry: '/i18n/client/mf-manifest.json',
+          },
+          notification: {
+            type: 'module',
+            name: 'notification',
+            entry: '/notification/client/mf-manifest.json',
           },
         },
         // The singletons Ki.CL shares that this module uses, at Ki.CL's versions.
