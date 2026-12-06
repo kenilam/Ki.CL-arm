@@ -14,7 +14,7 @@ import type { Cell, Line } from './hub';
 type Floor = {
   cells: Cell[];
   lines: Line[];
-  pallets: Omit<Target, 'claimed' | 'version'>[];
+  pallets: Omit<Target, 'claimed' | 'leaving' | 'version'>[];
   capacities?: Record<string, Capacity>;
   obstacles?: Box[];
 };

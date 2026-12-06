@@ -5,7 +5,7 @@ import type { Hub } from 'arm/hub/state';
 const plan = (hub: Hub, id: string, change: { queue?: string[]; to?: Hex }) => {
   const target = hub.targets.get(id);
 
-  if (target) {
+  if (target && !target.leaving) {
     target.queue = change.queue ?? target.queue;
     target.to = change.to ?? target.to;
     target.version += 1;

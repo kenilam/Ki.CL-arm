@@ -14,8 +14,7 @@ const follow = (
   const busy =
     station.queue.some((order) => {
       return order.of === target.id;
-    }) ||
-    (!!station.job && target.queue.includes(station.job.target));
+    }) || station.job?.of === target.id;
 
   if (target.version !== claim.version) {
     requeue(station, target, claim);

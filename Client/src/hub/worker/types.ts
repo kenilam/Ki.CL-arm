@@ -25,7 +25,7 @@ type Inbound =
   | { type: 'link'; link?: string }
   | { type: 'load'; hex: Hex }
   | { type: 'block'; boxes: Box[]; moved: boolean }
-  | { type: 'place'; target: Omit<Target, 'claimed' | 'version'> }
+  | { type: 'place'; target: Omit<Target, 'claimed' | 'leaving' | 'version'> }
   | { type: 'plan'; id: string; queue?: string[]; to?: Hex }
   | { type: 'remove'; id: string }
   | { type: 'configure'; arm: string; capacity: Capacity }

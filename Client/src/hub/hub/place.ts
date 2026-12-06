@@ -5,7 +5,7 @@ import type { Hub } from 'arm/hub/state';
 /** Puts a pallet on the floor, unless something stands there already. */
 const create = (hub: Hub) => {
   return {
-    place: (target: Omit<Target, 'claimed' | 'version'>) => {
+    place: (target: Omit<Target, 'claimed' | 'leaving' | 'version'>) => {
       return targets.place(hub, target);
     },
   };

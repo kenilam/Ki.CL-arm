@@ -1009,4 +1009,57 @@ describe('the hub, changed while it runs', () => {
       ['shared']
     );
   });
+
+  test('a pallet deleted while an arm works it takes no new case, finishes the one under way, then goes', () => {
+    const { hub, log, run } = build(cells, [line]);
+    const lines: string[] = [];
+    const [bottom] = one(b, a).cases;
+
+    hub.place({
+      ...one(b, a),
+      queue: ['c2', 'c1'],
+      cases: [
+        bottom,
+        { ...bottom, id: 'c2', at: { ...bottom.at, y: bottom.at.y + 0.3 } },
+      ],
+    });
+    run(60, () => {
+      lines.push(...log());
+
+      return lines.some((each) => {
+        return each.startsWith('arm-a: picked');
+      });
+    });
+
+    hub.remove('p1');
+    hub.plan('p1', { queue: ['c2', 'c1'] });
+
+    assert.equal(
+      hub.board.targets().find(({ id }) => {
+        return id === 'p1';
+      })?.leaving,
+      true
+    );
+
+    run(120, () => {
+      lines.push(...log());
+
+      return !hub.board.targets().length;
+    });
+
+    assert.deepEqual(hub.board.targets(), [], lines.join('\n'));
+    assert.equal(
+      lines.filter((each) => {
+        return each.startsWith('arm-a: picked');
+      }).length,
+      1,
+      lines.join('\n')
+    );
+    assert.ok(
+      lines.some((each) => {
+        return each === 'arm-a: set c2 down on the belt';
+      }),
+      lines.join('\n')
+    );
+  });
 });

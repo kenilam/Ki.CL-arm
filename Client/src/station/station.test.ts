@@ -54,6 +54,7 @@ const board = (queue: string[]) => {
     cases: stacked(2),
     version: 0,
     claimed: null,
+    leaving: false,
   };
   const made: Board = {
     targets: () => {

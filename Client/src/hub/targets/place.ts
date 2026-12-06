@@ -5,7 +5,10 @@ import type { Hub } from 'arm/hub/state';
 import { taken } from './taken';
 
 /** Puts a pallet on the floor, with its cases and the order they go in, unless something stands there already. */
-const place = (hub: Hub, target: Omit<Target, 'claimed' | 'version'>) => {
+const place = (
+  hub: Hub,
+  target: Omit<Target, 'claimed' | 'leaving' | 'version'>
+) => {
   if (taken(hub, target.at, target.id)) {
     hub.events.push({
       hex: target.at.parent,
@@ -21,7 +24,12 @@ const place = (hub: Hub, target: Omit<Target, 'claimed' | 'version'>) => {
     return;
   }
 
-  hub.targets.set(target.id, { ...target, version: 0, claimed: null });
+  hub.targets.set(target.id, {
+    ...target,
+    version: 0,
+    claimed: null,
+    leaving: false,
+  });
 };
 
 export { place };
