@@ -2,6 +2,7 @@ import type { Cell, Hub, Line } from 'arm/hub/state';
 
 import { check } from './check';
 import { next } from './next';
+import { rebind } from './rebind';
 import { relay } from './relay';
 
 const change = (hub: Hub, cells: Cell[], lines: Line[]) => {
@@ -20,6 +21,7 @@ const change = (hub: Hub, cells: Cell[], lines: Line[]) => {
   hub.lines = after.lines;
   hub.leaving = after.leaving;
   relay(hub);
+  rebind(hub);
   starting.forEach((key) => {
     return hub.stations.get(key)!.leave();
   });

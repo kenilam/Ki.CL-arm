@@ -752,7 +752,7 @@ describe('the hub, changed while it runs', () => {
     );
   });
 
-  test('a station taken off takes no new pallet, finishes the one it works, then goes', () => {
+  test('a station taken off takes no new pallet, finishes the one it works, then goes with its pallets', () => {
     const { hub, log, run } = build(cells, [line]);
     const lines: string[] = [];
 
@@ -781,7 +781,13 @@ describe('the hub, changed while it runs', () => {
       }),
       lines.join('\n')
     );
-    assert.equal(claimed(hub, 'p2'), null);
+    assert.ok(
+      !lines.some((each) => {
+        return each.startsWith('arm-a: p2 ');
+      }),
+      lines.join('\n')
+    );
+    assert.deepEqual(hub.board.targets(), []);
     assert.deepEqual(
       hub.layouts().stations.map(({ arm }) => {
         return arm;
@@ -947,6 +953,66 @@ describe('the hub, changed while it runs', () => {
         [line]
       ),
       null
+    );
+  });
+
+  test('a pallet whose belt is taken off is bound for its own cell in the same step', () => {
+    const { hub, log, run } = build(cells, [line]);
+    const lines: string[] = [];
+
+    hub.place(second);
+
+    assert.equal(hub.structure([cells[0]], []), null);
+    assert.deepEqual(
+      hub.board.targets().find(({ id }) => {
+        return id === 'p2';
+      })?.to,
+      a
+    );
+
+    run(10, () => {
+      lines.push(...log());
+
+      return false;
+    });
+
+    assert.ok(
+      !lines.some((each) => {
+        return each.includes('no belt to');
+      }),
+      lines.join('\n')
+    );
+  });
+
+  test('a station taken off takes its own pallets with it, and one it shares with a neighbour stays', () => {
+    const { hub, run } = build(cells, []);
+
+    hub.place({
+      ...one(a, a),
+      id: 'shared',
+      at: { parent: a, slot: 0 },
+      queue: [],
+    });
+    hub.place({
+      ...one(b, b),
+      id: 'own',
+      at: { parent: b, slot: 0 },
+      queue: [],
+      cases: [{ ...one(b, b).cases[0], id: 'c3' }],
+    });
+
+    assert.equal(hub.structure([cells[0]], []), null);
+
+    run(30, () => {
+      return !running(hub, 'arm-b');
+    });
+
+    assert.ok(!running(hub, 'arm-b'));
+    assert.deepEqual(
+      hub.board.targets().map(({ id }) => {
+        return id;
+      }),
+      ['shared']
     );
   });
 });
