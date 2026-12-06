@@ -1,5 +1,6 @@
 import type { Target } from 'arm/hub/board';
 import * as lines from 'arm/hub/lines';
+import * as room from 'arm/hub/room';
 import * as stations from 'arm/hub/stations';
 import * as targets from 'arm/hub/targets';
 
@@ -11,7 +12,9 @@ const boot = ({
   lines: given,
   connect,
   feed = () => {},
-}: Pick<Hub, 'cells' | 'lines' | 'connect'> & Partial<Pick<Hub, 'feed'>>) => {
+  obstacles = [],
+}: Pick<Hub, 'cells' | 'lines' | 'connect'> &
+  Partial<Pick<Hub, 'feed'>> & { obstacles?: Hub['blocks'] }) => {
   const found = new Map<string, Target>();
   const hub: Hub = {
     cells,
@@ -19,6 +22,7 @@ const boot = ({
     connect,
     feed,
     floor: [],
+    bounds: { min: { x: 0, z: 0 }, max: { x: 0, z: 0 } },
     stations: new Map(),
     targets: found,
     riders: new Map<string, Riding[]>(),
@@ -31,6 +35,7 @@ const boot = ({
 
   lines.lay(hub);
   stations.build(hub);
+  hub.bounds = room.bounds({ lines: hub.floor, obstacles, stations: cells });
 
   return hub;
 };

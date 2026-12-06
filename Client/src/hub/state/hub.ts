@@ -2,6 +2,7 @@ import type { Box, Feed, Link } from 'arm/protocol';
 import type { Hex } from 'arm/grid/hex';
 import type { Line as Geometry } from 'arm/grid/layout';
 import type { Board, Target } from 'arm/hub/board';
+import type { Bounds } from 'arm/hub/room';
 import type { Event, Rider } from 'arm/station/events';
 import type { Station } from 'arm/station/station';
 
@@ -26,6 +27,7 @@ type Hub = {
   feed: (arm: string, ...scene: Parameters<Feed>) => void;
   /** Each line as laid on the floor. */
   floor: Geometry[];
+  bounds: Bounds;
   /** Each station, by its cell's index. */
   stations: Map<string, Station>;
   targets: Map<string, Target>;

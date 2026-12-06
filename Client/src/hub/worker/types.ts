@@ -3,6 +3,7 @@ import type { Wire } from 'arm/controller/remote';
 import type { Hex } from 'arm/grid/hex';
 import type { Layout, Line as Geometry } from 'arm/grid/layout';
 import type { Capacity, Target } from 'arm/hub/board';
+import type { Bounds } from 'arm/hub/room';
 import type { Floor } from 'arm/hub/floor';
 import type { Cell, Hub, Line, Riding } from 'arm/hub/hub';
 import type { Event } from 'arm/station/events';
@@ -39,6 +40,7 @@ type Outbound =
       type: 'layouts';
       stations: { arm: string; hex: Hex; layout: Layout }[];
       lines: Geometry[];
+      bounds: Bounds;
     }
   | { type: 'board'; targets: Target[] }
   | { type: 'obstacles'; boxes: Box[] }

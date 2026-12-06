@@ -18,6 +18,7 @@ const room = (hub: Hub): Room => {
     lines: hub.floor,
     targets: hub.board.targets(),
     obstacles: hub.blocks,
+    bounds: hub.bounds,
   };
 };
 
