@@ -1,28 +1,37 @@
 import { index } from 'arm/grid/hex';
+import * as lines from 'arm/hub/lines';
 import type { Hub } from 'arm/hub/state';
 
 import { relay } from './relay';
 
 const settle = (hub: Hub) => {
-  const gone = {
-    cells: [...hub.leaving.cells].filter((key) => {
-      return hub.stations.get(key)!.emptied();
-    }),
-    lines: [...hub.leaving.lines].filter((id) => {
-      return (
-        !hub.riders.get(id)?.length &&
-        ![...hub.stations.values()].some((one) => {
-          return one.bound(id);
-        })
-      );
-    }),
-  };
+  const empty = [...hub.leaving.lines].filter((id) => {
+    return (
+      !hub.riders.get(id)?.length &&
+      ![...hub.stations.values()].some((one) => {
+        return one.bound(id);
+      })
+    );
+  });
+  const ending = hub.floor
+    .filter(({ id }) => {
+      return !empty.includes(id);
+    })
+    .flatMap((found) => {
+      return lines.last(hub, found);
+    })
+    .map(({ hex }) => {
+      return index(hex);
+    });
+  const done = [...hub.leaving.cells].filter((key) => {
+    return !ending.includes(key) && hub.stations.get(key)!.emptied();
+  });
 
-  if (!gone.cells.length && !gone.lines.length) {
+  if (!empty.length && !done.length) {
     return;
   }
 
-  gone.cells.forEach((key) => {
+  done.forEach((key) => {
     const one = hub.stations.get(key)!;
 
     one.close();
@@ -30,14 +39,14 @@ const settle = (hub: Hub) => {
     hub.alarms.delete(one.id);
     hub.leaving.cells.delete(key);
   });
-  gone.lines.forEach((id) => {
+  empty.forEach((id) => {
     return hub.leaving.lines.delete(id);
   });
   hub.cells = hub.cells.filter(({ hex }) => {
-    return !gone.cells.includes(index(hex));
+    return !done.includes(index(hex));
   });
   hub.lines = hub.lines.filter(({ id }) => {
-    return !gone.lines.includes(id);
+    return !empty.includes(id);
   });
   relay(hub);
 };

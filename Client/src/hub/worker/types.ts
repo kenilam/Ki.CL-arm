@@ -5,7 +5,7 @@ import type { Layout, Line as Geometry } from 'arm/grid/layout';
 import type { Capacity, Target } from 'arm/hub/board';
 import type { Bounds } from 'arm/hub/room';
 import type { Floor } from 'arm/hub/floor';
-import type { Cell, Hub, Line, Riding } from 'arm/hub/hub';
+import type { Cell, Hub, Line, Riding, Structure } from 'arm/hub/hub';
 import type { Event } from 'arm/station/events';
 
 /**
@@ -20,7 +20,7 @@ import type { Event } from 'arm/station/events';
 type Inbound =
   | { type: 'floor'; floor: Floor; link?: string }
   | { type: 'build'; cells: Cell[]; lines: Line[]; link?: string }
-  | { type: 'structure'; cells: Cell[]; lines: Line[] }
+  | { type: 'structure'; edit: number; cells: Cell[]; lines: Line[] }
   | { type: 'link'; link?: string }
   | { type: 'load'; hex: Hex }
   | { type: 'block'; boxes: Box[]; moved: boolean }
@@ -42,9 +42,11 @@ type Outbound =
       stations: { arm: string; hex: Hex; layout: Layout }[];
       lines: Geometry[];
       bounds: Bounds;
+      structure: Structure;
+      edit: number;
     }
   | { type: 'board'; targets: Target[] }
-  | { type: 'refused'; detail: string }
+  | { type: 'refused'; edit: number; detail: string }
   | { type: 'obstacles'; boxes: Box[] }
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
   | { type: 'event'; hex: Hex; arm: string; event: Event };
@@ -57,6 +59,7 @@ type Session = {
   last: number;
   shown: string;
   laid: number;
+  edit: number;
   loop: ReturnType<typeof setInterval> | null;
   /** What each line last carried, as the page was told it. */
   rode: Map<string, string>;

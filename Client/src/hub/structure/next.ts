@@ -1,7 +1,7 @@
 import { index } from 'arm/grid/hex';
-import type { Cell, Hub, Line } from 'arm/hub/state';
+import type { Cell, Line, Structure } from 'arm/hub/state';
 
-const next = (hub: Hub, cells: Cell[], lines: Line[]) => {
+const next = (current: Structure, cells: Cell[], lines: Line[]) => {
   const wanted = new Set(
     cells.map(({ hex }) => {
       return index(hex);
@@ -13,10 +13,10 @@ const next = (hub: Hub, cells: Cell[], lines: Line[]) => {
     })
   );
   const going = {
-    cells: hub.cells.filter(({ hex }) => {
+    cells: current.cells.filter(({ hex }) => {
       return !wanted.has(index(hex));
     }),
-    lines: hub.lines.filter(({ id }) => {
+    lines: current.lines.filter(({ id }) => {
       return !kept.has(id);
     }),
   };

@@ -9,6 +9,7 @@ const create = (hub: Hub) => {
         }),
         lines: hub.floor,
         bounds: hub.bounds,
+        structure: { cells: hub.cells, lines: hub.lines, leaving: hub.leaving },
       };
     },
   };

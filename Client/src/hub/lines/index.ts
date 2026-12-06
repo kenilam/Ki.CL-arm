@@ -1,5 +1,6 @@
 export { blocking } from './blocking';
 export { carry } from './carry';
+export { floor } from './floor';
 export { last } from './last';
 export { lay } from './lay';
 export { moving } from './moving';

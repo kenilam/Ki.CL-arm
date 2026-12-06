@@ -12,6 +12,7 @@ import { alongBelt, onBelt, onLine } from 'arm/grid/layout';
 
 // Partials
 import { type Cell, create, type Line } from './hub';
+import { rules } from './structure';
 
 /** A hub over `cells` and `lines`, with an in-process controller for each arm, and a way to run it all. */
 const build = (cells: Cell[], lines: Line[]) => {
@@ -879,6 +880,73 @@ describe('the hub, changed while it runs', () => {
         [{ id: 'line', cells: [a, c] }]
       ),
       'something stands on slot 3 of 0,0'
+    );
+  });
+
+  test('a belt taken off with its end arm delivers what rides it, then both go', () => {
+    const { hub, log, run } = build(cells, [line]);
+    const lines: string[] = [];
+
+    hub.place(one(b, a));
+    run(60, () => {
+      return (hub.riders.get('line')?.length ?? 0) > 0;
+    });
+
+    assert.equal(hub.structure([cells[0]], []), null);
+    run(60, () => {
+      lines.push(...log());
+
+      return !running(hub, 'arm-b');
+    });
+
+    assert.ok(!running(hub, 'arm-b'), lines.join('\n'));
+    assert.ok(
+      lines.some((each) => {
+        return each.startsWith('arm-b: c1 arrived');
+      }),
+      lines.join('\n')
+    );
+    assert.equal(hub.layouts().lines.length, 0);
+  });
+
+  test('a redrawn belt waits for the old one and its end arm to go', () => {
+    const { hub, run } = build(cells, [line]);
+
+    hub.place(one(b, a));
+    run(60, () => {
+      return (hub.riders.get('line')?.length ?? 0) > 0;
+    });
+
+    assert.equal(hub.structure([cells[0]], []), null);
+    assert.equal(
+      hub.structure(
+        [cells[0], { hex: b, arm: 'arm-e' }],
+        [{ id: 'line-2', cells: [a, b] }]
+      ),
+      'arm arm-b on 1,0 is still finishing its work'
+    );
+  });
+
+  test("the page checks an edit with the hub's rules, from what the hub reports", () => {
+    const { hub } = build(cells, [line]);
+    const { lines, structure } = hub.layouts();
+    const current = { ...structure, floor: lines };
+
+    assert.equal(
+      rules(
+        current,
+        [...cells, { hex: neighbour(b, 1), arm: 'arm-c' }],
+        [line]
+      ),
+      'the end of belt line is fixed'
+    );
+    assert.equal(
+      rules(
+        current,
+        [...cells, { hex: neighbour(a, 3), arm: 'arm-c' }],
+        [line]
+      ),
+      null
     );
   });
 });

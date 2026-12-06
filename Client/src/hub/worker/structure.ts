@@ -1,15 +1,18 @@
-import type { Cell, Line } from 'arm/hub/hub';
+import type { Inbound, Session } from './types';
 
-import type { Session } from './types';
-
-const structure = (session: Session, cells: Cell[], lines: Line[]) => {
+const structure = (
+  session: Session,
+  { cells, edit, lines }: Extract<Inbound, { type: 'structure' }>
+) => {
   const detail = session.hub?.structure(cells, lines);
 
-  if (!detail) {
+  if (detail) {
+    session.post([{ type: 'refused', edit, detail }]);
+
     return;
   }
 
-  session.post([{ type: 'refused', detail }]);
+  session.edit = edit;
 };
 
 export { structure };
