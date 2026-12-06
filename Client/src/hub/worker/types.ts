@@ -25,9 +25,13 @@ type Inbound =
   | { type: 'link'; link?: string }
   | { type: 'load'; hex: Hex }
   | { type: 'block'; boxes: Box[]; moved: boolean }
-  | { type: 'place'; target: Omit<Target, 'claimed' | 'leaving' | 'version'> }
+  | {
+      type: 'place';
+      edit: number;
+      target: Omit<Target, 'claimed' | 'leaving' | 'version'>;
+    }
   | { type: 'plan'; id: string; queue?: string[]; to?: Hex }
-  | { type: 'remove'; id: string }
+  | { type: 'remove'; edit: number; id: string }
   | { type: 'configure'; arm: string; capacity: Capacity }
   | { type: 'ride'; line: string; riders: Riding[] }
   | { type: 'scene'; arm: string; boxes: Box[] };
@@ -60,7 +64,9 @@ type Session = {
   last: number;
   shown: string;
   laid: number;
+  /** The newest edit the hub applied, and the newest the page was told of. */
   edit: number;
+  answered: number;
   loop: ReturnType<typeof setInterval> | null;
   /** What each line last carried, as the page was told it. */
   rode: Map<string, string>;

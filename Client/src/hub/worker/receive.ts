@@ -1,7 +1,9 @@
 import { build } from './build';
 import { coalesce } from './coalesce';
 import { floor } from './floor';
+import { place } from './place';
 import { relink } from './relink';
+import { remove } from './remove';
 import { structure } from './structure';
 import type { Inbound, Session } from './types';
 
@@ -23,11 +25,11 @@ const receive = (session: Session, data: Inbound) => {
     case 'block':
       return coalesce(session, data);
     case 'place':
-      return hub?.place(data.target);
+      return place(session, data);
     case 'plan':
       return hub?.plan(data.id, data);
     case 'remove':
-      return hub?.remove(data.id);
+      return remove(session, data);
     case 'configure':
       return hub?.configure(data.arm, data.capacity);
     case 'ride':

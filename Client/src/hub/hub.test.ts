@@ -93,6 +93,20 @@ describe('the hub', () => {
     });
   });
 
+  test('refuses a pallet on a slot something already stands on, and keeps the one there', () => {
+    const a = { q: 0, r: 0 };
+    const { hub } = build([{ hex: a, arm: 'arm-a' }], []);
+
+    assert.equal(hub.place(one(a, a)), null);
+    assert.equal(hub.place({ ...one(a, a), id: 'p2' }), 'slot_taken');
+    assert.deepEqual(
+      hub.board.targets().map(({ id }) => {
+        return id;
+      }),
+      ['p1']
+    );
+  });
+
   test('one arm with no belt restacks a pallet bound for its own cell onto a pallet of its own', () => {
     const a = { q: 0, r: 0 };
     const { hub, log, run } = build([{ hex: a, arm: 'arm-a' }], []);
