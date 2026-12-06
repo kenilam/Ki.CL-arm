@@ -1,3 +1,4 @@
+import type { Reason } from 'arm/grid/refused';
 import { index } from 'arm/grid/hex';
 import type { Line as Geometry } from 'arm/grid/layout';
 import * as lines from 'arm/hub/lines';
@@ -8,7 +9,7 @@ import type { proposed } from './proposed';
 const ends = (
   current: Pick<Hub, 'cells' | 'floor'>,
   after: ReturnType<typeof proposed>
-) => {
+): Reason | null => {
   const ending = (on: Pick<Hub, 'cells'>, found: Geometry) => {
     return lines
       .last(on, found)
@@ -29,11 +30,11 @@ const ends = (
     });
 
     if (leaving) {
-      return `arm ${leaving.arm} takes cases off belt ${found.id}`;
+      return 'end_arm';
     }
 
     if (was && ending(current, was) !== ending(after, found)) {
-      return `the end of belt ${found.id} is fixed`;
+      return 'end_fixed';
     }
   }
 

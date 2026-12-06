@@ -1,3 +1,4 @@
+import type { Reason } from 'arm/grid/refused';
 import type { Box, Feed } from 'arm/protocol';
 import type { Wire } from 'arm/controller/remote';
 import type { Hex } from 'arm/grid/hex';
@@ -46,7 +47,7 @@ type Outbound =
       edit: number;
     }
   | { type: 'board'; targets: Target[] }
-  | { type: 'refused'; edit: number; detail: string }
+  | { type: 'refused'; edit: number; reason: Reason }
   | { type: 'obstacles'; boxes: Box[] }
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
   | { type: 'event'; hex: Hex; arm: string; event: Event };

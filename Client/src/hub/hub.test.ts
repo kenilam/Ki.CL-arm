@@ -839,10 +839,7 @@ describe('the hub, changed while it runs', () => {
     const { hub } = build(cells, [line]);
     const laid = hub.laid();
 
-    assert.equal(
-      hub.structure([cells[0]], [line]),
-      'arm arm-b takes cases off belt line'
-    );
+    assert.equal(hub.structure([cells[0]], [line]), 'end_arm');
     assert.equal(hub.laid(), laid);
     assert.ok(running(hub, 'arm-b'));
   });
@@ -852,7 +849,7 @@ describe('the hub, changed while it runs', () => {
 
     assert.equal(
       hub.structure([...cells, { hex: neighbour(b, 1), arm: 'arm-c' }], [line]),
-      'the end of belt line is fixed'
+      'end_fixed'
     );
   });
 
@@ -865,10 +862,7 @@ describe('the hub, changed while it runs', () => {
     });
 
     assert.equal(hub.structure([cells[1]], [line]), null);
-    assert.equal(
-      hub.structure(cells, [line]),
-      'arm arm-a on 0,0 is still finishing its work'
-    );
+    assert.equal(hub.structure(cells, [line]), 'finishing');
   });
 
   test('refuses a belt over a pallet', () => {
@@ -885,7 +879,7 @@ describe('the hub, changed while it runs', () => {
         [cells[0], { hex: c, arm: 'arm-c' }],
         [{ id: 'line', cells: [a, c] }]
       ),
-      'something stands on slot 3 of 0,0'
+      'slot_taken'
     );
   });
 
@@ -929,7 +923,7 @@ describe('the hub, changed while it runs', () => {
         [cells[0], { hex: b, arm: 'arm-e' }],
         [{ id: 'line-2', cells: [a, b] }]
       ),
-      'arm arm-b on 1,0 is still finishing its work'
+      'finishing'
     );
   });
 
@@ -944,7 +938,7 @@ describe('the hub, changed while it runs', () => {
         [...cells, { hex: neighbour(b, 1), arm: 'arm-c' }],
         [line]
       ),
-      'the end of belt line is fixed'
+      'end_fixed'
     );
     assert.equal(
       rules(

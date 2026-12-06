@@ -1,7 +1,8 @@
+import type { Reason } from 'arm/grid/refused';
 import { index } from 'arm/grid/hex';
 import type { Cell, Line } from 'arm/hub/state';
 
-const crowded = (cells: Cell[], lines: Line[]) => {
+const crowded = (cells: Cell[], lines: Line[]): Reason | null => {
   const hexes = cells.map(({ hex }) => {
     return index(hex);
   });
@@ -22,14 +23,14 @@ const crowded = (cells: Cell[], lines: Line[]) => {
   });
 
   if (hex) {
-    return `two stations on ${hex}`;
+    return 'cell_shared';
   }
 
   if (arm) {
-    return `arm ${arm} on two cells`;
+    return 'arm_twice';
   }
 
-  return id ? `two belts named ${id}` : null;
+  return id ? 'belt_twice' : null;
 };
 
 export { crowded };

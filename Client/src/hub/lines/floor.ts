@@ -1,13 +1,14 @@
 import { apart, extended, line as geometry } from 'arm/grid/layout';
+import { Refused } from 'arm/grid/refused';
 import type { Hub } from 'arm/hub/state';
 
 import { worked } from './worked';
 
 /** Every line as laid on the floor, each run on to the furthest arm that works it; a line too short, out of reach or crossing another throws. */
 const floor = ({ cells, lines }: Pick<Hub, 'cells' | 'lines'>) => {
-  lines.forEach(({ cells: along, id }) => {
+  lines.forEach(({ cells: along }) => {
     if (along.length < 2) {
-      throw new Error(`line ${id}: needs two cells to run between`);
+      throw new Refused('too_short');
     }
   });
 
@@ -17,7 +18,7 @@ const floor = ({ cells, lines }: Pick<Hub, 'cells' | 'lines'>) => {
 
   laid.forEach((found) => {
     if (!worked({ cells }, found).length) {
-      throw new Error(`line ${found.id}: no arm within reach of it`);
+      throw new Refused('out_of_reach');
     }
 
     // The belt runs on to the furthest arm that works it, whichever side of the line it stands on.
@@ -33,7 +34,7 @@ const floor = ({ cells, lines }: Pick<Hub, 'cells' | 'lines'>) => {
   laid.forEach((a, first) => {
     return laid.slice(first + 1).forEach((b) => {
       if (!apart(a, b)) {
-        throw new Error(`lines ${a.id} and ${b.id} cross`);
+        throw new Refused('crossing');
       }
     });
   });
