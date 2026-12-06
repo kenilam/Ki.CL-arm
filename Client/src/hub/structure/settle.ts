@@ -1,5 +1,6 @@
 import { index } from 'arm/grid/hex';
 import * as lines from 'arm/hub/lines';
+import * as targets from 'arm/hub/targets';
 import type { Hub } from 'arm/hub/state';
 
 import { relay } from './relay';
@@ -47,6 +48,15 @@ const settle = (hub: Hub) => {
   });
   hub.lines = hub.lines.filter(({ id }) => {
     return !empty.includes(id);
+  });
+  hub.targets.forEach(({ at, id }) => {
+    const worked = targets.reach(at).some((hex) => {
+      return hub.stations.has(index(hex));
+    });
+
+    if (!worked) {
+      targets.remove(hub, id);
+    }
   });
   relay(hub);
 };
