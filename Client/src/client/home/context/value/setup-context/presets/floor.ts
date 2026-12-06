@@ -1,7 +1,7 @@
 import type { Cell, Floor, Line, Target } from 'arm/hub';
 import type { Box } from 'arm/protocol';
 
-import * as pile from './pile';
+import * as pile from 'arm/client/home/context/value/pile';
 
 const floor = (
   {

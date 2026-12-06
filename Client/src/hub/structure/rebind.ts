@@ -1,4 +1,5 @@
 import { index } from 'arm/grid/hex';
+import { destination } from 'arm/grid/layout';
 import type { Hub } from 'arm/hub/state';
 import * as stations from 'arm/hub/stations';
 import * as targets from 'arm/hub/targets';
@@ -25,11 +26,10 @@ const rebind = (hub: Hub) => {
     }
 
     const [first] = working;
-    const belt = stations.layoutOf(hub, first).belts.find(({ downstream }) => {
-      return downstream.length;
-    });
 
-    targets.plan(hub, target.id, { to: belt?.downstream.at(-1) ?? first });
+    targets.plan(hub, target.id, {
+      to: destination({ ...stations.layoutOf(hub, first), hex: first }),
+    });
   }
 };
 

@@ -1,5 +1,3 @@
-import { type Child, childIndex } from 'arm/grid/child';
-import type { Hex } from 'arm/grid/hex';
 import { PALLET } from 'arm/grid/layout';
 import type { Case } from 'arm/station/spec';
 
@@ -35,10 +33,4 @@ const build = ({ id, count }: { id: string; count: number }) => {
   ).cases;
 };
 
-const pallet = ({ at, to, count }: { at: Child; to: Hex; count: number }) => {
-  const id = childIndex(at);
-
-  return { id, at, to, cases: build({ id, count }), queue: [] };
-};
-
-export { pallet };
+export { build };

@@ -2,6 +2,7 @@ import { useAlarmsContext } from './alarms-context';
 import { useBoardContext } from './board-context';
 import { useCellsContext } from './cells-context';
 import { useConsoleContext } from './console-context';
+import { useEditsContext } from './edits-context';
 import { useLayoutContext } from './layout-context';
 import { useObstaclesContext } from './obstacles-context';
 import { usePalletsContext } from './pallets-context';
@@ -28,7 +29,11 @@ const useValue = () => {
   const telemetry = useTelemetryContext(hub);
   const obstacles = useObstaclesContext(hub);
   const panel = usePanelContext();
-  const changes = useChanges({ ...obstacles, ...setup });
+  const changes = useChanges({
+    ...obstacles,
+    ...useEditsContext(hub),
+    ...setup,
+  });
   const select = useSelect({
     ...obstacles,
     ...useSelectionContext(),
@@ -43,7 +48,7 @@ const useValue = () => {
     ...telemetry,
   });
 
-  useNote({ ...setup, ...obstacles, ...board });
+  useNote({ ...setup, ...obstacles, ...board, ...layout });
 
   return {
     hub,
