@@ -12,6 +12,8 @@ const Switch: React.FunctionComponent = () => {
   return (
     <Segmented
       aria-label={t('setup')}
+      collapse='scroll'
+      collapsed
       onValueChange={(value) => {
         setTab(value as Tab);
       }}
