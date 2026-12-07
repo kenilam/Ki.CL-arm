@@ -16,7 +16,7 @@ import { useResponsive } from 'design/hooks';
 import { Arm } from 'arm/client';
 
 import { Header } from './header';
-import { Session } from './session';
+import { Session, checkSession } from './session';
 
 // On its own the page has no site for a notice to link into, so notices show unlinked.
 const resolve = () => {
@@ -27,13 +27,14 @@ const App: React.FunctionComponent = () => {
   useResponsive();
 
   return (
-    <Session>
-      <Provider>
-        <NotificationProvider resolve={resolve}>
+    <Provider>
+      <NotificationProvider resolve={resolve}>
+        <Session>
           <Header />
           <Router>
             <Route
               path='/*'
+              protectedBy={checkSession}
               element={
                 <>
                   <Arm />
@@ -42,9 +43,9 @@ const App: React.FunctionComponent = () => {
               }
             />
           </Router>
-        </NotificationProvider>
-      </Provider>
-    </Session>
+        </Session>
+      </NotificationProvider>
+    </Provider>
   );
 };
 
