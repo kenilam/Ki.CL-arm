@@ -1,34 +1,40 @@
 import { addPallet } from './add-pallet';
 import { countPallet } from './count-pallet';
+import { deleteBelt } from './delete-belt';
 import { deletePallet } from './delete-pallet';
 import { deleteStation } from './delete-station';
-import type { Answered, Applied } from './types';
+import { drawBelt } from './draw-belt';
+import type { Answered } from './types';
 
-type Change =
-  | Parameters<typeof addPallet>[0]['change']
-  | Parameters<typeof countPallet>[0]['change']
-  | Parameters<typeof deletePallet>[0]['change']
-  | Parameters<typeof deleteStation>[0]['change'];
+const TYPES = {
+  'add-pallet': addPallet,
+  'count-pallet': countPallet,
+  'delete-belt': deleteBelt,
+  'delete-pallet': deletePallet,
+  'delete-station': deleteStation,
+  'draw-belt': drawBelt,
+};
 
-const apply = ({
-  change,
-  edit,
-  floor,
-}: {
-  change: Change;
+type Changes = {
+  [K in keyof typeof TYPES]: Parameters<(typeof TYPES)[K]>[0]['change'];
+};
+
+type Change = Changes[keyof Changes];
+
+type ApplyProps<K extends keyof Changes> = {
+  change: Changes[K] & { type: K };
   edit: number;
   floor: Answered;
-}): Applied => {
-  switch (change.type) {
-    case 'add-pallet':
-      return addPallet({ change, edit, floor });
-    case 'count-pallet':
-      return countPallet({ change, edit, floor });
-    case 'delete-pallet':
-      return deletePallet({ change, edit, floor });
-    case 'delete-station':
-      return deleteStation({ change, edit, floor });
-  }
+};
+
+type Handlers = {
+  [K in keyof Changes]: (props: ApplyProps<K>) => ReturnType<(typeof TYPES)[K]>;
+};
+
+const HANDLERS: Handlers = TYPES;
+
+const apply = <K extends keyof Changes>(props: ApplyProps<K>) => {
+  return HANDLERS[props.change.type](props);
 };
 
 export { apply };

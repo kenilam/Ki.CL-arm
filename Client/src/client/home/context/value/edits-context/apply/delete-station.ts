@@ -1,6 +1,7 @@
 import { type Hex, index } from 'arm/grid/hex';
 import * as structures from 'arm/hub/structure';
 
+import * as belt from 'arm/client/home/context/value/belt';
 import { wanted } from 'arm/client/home/context/value/wanted';
 
 import type { Answered, Applied } from './types';
@@ -16,42 +17,28 @@ const deleteStation = ({
   floor: Answered;
 }): Applied => {
   const key = index(hex);
-  const { cells, lines } = wanted(structure);
+  const before = wanted(structure);
 
   if (
-    !cells.some((one) => {
+    !before.cells.some((one) => {
       return index(one.hex) === key;
     })
   ) {
     return { reason: 'gone' };
   }
 
-  const own = lines
+  const rest = before.lines
     .filter(({ cells: along }) => {
       return index(along[0]) === key;
     })
-    .map(({ id }) => {
-      return id;
-    });
-  const going = [
-    key,
-    ...stations
-      .filter(({ layout }) => {
-        return layout.belts.some(({ end, id }) => {
-          return end && own.includes(id);
-        });
-      })
-      .map((one) => {
-        return index(one.hex);
-      }),
-  ];
+    .reduce((kept, { id }) => {
+      return belt.without({ ...kept, id, stations });
+    }, before);
   const after = {
-    cells: cells.filter((one) => {
-      return !going.includes(index(one.hex));
+    cells: rest.cells.filter((one) => {
+      return index(one.hex) !== key;
     }),
-    lines: lines.filter(({ id }) => {
-      return !own.includes(id);
-    }),
+    lines: rest.lines,
   };
   const reason = structures.rules(
     { ...structure, floor: laid },
