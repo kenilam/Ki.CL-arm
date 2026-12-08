@@ -5,7 +5,7 @@ import { BodyProvider } from 'arm/client/home/stage/scene/obstacles/obstacle/bod
 
 const Plain: React.FunctionComponent = () => {
   return (
-    <BodyProvider depthWrite renderOrder={0}>
+    <BodyProvider depthWrite renderOrder={0} transparent={false}>
       <Body />
     </BodyProvider>
   );

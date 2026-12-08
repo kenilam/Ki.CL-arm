@@ -27,14 +27,18 @@ const step = ({
     Math.sin(goal.heading - offset.theta),
     Math.cos(goal.heading - offset.theta)
   );
-  const far = THREE.MathUtils.clamp(
-    distance({
-      cover,
-      radius: goal.radius,
-      size,
-      view: camera as THREE.PerspectiveCamera,
-    }),
-    orbit.minDistance,
+  // Past the nearest distance, where a small obstacle's fit already stops.
+  const far = Math.min(
+    THREE.MathUtils.clamp(
+      distance({
+        cover,
+        radius: goal.radius,
+        size,
+        view: camera as THREE.PerspectiveCamera,
+      }),
+      orbit.minDistance,
+      orbit.maxDistance
+    ) / goal.zoom,
     orbit.maxDistance
   );
 

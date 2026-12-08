@@ -11,7 +11,7 @@ const ROOM = 1.1;
 
 // Where the view goes for what's framed: centred on it, fitting it with a little room, and turned to look the way it's framed to be seen, or else to a heading nothing hides it from.
 const goalOf = ({
-  framing: { box, looking, radius },
+  framing: { box, looking, radius, zoom },
   orbit,
   view,
 }: {
@@ -30,6 +30,7 @@ const goalOf = ({
       ? Math.atan2(looking.from.x - looking.to.x, looking.from.z - looking.to.z)
       : clearHeading({ view, centre: at, offset, box }),
     radius: radius * ROOM,
+    zoom,
   };
 };
 

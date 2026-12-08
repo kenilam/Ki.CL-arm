@@ -8,6 +8,11 @@ type Orbit = {
 };
 
 // Where the view goes: centred on `at`, turned to `heading`, and back far enough to fit a sphere of `radius`.
-type Goal = { at: THREE.Vector3; heading: number; radius: number };
+type Goal = {
+  at: THREE.Vector3;
+  heading: number;
+  radius: number;
+  zoom: number;
+};
 
 export type { Goal, Orbit };
