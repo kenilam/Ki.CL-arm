@@ -17,15 +17,14 @@ type Target = {
   to: Hex;
   queue: string[];
   cases: Case[];
+  /** How many cases it was set up with: the count it was added or edited to, which unloading doesn't change. */
+  count: number;
   version: number;
   /** The arm working it, if one has picked it up. */
   claimed: string | null;
   /** Taken off while an arm worked it: nothing more is queued, and it goes once the arm puts it back. */
   leaving: boolean;
 };
-
-/** How many pallets an arm may pick up in a period, in seconds. */
-type Capacity = { targets: number; period: number };
 
 /**
  * The board every arm reads: the pallets and their plans. The hub writes
@@ -37,4 +36,4 @@ type Board = {
   release: (id: string, cases: Case[], queue: string[]) => void;
 };
 
-export type { Board, Capacity, Target };
+export type { Board, Target };

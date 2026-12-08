@@ -15,10 +15,12 @@ const ACCEL = {
 };
 
 /**
- * Straight-line pad speeds in metres per second, and the distance from
- * contact over which the pad eases between them. `swing` is the speed between.
+ * Pad speeds in metres per second: `fast` straight up and down, `swing`
+ * across, and `slow` where it starts and stops. At an end in contact with a
+ * case it eases to and from `slow` over `near` metres; at a free end it picks
+ * up and sheds speed at `ramp` metres per second squared (D133).
  */
-const LINE = { fast: 1, near: 0.25, slow: 0.06, swing: 0.9 };
+const LINE = { fast: 1.2, near: 0.25, ramp: 3, slow: 0.05, swing: 1.1 };
 
 /** The servo loop's step, in seconds: a thousand a second, as a controller box runs. */
 const TICK = 0.001;

@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use crate::constants::{BLOCKED, FOLLOWED, NEAR, PASSING, PLACING, SCAN, STALLED, STILL, STUCK};
 use crate::kinematics::{forward, solve};
-use crate::motion::{advance, begin, finished, pose};
+use crate::motion::{advance, ahead, begin, finished, pose};
 use crate::sensors::sense;
 use crate::servo::{servo, settled};
 use crate::state::{Arm, adopt, say};
@@ -128,7 +128,12 @@ pub fn run(arm: &mut Arm, dt: f64) {
 
     match instruction {
         Instruction::Move { to, ease } => {
-            let mut segment = arm.segment.take().unwrap_or_else(|| begin(arm.setpoint, to, ease));
+            let mut segment = arm.segment.take().unwrap_or_else(|| {
+                let after =
+                    arm.plan.as_ref().map_or(0.0, |plan| ahead(&plan.instructions, arm.step as usize));
+
+                begin(arm.setpoint, to, ease, arm.swept, after)
+            });
 
             advance(&mut segment, dt);
             arm.setpoint = pose(&segment);
@@ -156,11 +161,13 @@ pub fn run(arm: &mut Arm, dt: f64) {
                 && (within.is_some() || arrived(arm, FOLLOWED, NEAR, short));
 
             let stopped_short = finished(&segment) && arm.stalled && !done;
+            let swept = if within.is_some() { segment.before + segment.length } else { 0.0 };
 
             arm.segment = Some(segment);
 
             if done {
                 arm.stuck = 0.0;
+                arm.swept = swept;
                 complete(arm);
             } else if stopped_short {
                 // The physics have stopped and the pad is not where the plan wants it: something is in the way the

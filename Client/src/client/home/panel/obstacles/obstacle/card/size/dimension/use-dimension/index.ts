@@ -4,9 +4,9 @@ import type { InputProps } from 'design/components';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
+import { useFlash } from 'arm/client/home/panel/use-flash';
 
-import { useFlash } from 'arm/client/home/panel/obstacles/obstacle/card/use-flash';
+import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 
 import {
   type Dimension,

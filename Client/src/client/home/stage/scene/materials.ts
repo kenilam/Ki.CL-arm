@@ -7,6 +7,10 @@ const MATERIAL = {
     metalness: 0.2,
     roughness: 0.5,
   }),
+  stripe: new THREE.MeshStandardMaterial({
+    color: '#ffffff',
+    roughness: 0.6,
+  }),
   metal: new THREE.MeshStandardMaterial({
     color: '#bcbcbc',
     metalness: 0.25,

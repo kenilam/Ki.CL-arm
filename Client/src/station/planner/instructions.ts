@@ -8,7 +8,8 @@ import { inward } from './inward';
  * A job as the arm takes it: each waypoint a move, and a pick or place after
  * the move that lands on the case. A place on a belt waits at a gate above
  * the belt first, opened once the belt is clear there, and only then comes
- * down; once the case is down it goes back up and swings in off the belt.
+ * down. Once any case is down the arm goes back up the way it came, so it
+ * doesn't wait at the stack, and off a belt it then swings in.
  * `acts` says which instruction does what, so a progress report can be read
  * back into the cell, and `owners` which move and waypoint each instruction
  * belongs to.
@@ -51,10 +52,15 @@ const instructions = (moves: Move[]) => {
         });
       }
 
-      if (action === 'place' && !stays(move.to)) {
-        const up = move.waypoints[step - 1]?.target ?? target;
+      if (action !== 'place') {
+        return;
+      }
 
-        add({ do: 'move', to: { at: up, facing }, ease: 'leave' }, owner);
+      const up = move.waypoints[step - 1]?.target ?? target;
+
+      add({ do: 'move', to: { at: up, facing }, ease: 'leave' }, owner);
+
+      if (!stays(move.to)) {
         add(
           { do: 'move', to: { at: inward(up), facing }, ease: 'swing' },
           owner

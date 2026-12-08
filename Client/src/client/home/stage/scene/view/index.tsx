@@ -19,7 +19,7 @@ const View: React.FunctionComponent = () => {
 
   useShift({ coverRef });
   useFit({ coverRef });
-  useFocus();
+  useFocus({ coverRef });
   useTrack();
 
   return (

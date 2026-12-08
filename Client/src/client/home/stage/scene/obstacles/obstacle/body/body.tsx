@@ -1,4 +1,4 @@
-import React, { type PropsWithChildren } from 'react';
+import React from 'react';
 
 import { shapeOf } from 'arm/client/home/shapes';
 
@@ -9,7 +9,7 @@ import { Cone } from './cone';
 
 const GEOMETRIES = { block: Box, post: Box, cone: Cone, wall: Box };
 
-const Body: React.FunctionComponent<PropsWithChildren> = ({ children }) => {
+const Body: React.FunctionComponent = () => {
   const { box, depthWrite, handlers, material, mesh, renderOrder } =
     useBodyContext();
 
@@ -28,9 +28,9 @@ const Body: React.FunctionComponent<PropsWithChildren> = ({ children }) => {
       receiveShadow
       ref={mesh}
       renderOrder={renderOrder}
+      userData={{ selection: box.id }}
     >
       <Geometry />
-      {children}
     </mesh>
   );
 };

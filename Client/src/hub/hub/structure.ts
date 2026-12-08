@@ -6,6 +6,12 @@ const create = (hub: Hub) => {
     structure: (cells: Cell[], lines: Line[]) => {
       return structure.change(hub, cells, lines);
     },
+    redraw: (id: string, line: Line, cell: Cell) => {
+      return structure.redraw(hub, id, line, cell);
+    },
+    relocate: (change: Parameters<typeof structure.relocate>[1]) => {
+      return structure.relocate(hub, change);
+    },
   };
 };
 

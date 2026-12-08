@@ -8,6 +8,8 @@ const show = (station: Station) => {
     cases: Object.values(station.cases),
     holding: station.holding,
     riders: [...station.riders.values()],
+    aside: [...station.aside.keys()],
+    buffered: station.buffered,
   });
 };
 

@@ -7,13 +7,7 @@ const advance = (segment: Segment, dt: number): Segment => {
     ...segment,
     travelled: Math.min(
       segment.length,
-      segment.travelled +
-        speed(
-          segment.ease,
-          segment.travelled,
-          segment.length - segment.travelled
-        ) *
-          dt
+      segment.travelled + speed(segment) * dt
     ),
   };
 };

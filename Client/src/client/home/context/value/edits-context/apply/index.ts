@@ -1,18 +1,28 @@
+import { addBelt } from './add-belt';
 import { addPallet } from './add-pallet';
+import { addStation } from './add-station';
 import { countPallet } from './count-pallet';
 import { deleteBelt } from './delete-belt';
 import { deletePallet } from './delete-pallet';
 import { deleteStation } from './delete-station';
-import { drawBelt } from './draw-belt';
+import { lengthBelt } from './length-belt';
+import { movePallet } from './move-pallet';
+import { relocate } from './relocate';
+import { turnBelt } from './turn-belt';
 import type { Answered } from './types';
 
 const TYPES = {
+  'add-belt': addBelt,
   'add-pallet': addPallet,
+  'add-station': addStation,
   'count-pallet': countPallet,
   'delete-belt': deleteBelt,
   'delete-pallet': deletePallet,
   'delete-station': deleteStation,
-  'draw-belt': drawBelt,
+  'length-belt': lengthBelt,
+  'move-pallet': movePallet,
+  relocate,
+  'turn-belt': turnBelt,
 };
 
 type Changes = {
@@ -38,5 +48,9 @@ const apply = <K extends keyof Changes>(props: ApplyProps<K>) => {
 };
 
 export { apply };
-export type { Answered, Reason } from './types';
+export { LENGTHS } from './belt';
+export { belts } from './belts';
+export * as landings from './landings';
+export { loading, slots } from './slots';
+export type { Answered, Applied, Reason } from './types';
 export type { Change };

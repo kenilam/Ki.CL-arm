@@ -1,9 +1,11 @@
 import { THREE } from 'arm/three';
 
+import { distance } from 'arm/client/home/stage/scene/view/distance';
+
 import type { sphereOf } from './sphere';
 
-// The angle the view turns to: a little to the front left of the belt, looking down at it from above, as on the owner's picture.
-const THETA = THREE.MathUtils.degToRad(197);
+// The angle the view turns to: from the arms' side of the belt, a little to its left, looking down from above, so the arms stand in front of it, as on the owner's picture.
+const THETA = THREE.MathUtils.degToRad(17);
 const PHI = THREE.MathUtils.degToRad(64);
 const HEIGHT = 0.5;
 
@@ -14,16 +16,11 @@ type Props = {
   view: THREE.PerspectiveCamera;
 };
 
-// Far enough back that the circle fits the narrower of the view's two angles, across the room the panel leaves.
+// Far enough back that the circle fits the view, across the room the panel leaves.
 const goalOf = ({ cover, size, sphere, view }: Props) => {
-  const half = THREE.MathUtils.degToRad(view.fov / 2);
-  const across = Math.atan(
-    (Math.tan(half) * Math.max(1, size.width - Math.abs(cover))) / size.height
-  );
-
   return {
     at: new THREE.Vector3(sphere.centre.x, HEIGHT, sphere.centre.z),
-    radius: sphere.radius / Math.sin(Math.min(half, across)),
+    radius: distance({ cover, radius: sphere.radius, size, view }),
     phi: PHI,
     theta: THETA,
   };

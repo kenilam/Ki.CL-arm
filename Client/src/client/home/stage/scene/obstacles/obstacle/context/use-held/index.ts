@@ -9,8 +9,7 @@ import { useHomeContext } from 'arm/client/home/context';
 import { centre } from 'arm/client/home/stage/scene/centre';
 import { centred } from 'arm/client/home/stage/scene/obstacles/centred';
 import { step } from 'arm/client/home/stage/scene/obstacles/step';
-
-import { useHold } from './use-hold';
+import { useHold } from 'arm/client/home/stage/scene/use-hold';
 
 const useHeld = ({ id }: Pick<Box, 'id'>) => {
   const { obstacles, place, room } = useHomeContext();

@@ -6,12 +6,10 @@ import * as state from 'arm/station/state';
 import { attach } from './attach';
 import { follow } from './follow';
 import { here } from './here';
-import { recent } from './recent';
-import { remaining } from './remaining';
 import { route } from './route';
 import { slotOf } from './slot-of';
 
-/** Reads the board: picks up what it can reach and has capacity for, follows plans that changed, puts back what is done. */
+/** Reads the board: picks up every pallet on its slots with cases queued, so the next case goes the moment the last is down (D131), follows plans that changed, puts back what is done. */
 const pick = (station: state.Station, board: Board) => {
   station.taken = new Set(
     board
@@ -33,12 +31,7 @@ const pick = (station: state.Station, board: Board) => {
       continue;
     }
 
-    if (
-      station.leaving ||
-      target.claimed ||
-      !target.queue.length ||
-      (remaining(station) <= 0 && !recent(station, target.id))
-    ) {
+    if (station.leaving || target.claimed || !target.queue.length) {
       continue;
     }
 
@@ -60,6 +53,15 @@ const pick = (station: state.Station, board: Board) => {
         );
       }
 
+      continue;
+    }
+
+    // Bound here with nowhere to start a pallet of its own: it waits on the board till a slot frees, as one does when a belt taken off goes.
+    if (
+      here(station, target) &&
+      !station.outbound.length &&
+      state.spare(station) === undefined
+    ) {
       continue;
     }
 

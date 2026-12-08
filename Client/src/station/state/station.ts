@@ -1,6 +1,5 @@
 import type { Box, Link, Telemetry } from 'arm/protocol';
 import type { Hex, Side } from 'arm/grid/hex';
-import type { Capacity } from 'arm/hub/board';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
 import type { Event, Rider } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
@@ -22,10 +21,6 @@ type Station = {
   dialling: { link: Link; stop: () => void } | null;
   /** The pallets this arm is working, by id. */
   claims: Map<string, Claim>;
-  /** Each pallet picked up and when, on the station's clock. */
-  pickups: { id: string; at: number }[];
-  /** How many pallets this arm may pick up per period. */
-  limit: Capacity;
   /** Pallets left where they are for want of a belt, so the log says so once. */
   stuck: Set<string>;
   /** Whether the arm has been sent over the pick zone to meet what's coming. */
@@ -46,6 +41,10 @@ type Station = {
   moving: Set<string>;
   /** Orders waiting their turn. */
   queue: Order[];
+  /** The cases set aside on the buffer, each with the cell it was bound for then, which it keeps once its pallet is gone (D132). */
+  aside: Map<string, Hex>;
+  /** The buffer's own queue: the cases set aside that go next, in order. */
+  buffered: string[];
   /** Pallets of this cell's own, where cases that arrive here are stacked. */
   outbound: Vector[];
   /** The slots the board has pallets on, claimed or not, so nothing of the cell's own goes there. */

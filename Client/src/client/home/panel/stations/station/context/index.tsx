@@ -13,7 +13,7 @@ import { useHomeContext } from 'arm/client/home/context';
 
 import { cards } from 'arm/client/home/panel/stations/cards';
 
-// Named by its place among the cards. Its pallets are every one its arm reaches, so one shared with a neighbour is in both cards.
+// Named by its place among the cards. Its pallets are every one its arm reaches, so one shared with a neighbour is in both cards; its own are those on its cell's slots, which turn with it (D106).
 const useValue = ({ arm }: { arm: string }) => {
   const { t } = useTranslation('arm');
   const home = useHomeContext();
@@ -27,9 +27,13 @@ const useValue = ({ arm }: { arm: string }) => {
   const key = index(hex);
 
   return {
+    arm,
     hex,
     name: t('station_name', { number }),
     leaving: structure.leaving.cells.has(key),
+    own: targets.filter(({ at }) => {
+      return index(at.parent) === key;
+    }),
     pallets: targets.filter(({ at }) => {
       return reach(at).some((one) => {
         return index(one) === key;

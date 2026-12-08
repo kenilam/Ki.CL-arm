@@ -3,6 +3,7 @@ export { CEILING, MARGIN, SPAN } from './constants';
 export { enclose } from './enclose';
 export { fits } from './fits';
 export { moves } from './moves';
+export { posed } from './posed';
 export type { Bounds, Room } from './types';
 export { reach } from './reach';
 export { nearest } from './nearest';

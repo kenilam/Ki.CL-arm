@@ -19,7 +19,7 @@ const countPallet = ({
     return { reason: 'gone' };
   }
 
-  if (!pile.untouched(target)) {
+  if (pile.locked(target)) {
     return { reason: 'moving' };
   }
 

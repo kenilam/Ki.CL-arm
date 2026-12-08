@@ -26,7 +26,7 @@ const useHeld = () => {
     };
   };
 
-  return { holding, pose };
+  return { holding, pose, selection: station.arm };
 };
 
 export { useHeld };

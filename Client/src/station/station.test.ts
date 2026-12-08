@@ -52,6 +52,7 @@ const board = (queue: string[]) => {
     to: { q: 1, r: 0 },
     queue,
     cases: stacked(2),
+    count: 2,
     version: 0,
     claimed: null,
     leaving: false,
@@ -335,8 +336,13 @@ describe('a station', () => {
         return event.rider.id;
       });
 
-    // The case under way finishes; after it, only the new plan is followed.
-    assert.deepEqual(sent, ['1rf', '1lb']);
+    // The case under way, off the new plan, goes back where it was; only the new plan is followed (D130).
+    assert.deepEqual(sent, ['1lb']);
+    assert.ok(
+      target.cases.some(({ id }) => {
+        return id === '1rf';
+      })
+    );
   });
 
   test('leaves a pallet alone when it has no belt toward its cell', () => {
@@ -352,14 +358,6 @@ describe('a station', () => {
         return event.type === 'note' && event.text.startsWith('leaving ');
       })
     );
-  });
-
-  test('leaves a pallet alone when it is out of capacity', () => {
-    const { station, wire, board: made, target } = setup(['1rf']);
-
-    station.configure({ targets: 0, period: 60 });
-    run(wire, station, made, target, 3);
-    assert.equal(target.claimed, null);
   });
 
   test('at the end of a line, has no buffer and sets a pallet of its own on a free slot for what arrives', () => {
@@ -517,7 +515,7 @@ describe('perception', () => {
       })
       .reverse();
 
-    const events = run(wire, station, made, target, 150);
+    const events = run(wire, station, made, target, 300);
 
     assert.ok(
       events.some((event) => {

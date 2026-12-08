@@ -39,7 +39,7 @@ const useBody = () => {
 
         // A press that dragged it isn't a click on it.
         if (event.delta <= DRAG) {
-          select(box.id);
+          select(box.id, { reveal: 'obstacles' });
         }
       }) satisfies Fiber.ThreeElements['mesh']['onClick'],
     },

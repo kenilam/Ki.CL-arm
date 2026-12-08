@@ -1,0 +1,4 @@
+// The card holding the focus is edged like a selected one.
+.kicl--arm__belt:focus-within {
+  --kicl--components--card--border-color: var(--kicl-color-confirm);
+}

@@ -20,6 +20,7 @@ const pallet = (count: number): Target => {
         yaw: 0,
       };
     }),
+    count,
     version: 0,
     claimed: null,
     leaving: false,

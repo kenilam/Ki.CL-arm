@@ -9,7 +9,7 @@ import { useHomeContext } from 'arm/client/home/context';
 
 import { usePalletContext } from 'arm/client/home/panel/stations/station/card/pallets/pallet/context';
 
-// Its row goes, or stays while the arm working it finishes (D94), so the station's summary takes the focus.
+// Its card goes, or stays while the arm working it finishes (D94), so the station's summary takes the focus.
 const Remove: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
   const { change } = useHomeContext();
@@ -18,16 +18,17 @@ const Remove: React.FunctionComponent = () => {
   return (
     <Button
       aria-label={t('pallet_delete', { name })}
+      block
       level='error'
       onClick={(event) => {
-        change({ type: 'delete-pallet', id });
+        void change({ type: 'delete-pallet', id });
         event.currentTarget
           .closest('details')
           ?.querySelector('summary')
           ?.focus();
       }}
       size='small'
-      variant='tertiary'
+      variant='ghost'
     >
       <Tb.TbTrash aria-hidden />
     </Button>

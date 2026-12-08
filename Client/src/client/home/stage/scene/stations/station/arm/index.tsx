@@ -1,23 +1,34 @@
 import React from 'react';
 
-import { ArmProvider } from './context';
-import { Links } from './links';
+import { useHomeContext } from 'arm/client/home/context';
 
-// URDF is z up and the floor y up: x, y, z of the floor are the URDF's y, z, x.
-const BASIS = [0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1];
+import * as Drawn from 'arm/client/home/stage/scene/arm';
 
+import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
+
+import { Stripe } from './stripe';
+import { useEase } from './use-ease';
+import { usePress } from './use-press';
+import { useStatus } from './use-status';
+
+// The station's arm as telemetry has it: eased joints, the gripper light's state and what its sensors read; it's moved by dragging it (D121).
 const Arm: React.FunctionComponent = () => {
+  const { telemetry } = useHomeContext();
+  const { station } = useStationContext();
+
   return (
-    <ArmProvider>
-      <group
-        matrixAutoUpdate={false}
-        onUpdate={(group) => {
-          group.matrix.set(...(BASIS as Parameters<typeof group.matrix.set>));
+    <group {...usePress()} userData={{ selection: station.arm }}>
+      <Drawn.ArmProvider
+        frames={useEase().frames}
+        light={useStatus()}
+        sensing={() => {
+          return telemetry.current.get(station.arm)?.sensors ?? null;
         }}
       >
-        <Links />
-      </group>
-    </ArmProvider>
+        <Drawn.Arm />
+      </Drawn.ArmProvider>
+      <Stripe />
+    </group>
   );
 };
 

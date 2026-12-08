@@ -4,7 +4,7 @@ import * as hex from 'arm/grid/hex';
 
 import { Drei } from 'arm/three';
 
-import { corners } from './corners';
+import { corners } from 'arm/client/home/stage/scene/corners';
 import { Slot } from './slot';
 
 const OUTLINE = corners({ radius: hex.RADIUS });

@@ -27,6 +27,9 @@ const STRAYED = 0.1;
 /** How close a physical arm's pad must be to the pose it takes over, in metres, before the floor moves on. */
 const CLOSE = 0.05;
 
+/** How close the pad must be to the end of a move into a grip, in metres, for the arm to count as gripping: the station's word of the step may be a report behind. */
+const GRIPPING = 0.02;
+
 /** How long the floor waits for a physical arm to get there, in milliseconds, before moving on regardless. */
 const ARRIVE = 6000;
 
@@ -56,6 +59,7 @@ export {
   COMING,
   DECK,
   DRIFT,
+  GRIPPING,
   HOVER,
   LOOKOUT,
   ONSLOT,

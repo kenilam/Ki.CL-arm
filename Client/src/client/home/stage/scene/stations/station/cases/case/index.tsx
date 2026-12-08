@@ -9,11 +9,13 @@ import { useCase } from './use-case';
 const VARIANTS = { none: Drawn.None, queued: Drawn.Queued };
 
 const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
-  const { highlight, handlers, pose, spec } = useCase({ id });
+  const { follow, highlight, handlers, pose, selection, spec } = useCase({
+    id,
+  });
   const Variant = VARIANTS[highlight];
 
   return spec ? (
-    <group {...handlers}>
+    <group {...handlers} ref={follow} userData={{ selection }}>
       <Variant {...spec} pose={pose} />
     </group>
   ) : null;

@@ -9,7 +9,7 @@ const useAdd = ({
 }: {
   place: (box: Box) => void;
   room: () => place.Room;
-  select: (id: string, options: { reveal: boolean }) => void;
+  select: (id: string, options: { reveal: 'obstacles' | null }) => void;
 }) => {
   return {
     add: ({
@@ -32,7 +32,7 @@ const useAdd = ({
         min: { ...box.min, x: spot.x + box.min.x, z: spot.z + box.min.z },
         max: { ...box.max, x: spot.x + box.max.x, z: spot.z + box.max.z },
       });
-      select(box.id, { reveal });
+      select(box.id, { reveal: reveal ? 'obstacles' : null });
 
       return true;
     },

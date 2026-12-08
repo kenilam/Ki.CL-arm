@@ -3,8 +3,7 @@ import { useRef } from 'react';
 import type { Fiber, THREE } from 'arm/three';
 
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
-
-import { onFloor } from './on-floor';
+import { onFloor } from 'arm/client/home/stage/scene/on-floor';
 
 type Mesh = Fiber.ThreeElements['mesh'];
 

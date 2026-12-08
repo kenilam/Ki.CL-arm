@@ -6,7 +6,7 @@ import type { Move } from 'arm/station/spec';
 /**
  * A case asked for: the belt it leaves by, or none when it stays here and
  * goes onto this cell's own pallets; the cell it's bound for; and the
- * pallet whose plan asked, if one did.
+ * pallet whose plan asked, or the buffer's own queue, if either did.
  */
 type Order = {
   target: string;
@@ -24,6 +24,8 @@ type Job = Order &
     revision: number;
     /** Gates already opened, so the arm isn't told twice. */
     opened: Set<string>;
+    /** Its case was taken off the queue while the arm took or let go of a case: the job ends once that grip is done (D130). */
+    dropped?: boolean;
   };
 
 export type { Job, Order };

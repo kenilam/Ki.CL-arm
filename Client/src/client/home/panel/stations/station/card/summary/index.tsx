@@ -1,42 +1,32 @@
 import React from 'react';
 
-import * as Tb from 'react-icons/tb';
-
-import { Badge, List, ListItem } from 'design/components';
-import { useTranslation } from 'design/hooks';
+import { List, ListItem } from 'design/components';
 
 import { useStationContext } from 'arm/client/home/panel/stations/station/context';
 
-import { Leaving } from 'arm/client/home/panel/stations/station/card/leaving';
+import { Thumbnail } from 'arm/client/home/panel/stations/thumbnail';
+
+import { Leaving } from 'arm/client/home/panel/stations/leaving';
 
 const Summary: React.FunctionComponent = () => {
-  const { t } = useTranslation('arm');
-  const { leaving, name, pallets } = useStationContext();
-  const count = pallets.length;
+  const { leaving, name } = useStationContext();
 
   return (
     <List
       alignItems='center'
       autoFlow='column'
-      frames='auto--max-content'
+      frames='max-content--auto--max-content'
       gap='narrow'
     >
-      <ListItem>{name}</ListItem>
       <ListItem>
-        {leaving ? (
-          <Leaving />
-        ) : (
-          <Badge
-            className='kicl-font-family-mono'
-            size='small'
-            variant='secondary'
-          >
-            <Tb.TbStack2 aria-hidden />
-            <span aria-hidden>{count}</span>
-            <span className='kicl-hidden'>{t('count_pallet', { count })}</span>
-          </Badge>
-        )}
+        <Thumbnail subject={{ kind: 'arm' }} />
       </ListItem>
+      <ListItem>{name}</ListItem>
+      {leaving ? (
+        <ListItem>
+          <Leaving />
+        </ListItem>
+      ) : null}
     </List>
   );
 };

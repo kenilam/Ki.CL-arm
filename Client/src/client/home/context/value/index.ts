@@ -7,12 +7,14 @@ import { useLayoutContext } from './layout-context';
 import { useObstaclesContext } from './obstacles-context';
 import { usePalletsContext } from './pallets-context';
 import { usePanelContext } from './panel-context';
+import { usePicturesContext } from './pictures-context';
 import { useRefusalsContext } from './refusals-context';
 import { useRidersContext } from './riders-context';
 import { useSelectionContext } from './selection-context';
 import { useSetupContext } from './setup-context';
 import { useTelemetryContext } from './telemetry-context';
 import { useAdd } from './use-add';
+import { useAddKind } from './use-add-kind';
 import { useChanges } from './use-changes';
 import { useNote } from './use-note';
 import { useRoom } from './use-room';
@@ -29,13 +31,12 @@ const useValue = () => {
   const telemetry = useTelemetryContext(hub);
   const obstacles = useObstaclesContext(hub);
   const panel = usePanelContext();
-  const changes = useChanges({
-    ...obstacles,
-    ...useEditsContext(hub),
-    ...setup,
-  });
+  const edits = useEditsContext(hub);
+  const changes = useChanges({ ...obstacles, ...edits, ...setup });
   const select = useSelect({
     ...obstacles,
+    ...layout,
+    ...board,
     ...useSelectionContext(),
     ...panel,
   });
@@ -48,7 +49,7 @@ const useValue = () => {
     ...telemetry,
   });
 
-  useNote({ ...setup, ...obstacles, ...board, ...layout });
+  useNote({ ...setup, ...edits, ...obstacles, ...board, ...layout });
 
   return {
     hub,
@@ -61,12 +62,15 @@ const useValue = () => {
     ...telemetry,
     ...useAlarmsContext(hub),
     ...obstacles,
+    ...edits,
     ...changes,
     ...useRefusalsContext(hub),
     ...panel,
     ...select,
     ...room,
     ...useAdd({ ...obstacles, ...changes, ...room, ...select }),
+    ...useAddKind({ ...edits, ...changes, ...select }),
+    ...usePicturesContext(),
     ...useViewContext(),
   };
 };

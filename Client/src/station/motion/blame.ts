@@ -14,9 +14,14 @@ const blame = (asked: Asked) => {
   const { from, to, facing, carried, surroundings, ends, shortWay } = asked;
   const blamed = new Set<string>();
 
-  for (const y of heights(from, to, asked.highest, asked.hanging)) {
-    const up = { ...from, y };
-    const over = { ...to, y };
+  for (const { end, start } of heights(
+    from,
+    to,
+    asked.highest,
+    asked.hanging
+  )) {
+    const up = { ...from, y: start };
+    const over = { ...to, y: end };
     const rise = trace(
       line(from, up),
       [facing[0], facing[0]],
@@ -44,7 +49,7 @@ const blame = (asked: Asked) => {
     for (const tuck of TUCKS) {
       for (const way of [shortWay, -shortWay as 1 | -1]) {
         const swept = trace(
-          swing(up, over, y, way, tuck),
+          swing(up, over, way, tuck),
           facing,
           carried,
           surroundings,

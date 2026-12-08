@@ -16,6 +16,7 @@ export { covers } from './covers';
 export { destination } from './destination';
 export { extended } from './extended';
 export { free } from './free';
+export { kept } from './kept';
 export { layout } from './layout';
 export { line } from './line';
 export { on } from './on';

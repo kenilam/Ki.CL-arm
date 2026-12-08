@@ -24,7 +24,11 @@ const useFit = ({ coverRef }: Props) => {
   const sphere = useMemo(() => {
     return sphereOf({ lines, stations });
   }, [lines, stations]);
-  const builtRef = useRef<typeof sphere>(null);
+  // A floor is new when its extent is: a count or a pallet changing sends new stations over the same cells.
+  const extent = useMemo(() => {
+    return JSON.stringify(sphere);
+  }, [sphere]);
+  const builtRef = useRef<string | null>(null);
   // The cover the view was last fitted to: `undefined` before a fit, `null` once the view is the visitor's.
   const fittedRef = useRef<number | null | undefined>(undefined);
   const goalRef = useRef<(Goal & { jump: boolean }) | null>(null);
@@ -46,8 +50,8 @@ const useFit = ({ coverRef }: Props) => {
 
     const first = builtRef.current === null;
 
-    if (sphere !== builtRef.current) {
-      builtRef.current = sphere;
+    if (extent !== builtRef.current) {
+      builtRef.current = extent;
       fittedRef.current = undefined;
     }
 

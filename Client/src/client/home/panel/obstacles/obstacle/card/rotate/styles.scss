@@ -1,14 +1,3 @@
 .kicl--arm__turn {
   transition: rotate var(--kicl-transition-duration-fast) ease-out;
 }
-
-@keyframes kicl--arm--blocked-icon {
-  from {
-    color: var(--kicl-color-error);
-  }
-}
-
-.kicl--arm__blocked-icon {
-  animation: kicl--arm--blocked-icon var(--kicl-transition-duration-slow)
-    ease-out;
-}

@@ -1,6 +1,6 @@
 import * as structures from 'arm/hub/structure';
 
-import * as belt from 'arm/client/home/context/value/belt';
+import * as belt from 'arm/client/home/context/value/edits-context/apply/belt';
 import { wanted } from 'arm/client/home/context/value/wanted';
 
 import type { Answered, Applied } from './types';

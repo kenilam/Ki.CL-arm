@@ -1,12 +1,13 @@
 import * as state from 'arm/hub/state';
 
 import * as block from './block';
+import * as buffer from './buffer';
 import * as close from './close';
-import * as configure from './configure';
 import * as drain from './drain';
 import * as laid from './laid';
 import * as layouts from './layouts';
 import * as load from './load';
+import * as move from './move';
 import * as obstacles from './obstacles';
 import * as place from './place';
 import * as plan from './plan';
@@ -21,7 +22,7 @@ import * as wake from './wake';
 /**
  * The hub: the grid of stations, the belt lines on the floor, and the board
  * of pallets with their plans. It assigns nothing. It puts pallets on the
- * board and sets each arm's capacity; the arms pick up what they can reach.
+ * board; the arms pick up what they can reach.
  * It carries what the arms set on a line to the arm at its end.
  */
 const create = (given: Parameters<typeof state.boot>[0]) => {
@@ -34,12 +35,13 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     running: hub.running,
     ...taken.create(hub),
     ...block.create(hub),
+    ...buffer.create(hub),
     ...close.create(hub),
-    ...configure.create(hub),
     ...drain.create(hub),
     ...laid.create(hub),
     ...layouts.create(hub),
     ...load.create(hub),
+    ...move.create(hub),
     ...obstacles.create(hub),
     ...place.create(hub),
     ...plan.create(hub),

@@ -21,7 +21,9 @@ const useHomeContext = () => {
 
 export { HomeProvider, useHomeContext };
 export { TABS, type Tab } from './value/panel-context';
+export { landings, LENGTHS, nearest } from './value/edits-context';
 export * as pile from './value/pile';
+export type { Subject } from './value/pictures-context';
 export {
   PRESETS,
   type Preset,

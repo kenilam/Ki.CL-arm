@@ -10,6 +10,7 @@ const adopt = (arm: Arm, plan: Plan) => {
   arm.revision = plan.revision;
   arm.step = 0;
   arm.segment = null;
+  arm.swept = 0;
   arm.waited = 0;
   arm.opened.clear();
   arm.state = plan.instructions.length ? 'running' : 'idle';

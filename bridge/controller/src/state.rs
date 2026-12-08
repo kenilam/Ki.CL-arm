@@ -23,6 +23,8 @@ pub struct Arm {
     pub revision: u32,
     pub step: u32,
     pub segment: Option<Segment>,
+    /// How far the pad has swung since it last stood still: a swing runs on into the next at speed (D133).
+    pub swept: f64,
     pub waited: f64,
     pub holding: Option<String>,
     /// Gates the hub has opened in the plan under way.
@@ -56,6 +58,7 @@ pub fn boot(id: &str) -> Arm {
         revision: 0,
         step: 0,
         segment: None,
+        swept: 0.0,
         waited: 0.0,
         holding: None,
         opened: HashSet::new(),
@@ -94,6 +97,7 @@ pub fn adopt(arm: &mut Arm, plan: Plan) {
     arm.revision = revision;
     arm.step = 0;
     arm.segment = None;
+    arm.swept = 0.0;
     arm.waited = 0.0;
     arm.opened.clear();
     arm.state = if empty { State::Idle } else { State::Running };

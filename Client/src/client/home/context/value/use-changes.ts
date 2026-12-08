@@ -40,8 +40,9 @@ const useChanges = ({
       );
     },
     change: (one: Parameters<typeof send>[0]) => {
-      send(one);
       edit();
+
+      return send(one);
     },
   };
 };

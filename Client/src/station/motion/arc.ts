@@ -4,11 +4,11 @@ import { around } from './around';
 import { SAMPLE } from './constants';
 
 /**
- * The pad positions along a swing at height `y` from above `from` to above
- * `to`, turning `way` (1 or -1) round the base: an arc, as the arm turns,
- * with the reach easing between the two.
+ * The pad positions along a swing from above `from` to above `to`, turning
+ * `way` (1 or -1) round the base: an arc, as the arm turns, with the reach
+ * and the height easing between the two.
  */
-const arc = (from: Point, to: Point, y: number, way: 1 | -1): Point[] => {
+const arc = (from: Point, to: Point, way: 1 | -1): Point[] => {
   const start = around(from);
   const radius = [Math.hypot(from.x, from.z), Math.hypot(to.x, to.z)];
   let sweep = around(to) - start;
@@ -29,6 +29,8 @@ const arc = (from: Point, to: Point, y: number, way: 1 | -1): Point[] => {
     const share = index / count;
     const angle = start + sweep * share;
     const reach = radius[0] + (radius[1] - radius[0]) * share;
+
+    const y = from.y + (to.y - from.y) * share;
 
     return { x: reach * Math.sin(angle), y, z: reach * Math.cos(angle) };
   });
