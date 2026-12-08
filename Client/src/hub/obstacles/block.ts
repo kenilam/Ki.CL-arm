@@ -41,14 +41,8 @@ const block = (hub: Hub, boxes: Box[], moved: boolean) => {
     one.obstacles(scene.shifted(hub, parse(key)), moved);
   });
 
-  hub.floor.forEach((found, order) => {
-    report(
-      hub,
-      found,
-      hub.lines[order].cells[0],
-      before.get(found.id) ?? [],
-      ids(found)
-    );
+  hub.floor.forEach((found) => {
+    report(hub, found, before.get(found.id) ?? [], ids(found));
   });
 };
 

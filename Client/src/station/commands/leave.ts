@@ -6,7 +6,7 @@ const leave = (station: Station) => {
   }
 
   station.leaving = true;
-  note(station, 'leaving', 'info', 'finishing what it holds');
+  note(station, 'leaving', 'info');
 };
 
 export { leave };

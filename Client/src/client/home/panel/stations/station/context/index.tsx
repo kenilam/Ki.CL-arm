@@ -7,13 +7,10 @@ import React, {
 import { useTranslation } from 'design/hooks';
 
 import { index } from 'arm/grid/hex';
-import { reach } from 'arm/hub/targets';
 
-import { useHomeContext } from 'arm/client/home/context';
+import { cards, reachable, useHomeContext } from 'arm/client/home/context';
 
-import { cards } from 'arm/client/home/panel/stations/cards';
-
-// Named by its place among the cards. Its pallets are every one its arm reaches, so one shared with a neighbour is in both cards; its own are those on its cell's slots, which turn with it (D106).
+// Named by its place among the cards. Its own pallets are those on its cell's slots, which turn with it (D106).
 const useValue = ({ arm }: { arm: string }) => {
   const { t } = useTranslation('arm');
   const home = useHomeContext();
@@ -34,11 +31,7 @@ const useValue = ({ arm }: { arm: string }) => {
     own: targets.filter(({ at }) => {
       return index(at.parent) === key;
     }),
-    pallets: targets.filter(({ at }) => {
-      return reach(at).some((one) => {
-        return index(one) === key;
-      });
-    }),
+    pallets: reachable({ hex, targets }),
   };
 };
 

@@ -1,5 +1,4 @@
-import { label, note, type Station } from 'arm/station/state';
-import { BUFFER } from 'arm/station/spec';
+import { note, type Station } from 'arm/station/state';
 
 import { dispatch } from './dispatch';
 import { full } from './full';
@@ -7,7 +6,6 @@ import { refuse } from './refuse';
 import { request } from './request';
 import { spread } from './spread';
 import { stop } from './stop';
-import { where } from './where';
 
 /** Plans the next order; the arm waits till it's told. */
 const next = (station: Station) => {
@@ -50,7 +48,7 @@ const next = (station: Station) => {
 
     if (!station.waiting.has(order.target)) {
       station.waiting.add(order.target);
-      note(station, `${label(order.target)} waits`, 'info', 'no room');
+      note(station, 'waits', 'info', { case: order.target });
     }
   } else if ('refused' in found) {
     station.waiting.delete(order.target);
@@ -58,14 +56,6 @@ const next = (station: Station) => {
   } else {
     station.stalled = 0;
     station.waiting.delete(order.target);
-    found.moves.forEach(({ id, to }) => {
-      return note(
-        station,
-        `${label(id)}`,
-        to === BUFFER ? 'warning' : 'confirm',
-        where(to)
-      );
-    });
     dispatch(station, order, found.moves);
   }
 };

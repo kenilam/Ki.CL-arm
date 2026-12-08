@@ -20,7 +20,10 @@ const attach = (station: state.Station, target: Target, side: Side) => {
   const claim: state.Claim = { side, version: -1 };
 
   station.claims.set(target.id, claim);
-  state.note(station, `${target.id}`, 'info', `${target.queue.length} remains`);
+  state.note(station, 'claimed', 'info', {
+    pallet: target.id,
+    count: target.queue.length,
+  });
   requeue(station, target, claim);
   state.show(station);
 };

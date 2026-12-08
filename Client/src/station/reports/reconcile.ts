@@ -1,5 +1,5 @@
 import { cancel } from 'arm/station/jobs';
-import { label, note, show, type Station, world } from 'arm/station/state';
+import { note, show, type Station, world } from 'arm/station/state';
 import { remove } from 'arm/station/world';
 
 /**
@@ -22,7 +22,7 @@ const reconcile = (station: Station) => {
 
     if (!standing) {
       // Nothing to plan with: no size, no place it came from. The arm keeps it, and the operator is told.
-      note(station, `${label(truth)} unknown`, 'error', 'waiting');
+      note(station, 'unknown', 'error');
       cancel(station);
       station.resend = false;
 
@@ -31,9 +31,9 @@ const reconcile = (station: Station) => {
 
     station.holding = standing;
     station.cases = remove(world(station), truth).cases;
-    note(station, `${label(truth)}`, 'warning', 'has warning');
+    note(station, 'not_planned', 'warning', { case: truth });
   } else {
-    note(station, `${label(own!)} lost`, 'warning', 'not on the pad');
+    note(station, 'lost', 'warning', { case: own! });
     station.holding = null;
   }
 

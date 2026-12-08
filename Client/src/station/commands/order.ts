@@ -14,7 +14,7 @@ const order = (
   });
 
   if (!belt) {
-    state.note(station, `no belt ${line}`, 'error');
+    state.note(station, 'no_belt', 'error', { case: target });
 
     return false;
   }
@@ -30,7 +30,7 @@ const order = (
   }
 
   station.queue.push({ belt, target, of: null, to });
-  state.note(station, `queued ${state.label(target)}`, 'confirm');
+  state.note(station, 'queued', 'confirm', { case: target });
 
   if (station.job) {
     jobs.rethink(station);

@@ -1,6 +1,5 @@
-import { useHomeContext } from 'arm/client/home/context';
+import { cards, useHomeContext } from 'arm/client/home/context';
 
-import { cards } from './cards';
 import { useRefocus } from './use-refocus';
 import { useSegment } from './use-segment';
 

@@ -1,7 +1,9 @@
-// What a picture in the panel shows: the arm, a pallet's pile as its slot builds it for that many cases, or a belt that many cells long with its pickup arm.
+import type { Case } from 'arm/station/spec';
+
+// What a picture shows: the arm, a pallet with these cases on it, each placed from its centre, or a belt that many cells long with its pickup arm.
 type Subject =
   | { kind: 'arm' }
-  | { kind: 'pallet'; id: string; count: number }
+  | { kind: 'pallet'; cases: Case[] }
   | { kind: 'belt'; length: number };
 
 export type { Subject };

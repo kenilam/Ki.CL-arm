@@ -36,14 +36,9 @@ const strike = (station: state.Station) => {
 
   if (now.length && !was.length) {
     state.say(station, { type: 'alarm' });
-    state.note(
-      station,
-      `struck by ${now.join(', ')}`,
-      'error',
-      'move it clear'
-    );
+    state.note(station, 'struck', 'error', { obstacles: now });
   } else if (!now.length && was.length) {
-    state.note(station, 'clear again', 'confirm', 'carrying on');
+    state.note(station, 'clear', 'confirm');
 
     if (!station.halted) {
       state.say(station, { type: 'calm' });

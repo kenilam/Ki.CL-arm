@@ -1,9 +1,9 @@
-import { useAlarmsContext } from './alarms-context';
 import { useBoardContext } from './board-context';
 import { useCellsContext } from './cells-context';
 import { useConsoleContext } from './console-context';
 import { useEditsContext } from './edits-context';
 import { useLayoutContext } from './layout-context';
+import { useLogContext } from './log-context';
 import { useObstaclesContext } from './obstacles-context';
 import { usePalletsContext } from './pallets-context';
 import { usePanelContext } from './panel-context';
@@ -13,10 +13,12 @@ import { useRidersContext } from './riders-context';
 import { useSelectionContext } from './selection-context';
 import { useSetupContext } from './setup-context';
 import { useTelemetryContext } from './telemetry-context';
+import { useTroublesContext } from './troubles-context';
 import { useAdd } from './use-add';
 import { useAddKind } from './use-add-kind';
 import { useChanges } from './use-changes';
 import { useNote } from './use-note';
+import { useRecord } from './use-record';
 import { useRoom } from './use-room';
 import { useSelect } from './use-select';
 import { useViewContext } from './view-context';
@@ -33,23 +35,13 @@ const useValue = () => {
   const panel = usePanelContext();
   const edits = useEditsContext(hub);
   const changes = useChanges({ ...obstacles, ...edits, ...setup });
-  const select = useSelect({
-    ...obstacles,
-    ...layout,
-    ...board,
-    ...useSelectionContext(),
-    ...panel,
-  });
-  const room = useRoom({
-    ...cells,
-    ...pallets,
-    ...layout,
-    ...board,
-    ...obstacles,
-    ...telemetry,
-  });
+  const floor = { ...layout, ...board, ...obstacles };
+  const select = useSelect({ ...floor, ...useSelectionContext(), ...panel });
+  const room = useRoom({ ...cells, ...pallets, ...floor, ...telemetry });
+  const log = useLogContext(hub);
 
-  useNote({ ...setup, ...edits, ...obstacles, ...board, ...layout });
+  useNote({ ...setup, ...edits, ...floor });
+  useRecord({ hub, ...setup, ...floor, ...pallets, ...cells, ...log });
 
   return {
     hub,
@@ -60,12 +52,13 @@ const useValue = () => {
     ...cells,
     ...useRidersContext(hub),
     ...telemetry,
-    ...useAlarmsContext(hub),
     ...obstacles,
     ...edits,
     ...changes,
     ...useRefusalsContext(hub),
     ...panel,
+    ...log,
+    ...useTroublesContext(hub),
     ...select,
     ...room,
     ...useAdd({ ...obstacles, ...changes, ...room, ...select }),

@@ -1,7 +1,8 @@
 import { alongBelt } from 'arm/grid/layout';
 import { retry } from 'arm/station/jobs';
+import { edges, onBuffer } from 'arm/station/placement';
 import { BUFFER, type Case, type Move, stays } from 'arm/station/spec';
-import { label, note, say, show, type Station } from 'arm/station/state';
+import { note, say, show, type Station } from 'arm/station/state';
 import { place } from 'arm/station/world';
 
 /** The case on the pad is down where `move` takes it: in the cell, or on a belt for the hub to carry. */
@@ -48,17 +49,25 @@ const setDown = (
     });
   }
 
+  // In the cell and off the buffer, a case is either on one of the arm's own pallets or back where it was picked up.
+  const receival =
+    station.outbound.findIndex((pallet) => {
+      return onBuffer(edges(pallet), move);
+    }) + 1;
+
   station.holding = null;
   station.touching = true;
   note(
     station,
-    `set ${label(move.id)} down`,
-    move.to === BUFFER ? 'warning' : 'confirm',
     move.to === BUFFER
-      ? 'on the buffer'
-      : stays(move.to)
-        ? 'own pallet'
-        : 'on the belt'
+      ? 'set_down_buffer'
+      : !stays(move.to)
+        ? 'set_down_belt'
+        : receival
+          ? 'received'
+          : 'returned',
+    move.to === BUFFER ? 'warning' : 'confirm',
+    { case: move.id, receival: receival || undefined }
   );
   // A case set down changes the cell: a case refused for want of room or a way may have one now.
   retry(station);

@@ -43,7 +43,7 @@ const detach = (station: state.Station, target: Target, board: Board) => {
       });
     })
   );
-  state.note(station, `put ${target.id} back`, 'info');
+  state.note(station, 'released', 'info', { pallet: target.id });
   state.show(station);
 };
 

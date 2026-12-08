@@ -49,11 +49,12 @@ type Inbound =
   | { type: 'scene'; arm: string; boxes: Box[] };
 
 /**
- * What the hub sends back: each station's layout and the lines on the floor
- * once built, the board as it changes, what rides each line, and every
- * station's events.
+ * What the hub sends back: that a new floor was built, each station's layout
+ * and the lines on the floor once built, the board as it changes, what rides
+ * each line, and every station's events.
  */
 type Outbound =
+  | { type: 'built' }
   | {
       type: 'layouts';
       stations: { arm: string; hex: Hex; layout: Layout }[];

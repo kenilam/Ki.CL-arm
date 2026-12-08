@@ -3,13 +3,13 @@ import { place, remove } from 'arm/station/world';
 import {
   BUFFER,
   type Case,
-  HERE,
   type Refusal,
   type Waypoint,
 } from 'arm/station/spec';
 
 import { carry } from './carry';
 import { ending } from './ending';
+import { toward } from './toward';
 import type { Bound, Progress } from './types';
 
 /** Takes the case on the pad to where it's bound, after `reach`, and plays the move forward; or says why it can't. */
@@ -34,7 +34,7 @@ const settle = (
 
   progress.moves.push({
     id: own.id,
-    to: to === BUFFER ? BUFFER : Array.isArray(to) ? HERE : to.id,
+    to: toward(to),
     from: own.at,
     at: spot.at,
     facing: spot.facing,

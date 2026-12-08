@@ -8,7 +8,7 @@ const stop = (station: Station) => {
 
   station.halted = true;
   say(station, { type: 'alarm' });
-  note(station, 'stopped', 'error', 'no slot left');
+  note(station, 'full', 'error');
 };
 
 export { stop };

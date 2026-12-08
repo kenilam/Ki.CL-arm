@@ -28,7 +28,7 @@ const requeue = (
   });
 
   if (!belt && !here(station, target)) {
-    state.note(station, `no belt to ${target.to.q},${target.to.r}`, 'error');
+    state.note(station, 'unrouted', 'error', { pallet: target.id });
 
     return;
   }

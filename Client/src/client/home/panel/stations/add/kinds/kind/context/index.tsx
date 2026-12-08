@@ -5,14 +5,22 @@ import React, {
   useId,
 } from 'react';
 
-import { LENGTHS, type Subject, useHomeContext } from 'arm/client/home/context';
+import {
+  LENGTHS,
+  pile,
+  type Subject,
+  useHomeContext,
+} from 'arm/client/home/context';
 import { CASES, type Kind } from 'arm/client/home/kinds';
 
 // The picture shows what a place adds: the arm on its own, a pallet with its one case, or the shortest belt with its pickup arm.
 const SUBJECTS: Record<Kind, Subject> = {
   arm: { kind: 'arm' },
   belt: { kind: 'belt', length: LENGTHS[0] },
-  pallet: { kind: 'pallet', id: 'preview', count: CASES },
+  pallet: {
+    kind: 'pallet',
+    cases: pile.build({ id: 'preview', count: CASES }),
+  },
 };
 
 // `reason` says why a kind can't be added, when there's nowhere for it (D117).

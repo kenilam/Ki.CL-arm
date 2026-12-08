@@ -58,7 +58,7 @@ const build = (cells: Cell[], lines: Line[]) => {
       })
       .map(({ arm, event }) => {
         return event.type === 'note'
-          ? `${arm}: ${[event.text, event.detail].filter(Boolean).join(' ')}`
+          ? `${arm}: ${[event.key, event.values?.case, event.values?.pallet, ...(event.values?.obstacles ?? [])].filter(Boolean).join(' ')}`
           : '';
       });
   };
@@ -124,20 +124,20 @@ describe('the hub', () => {
 
       return (
         lines.some((line) => {
-          return line.includes('down own pallet');
+          return line.includes('received');
         }) && !hub.board.targets()[0].queue.length
       );
     });
 
     assert.ok(
       lines.some((line) => {
-        return line.startsWith('arm-a: new pallet');
+        return line.startsWith('arm-a: new_pallet');
       }),
       lines.join('\n')
     );
     assert.ok(
       lines.some((line) => {
-        return line === 'arm-a: set c1 down own pallet';
+        return line === 'arm-a: received c1';
       }),
       lines.join('\n')
     );
@@ -161,13 +161,13 @@ describe('the hub', () => {
       lines.push(...log());
 
       return lines.some((line) => {
-        return line.includes('down own pallet');
+        return line.includes('received');
       });
     });
 
     assert.ok(
       lines.some((line) => {
-        return line.startsWith('arm-b: new pallet');
+        return line.startsWith('arm-b: new_pallet');
       }),
       lines.join('\n')
     );
@@ -670,19 +670,19 @@ describe('the hub', () => {
       lines.push(...log());
 
       return lines.some((line) => {
-        return line.includes('no path');
+        return line.includes('no_path');
       });
     });
 
     assert.ok(
       lines.some((line) => {
-        return line.startsWith('arm-a: wall in the way');
+        return line.startsWith('arm-a: held wall');
       }),
       lines.join('\n')
     );
     assert.ok(
       lines.some((line) => {
-        return line.includes('no path for c1');
+        return /: no_path\S* c1\b/.test(line);
       }),
       lines.join('\n')
     );
@@ -801,16 +801,11 @@ describe('the hub', () => {
 
     hub.block([pillar], true);
 
-    const notes = hub.drain().filter(({ arm, event }) => {
-      return arm === 'hub' && event.type === 'note';
+    const notes = hub.drain().filter(({ event }) => {
+      return event.type === 'note' && event.key === 'belt_stopped';
     });
 
-    assert.ok(
-      notes.some(({ event }) => {
-        return event.type === 'note' && event.text === 'line line stopped';
-      }),
-      'the log says the line stopped'
-    );
+    assert.ok(notes.length, 'the log says the line stopped');
 
     const was = rider.at;
 
@@ -851,7 +846,7 @@ describe('the hub', () => {
       lines.push(...log());
 
       return lines.some((line) => {
-        return line.includes('down own pallet');
+        return line.includes('received');
       });
     });
 
@@ -863,7 +858,7 @@ describe('the hub', () => {
     );
     assert.ok(
       lines.some((line) => {
-        return line === 'arm-c: set c1 down own pallet';
+        return line === 'arm-c: received c1';
       }),
       lines.join('\n')
     );
@@ -986,18 +981,17 @@ describe('the hub', () => {
     );
 
     hub.place({ ...one(b, a), id: 'p1', at: { parent: a, slot: 0 } });
-    hub.place({ ...one(b, a), id: 'p2', at: { parent: b, slot: 3 } });
+
+    assert.equal(
+      hub.place({ ...one(b, a), id: 'p2', at: { parent: b, slot: 3 } }),
+      'slot_taken'
+    );
 
     assert.deepEqual(
       hub.board.targets().map(({ id }) => {
         return id;
       }),
       ['p1']
-    );
-    assert.ok(
-      hub.drain().some(({ event }) => {
-        return event.type === 'note' && event.text === 'no room for p2';
-      })
     );
   });
 
@@ -1053,14 +1047,14 @@ describe('the hub', () => {
 
       return (
         lines.filter((line) => {
-          return line.includes('down own pallet');
+          return line.includes('received');
         }).length === 8
       );
     });
 
     const by = (arm: string) => {
       return lines.filter((line) => {
-        return line.startsWith(`${arm}: set `) && line.includes('own pallet');
+        return line.startsWith(`${arm}: received`);
       }).length;
     };
 
@@ -1114,13 +1108,13 @@ describe('the hub', () => {
       lines.push(...log());
 
       return lines.some((line) => {
-        return line.includes('down on the belt');
+        return line.includes('set_down_belt');
       });
     });
 
     assert.ok(
       lines.some((line) => {
-        return line.startsWith('arm-d: set c11 down on the belt');
+        return line.startsWith('arm-d: set_down_belt c11');
       }),
       lines.join('\n')
     );
@@ -1280,12 +1274,12 @@ describe('the hub, changed while it runs', () => {
       lines.push(...log());
 
       return lines.some((each) => {
-        return each.includes('down own pallet');
+        return each.includes('received');
       });
     });
     assert.ok(
       lines.some((each) => {
-        return each.includes('down own pallet');
+        return each.includes('received');
       }),
       lines.join('\n')
     );
@@ -1308,7 +1302,7 @@ describe('the hub, changed while it runs', () => {
       return (
         !running(hub, 'arm-a') &&
         lines.some((each) => {
-          return each.startsWith('arm-b: c1 arrived');
+          return each.startsWith('arm-b: arrived c1');
         })
       );
     });
@@ -1316,13 +1310,13 @@ describe('the hub, changed while it runs', () => {
     assert.ok(!running(hub, 'arm-a'), lines.join('\n'));
     assert.ok(
       lines.some((each) => {
-        return each.startsWith('arm-b: c1 arrived');
+        return each.startsWith('arm-b: arrived c1');
       }),
       lines.join('\n')
     );
     assert.ok(
       !lines.some((each) => {
-        return each.startsWith('arm-a: p2 ');
+        return each.startsWith('arm-a: claimed p2');
       }),
       lines.join('\n')
     );
@@ -1357,7 +1351,7 @@ describe('the hub, changed while it runs', () => {
     assert.equal(hub.layouts().lines.length, 0, lines.join('\n'));
     assert.ok(
       lines.some((each) => {
-        return each.startsWith('arm-b: c1 arrived');
+        return each.startsWith('arm-b: arrived c1');
       }),
       lines.join('\n')
     );
@@ -1441,7 +1435,7 @@ describe('the hub, changed while it runs', () => {
     assert.ok(!running(hub, 'arm-b'), lines.join('\n'));
     assert.ok(
       lines.some((each) => {
-        return each.startsWith('arm-b: c1 arrived');
+        return each.startsWith('arm-b: arrived c1');
       }),
       lines.join('\n')
     );
@@ -1511,7 +1505,7 @@ describe('the hub, changed while it runs', () => {
 
     assert.ok(
       !lines.some((each) => {
-        return each.includes('no belt to');
+        return each.includes('unrouted') || each.includes('no_belt');
       }),
       lines.join('\n')
     );
@@ -1619,7 +1613,7 @@ describe('the hub, changed while it runs', () => {
     );
     assert.ok(
       lines.some((each) => {
-        return each === 'arm-a: set c2 down on the belt';
+        return each === 'arm-a: set_down_belt c2';
       }),
       lines.join('\n')
     );
@@ -1826,13 +1820,13 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
       lines.push(...log());
 
       return lines.some((line) => {
-        return line === 'arm-a: set c1 down own pallet';
+        return line === 'arm-a: received c1';
       });
     });
 
     assert.ok(
       lines.some((line) => {
-        return line === 'arm-a: set c1 down own pallet';
+        return line === 'arm-a: received c1';
       }),
       lines.join('\n')
     );
@@ -1883,13 +1877,13 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
       lines.push(...log());
 
       return lines.some((line) => {
-        return line.startsWith('arm-b: c1 arrived');
+        return line.startsWith('arm-b: arrived c1');
       });
     });
 
     assert.ok(
       lines.some((line) => {
-        return line.startsWith('arm-b: c1 arrived');
+        return line.startsWith('arm-b: arrived c1');
       }),
       lines.join('\n')
     );

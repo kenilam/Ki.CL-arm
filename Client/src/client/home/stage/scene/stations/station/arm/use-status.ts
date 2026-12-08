@@ -11,7 +11,7 @@ const HOLDING = new THREE.Color('#4ac290');
 const STOPPED = new THREE.Color('#ce6565');
 
 const useStatus = () => {
-  const { alarms, drawn } = useHomeContext();
+  const { drawn, troubles } = useHomeContext();
   const { station } = useStationContext();
 
   const material = useMemo(() => {
@@ -19,7 +19,7 @@ const useStatus = () => {
   }, []);
 
   Fiber.useFrame(() => {
-    if (alarms.current.has(station.arm)) {
+    if (troubles.read().get(station.arm)?.states.has('stop')) {
       material.emissive.copy(STOPPED);
 
       return;

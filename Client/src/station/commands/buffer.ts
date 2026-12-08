@@ -28,7 +28,7 @@ const buffer = (station: state.Station, queue: string[]) => {
     }
 
     if (!here && !belt) {
-      state.note(station, `no belt to ${to.q},${to.r}`, 'error');
+      state.note(station, 'no_belt', 'error', { case: id });
 
       return [];
     }

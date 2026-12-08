@@ -2,24 +2,17 @@ import React, {
   createContext,
   type PropsWithChildren,
   useContext,
-  useMemo,
 } from 'react';
 
-import { pile } from 'arm/client/home/context';
+import type { Case } from 'arm/station/spec';
 
-// The pile its id builds for that many cases, as a pallet's slot builds it on the floor.
-const usePile = ({ count, id }: { count: number; id: string }) => {
-  return useMemo(() => {
-    return { cases: pile.build({ id, count }) };
-  }, [count, id]);
-};
+const Context = createContext<{ cases: Case[] } | null>(null);
 
-const Context = createContext<ReturnType<typeof usePile> | null>(null);
-
+// The cases the picture stands on its pallet.
 const PileProvider: React.FunctionComponent<
-  PropsWithChildren<Parameters<typeof usePile>[0]>
-> = ({ children, ...props }) => {
-  return <Context.Provider value={usePile(props)}>{children}</Context.Provider>;
+  PropsWithChildren<{ cases: Case[] }>
+> = ({ cases, children }) => {
+  return <Context.Provider value={{ cases }}>{children}</Context.Provider>;
 };
 
 const usePileContext = () => {

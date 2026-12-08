@@ -45,12 +45,7 @@ const pick = (station: state.Station, board: Board) => {
     if (!here(station, target) && !route(station, target.to)) {
       if (!station.stuck.has(target.id)) {
         station.stuck.add(target.id);
-        state.note(
-          station,
-          `leaving ${target.id}`,
-          'error',
-          `no belt to ${target.to.q},${target.to.r}`
-        );
+        state.note(station, 'unrouted', 'error', { pallet: target.id });
       }
 
       continue;

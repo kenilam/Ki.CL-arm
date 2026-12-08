@@ -6,7 +6,6 @@ export { emptied } from './emptied';
 export { fit } from './fit';
 export { headroom } from './headroom';
 export { known } from './known';
-export { label } from './label';
 export { note } from './note';
 export { say } from './say';
 export { send } from './send';

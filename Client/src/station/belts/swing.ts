@@ -53,7 +53,7 @@ const swing = (station: state.Station, belt: layout.Belt) => {
         },
       ]).steps
     );
-    state.note(station, 'swag to the belt', 'info', 'case arrival');
+    state.note(station, 'meeting', 'info');
   }
 };
 

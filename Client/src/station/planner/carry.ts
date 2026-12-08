@@ -9,6 +9,7 @@ import { envelope } from './envelope';
 import { highest } from './highest';
 import { places } from './places';
 import { surroundings } from './surroundings';
+import { toward } from './toward';
 import type { Bound } from './types';
 
 /**
@@ -61,6 +62,7 @@ const carry = (
     refused: {
       id: own.id,
       reason: onto && !found.length ? 'room' : 'way',
+      to: toward(to),
       across: [
         ...new Set(
           blocked.flatMap((find) => {

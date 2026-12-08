@@ -1,4 +1,3 @@
-import { index } from 'arm/grid/hex';
 import type { Reason } from 'arm/grid/refused';
 import type { Target } from 'arm/hub/board';
 import type { Hub } from 'arm/hub/state';
@@ -11,17 +10,6 @@ const place = (
   target: Omit<Target, 'claimed' | 'leaving' | 'version'>
 ): Reason | null => {
   if (taken(hub, target.at, target.id)) {
-    hub.events.push({
-      hex: target.at.parent,
-      arm: 'hub',
-      event: {
-        type: 'note',
-        level: 'error',
-        text: `no room for ${target.id}`,
-        detail: `slot ${target.at.slot} of ${index(target.at.parent)} is taken, or the one facing it`,
-      },
-    });
-
     return 'slot_taken';
   }
 
