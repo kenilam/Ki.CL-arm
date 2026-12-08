@@ -40,7 +40,15 @@ type Event =
   | { type: 'struck'; obstacles: string[] }
   | { type: 'telemetry'; report: Telemetry }
   | { type: 'linked'; where: string }
-  | { type: 'cell'; cases: Case[]; holding: Case | null; riders: Rider[] }
+  | {
+      type: 'cell';
+      cases: Case[];
+      holding: Case | null;
+      riders: Rider[];
+      /** The cases set aside on the buffer, and its own queue (D132). */
+      aside: string[];
+      buffered: string[];
+    }
   | { type: 'placed'; rider: Rider }
   | { type: 'pallet'; at: Vector }
   | { type: 'idle'; idle: boolean };

@@ -5,53 +5,32 @@ import { wanted } from 'arm/client/home/context/value/wanted';
 
 import type { Answered, Applied } from './types';
 
-// The station goes with what stands in it: the belts that start in its cell, and the arm at each one's end (D86). The hub takes its pallets.
+// The station goes alone: belts stand on their own (D107), and the hub takes its pallets.
 const deleteStation = ({
   change: { hex },
   edit,
-  floor: { lines: laid, stations, structure },
+  floor: { lines: laid, structure },
 }: {
   change: { type: 'delete-station'; hex: Hex };
   edit: number;
   floor: Answered;
 }): Applied => {
   const key = index(hex);
-  const { cells, lines } = wanted(structure);
+  const before = wanted(structure);
 
   if (
-    !cells.some((one) => {
+    !before.cells.some((one) => {
       return index(one.hex) === key;
     })
   ) {
     return { reason: 'gone' };
   }
 
-  const own = lines
-    .filter(({ cells: along }) => {
-      return index(along[0]) === key;
-    })
-    .map(({ id }) => {
-      return id;
-    });
-  const going = [
-    key,
-    ...stations
-      .filter(({ layout }) => {
-        return layout.belts.some(({ end, id }) => {
-          return end && own.includes(id);
-        });
-      })
-      .map((one) => {
-        return index(one.hex);
-      }),
-  ];
   const after = {
-    cells: cells.filter((one) => {
-      return !going.includes(index(one.hex));
+    cells: before.cells.filter((one) => {
+      return index(one.hex) !== key;
     }),
-    lines: lines.filter(({ id }) => {
-      return !own.includes(id);
-    }),
+    lines: before.lines,
   };
   const reason = structures.rules(
     { ...structure, floor: laid },

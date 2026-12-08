@@ -10,7 +10,7 @@ const waypoints = (
   { up, over, way, tuck }: Found
 ): Waypoint[] => {
   // Every tenth of the swing's points keeps its shape round the base.
-  const bends = swing(up, over, up.y, way, tuck).filter((_, index, all) => {
+  const bends = swing(up, over, way, tuck).filter((_, index, all) => {
     return index > 0 && (index % 10 === 0 || index === all.length - 1);
   });
 

@@ -16,13 +16,7 @@ const TURNED = 0.4;
 /** Steps between the travel heights tried, in metres. */
 const RISE = 0.1;
 
-/**
- * Straight-line speeds in metres per second, and the distance from contact
- * over which the pad eases between them. `swing` is the speed between.
- */
-const LINE = { fast: 1, near: 0.25, slow: 0.06, swing: 0.9 };
-
 /** How close to the base a swing may tuck the case in to turn, in metres; none keeps the reach as it is. */
 const TUCKS = [null, 1, 0.8, 0.7] as const;
 
-export { CLEARANCE, HEADROOM, LINE, RISE, SAMPLE, TUCKS, TURNED };
+export { CLEARANCE, HEADROOM, RISE, SAMPLE, TUCKS, TURNED };

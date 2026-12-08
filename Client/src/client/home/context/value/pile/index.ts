@@ -1,3 +1,4 @@
+export { build } from './build';
 export { capacity } from './capacity';
 export { pallet } from './pallet';
-export { untouched } from './untouched';
+export { locked } from './locked';

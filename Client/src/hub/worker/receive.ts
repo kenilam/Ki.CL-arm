@@ -1,8 +1,11 @@
 import { build } from './build';
 import { coalesce } from './coalesce';
 import { floor } from './floor';
+import { move } from './move';
 import { place } from './place';
+import { redraw } from './redraw';
 import { relink } from './relink';
+import { relocate } from './relocate';
 import { remove } from './remove';
 import { structure } from './structure';
 import type { Inbound, Session } from './types';
@@ -24,18 +27,21 @@ const HANDLERS: Handlers = {
     return relink(session, data.link);
   },
   structure,
+  redraw,
+  relocate,
   load: ({ hub }, data) => {
     return hub?.load(data.hex);
   },
   block: coalesce,
   place,
+  move,
   plan: ({ hub }, data) => {
     return hub?.plan(data.id, data);
   },
-  remove,
-  configure: ({ hub }, data) => {
-    return hub?.configure(data.arm, data.capacity);
+  buffer: ({ hub }, data) => {
+    return hub?.buffer(data.arm, data.queue);
   },
+  remove,
   ride: ({ hub }, data) => {
     return hub?.ride(data.line, data.riders);
   },

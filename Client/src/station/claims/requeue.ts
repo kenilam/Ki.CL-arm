@@ -22,6 +22,11 @@ const requeue = (
     return order.of !== target.id;
   });
 
+  // What waited is asked again from the new plan, and a drained pallet keeps none.
+  station.parked.forEach(({ of }, one) => {
+    return of === target.id ? jobs.unpark(station, one) : null;
+  });
+
   if (!belt && !here(station, target)) {
     state.note(station, `no belt to ${target.to.q},${target.to.r}`, 'error');
 
@@ -38,6 +43,15 @@ const requeue = (
 
   station.queue = [...kept, ...orders];
   claim.version = target.version;
+
+  // Its case taken off the queue while the arm works on it: the job ends where it is (D130). A pallet deleted still has its case under way finished (D94).
+  if (
+    station.job?.of === target.id &&
+    !target.leaving &&
+    !target.queue.includes(station.job.target)
+  ) {
+    return jobs.abandon(station);
+  }
 
   if (station.job) {
     jobs.rethink(station);

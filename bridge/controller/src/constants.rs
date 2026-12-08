@@ -43,15 +43,16 @@ pub struct Accel {
 
 pub const ACCEL: Accel = Accel { joint: 6.0, yaw: 4.0 };
 
-/// Straight-line pad speeds in metres per second, and the distance from contact over which the pad eases between them. `swing` is the speed between.
+/// Pad speeds in metres per second: `fast` straight up and down, `swing` across, and `slow` where it starts and stops. At an end in contact with a case it eases to and from `slow` over `near` metres; at a free end it picks up and sheds speed at `ramp` metres per second squared (D133).
 pub struct Line {
     pub fast: f64,
     pub near: f64,
+    pub ramp: f64,
     pub slow: f64,
     pub swing: f64,
 }
 
-pub const LINE: Line = Line { fast: 1.0, near: 0.25, slow: 0.06, swing: 0.9 };
+pub const LINE: Line = Line { fast: 1.2, near: 0.25, ramp: 3.0, slow: 0.05, swing: 1.1 };
 
 /// The servo loop's step, in seconds: a thousand a second, as a controller box runs.
 pub const TICK: f64 = 0.001;

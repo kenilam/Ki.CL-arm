@@ -23,7 +23,7 @@ const Remove: React.FunctionComponent = () => {
         remove({ id });
       }}
       size='small'
-      variant='tertiary'
+      variant='ghost'
     >
       <Tb.TbTrash aria-hidden />
     </Button>

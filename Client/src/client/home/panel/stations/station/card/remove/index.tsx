@@ -20,14 +20,14 @@ const Remove: React.FunctionComponent = () => {
       aria-label={t('station_delete', { name })}
       level='error'
       onClick={(event) => {
-        change({ type: 'delete-station', hex });
+        void change({ type: 'delete-station', hex });
         event.currentTarget
           .closest('details')
           ?.querySelector('summary')
           ?.focus();
       }}
       size='small'
-      variant='tertiary'
+      variant='secondary'
     >
       <Tb.TbTrash aria-hidden />
       {t('station_remove')}

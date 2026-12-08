@@ -36,6 +36,18 @@ const setDown = (
     });
   }
 
+  // A case set aside keeps the cell it was bound for; one set down anywhere else is off the buffer and its queue (D132).
+  const bound = station.aside.get(move.id) ?? to;
+
+  if (move.to === BUFFER && bound) {
+    station.aside.set(move.id, bound);
+  } else {
+    station.aside.delete(move.id);
+    station.buffered = station.buffered.filter((one) => {
+      return one !== move.id;
+    });
+  }
+
   station.holding = null;
   station.touching = true;
   note(

@@ -1,0 +1,30 @@
+import React from 'react';
+
+import { Drop } from './drop';
+import { Ground } from './ground';
+import { Lines } from './lines';
+import { Obstacles } from './obstacles';
+import { Outline } from './outline';
+import { Stations } from './stations';
+import { Studio } from './studio';
+import { useDelete } from './use-delete';
+import { View } from './view';
+
+const Contents: React.FunctionComponent = () => {
+  useDelete();
+
+  return (
+    <>
+      <View />
+      <Ground />
+      <Drop />
+      <Lines />
+      <Stations />
+      <Obstacles />
+      <Outline />
+      <Studio />
+    </>
+  );
+};
+
+export { Contents };

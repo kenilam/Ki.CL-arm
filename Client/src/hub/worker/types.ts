@@ -3,7 +3,7 @@ import type { Box, Feed } from 'arm/protocol';
 import type { Wire } from 'arm/controller/remote';
 import type { Hex } from 'arm/grid/hex';
 import type { Layout, Line as Geometry } from 'arm/grid/layout';
-import type { Capacity, Target } from 'arm/hub/board';
+import type { Target } from 'arm/hub/board';
 import type { Bounds } from 'arm/hub/room';
 import type { Floor } from 'arm/hub/floor';
 import type { Cell, Hub, Line, Riding, Structure } from 'arm/hub/hub';
@@ -12,7 +12,9 @@ import type { Event } from 'arm/station/events';
 /**
  * What the console sends the hub. `floor` is the whole thing at once: the
  * hub builds from the configuration and is ready to run. The rest change a
- * running floor one piece at a time. A `link` puts the arms on a bridge at
+ * running floor one piece at a time; `redraw` swaps one belt and its end
+ * arm for another in one step, and `relocate` moves an arm or a belt with
+ * its whole unit, or either refuses (D116, D125). A `link` puts the arms on a bridge at
  * that address rather than in workers here, and `link` on its own moves the
  * arms of a running floor there, or back, without starting it over. `scene` is the simulation's
  * side door: the boxes an arm's sensors would meet, which a real arm gets
@@ -22,6 +24,8 @@ type Inbound =
   | { type: 'floor'; floor: Floor; link?: string }
   | { type: 'build'; cells: Cell[]; lines: Line[]; link?: string }
   | { type: 'structure'; edit: number; cells: Cell[]; lines: Line[] }
+  | { type: 'redraw'; edit: number; id: string; line: Line; cell: Cell }
+  | ({ type: 'relocate'; edit: number } & Parameters<Hub['relocate']>[0])
   | { type: 'link'; link?: string }
   | { type: 'load'; hex: Hex }
   | { type: 'block'; boxes: Box[]; moved: boolean }
@@ -30,9 +34,17 @@ type Inbound =
       edit: number;
       target: Omit<Target, 'claimed' | 'leaving' | 'version'>;
     }
+  | {
+      type: 'move';
+      edit: number;
+      moves: {
+        from: string;
+        target: Omit<Target, 'claimed' | 'leaving' | 'version'>;
+      }[];
+    }
   | { type: 'plan'; id: string; queue?: string[]; to?: Hex }
+  | { type: 'buffer'; arm: string; queue: string[] }
   | { type: 'remove'; edit: number; id: string }
-  | { type: 'configure'; arm: string; capacity: Capacity }
   | { type: 'ride'; line: string; riders: Riding[] }
   | { type: 'scene'; arm: string; boxes: Box[] };
 

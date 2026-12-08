@@ -1,6 +1,5 @@
-import { own, slot } from 'arm/grid/layout';
-import { SIDES } from 'arm/grid/hex';
-import { note, say, type Station } from 'arm/station/state';
+import { slot } from 'arm/grid/layout';
+import { note, say, spare, type Station } from 'arm/station/state';
 
 /**
  * Sets a pallet of this cell's own on the next free slot, for the cases
@@ -8,9 +7,7 @@ import { note, say, type Station } from 'arm/station/state';
  * one pallet at a time, and stops when the last is full.
  */
 const spread = (station: Station) => {
-  const side = SIDES.find((each) => {
-    return own(station.layout, each) && !station.taken.has(each);
-  });
+  const side = spare(station);
 
   if (side === undefined) {
     return false;

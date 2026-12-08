@@ -19,6 +19,8 @@ type Arm = {
   revision: number;
   step: number;
   segment: Segment | null;
+  /** How far the pad has swung since it last stood still: a swing runs on into the next at speed (D133). */
+  swept: number;
   waited: number;
   holding: string | null;
   /** Gates the hub has opened in the plan under way. */

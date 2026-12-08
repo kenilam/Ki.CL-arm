@@ -2,6 +2,7 @@ import type { Case } from 'arm/station/spec';
 
 import { useHomeContext } from 'arm/client/home/context';
 
+import { useFollow } from 'arm/client/home/stage/scene/use-follow';
 import {
   useQueue,
   useStationContext,
@@ -9,9 +10,9 @@ import {
 import { useWaiting } from 'arm/client/home/stage/scene/stations/station/cases/use-waiting';
 
 const useCase = ({ id }: Pick<Case, 'id'>) => {
-  const { cells } = useHomeContext();
+  const { cells, targets } = useHomeContext();
   const { station } = useStationContext();
-  const { highlight, ...handlers } = useQueue({ id });
+  const { highlight, ...handlers } = useQueue({ arm: station.arm, id });
   const waiting = useWaiting().find(({ spec }) => {
     return spec.id === id;
   });
@@ -21,7 +22,22 @@ const useCase = ({ id }: Pick<Case, 'id'>) => {
     });
   };
 
+  // The pallet it stands on, so the case is outlined and moved with it (D121); one on the arm's own pile is outlined with its arm (D125).
+  const pallet =
+    targets.find(({ cases }) => {
+      return cases.some((one) => {
+        return one.id === id;
+      });
+    })?.id ?? null;
+
   return {
+    pallet,
+    selection: pallet ?? station.arm,
+    follow: useFollow({
+      follows: (moving) => {
+        return moving.kind === 'pallet' && moving.id === pallet;
+      },
+    }),
     highlight,
     handlers,
     spec: live() ?? waiting?.spec,

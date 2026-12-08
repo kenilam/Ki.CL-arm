@@ -1,5 +1,3 @@
-import type { Capacity } from 'arm/hub/board';
-
 import type { Station } from './station';
 
 const boot = ({
@@ -7,10 +5,7 @@ const boot = ({
   hex,
   layout,
   link,
-  capacity,
-}: Pick<Station, 'id' | 'hex' | 'layout' | 'link'> & {
-  capacity: Capacity;
-}): Station => {
+}: Pick<Station, 'id' | 'hex' | 'layout' | 'link'>): Station => {
   return {
     id,
     hex,
@@ -19,8 +14,6 @@ const boot = ({
     unlisten: () => {},
     dialling: null,
     claims: new Map(),
-    pickups: [],
-    limit: capacity,
     stuck: new Set(),
     staged: false,
     idled: false,
@@ -32,6 +25,8 @@ const boot = ({
     riders: new Map(),
     moving: new Set(),
     queue: [],
+    aside: new Map(),
+    buffered: [],
     outbound: [],
     taken: new Set(),
     job: null,

@@ -1,56 +1,26 @@
-import { type Hex, index, neighbour, opposite, SIDES } from 'arm/grid/hex';
-import { destination, free } from 'arm/grid/layout';
+import { type Child, childIndex } from 'arm/grid/child';
 
 import * as pile from 'arm/client/home/context/value/pile';
+import { CASES } from 'arm/client/home/kinds';
 
-import { COUNT } from './constants';
+import { slots } from './slots';
 import type { Answered, Applied } from './types';
 
-// On the first free slot, its own before those it shares with a neighbour: nothing stands there or across the edge from it.
+// On a free slot the visitor chose (D117), bound where that slot's station's arm sends its cases (D87).
 const addPallet = ({
-  change: { hex },
+  change: { at },
   edit,
-  floor: { stations, structure, targets },
+  floor,
 }: {
-  change: { type: 'add-pallet'; hex: Hex };
+  change: { type: 'add-pallet'; at: Child };
   edit: number;
   floor: Answered;
 }): Applied => {
-  const key = index(hex);
-  const station = stations.find((one) => {
-    return index(one.hex) === key;
+  const found = slots(floor).find((one) => {
+    return childIndex(one.at) === childIndex(at);
   });
 
-  if (!station || structure.leaving.cells.has(key)) {
-    return { reason: 'gone' };
-  }
-
-  const { shared } = station.layout;
-  const slot = [
-    ...SIDES.filter((side) => {
-      return !shared.includes(side);
-    }),
-    ...shared,
-  ].find((side) => {
-    const across = { parent: neighbour(hex, side), slot: opposite(side) };
-    const facing = stations.find((one) => {
-      return index(one.hex) === index(across.parent);
-    });
-
-    return (
-      free(station.layout, side) &&
-      (!facing || free(facing.layout, across.slot)) &&
-      ![{ parent: hex, slot: side }, across].some((place) => {
-        return targets.some(({ at }) => {
-          return (
-            index(at.parent) === index(place.parent) && at.slot === place.slot
-          );
-        });
-      })
-    );
-  });
-
-  if (slot === undefined) {
+  if (!found) {
     return { reason: 'no_slot' };
   }
 
@@ -58,11 +28,7 @@ const addPallet = ({
     message: {
       type: 'place',
       edit,
-      target: pile.pallet({
-        at: { parent: hex, slot },
-        to: destination({ ...station.layout, hex }),
-        count: COUNT,
-      }),
+      target: pile.pallet({ at, to: found.to, count: CASES }),
     },
   };
 };

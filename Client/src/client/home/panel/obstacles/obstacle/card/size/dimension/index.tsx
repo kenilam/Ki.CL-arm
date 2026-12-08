@@ -52,7 +52,9 @@ const Dimension: React.FunctionComponent<{ dimension: Dimension }> = ({
                   {...field.input}
                 />
               </PopoverTrigger>
-              <PopoverHint aria-hidden>{name}</PopoverHint>
+              <PopoverHint aria-hidden>
+                {t('adjust', { context: dimension })}
+              </PopoverHint>
             </Popover>
             {t('unit_metre')}
           </label>

@@ -1,3 +1,4 @@
+export { abandon } from './abandon';
 export { at } from './at';
 export { cancel } from './cancel';
 export { current } from './current';
@@ -5,8 +6,11 @@ export { dispatch } from './dispatch';
 export { gates } from './gates';
 export { inWay } from './in-way';
 export { next } from './next';
+export { putBack } from './put-back';
+export { quit } from './quit';
 export { replan } from './replan';
 export { rethink } from './rethink';
+export { rest } from './rest';
 export { retry } from './retry';
 export { spread } from './spread';
 export { stop } from './stop';

@@ -1,4 +1,5 @@
 import type { Report } from 'arm/protocol';
+import { quit } from 'arm/station/jobs';
 import type { Station } from 'arm/station/state';
 
 import { pickUp } from './pick-up';
@@ -35,6 +36,11 @@ const progress = (
 
   if (act.action === 'place' && station.holding) {
     setDown(station, act.move, station.holding, job.to);
+  }
+
+  // Its case was taken off the queue during the grip: the job ends now the grip is done (D130).
+  if (job.dropped && station.job === job) {
+    quit(station);
   }
 };
 

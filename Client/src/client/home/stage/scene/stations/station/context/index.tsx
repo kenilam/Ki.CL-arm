@@ -8,7 +8,9 @@ import { useHomeContext } from 'arm/client/home/context';
 
 type Station = ReturnType<typeof useHomeContext>['stations'][number];
 
-const Context = createContext<{ station: Station } | null>(null);
+const Context = createContext<{ end: string | null; station: Station } | null>(
+  null
+);
 
 const StationProvider: React.FunctionComponent<
   PropsWithChildren<Pick<Station, 'arm'>>
@@ -17,8 +19,14 @@ const StationProvider: React.FunctionComponent<
     return one.arm === arm;
   });
 
+  // The belt this station's arm sits at the end of, if any (D121).
+  const end =
+    station?.layout.belts.find((one) => {
+      return one.end;
+    })?.id ?? null;
+
   return station ? (
-    <Context.Provider value={{ station }}>{children}</Context.Provider>
+    <Context.Provider value={{ end, station }}>{children}</Context.Provider>
   ) : null;
 };
 

@@ -35,7 +35,7 @@ const useRefocus = () => {
     const cards = ref.current?.querySelectorAll(':scope > li');
 
     if (last) {
-      select(last.id, { reveal: false });
+      select(last.id);
     }
 
     cards?.[last ? 1 : 0]?.querySelector('summary')?.focus();

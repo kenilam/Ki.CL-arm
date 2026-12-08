@@ -4,15 +4,15 @@ import { pile } from 'arm/client/home/context';
 
 import { usePalletContext } from 'arm/client/home/panel/stations/station/card/pallets/pallet/context';
 
-import { Cases } from './cases';
 import { Field } from './field';
+import { Locked } from './locked';
 
-// The count can change only while no case has left the pile (D76).
+import './styles.scss';
+
+// The count can change only while no case is held, queued or gone from the pile.
 const Count: React.FunctionComponent = () => {
-  const pallet = usePalletContext();
-
-  return { cases: <Cases />, field: <Field /> }[
-    pile.untouched(pallet) ? 'field' : 'cases'
+  return { field: <Field />, locked: <Locked /> }[
+    pile.locked(usePalletContext()) ? 'locked' : 'field'
   ];
 };
 

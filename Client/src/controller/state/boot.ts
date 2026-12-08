@@ -16,6 +16,7 @@ const boot = (id: string): Arm => {
     revision: 0,
     step: 0,
     segment: null,
+    swept: 0,
     waited: 0,
     holding: null,
     opened: new Set(),

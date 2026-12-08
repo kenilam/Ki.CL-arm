@@ -41,7 +41,7 @@ const sights = (bounds: THREE.Box3) => {
   ];
 };
 
-// How many of the obstacle's sight points something drawn hides from `from`. Its own anchors don't count, and nothing below the camera and the obstacle can cross the line to the floor.
+// How many of the framed box's sight points something drawn hides from `from`. An obstacle's own anchors don't count, and nothing below the camera and the box can cross the line to the floor.
 const hidden = ({
   view: { camera, scene },
   from,

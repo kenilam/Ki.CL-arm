@@ -5,13 +5,18 @@ import { line } from './line';
 import { swing } from './swing';
 import type { Asked, Found } from './types';
 
-/** The lowest height that works, wide before tucked in, the short way round before the long; or none. */
+/** The lowest height that works, level before gliding down, wide before tucked in, the short way round before the long; or none. */
 const attempt = (asked: Asked): Found | null => {
   const { from, to, facing, carried, surroundings, ends, shortWay } = asked;
 
-  for (const y of heights(from, to, asked.highest, asked.hanging)) {
-    const up = { ...from, y };
-    const over = { ...to, y };
+  for (const { end, start } of heights(
+    from,
+    to,
+    asked.highest,
+    asked.hanging
+  )) {
+    const up = { ...from, y: start };
+    const over = { ...to, y: end };
 
     if (
       !follows(
@@ -41,7 +46,7 @@ const attempt = (asked: Asked): Found | null => {
       for (const way of [shortWay, -shortWay as 1 | -1]) {
         if (
           follows(
-            swing(up, over, y, way, tuck),
+            swing(up, over, way, tuck),
             facing,
             carried,
             surroundings,

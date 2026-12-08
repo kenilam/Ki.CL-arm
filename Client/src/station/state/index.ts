@@ -11,6 +11,7 @@ export { note } from './note';
 export { say } from './say';
 export { send } from './send';
 export { show } from './show';
+export { spare } from './spare';
 export { world } from './world';
 export type { Job, Order } from './job';
 export type { Claim, Station } from './station';

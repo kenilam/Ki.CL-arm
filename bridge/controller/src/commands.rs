@@ -74,6 +74,7 @@ pub fn command(arm: &mut Arm, received: Command) {
             arm.plan = None;
             arm.pending = None;
             arm.segment = None;
+            arm.swept = 0.0;
             say(arm, Report::Stopped);
         }
         Command::Reset { .. } => {

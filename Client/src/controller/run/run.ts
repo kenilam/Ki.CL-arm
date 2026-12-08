@@ -1,5 +1,5 @@
 import { solve } from 'arm/model/kinematics';
-import { advance, begin, finished, pose } from 'arm/controller/motion';
+import { advance, ahead, begin, finished, pose } from 'arm/controller/motion';
 import { servo, settled } from 'arm/controller/servo';
 import type { Arm } from 'arm/controller/state';
 import { PASSING, SCAN } from 'arm/controller/constants';
@@ -17,7 +17,10 @@ const run = (arm: Arm, dt: number) => {
 
   switch (instruction.do) {
     case 'move':
-      arm.segment ??= begin(arm.setpoint, instruction.to, instruction.ease);
+      arm.segment ??= begin(arm.setpoint, instruction.to, instruction.ease, {
+        before: arm.swept,
+        after: ahead(arm.plan?.instructions ?? [], arm.step),
+      });
       arm.segment = advance(arm.segment, dt);
       arm.setpoint = pose(arm.segment);
       // A setpoint a hair out of reach keeps the last goal the arm could reach.
@@ -25,18 +28,18 @@ const run = (arm: Arm, dt: number) => {
         solve(arm.setpoint.at, arm.goal.grip, arm.setpoint.facing) ?? arm.goal;
       arm.drive = servo(arm.drive, arm.goal, dt);
 
-      // A swing into another move passes through; anything else is reached exactly.
+      // A swing into another swing passes through; anything else, the pad going down onto a case or up from one, is reached exactly and stood still at (D133).
+      const next = arm.plan?.instructions[arm.step + 1];
+      const passing =
+        instruction.ease === 'swing' &&
+        next?.do === 'move' &&
+        next.ease === 'swing';
+
       if (
         finished(arm.segment) &&
-        settled(
-          arm.drive.joints,
-          arm.goal,
-          instruction.ease === 'swing' &&
-            arm.plan?.instructions[arm.step + 1]?.do === 'move'
-            ? PASSING
-            : undefined
-        )
+        settled(arm.drive.joints, arm.goal, passing ? PASSING : undefined)
       ) {
+        arm.swept = passing ? arm.segment.before + arm.segment.length : 0;
         complete(arm);
       }
 

@@ -12,7 +12,6 @@ const snapshot = (station: Station) => {
     parked: [...station.parked.keys()],
     job: station.job?.target ?? null,
     claims: [...station.claims.keys()],
-    capacity: station.limit,
     outbound: station.outbound,
     joints: station.telemetry?.joints ?? null,
   };

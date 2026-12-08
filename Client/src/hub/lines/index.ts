@@ -3,6 +3,7 @@ export { carry } from './carry';
 export { floor } from './floor';
 export { last } from './last';
 export { lay } from './lay';
+export { loaders } from './loaders';
 export { moving } from './moving';
 export { ride } from './ride';
 export { view } from './view';

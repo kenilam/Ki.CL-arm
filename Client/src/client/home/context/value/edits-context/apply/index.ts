@@ -1,36 +1,56 @@
+import { addBelt } from './add-belt';
 import { addPallet } from './add-pallet';
+import { addStation } from './add-station';
 import { countPallet } from './count-pallet';
+import { deleteBelt } from './delete-belt';
 import { deletePallet } from './delete-pallet';
 import { deleteStation } from './delete-station';
-import type { Answered, Applied } from './types';
+import { lengthBelt } from './length-belt';
+import { movePallet } from './move-pallet';
+import { relocate } from './relocate';
+import { turnBelt } from './turn-belt';
+import type { Answered } from './types';
 
-type Change =
-  | Parameters<typeof addPallet>[0]['change']
-  | Parameters<typeof countPallet>[0]['change']
-  | Parameters<typeof deletePallet>[0]['change']
-  | Parameters<typeof deleteStation>[0]['change'];
+const TYPES = {
+  'add-belt': addBelt,
+  'add-pallet': addPallet,
+  'add-station': addStation,
+  'count-pallet': countPallet,
+  'delete-belt': deleteBelt,
+  'delete-pallet': deletePallet,
+  'delete-station': deleteStation,
+  'length-belt': lengthBelt,
+  'move-pallet': movePallet,
+  relocate,
+  'turn-belt': turnBelt,
+};
 
-const apply = ({
-  change,
-  edit,
-  floor,
-}: {
-  change: Change;
+type Changes = {
+  [K in keyof typeof TYPES]: Parameters<(typeof TYPES)[K]>[0]['change'];
+};
+
+type Change = Changes[keyof Changes];
+
+type ApplyProps<K extends keyof Changes> = {
+  change: Changes[K] & { type: K };
   edit: number;
   floor: Answered;
-}): Applied => {
-  switch (change.type) {
-    case 'add-pallet':
-      return addPallet({ change, edit, floor });
-    case 'count-pallet':
-      return countPallet({ change, edit, floor });
-    case 'delete-pallet':
-      return deletePallet({ change, edit, floor });
-    case 'delete-station':
-      return deleteStation({ change, edit, floor });
-  }
+};
+
+type Handlers = {
+  [K in keyof Changes]: (props: ApplyProps<K>) => ReturnType<(typeof TYPES)[K]>;
+};
+
+const HANDLERS: Handlers = TYPES;
+
+const apply = <K extends keyof Changes>(props: ApplyProps<K>) => {
+  return HANDLERS[props.change.type](props);
 };
 
 export { apply };
-export type { Answered, Reason } from './types';
+export { LENGTHS } from './belt';
+export { belts } from './belts';
+export * as landings from './landings';
+export { loading, slots } from './slots';
+export type { Answered, Applied, Reason } from './types';
 export type { Change };

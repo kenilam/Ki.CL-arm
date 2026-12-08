@@ -1,22 +1,39 @@
-import type { Ease } from 'arm/protocol';
 import { LINE } from 'arm/controller/constants';
 
+import type { Segment } from './types';
+
 /**
- * How fast to move along a line, given how far the pad has come and how far
- * there is to go. Contact is at the end when arriving and at the start when
- * leaving; within `LINE.near` of it the speed eases down to `LINE.slow`, so
- * the pad meets a case gently and lifts it out gently.
+ * How fast to move along a line, given how far the pad has come since it
+ * last stood still and how far it goes before it next does (D133). At an end
+ * in contact with a case it eases to and from `LINE.slow` over `LINE.near`,
+ * so it meets one gently and lifts it out gently; at a free end it speeds up
+ * and slows down at a steady `LINE.ramp`, so a case it carries is not
+ * jolted. Swings run on into each other at speed, so only the ends of the
+ * whole swing slow.
  */
-const speed = (ease: Ease, travelled: number, remaining: number) => {
-  if (ease === 'swing') {
-    return LINE.swing;
-  }
+const speed = ({
+  after,
+  before,
+  ease,
+  length,
+  travelled,
+}: Pick<Segment, 'after' | 'before' | 'ease' | 'length' | 'travelled'>) => {
+  const top = ease === 'swing' ? LINE.swing : LINE.fast;
+  const eased = (gap: number) => {
+    const share = Math.min(1, Math.max(0, gap / LINE.near));
 
-  const near = ease === 'arrive' ? remaining : travelled;
-  const share = Math.min(1, Math.max(0, near / LINE.near));
-  const smooth = share * share * (3 - 2 * share);
+    return LINE.slow + (top - LINE.slow) * share * share * (3 - 2 * share);
+  };
+  const ramped = (gap: number) => {
+    return Math.min(top, Math.sqrt(LINE.slow ** 2 + 2 * LINE.ramp * gap));
+  };
+  const start = ease === 'leave' ? eased : ramped;
+  const end = ease === 'arrive' ? eased : ramped;
 
-  return LINE.slow + (LINE.fast - LINE.slow) * smooth;
+  return Math.min(
+    start(Math.max(0, before + travelled)),
+    end(Math.max(0, length - travelled + after))
+  );
 };
 
 export { speed };

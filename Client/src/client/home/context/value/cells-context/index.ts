@@ -5,8 +5,12 @@ import type { consoles } from 'arm/hub';
 
 type Cell = Omit<Extract<Event, { type: 'cell' }>, 'type'>;
 
-const ids = ({ cases, holding, riders }: Cell) => {
+const ids = ({ aside, buffered, cases, holding, riders }: Cell) => {
   return [
+    ...aside,
+    '|',
+    ...buffered,
+    '|',
     ...cases.map(({ id }) => {
       return id;
     }),
@@ -19,7 +23,7 @@ const ids = ({ cases, holding, riders }: Cell) => {
   ].join();
 };
 
-// Read every frame, so a ref; `stocked` goes up only when which cases a station has changes.
+// Read every frame, so a ref; `stocked` goes up only when which cases a station has, or which its buffer holds or queues, changes.
 const useCellsContext = (hub: consoles.Console) => {
   const cells = useRef(new Map<string, Cell>());
   const had = useRef(new Map<string, string>());

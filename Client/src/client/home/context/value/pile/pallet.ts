@@ -6,7 +6,7 @@ import { build } from './build';
 const pallet = ({ at, to, count }: { at: Child; to: Hex; count: number }) => {
   const id = childIndex(at);
 
-  return { id, at, to, cases: build({ id, count }), queue: [] };
+  return { id, at, to, cases: build({ id, count }), count, queue: [] };
 };
 
 export { pallet };

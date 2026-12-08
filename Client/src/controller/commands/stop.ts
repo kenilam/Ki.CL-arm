@@ -8,6 +8,7 @@ const stop = (arm: Arm) => {
   arm.plan = null;
   arm.pending = null;
   arm.segment = null;
+  arm.swept = 0;
   say(arm, { type: 'stopped', arm: arm.id });
 };
 

@@ -1,21 +1,19 @@
 import React from 'react';
 
-import * as layout from 'arm/grid/layout';
+import * as Drawn from 'arm/client/home/stage/scene/belt';
 
 import { useLineContext } from 'arm/client/home/stage/scene/lines/line/context';
 
-import { Part } from './part';
-import { parts } from './parts';
+import { usePress } from './use-press';
 
 const Belt: React.FunctionComponent = () => {
   const { line } = useLineContext();
-  const middle = layout.onLine(line, (line.start + line.end) / 2);
 
   return (
-    <group position={[middle.x, 0, middle.z]} rotation-y={-line.heading}>
-      {parts({ line }).map(({ id }) => {
-        return <Part id={id} key={id} />;
-      })}
+    <group {...usePress()} userData={{ selection: line.id }}>
+      <Drawn.BeltProvider line={line}>
+        <Drawn.Belt />
+      </Drawn.BeltProvider>
     </group>
   );
 };

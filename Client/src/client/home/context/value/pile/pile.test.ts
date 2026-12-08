@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { capacity, pallet, untouched } from '.';
+import { capacity, locked, pallet } from '.';
 
 describe('a pile', () => {
   test('holds its count, built the same from the same slot', () => {
@@ -26,7 +26,7 @@ describe('a pile', () => {
     assert.equal(pallet({ at, to, count: most + 5 }).cases.length, most);
   });
 
-  test('is untouched until a case is queued or taken from it', () => {
+  test('is locked once an arm holds it, a case on it is queued or a case has left it, not when its destination changes', () => {
     const at = { parent: { q: 0, r: 0 }, slot: 3 as const };
     const to = { q: 1, r: 0 };
     const fresh = {
@@ -36,8 +36,11 @@ describe('a pile', () => {
       version: 0,
     };
 
-    assert.ok(untouched(fresh));
-    assert.ok(!untouched({ ...fresh, version: 1 }));
-    assert.ok(!untouched({ ...fresh, cases: fresh.cases.slice(1) }));
+    assert.equal(locked(fresh), null);
+    assert.equal(locked({ ...fresh, version: 1 }), null);
+    assert.equal(locked({ ...fresh, claimed: 'arm-a' }), 'held');
+    assert.equal(locked({ ...fresh, leaving: true }), 'leaving');
+    assert.equal(locked({ ...fresh, queue: [fresh.cases[0].id] }), 'queued');
+    assert.equal(locked({ ...fresh, cases: fresh.cases.slice(1) }), 'started');
   });
 });
