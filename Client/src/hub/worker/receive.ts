@@ -10,42 +10,52 @@ import { remove } from './remove';
 import { structure } from './structure';
 import type { Inbound, Session } from './types';
 
-/** What the console sent, done to the hub. */
-const receive = (session: Session, data: Inbound) => {
-  const { hub } = session;
+type Messages = { [K in Inbound['type']]: Extract<Inbound, { type: K }> };
 
-  switch (data.type) {
-    case 'floor':
-      return floor(session, data.floor, data.link);
-    case 'build':
-      return build(session, data.cells, data.lines, data.link);
-    case 'link':
-      return relink(session, data.link);
-    case 'structure':
-      return structure(session, data);
-    case 'redraw':
-      return redraw(session, data);
-    case 'relocate':
-      return relocate(session, data);
-    case 'load':
-      return hub?.load(data.hex);
-    case 'block':
-      return coalesce(session, data);
-    case 'place':
-      return place(session, data);
-    case 'move':
-      return move(session, data);
-    case 'plan':
-      return hub?.plan(data.id, data);
-    case 'buffer':
-      return hub?.buffer(data.arm, data.queue);
-    case 'remove':
-      return remove(session, data);
-    case 'ride':
-      return hub?.ride(data.line, data.riders);
-    case 'scene':
-      return session.feeds.get(data.arm)?.(data.boxes);
-  }
+type Handlers = {
+  [K in keyof Messages]: (session: Session, data: Messages[K]) => void;
+};
+
+const HANDLERS: Handlers = {
+  floor: (session, data) => {
+    return floor(session, data.floor, data.link);
+  },
+  build: (session, data) => {
+    return build(session, data.cells, data.lines, data.link);
+  },
+  link: (session, data) => {
+    return relink(session, data.link);
+  },
+  structure,
+  redraw,
+  relocate,
+  load: ({ hub }, data) => {
+    return hub?.load(data.hex);
+  },
+  block: coalesce,
+  place,
+  move,
+  plan: ({ hub }, data) => {
+    return hub?.plan(data.id, data);
+  },
+  buffer: ({ hub }, data) => {
+    return hub?.buffer(data.arm, data.queue);
+  },
+  remove,
+  ride: ({ hub }, data) => {
+    return hub?.ride(data.line, data.riders);
+  },
+  scene: ({ feeds }, data) => {
+    return feeds.get(data.arm)?.(data.boxes);
+  },
+};
+
+/** What the console sent, done to the hub. */
+const receive = <K extends keyof Messages>(
+  session: Session,
+  data: Messages[K] & { type: K }
+) => {
+  return HANDLERS[data.type](session, data);
 };
 
 export { receive };
