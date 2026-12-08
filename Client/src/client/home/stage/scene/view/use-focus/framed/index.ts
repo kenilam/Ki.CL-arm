@@ -24,6 +24,8 @@ const FRAMES = [
   belt,
 ];
 
+const OBSTACLE_ZOOM = 0.3;
+
 const frame = (floor: Floor, id: string) => {
   for (const one of FRAMES) {
     const box = one(floor, id);
@@ -43,7 +45,15 @@ const framed = ({ selected, ...floor }: Floor & { selected: string }) => {
     return frame(floor, id) ?? [];
   });
 
-  return turned.length ? { ...bound({ id: selected, turned }), looking } : null;
+  const zoom = floor.obstacles.some(({ id }) => {
+    return id === selected;
+  })
+    ? OBSTACLE_ZOOM
+    : 1;
+
+  return turned.length
+    ? { ...bound({ id: selected, turned }), looking, zoom }
+    : null;
 };
 
 export { framed };

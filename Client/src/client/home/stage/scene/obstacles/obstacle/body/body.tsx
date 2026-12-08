@@ -10,8 +10,15 @@ import { Cone } from './cone';
 const GEOMETRIES = { block: Box, post: Box, cone: Cone, wall: Box };
 
 const Body: React.FunctionComponent = () => {
-  const { box, depthWrite, handlers, material, mesh, renderOrder } =
-    useBodyContext();
+  const {
+    box,
+    depthWrite,
+    handlers,
+    material,
+    mesh,
+    renderOrder,
+    transparent,
+  } = useBodyContext();
 
   if (!box) {
     return null;
@@ -25,6 +32,7 @@ const Body: React.FunctionComponent = () => {
       castShadow
       material={material}
       material-depthWrite={depthWrite}
+      material-transparent={transparent}
       receiveShadow
       ref={mesh}
       renderOrder={renderOrder}

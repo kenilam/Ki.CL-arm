@@ -10,6 +10,7 @@ import { useBody } from './use-body';
 
 type Props = Pick<Fiber.ThreeElements['mesh'], 'renderOrder'> & {
   depthWrite: boolean;
+  transparent: boolean;
 };
 
 const Context = createContext<(ReturnType<typeof useBody> & Props) | null>(
