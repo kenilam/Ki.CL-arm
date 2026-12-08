@@ -44,12 +44,7 @@ const receive = (station: state.Station, rider: Rider) => {
     of: null,
     to: station.hex,
   });
-  state.note(
-    station,
-    `${state.label(rider.id)} arrived`,
-    'info',
-    'off the belt'
-  );
+  state.note(station, 'arrived', 'info', { case: rider.id });
   state.show(station);
 
   return true;

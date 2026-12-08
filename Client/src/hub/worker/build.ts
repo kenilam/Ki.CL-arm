@@ -46,7 +46,10 @@ const build = (
   }, WAKE);
   session.laid = hub.laid();
   session.answered = session.edit;
-  session.post([{ type: 'layouts', edit: session.edit, ...hub.layouts() }]);
+  session.post([
+    { type: 'built' },
+    { type: 'layouts', edit: session.edit, ...hub.layouts() },
+  ]);
 };
 
 export { build };

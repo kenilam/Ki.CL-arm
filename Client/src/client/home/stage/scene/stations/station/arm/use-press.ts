@@ -7,9 +7,9 @@ import { DRAG } from 'arm/client/home/stage/scene/constants';
 import { useMove } from 'arm/client/home/stage/scene/use-move';
 import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
 
-// An arm is moved by dragging it (D121). One at a belt's end is part of its belt, so a press on it picks the belt instead.
+// An arm is moved by dragging it (D121). One at a belt's end is part of its belt, so a press on it picks the belt instead. A click on any arm clears its moments from the floor (D142), and while the log shows, also follows it there (D134).
 const usePress = () => {
-  const { select } = useHomeContext();
+  const { follow, logging, select, settle } = useHomeContext();
   const { station } = useStationContext();
   const move = useMove({
     from: centre(station.hex),
@@ -20,7 +20,7 @@ const usePress = () => {
     return end;
   });
 
-  return belt
+  const press = belt
     ? {
         // Nothing behind it takes the press either.
         onPointerDown: ((event: Fiber.ThreeEvent<PointerEvent>) => {
@@ -35,6 +35,23 @@ const usePress = () => {
         }) satisfies Fiber.ThreeElements['group']['onClick'],
       }
     : move;
+
+  return {
+    ...press,
+    onClick: ((event: Fiber.ThreeEvent<MouseEvent>) => {
+      press.onClick(event);
+
+      if (event.delta > DRAG) {
+        return;
+      }
+
+      settle(station.arm);
+
+      if (logging) {
+        follow(station.arm);
+      }
+    }) satisfies Fiber.ThreeElements['group']['onClick'],
+  };
 };
 
 export { usePress };

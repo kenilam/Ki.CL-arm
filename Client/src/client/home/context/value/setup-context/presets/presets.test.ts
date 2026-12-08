@@ -39,7 +39,7 @@ const build = (preset: (typeof PRESETS)[number]) => {
       hub.drain().forEach(({ arm, event }) => {
         return event.type === 'note'
           ? notes.push(
-              `${arm}: ${[event.text, event.detail].filter(Boolean).join(' ')}`
+              `${arm}: ${[event.key, event.values?.case, event.values?.pallet].filter(Boolean).join(' ')}`
             )
           : null;
       });
@@ -66,11 +66,11 @@ describe('the presets', () => {
 
         hub.plan(id, { queue: [top.id] });
         run(120, () => {
-          return notes.includes(`${end}: set ${top.id} down own pallet`);
+          return notes.includes(`${end}: received ${top.id}`);
         });
 
         assert.ok(
-          notes.includes(`${end}: set ${top.id} down own pallet`),
+          notes.includes(`${end}: received ${top.id}`),
           `${preset.id} ${id}\n${notes.join('\n')}`
         );
       });

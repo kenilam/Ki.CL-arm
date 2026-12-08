@@ -17,11 +17,15 @@ const useSelect = ({
   setFrom,
   setTab,
   showPanel,
+  logging,
 }: Pick<ReturnType<typeof useObstaclesContext>, 'obstacles'> &
   Pick<ReturnType<typeof useLayoutContext>, 'structure'> &
   Pick<ReturnType<typeof useBoardContext>, 'targets'> &
   ReturnType<typeof useSelectionContext> &
-  Pick<ReturnType<typeof usePanelContext>, 'setTab' | 'showPanel'>) => {
+  Pick<
+    ReturnType<typeof usePanelContext>,
+    'logging' | 'setTab' | 'showPanel'
+  >) => {
   const there = [
     ...obstacles,
     ...structure.lines,
@@ -58,8 +62,14 @@ const useSelect = ({
         return;
       }
 
-      setTab(reveal);
       showPanel();
+
+      // With the log showing, the panel stays on it (D134).
+      if (logging) {
+        return;
+      }
+
+      setTab(reveal);
     },
   };
 };

@@ -7,6 +7,7 @@ import { Cases } from './cases';
 import { useStationContext } from './context';
 import { Held } from './held';
 import { Hex } from './hex';
+import { Notice } from './notice';
 import { Pallets } from './pallets';
 import { useCarried } from './use-carried';
 
@@ -23,6 +24,7 @@ const Contents: React.FunctionComponent = () => {
         <Pallets />
         <Cases />
         <Held />
+        <Notice />
       </group>
     </group>
   );

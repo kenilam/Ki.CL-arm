@@ -23,6 +23,8 @@ export { HomeProvider, useHomeContext };
 export { TABS, type Tab } from './value/panel-context';
 export { landings, LENGTHS, nearest } from './value/edits-context';
 export * as pile from './value/pile';
+export { cards, type Names, named, numbers, reachable } from './value/named';
+export type { From, Line, Run } from './value/log-context';
 export type { Subject } from './value/pictures-context';
 export {
   PRESETS,

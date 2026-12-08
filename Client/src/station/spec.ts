@@ -50,10 +50,11 @@ type Move = {
   waypoints: Waypoint[];
 };
 
-/** Why a plan can't be made: which case, what for, and the obstacles in the way. */
+/** Why a plan can't be made: which case, what for, where it was bound as a move names it, and the obstacles in the way. */
 type Refusal = {
   id: string;
   reason: 'reach' | 'room' | 'way';
+  to: string;
   across: string[];
 };
 

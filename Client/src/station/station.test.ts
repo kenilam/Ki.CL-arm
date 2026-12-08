@@ -163,14 +163,16 @@ const ending = (shared: Side[]) => {
   return { station, rider };
 };
 
-/** Each note as one line: its headline, then its detail. */
+/** Each note as one line: its key, then the ids it names. */
 const texts = (events: ReturnType<ReturnType<typeof create>['drain']>) => {
   return events
     .filter((event) => {
       return event.type === 'note';
     })
-    .map((note) => {
-      return [note.text, note.detail].filter(Boolean).join(' ');
+    .map(({ key, values }) => {
+      return [key, values?.case, values?.pallet, ...(values?.obstacles ?? [])]
+        .filter(Boolean)
+        .join(' ');
     });
 };
 
@@ -182,19 +184,19 @@ describe('a station', () => {
 
     assert.ok(
       notes.some((text) => {
-        return text.startsWith('p1');
+        return text.startsWith('claimed p1');
       }),
       notes.join('\n')
     );
     assert.ok(
       notes.some((text) => {
-        return text.startsWith('set 1rf down on the belt');
+        return text.startsWith('set_down_belt 1rf');
       }),
       notes.join('\n')
     );
     assert.ok(
       notes.some((text) => {
-        return text.startsWith('put p1 back');
+        return text.startsWith('released p1');
       }),
       notes.join('\n')
     );
@@ -233,13 +235,13 @@ describe('a station', () => {
 
     assert.ok(
       !notes.some((text) => {
-        return text.startsWith('refused');
+        return text.startsWith('rejected');
       }),
       notes.join('\n')
     );
     assert.ok(
       notes.some((text) => {
-        return text.startsWith('put p1 back');
+        return text.startsWith('released p1');
       }),
       notes.join('\n')
     );
@@ -276,13 +278,13 @@ describe('a station', () => {
     assert.ok(heard.includes('loaded'), 'the new arm was never given a plan');
     assert.ok(
       !notes.some((text) => {
-        return text.startsWith('refused');
+        return text.startsWith('rejected');
       }),
       notes.join('\n')
     );
     assert.ok(
       notes.some((text) => {
-        return text.startsWith('put p1 back');
+        return text.startsWith('released p1');
       }),
       notes.join('\n')
     );
@@ -302,7 +304,7 @@ describe('a station', () => {
 
     assert.ok(
       notes.some((text) => {
-        return text.startsWith('set 1rf down on the buffer');
+        return text.startsWith('set_down_buffer 1rf');
       }),
       notes.join('\n')
     );
@@ -355,7 +357,7 @@ describe('a station', () => {
     assert.equal(target.claimed, null);
     assert.ok(
       events.some((event) => {
-        return event.type === 'note' && event.text.startsWith('leaving ');
+        return event.type === 'note' && event.key === 'unrouted';
       })
     );
   });
@@ -388,7 +390,7 @@ describe('a station', () => {
         return event.type === 'alarm';
       })
     );
-    assert.ok(texts(events).includes('stopped no slot left'));
+    assert.ok(texts(events).includes('full'));
     assert.equal(station.ready(rider.belt), false);
   });
 });
@@ -491,7 +493,7 @@ describe('perception', () => {
     );
     assert.equal(
       notes.filter((text) => {
-        return text.startsWith('1rf strayed');
+        return text.startsWith('strayed 1rf');
       }).length,
       1,
       notes.join('\n')
@@ -519,7 +521,7 @@ describe('perception', () => {
 
     assert.ok(
       events.some((event) => {
-        return event.type === 'note' && event.text === 'pillar in the way';
+        return texts([event]).includes('held pillar');
       }),
       'the sensors find the pillar'
     );
@@ -546,7 +548,7 @@ describe('perception', () => {
 
     assert.ok(
       events.some((event) => {
-        return event.type === 'note' && event.text === 'picked 1lf';
+        return texts([event]).includes('picked 1lf');
       }),
       'the second case is picked well inside the 60 seconds'
     );

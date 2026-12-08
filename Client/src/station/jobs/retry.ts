@@ -1,4 +1,4 @@
-import { label, note, type Station } from 'arm/station/state';
+import { note, type Station } from 'arm/station/state';
 
 import { request } from './request';
 import { unpark } from './unpark';
@@ -17,7 +17,7 @@ const retry = (station: Station) => {
     if ('moves' in request(station, { belt, target, of, to })) {
       unpark(station, target);
       station.queue.push({ belt, target, of, to });
-      note(station, `trying ${label(target)} again`, 'info');
+      note(station, 'retry', 'info', { case: target });
     }
   });
 };

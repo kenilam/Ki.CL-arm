@@ -10,6 +10,52 @@ import type { Case } from './spec';
 
 type Level = 'confirm' | 'error' | 'info' | 'warning';
 
+// The page translates each under `log_*` and names what the values hold by id (D135).
+type Key =
+  | 'arrived'
+  | 'back_up'
+  | 'belt_running'
+  | 'belt_stopped'
+  | 'claimed'
+  | 'clear'
+  | 'contact'
+  | 'found_way'
+  | 'full'
+  | 'held'
+  | 'leaving'
+  | 'lost'
+  | 'meeting'
+  | 'new_pallet'
+  | 'no_belt'
+  | `no_path${'' | '_across'}`
+  | `no_room_${'belt' | 'buffer' | 'receival'}`
+  | 'not_planned'
+  | 'picked'
+  | 'queued'
+  | 'received'
+  | 'rejected'
+  | 'released'
+  | 'retry'
+  | 'returned'
+  | 'set_down_belt'
+  | 'set_down_buffer'
+  | 'stopped'
+  | 'strayed'
+  | 'struck'
+  | 'unknown'
+  | 'unrouted'
+  | 'waits';
+
+type Values = {
+  case?: string;
+  pallet?: string;
+  /** One of the arm's own pallets by its place in the order they were set down, from 1: the page knows them only by place, and none is taken away until the floor is built again. */
+  receival?: number;
+  obstacles?: string[];
+  count?: number;
+  distance?: number;
+};
+
 /** A case riding a belt: which one, how far along it from this arm, its heading, and the cell it's bound for. */
 type Rider = {
   id: string;
@@ -21,8 +67,8 @@ type Rider = {
 };
 
 /**
- * What the station tells whoever watches it: notes for a log, each a
- * headline and, when there's more to say, a detail; what to
+ * What the station tells whoever watches it: notes for a log, each a key
+ * and the ids it names; what to
  * light, and the cell as it stands whenever a case moves. Telemetry passes
  * straight through from the arm. `linked` says what carries the arm, each
  * time the station greets it. `placed` is a case set on a belt, for the
@@ -32,7 +78,7 @@ type Rider = {
  * as it is posed, or none once they are moved clear.
  */
 type Event =
-  | { type: 'note'; text: string; level: Level; detail?: string }
+  | { type: 'note'; key: Key; level: Level; values?: Values }
   | { type: 'refuse'; target: string; across: string[] }
   | { type: 'unpark'; target: string }
   | { type: 'alarm' }
@@ -53,4 +99,4 @@ type Event =
   | { type: 'pallet'; at: Vector }
   | { type: 'idle'; idle: boolean };
 
-export type { Event, Level, Rider };
+export type { Event, Key, Level, Rider, Values };

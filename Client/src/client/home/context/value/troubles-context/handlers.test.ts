@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import type { Event } from 'arm/station/events';
+
+import { handlers } from './handlers';
+import type { Troubles } from './types';
+
+const watch = () => {
+  const troubles = new Map<string, Troubles>();
+  const on = handlers({
+    change: (arm, changed) => {
+      troubles.set(
+        arm,
+        changed(troubles.get(arm) ?? { states: new Map(), moments: [] })
+      );
+    },
+    opening: { current: new Map() },
+  });
+
+  return {
+    say: (arm: string, event: Event) => {
+      on(arm, event);
+    },
+    shown: (arm: string) => {
+      const { moments = [], states = new Map() } = troubles.get(arm) ?? {};
+
+      return {
+        moments: moments.map(({ key }) => {
+          return key;
+        }),
+        states: [...states].map(([id, { key }]) => {
+          return `${id} ${key}`;
+        }),
+      };
+    },
+  };
+};
+
+test('a stop lasts from the alarm to the calm, worded by the note after the alarm', () => {
+  const { say, shown } = watch();
+
+  say('a', { type: 'alarm' });
+  say('a', { type: 'note', key: 'struck', level: 'error' });
+  assert.deepEqual(shown('a').states, ['stop struck']);
+
+  say('a', { type: 'note', key: 'clear', level: 'confirm' });
+  say('a', { type: 'calm' });
+  assert.deepEqual(shown('a'), { moments: [], states: [] });
+});
+
+test('a case given up lasts until it is taken back', () => {
+  const { say, shown } = watch();
+
+  say('a', { type: 'refuse', target: 'c1', across: [] });
+  say('a', {
+    type: 'note',
+    key: 'no_path',
+    level: 'error',
+    values: { case: 'c1' },
+  });
+  say('a', { type: 'refuse', target: 'c2', across: [] });
+  say('a', {
+    type: 'note',
+    key: 'no_room_belt',
+    level: 'error',
+    values: { case: 'c2' },
+  });
+  assert.deepEqual(shown('a').states, [
+    'case:c1 no_path',
+    'case:c2 no_room_belt',
+  ]);
+
+  say('a', { type: 'unpark', target: 'c1' });
+  assert.deepEqual(shown('a').states, ['case:c2 no_room_belt']);
+});
+
+test('a belt is stopped from its stopped note to its running note', () => {
+  const { say, shown } = watch();
+
+  say('b', {
+    type: 'note',
+    key: 'belt_stopped',
+    level: 'warning',
+    values: { obstacles: ['cone-1'] },
+  });
+  assert.deepEqual(shown('b').states, ['belt belt_stopped']);
+
+  say('b', { type: 'note', key: 'belt_running', level: 'confirm' });
+  assert.deepEqual(shown('b').states, []);
+});
+
+test('any other warning or error is a moment, and the rest is news', () => {
+  const { say, shown } = watch();
+
+  say('a', { type: 'note', key: 'held', level: 'warning' });
+  say('a', {
+    type: 'note',
+    key: 'lost',
+    level: 'warning',
+    values: { case: 'c1' },
+  });
+  say('a', {
+    type: 'note',
+    key: 'picked',
+    level: 'confirm',
+    values: { case: 'c2' },
+  });
+  assert.deepEqual(shown('a'), { moments: ['held', 'lost'], states: [] });
+});

@@ -4,12 +4,16 @@ import React, {
   useContext,
 } from 'react';
 
+import { useTranslation } from 'design/hooks';
+
 import type { Box } from 'arm/protocol';
 
-import { useName } from './use-name';
+import { useNames } from 'arm/client/home/names';
 
 const useValue = ({ id }: Pick<Box, 'id'>) => {
-  return { id, name: useName({ id }) };
+  const { t } = useTranslation('arm');
+
+  return { id, name: useNames(t).obstacle(id) ?? '' };
 };
 
 const Context = createContext<ReturnType<typeof useValue> | null>(null);

@@ -22,7 +22,7 @@ const spread = (station: Station) => {
   });
   station.outbound.push(at);
   say(station, { type: 'pallet', at });
-  note(station, 'new pallet', 'info', 'case arrival');
+  note(station, 'new_pallet', 'info', { receival: station.outbound.length });
 
   return true;
 };

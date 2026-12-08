@@ -5,6 +5,7 @@ import { ending } from './ending';
 import { order } from './order';
 import { pickUp } from './pick-up';
 import { settle } from './settle';
+import { toward } from './toward';
 import type { Bound, Progress, Reserved } from './types';
 
 /** Each case in the way of `target`, then `target` itself, picked up and taken where it's bound; or the first that can't be. */
@@ -21,7 +22,12 @@ const unstack = (
     const reach = pickUp(layout, progress, id);
 
     if ('blocked' in reach) {
-      return { id, reason: 'reach', across: reach.blocked() };
+      return {
+        id,
+        reason: 'reach',
+        to: toward(bound(id)),
+        across: reach.blocked(),
+      };
     }
 
     const refused = settle(

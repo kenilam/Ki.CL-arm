@@ -4,6 +4,8 @@ import { Button, Card as Root, Layout } from 'design/components';
 
 import { CLASS_NAME } from 'arm/constants';
 
+import { pile } from 'arm/client/home/context';
+
 import { Thumbnail } from 'arm/client/home/panel/stations/thumbnail';
 import { useTitle } from 'arm/client/home/panel/stations/use-title';
 
@@ -30,7 +32,12 @@ const Card: React.FunctionComponent = () => {
       gap='narrower'
     >
       <Root className={`${CLASS_NAME}__pallet`} is='li'>
-        <Thumbnail subject={{ kind: 'pallet', id, count: cases.length }} />
+        <Thumbnail
+          subject={{
+            kind: 'pallet',
+            cases: pile.build({ id, count: cases.length }),
+          }}
+        />
         <Button className='kicl-text-align-start' {...title} unstyled>
           {name}
         </Button>

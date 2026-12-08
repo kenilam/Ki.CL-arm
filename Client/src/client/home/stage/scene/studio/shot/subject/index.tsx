@@ -19,9 +19,9 @@ const VARIANTS: Variants = {
   belt: ({ length }) => {
     return <Belt length={length} />;
   },
-  pallet: ({ count, id }) => {
+  pallet: ({ cases }) => {
     return (
-      <PileProvider count={count} id={id}>
+      <PileProvider cases={cases}>
         <Pallet />
       </PileProvider>
     );

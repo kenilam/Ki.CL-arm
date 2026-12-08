@@ -30,14 +30,14 @@ const replan = (station: Station) => {
     if (station.halted) {
       station.halted = false;
       say(station, { type: 'calm' });
-      note(station, 'found a way', 'confirm');
+      note(station, 'found_way', 'confirm');
     }
   } else if (station.holding) {
     // Holding a case with nowhere to take it: stay held, and wait for the cell to change.
     if (!station.halted) {
       station.halted = true;
       say(station, { type: 'alarm' });
-      note(station, 'stopped', 'error', 'no way on');
+      note(station, 'stopped', 'error');
     }
   } else {
     cancel(station);

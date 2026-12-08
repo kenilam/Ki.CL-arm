@@ -26,7 +26,7 @@ const retreat = (station: Station, job: Job, gate: number) => {
   job.skip += shift;
   job.opened.clear();
   job.revision = send(station, job.steps);
-  note(station, 'back up', 'warning', 'case under the drop');
+  note(station, 'back_up', 'warning');
 };
 
 export { retreat };

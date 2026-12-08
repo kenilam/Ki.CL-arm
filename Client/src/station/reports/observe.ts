@@ -1,6 +1,6 @@
 import type { Report } from 'arm/protocol';
 import { DRIFT, STRAYED } from 'arm/station/constants';
-import { label, note, show, type Station } from 'arm/station/state';
+import { note, show, type Station } from 'arm/station/state';
 
 /**
  * Perception's picture of the cell beats the station's: a case seen away
@@ -34,12 +34,10 @@ const observe = (
 
     if (far > STRAYED && !station.strayed.has(id)) {
       station.strayed.add(id);
-      note(
-        station,
-        `${label(id)} strayed`,
-        'warning',
-        `${Math.round(far * 100)} cm from its place`
-      );
+      note(station, 'strayed', 'warning', {
+        case: id,
+        distance: Math.round(far * 100),
+      });
     }
 
     own.at = at;
@@ -48,12 +46,7 @@ const observe = (
 
   if (held && held !== station.holding?.id && !station.strayed.has(held)) {
     station.strayed.add(held);
-    note(
-      station,
-      `pad holds ${label(held)}`,
-      'warning',
-      'not the case planned'
-    );
+    note(station, 'not_planned', 'warning', { case: held });
   }
 
   if (moved) {
