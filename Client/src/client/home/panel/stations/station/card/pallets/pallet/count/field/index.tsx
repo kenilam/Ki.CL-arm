@@ -21,15 +21,15 @@ const Field: React.FunctionComponent = () => {
   const { hint, input } = useField();
 
   return (
-    <Badge
-      className='kicl-font-family-mono'
-      is='div'
-      size='large'
-      variant='secondary'
-    >
-      <Tb.TbPackages aria-hidden />
-      <Popover inline open={hint.open}>
-        <PopoverTrigger asChild ref={hint.ref}>
+    <Popover inline open={hint.open}>
+      <PopoverTrigger asChild ref={hint.ref}>
+        <Badge
+          className='kicl-font-family-mono'
+          is='div'
+          size='large'
+          variant='secondary'
+        >
+          <Tb.TbPackages aria-hidden />
           <Input
             aria-label={t('pallet_count', { name })}
             step={1}
@@ -37,12 +37,12 @@ const Field: React.FunctionComponent = () => {
             unstyled
             {...input}
           />
-        </PopoverTrigger>
-        <PopoverHint aria-hidden>
-          {t('adjust', { context: 'case_count' })}
-        </PopoverHint>
-      </Popover>
-    </Badge>
+        </Badge>
+      </PopoverTrigger>
+      <PopoverHint aria-hidden placement='block-start-end'>
+        {t('adjust', { context: 'case_count' })}
+      </PopoverHint>
+    </Popover>
   );
 };
 

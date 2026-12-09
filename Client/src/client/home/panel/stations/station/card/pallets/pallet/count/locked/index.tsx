@@ -50,7 +50,9 @@ const Locked: React.FunctionComponent = () => {
           <span className='kicl-hidden'>{reason}</span>
         </Badge>
       </PopoverTrigger>
-      <PopoverHint aria-hidden>{reason}</PopoverHint>
+      <PopoverHint aria-hidden placement='block-start-end'>
+        {reason}
+      </PopoverHint>
     </Popover>
   );
 };

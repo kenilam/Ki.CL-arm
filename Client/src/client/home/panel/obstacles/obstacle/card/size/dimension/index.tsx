@@ -30,19 +30,19 @@ const Dimension: React.FunctionComponent<{ dimension: Dimension }> = ({
 
   return field ? (
     <ListItem onAnimationEnd={field.blocked.onAnimationEnd}>
-      <Badge
-        className={classNames('kicl-font-family-mono', {
-          [`${CLASS_NAME}__blocked-field`]: field.blocked.flashing,
-        })}
-        is='div'
-        size='large'
-        variant='secondary'
-      >
-        <Icon dimension={dimension} />
-        <Layout autoFlow='column' gap='narrowest'>
-          <label className='kicl-font-size-small'>
-            <Popover inline open={field.hint.open}>
-              <PopoverTrigger asChild ref={field.hint.ref}>
+      <Popover inline open={field.hint.open}>
+        <PopoverTrigger asChild ref={field.hint.ref}>
+          <Badge
+            className={classNames('kicl-font-family-mono', {
+              [`${CLASS_NAME}__blocked-field`]: field.blocked.flashing,
+            })}
+            is='div'
+            size='large'
+            variant='secondary'
+          >
+            <Icon dimension={dimension} />
+            <Layout autoFlow='column' gap='narrowest'>
+              <label className='kicl-font-size-small'>
                 <Input
                   aria-label={name}
                   step='any'
@@ -50,15 +50,15 @@ const Dimension: React.FunctionComponent<{ dimension: Dimension }> = ({
                   unstyled
                   {...field.input}
                 />
-              </PopoverTrigger>
-              <PopoverHint aria-hidden>
-                {t('adjust', { context: dimension })}
-              </PopoverHint>
-            </Popover>
-            {t('unit_metre')}
-          </label>
-        </Layout>
-      </Badge>
+                {t('unit_metre')}
+              </label>
+            </Layout>
+          </Badge>
+        </PopoverTrigger>
+        <PopoverHint aria-hidden>
+          {t('adjust', { context: dimension })}
+        </PopoverHint>
+      </Popover>
     </ListItem>
   ) : null;
 };
