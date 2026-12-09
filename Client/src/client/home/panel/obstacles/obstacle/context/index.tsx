@@ -1,22 +1,9 @@
-import React, {
-  createContext,
-  type PropsWithChildren,
-  useContext,
-} from 'react';
-
-import { useTranslation } from 'design/hooks';
+import React, { type PropsWithChildren, useContext } from 'react';
 
 import type { Box } from 'arm/protocol';
 
-import { useNames } from 'arm/client/home/names';
-
-const useValue = ({ id }: Pick<Box, 'id'>) => {
-  const { t } = useTranslation('arm');
-
-  return { id, name: useNames(t).obstacle(id) ?? '' };
-};
-
-const Context = createContext<ReturnType<typeof useValue> | null>(null);
+import { Context } from './context';
+import { useValue } from './use-value';
 
 const ObstacleProvider: React.FunctionComponent<
   PropsWithChildren<Pick<Box, 'id'>>

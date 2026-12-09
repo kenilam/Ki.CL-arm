@@ -1,12 +1,7 @@
-import React, {
-  createContext,
-  type PropsWithChildren,
-  useContext,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
+import { Context } from './context';
 import { useCase } from './use-case';
-
-const Context = createContext<ReturnType<typeof useCase> | null>(null);
 
 const CaseProvider: React.FunctionComponent<
   PropsWithChildren<Parameters<typeof useCase>[0]>

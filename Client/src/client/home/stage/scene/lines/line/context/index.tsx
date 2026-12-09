@@ -1,14 +1,10 @@
-import React, {
-  createContext,
-  useContext,
-  type PropsWithChildren,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
 import type { Line } from 'arm/grid/layout';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-const Context = createContext<{ line: Line } | null>(null);
+import { Context } from './context';
 
 const LineProvider: React.FunctionComponent<
   PropsWithChildren<Pick<Line, 'id'>>

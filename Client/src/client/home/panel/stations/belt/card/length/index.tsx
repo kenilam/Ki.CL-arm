@@ -25,19 +25,19 @@ const Length: React.FunctionComponent = () => {
   const field = useLength();
 
   return (
-    <Badge
-      className={classNames('kicl-font-family-mono', {
-        [`${CLASS_NAME}__blocked-field`]: field.blocked.flashing,
-      })}
-      is='div'
-      onAnimationEnd={field.blocked.onAnimationEnd}
-      size='large'
-      variant='secondary'
-    >
-      <Tb.TbRulerMeasure aria-hidden />
-      <label>
-        <Popover inline open={field.hint.open}>
-          <PopoverTrigger asChild ref={field.hint.ref}>
+    <Popover inline open={field.hint.open}>
+      <PopoverTrigger asChild ref={field.hint.ref}>
+        <Badge
+          className={classNames('kicl-font-family-mono', {
+            [`${CLASS_NAME}__blocked-field`]: field.blocked.flashing,
+          })}
+          is='div'
+          onAnimationEnd={field.blocked.onAnimationEnd}
+          size='large'
+          variant='secondary'
+        >
+          <Tb.TbRulerMeasure aria-hidden />
+          <label>
             <Input
               aria-label={t('belt_length', { name })}
               step={1}
@@ -45,14 +45,14 @@ const Length: React.FunctionComponent = () => {
               unstyled
               {...field.input}
             />
-          </PopoverTrigger>
-          <PopoverHint aria-hidden>
-            {t('adjust', { context: 'length' })}
-          </PopoverHint>
-        </Popover>
-        <span aria-hidden> {t('unit_cell')}</span>
-      </label>
-    </Badge>
+            <span aria-hidden> {t('unit_cell')}</span>
+          </label>
+        </Badge>
+      </PopoverTrigger>
+      <PopoverHint aria-hidden>
+        {t('adjust', { context: 'length' })}
+      </PopoverHint>
+    </Popover>
   );
 };
 

@@ -1,14 +1,6 @@
-import React, {
-  createContext,
-  type PropsWithChildren,
-  useContext,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
-import type { Part } from 'arm/client/home/stage/scene/belt/parts';
-
-type Value = Part & { turn: number };
-
-const Context = createContext<Value | null>(null);
+import { Context, type Value } from './context';
 
 const PartProvider: React.FunctionComponent<PropsWithChildren<Value>> = ({
   children,

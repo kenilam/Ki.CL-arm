@@ -1,14 +1,7 @@
-import React, {
-  createContext,
-  type PropsWithChildren,
-  useContext,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
+import { Context } from './context';
 import { useFits } from './use-fits';
-
-const Context = createContext<{ fits: ReturnType<typeof useFits> } | null>(
-  null
-);
 
 const AddProvider: React.FunctionComponent<PropsWithChildren> = ({
   children,

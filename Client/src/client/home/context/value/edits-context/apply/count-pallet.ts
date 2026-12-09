@@ -27,7 +27,14 @@ const countPallet = ({
     message: {
       type: 'place',
       edit,
-      target: pile.pallet({ at: target.at, to: target.to, count }),
+      target: {
+        id,
+        at: target.at,
+        to: target.to,
+        cases: pile.recount({ id, cases: target.cases, count }),
+        count,
+        queue: [],
+      },
     },
   };
 };

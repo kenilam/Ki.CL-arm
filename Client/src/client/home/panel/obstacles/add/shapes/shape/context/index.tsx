@@ -1,26 +1,9 @@
-import React, {
-  createContext,
-  type PropsWithChildren,
-  useContext,
-  useId,
-  useMemo,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
-import { SHAPES, type Shape } from 'arm/client/home/shapes';
+import type { Shape } from 'arm/client/home/shapes';
 
-import { useAddContext } from 'arm/client/home/panel/obstacles/add/context';
-
-const useShape = ({ name }: { name: Shape }) => {
-  const { fits } = useAddContext();
-  const label = useId();
-  const size = useMemo(() => {
-    return [...SHAPES[name]] as [number, number, number];
-  }, [name]);
-
-  return { fits: fits[name], label, name, size };
-};
-
-const Context = createContext<ReturnType<typeof useShape> | null>(null);
+import { Context } from './context';
+import { useShape } from './use-shape';
 
 const ShapeProvider: React.FunctionComponent<
   PropsWithChildren<{ name: Shape }>

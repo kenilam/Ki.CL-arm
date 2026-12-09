@@ -1,14 +1,6 @@
-import React, {
-  createContext,
-  useContext,
-  type PropsWithChildren,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
-import type { Vector } from 'arm/grid/layout';
-
-type Value = { position: Vector };
-
-const Context = createContext<Value | null>(null);
+import { Context, type Value } from './context';
 
 const PalletProvider: React.FunctionComponent<PropsWithChildren<Value>> = ({
   children,

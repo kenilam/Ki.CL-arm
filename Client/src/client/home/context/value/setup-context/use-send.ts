@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { useNavigate, useParams } from 'design/router';
+import { useLocation, useNavigate, useParams } from 'design/router';
 
 import type { Target, consoles } from 'arm/hub';
 
@@ -16,6 +16,7 @@ const useSend = ({
   latest: () => { preset: Preset; targets?: Target[] } | null;
 }) => {
   const { id = '' } = useParams();
+  const { search } = useLocation();
   const navigate = useNavigate();
   const sent = useRef<string | null>(null);
 
@@ -49,9 +50,10 @@ const useSend = ({
   }, [hub, id, latest, navigate, preset]);
 
   return {
-    // An edit or a save moves the address while the hub keeps its floor.
+    // An edit, a save or a rejoin moves the address while the hub keeps its floor, so the log's search stays (D148).
     hold: (next = '') => {
       sent.current = next;
+      navigate({ pathname: next ? `../${next}` : '..', search });
     },
     restart: () => {
       return preset ? hub.send({ type: 'floor', floor: floor(preset) }) : null;

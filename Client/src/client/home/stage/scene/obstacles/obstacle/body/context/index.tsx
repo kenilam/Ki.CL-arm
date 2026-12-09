@@ -1,21 +1,7 @@
-import React, {
-  createContext,
-  type PropsWithChildren,
-  useContext,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
-import type { Fiber } from 'arm/three';
-
+import { Context, type Props } from './context';
 import { useBody } from './use-body';
-
-type Props = Pick<Fiber.ThreeElements['mesh'], 'renderOrder'> & {
-  depthWrite: boolean;
-  transparent: boolean;
-};
-
-const Context = createContext<(ReturnType<typeof useBody> & Props) | null>(
-  null
-);
 
 const BodyProvider: React.FunctionComponent<PropsWithChildren<Props>> = ({
   children,

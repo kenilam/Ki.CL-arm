@@ -1,25 +1,9 @@
-import React, {
-  createContext,
-  useContext,
-  type PropsWithChildren,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
-import {
-  useHomeContext,
-  type Preset,
-  type Saved,
-} from 'arm/client/home/context';
+import { useHomeContext } from 'arm/client/home/context';
 
+import { Context, type Props } from './context';
 import { usePlayingContext } from './playing-context';
-
-type Props = Pick<Saved, 'name'> & { preset: Preset };
-
-// The card's preset stands in for the floor's, the one its address names.
-type ContextValue = Omit<ReturnType<typeof useHomeContext>, 'preset'> &
-  Props &
-  ReturnType<typeof usePlayingContext>;
-
-const Context = createContext<ContextValue | null>(null);
 
 const PresetProvider: React.FunctionComponent<PropsWithChildren<Props>> = ({
   children,

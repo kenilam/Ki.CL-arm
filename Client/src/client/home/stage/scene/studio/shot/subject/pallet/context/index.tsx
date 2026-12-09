@@ -1,12 +1,8 @@
-import React, {
-  createContext,
-  type PropsWithChildren,
-  useContext,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
 import type { Case } from 'arm/station/spec';
 
-const Context = createContext<{ cases: Case[] } | null>(null);
+import { Context } from './context';
 
 // The cases the picture stands on its pallet.
 const PileProvider: React.FunctionComponent<
