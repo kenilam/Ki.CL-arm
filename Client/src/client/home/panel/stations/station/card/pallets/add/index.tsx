@@ -14,11 +14,7 @@ import {
 } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { CLASS_NAME } from 'arm/constants';
-
 import { useAdd } from './use-add';
-
-import './styles.scss';
 
 // A card the size of a pallet's, the plus where a pallet's picture is and the words where its name is. One with no free slot stays focusable, so its hint can say why; the reason describes it for a screen reader.
 const Add: React.FunctionComponent = () => {
@@ -39,7 +35,7 @@ const Add: React.FunctionComponent = () => {
           <Tb.TbPlus
             aria-hidden
             className={classNames(
-              `${CLASS_NAME}__add-pallet`,
+              'kicl-font-size-large',
               'kicl-padding-narrower'
             )}
           />

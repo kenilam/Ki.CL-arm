@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Button, Card as Root, Layout } from 'design/components';
 
-import { CLASS_NAME } from 'arm/constants';
+import { useHomeContext } from 'arm/client/home/context';
 
 import { Thumbnail } from 'arm/client/home/panel/stations/thumbnail';
 import { Leaving } from 'arm/client/home/panel/stations/leaving';
@@ -14,11 +14,10 @@ import { Length } from './length';
 import { Remove } from './remove';
 import { Rotate } from './rotate';
 
-import './styles.scss';
-
-// A belt that's leaving carries off what's on it and goes, so nothing in it changes any more.
+// A belt that's leaving carries off what's on it and goes, so nothing in it changes any more. Edged while the belt is selected, as an obstacle's card is.
 const Card: React.FunctionComponent = () => {
   const { id, leaving, length, name } = useBeltContext();
+  const { selected } = useHomeContext();
   const title = useTitle({ id });
 
   return (
@@ -26,9 +25,13 @@ const Card: React.FunctionComponent = () => {
       alignItems='center'
       autoFlow='column'
       frames='max-content--auto--max-content'
-      gap='narrower'
+      gap='narrow'
     >
-      <Root className={`${CLASS_NAME}__belt`} is='li'>
+      <Root
+        gap='narrow'
+        is='li'
+        level={selected === id ? 'confirm' : undefined}
+      >
         <Thumbnail subject={{ kind: 'belt', length }} />
         <Button className='kicl-text-align-start' {...title} unstyled>
           {name}

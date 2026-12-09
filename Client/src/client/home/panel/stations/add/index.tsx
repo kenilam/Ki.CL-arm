@@ -5,8 +5,6 @@ import * as Tb from 'react-icons/tb';
 import { Card, Details, List, ListItem } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { CLASS_NAME } from 'arm/constants';
-
 import { Kinds } from './kinds';
 
 const Add: React.FunctionComponent = () => {
@@ -14,7 +12,7 @@ const Add: React.FunctionComponent = () => {
   const [open, setOpen] = useState(false);
 
   return (
-    <Card className={`${CLASS_NAME}__add`} is='li'>
+    <Card is='li'>
       <Details
         onToggle={(event) => {
           setOpen(event.currentTarget.open);

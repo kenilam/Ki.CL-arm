@@ -2,8 +2,6 @@ import React from 'react';
 
 import { Card as Root, Details, Layout } from 'design/components';
 
-import { CLASS_NAME } from 'arm/constants';
-
 import { useLanded } from 'arm/client/home/panel/stations/use-landed';
 
 import { useStationContext } from 'arm/client/home/panel/stations/station/context';
@@ -13,9 +11,7 @@ import { Pallets } from './pallets';
 import { Summary } from './summary';
 import { useOpen } from './use-open';
 
-import './styles.scss';
-
-// A station that's leaving finishes what it holds and goes, so nothing in it changes any more.
+// A station that's leaving finishes what it holds and goes, so nothing in it changes any more. Edged while it's open, which is while its arm or one of its pallets is selected, as an obstacle's card is.
 const Card: React.FunctionComponent = () => {
   const { arm, leaving } = useStationContext();
   const { onFocus, onToggle, open, ref } = useOpen();
@@ -28,7 +24,7 @@ const Card: React.FunctionComponent = () => {
   });
 
   return (
-    <Root className={`${CLASS_NAME}__station`} is='li' ref={ref}>
+    <Root is='li' level={open ? 'confirm' : undefined} ref={ref}>
       <Details
         name='stations'
         onFocus={onFocus}
