@@ -33,7 +33,6 @@ const useSetupContext = (hub: consoles.Console) => {
 
       draft.begin({ origin: preset.id, preset });
       send.hold();
-      navigate('..');
     },
     save: ({ name }: Pick<Saved, 'name'>) => {
       const latest = draft.latest();
@@ -52,7 +51,6 @@ const useSetupContext = (hub: consoles.Console) => {
       saved.keep(kept);
       draft.drop();
       send.hold(kept.id);
-      navigate(`../${kept.id}`);
     },
     matching: (setup: Preset) => {
       return [...PRESETS, ...saved.presets].find((one) => {
@@ -63,7 +61,6 @@ const useSetupContext = (hub: consoles.Console) => {
     rejoin: (next: string) => {
       draft.drop();
       send.hold(next);
-      navigate(`../${next}`);
     },
     reset: () => {
       draft.drop();
