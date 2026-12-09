@@ -2,20 +2,14 @@ import React from 'react';
 
 import { List, ListItem } from 'design/components';
 
-import { shapeOf } from 'arm/client/home/shapes';
-
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 
 import { Dimension } from './dimension';
-
-const DIMENSIONS = {
-  cone: ['radius', 'height'],
-  other: ['width', 'height', 'depth'],
-} as const;
+import { dimensionsOf } from './dimensions';
 
 const Size: React.FunctionComponent = () => {
   const { id } = useObstacleContext();
-  const dimensions = DIMENSIONS[shapeOf({ id }) === 'cone' ? 'cone' : 'other'];
+  const dimensions = dimensionsOf({ id });
 
   return (
     <ListItem>

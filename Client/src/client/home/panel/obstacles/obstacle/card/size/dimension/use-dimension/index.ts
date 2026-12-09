@@ -5,8 +5,11 @@ import type { InputProps } from 'design/components';
 import { useHomeContext } from 'arm/client/home/context';
 
 import { useFlash } from 'arm/client/home/panel/use-flash';
+import { useHint } from 'arm/client/home/panel/use-hint';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
+
+import { dimensionsOf } from 'arm/client/home/panel/obstacles/obstacle/card/size/dimensions';
 
 import {
   type Dimension,
@@ -17,11 +20,14 @@ import { useApply } from './use-apply';
 import { keys } from './keys';
 import { useReach } from './use-reach';
 
-// A typed number applies on Enter or on leaving the field, so the digits on the way to it never do.
+// A typed number applies on Enter or on leaving the field, so the digits on the way to it never do. The first size's hint shows when the obstacle is selected (D145).
 const useDimension = ({ dimension }: { dimension: Dimension }) => {
   const { id } = useObstacleContext();
   const { obstacles } = useHomeContext();
   const blocked = useFlash();
+  const hint = useHint({
+    id: dimensionsOf({ id })[0] === dimension ? id : undefined,
+  });
   const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const box = obstacles.find((one) => {
@@ -46,6 +52,7 @@ const useDimension = ({ dimension }: { dimension: Dimension }) => {
 
   return {
     blocked,
+    hint,
     input: {
       value: draft ?? size,
       max: limit.max,

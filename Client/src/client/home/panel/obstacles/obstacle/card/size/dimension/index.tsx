@@ -19,8 +19,6 @@ import { Icon } from './icon';
 import type { Dimension } from './limits';
 import { useDimension } from './use-dimension';
 
-import './styles.scss';
-
 const Dimension: React.FunctionComponent<{ dimension: Dimension }> = ({
   dimension,
 }) => {
@@ -33,7 +31,7 @@ const Dimension: React.FunctionComponent<{ dimension: Dimension }> = ({
   return field ? (
     <ListItem onAnimationEnd={field.blocked.onAnimationEnd}>
       <Badge
-        className={classNames(`${CLASS_NAME}__size`, 'kicl-font-family-mono', {
+        className={classNames('kicl-font-family-mono', {
           [`${CLASS_NAME}__blocked-field`]: field.blocked.flashing,
         })}
         is='div'
@@ -43,12 +41,13 @@ const Dimension: React.FunctionComponent<{ dimension: Dimension }> = ({
         <Icon dimension={dimension} />
         <Layout autoFlow='column' gap='narrowest'>
           <label className='kicl-font-size-small'>
-            <Popover inline>
-              <PopoverTrigger asChild>
+            <Popover inline open={field.hint.open}>
+              <PopoverTrigger asChild ref={field.hint.ref}>
                 <Input
                   aria-label={name}
                   step='any'
                   type='number'
+                  unstyled
                   {...field.input}
                 />
               </PopoverTrigger>
