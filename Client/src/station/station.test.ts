@@ -347,6 +347,97 @@ describe('a station', () => {
     );
   });
 
+  test('carries on with the move under way when a case is asked for mid-job', () => {
+    const { station, wire, board: made, target } = setup(['0rf']);
+    const events: ReturnType<typeof station.drain> = [];
+    const sent: string[] = [];
+    const send = wire.send;
+    let under: string | undefined;
+
+    wire.send = (command) => {
+      sent.push(command.type);
+
+      return send(command);
+    };
+
+    for (let at = 0; at < 30 && !under; at += 0.25) {
+      events.push(...run(wire, station, made, target, 0.25));
+      under = events.findLast((event) => {
+        return event.type === 'cell';
+      })?.holding?.id;
+    }
+
+    assert.ok(under && under !== '0rf', `holding ${under}`);
+
+    const before = sent.length;
+
+    target.queue = ['0rf', '1lf'];
+    target.version += 1;
+    events.push(...run(wire, station, made, target));
+
+    const lines = texts(events);
+
+    assert.ok(!sent.slice(before).includes('hold'), sent.join(', '));
+
+    assert.ok(
+      lines.some((line) => {
+        return line.startsWith(`set_down_buffer ${under}`);
+      }),
+      lines.join('\n')
+    );
+    assert.ok(
+      !lines.some((line) => {
+        return line.startsWith(`returned ${under}`);
+      }),
+      lines.join('\n')
+    );
+    assert.deepEqual(
+      events
+        .filter((event) => {
+          return event.type === 'placed';
+        })
+        .map((event) => {
+          return event.rider.id;
+        }),
+      ['0rf', '1lf']
+    );
+  });
+
+  test('leaves a case it has no way to, and sends the next', () => {
+    const { station, wire, board: made, target } = setup(['1rf', '1lb']);
+    const [x, , z] = slot(3);
+    const beam = {
+      id: 'beam',
+      min: { x: x + 0.03, y: 0.764, z: z + 0.03 },
+      max: { x: x + 0.53, y: 0.914, z: z + 0.43 },
+    };
+
+    station.obstacles([beam], false);
+
+    const events = run(wire, station, made, target);
+
+    assert.ok(
+      events.some((event) => {
+        return (
+          event.type === 'refuse' &&
+          event.target === '1rf' &&
+          event.across.includes('beam')
+        );
+      }),
+      texts(events).join('\n')
+    );
+    assert.deepEqual(
+      events
+        .filter((event) => {
+          return event.type === 'placed';
+        })
+        .map((event) => {
+          return event.rider.id;
+        }),
+      ['1lb']
+    );
+  });
+
   test('leaves a pallet alone when it has no belt toward its cell', () => {
     const { station, wire, board: made, target } = setup(['1rf']);
 
@@ -531,6 +622,93 @@ describe('perception', () => {
       'every case goes, none left on the pallet'
     );
   });
+  test('holds and plans again when an obstacle is put across its way, and leaves the case when there is no way', () => {
+    const { wire, station, board: made, target } = setup(['1rf']);
+    const [x, , z] = slot(3);
+    const sent: string[] = [];
+    const send = wire.send;
+
+    wire.send = (command) => {
+      sent.push(command.type);
+
+      return send(command);
+    };
+
+    const events = run(wire, station, made, target, 0.5);
+
+    assert.ok(sent.includes('load'), sent.join(', '));
+
+    const across = {
+      id: 'across',
+      min: { x: x + 0.03, y: 1.044, z: z + 0.03 },
+      max: { x: x + 0.53, y: 1.194, z: z + 0.43 },
+    };
+    const before = sent.length;
+
+    station.obstacles([across], true);
+    events.push(...run(wire, station, made, target, 5));
+
+    assert.ok(sent.slice(before).includes('hold'), sent.join(', '));
+    assert.ok(
+      events.some((event) => {
+        return (
+          event.type === 'refuse' &&
+          event.target === '1rf' &&
+          event.across.includes('across')
+        );
+      }),
+      texts(events).join('\n')
+    );
+    assert.ok(
+      !events.some((event) => {
+        return event.type === 'placed';
+      })
+    );
+  });
+
+  test('carries on as planned when an obstacle is moved somewhere clear of its way', () => {
+    const { wire, station, board: made, target } = setup(['1rf']);
+    const sent: string[] = [];
+    const send = wire.send;
+
+    wire.send = (command) => {
+      sent.push(command.type);
+
+      return send(command);
+    };
+
+    const events = run(wire, station, made, target, 0.5);
+
+    assert.ok(sent.includes('load'), sent.join(', '));
+
+    const far = {
+      id: 'far',
+      min: { x: 2.9, y: 0, z: 2.9 },
+      max: { x: 3, y: 1, z: 3 },
+    };
+    const before = sent.length;
+
+    station.obstacles([far], true);
+    events.push(...run(wire, station, made, target));
+
+    assert.deepEqual(
+      sent.slice(before).filter((type) => {
+        return type === 'hold';
+      }),
+      []
+    );
+    assert.deepEqual(
+      events
+        .filter((event) => {
+          return event.type === 'placed';
+        })
+        .map((event) => {
+          return event.rider.id;
+        }),
+      ['1rf']
+    );
+  });
+
   test('takes back a pallet it just put back, for a case clicked after, without waiting out its period', () => {
     const { wire, station, board: made, target } = setup(['1rf']);
 
