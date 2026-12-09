@@ -36,8 +36,8 @@ const Length: React.FunctionComponent = () => {
     >
       <Tb.TbRulerMeasure aria-hidden />
       <label>
-        <Popover inline>
-          <PopoverTrigger asChild>
+        <Popover inline open={field.hint.open}>
+          <PopoverTrigger asChild ref={field.hint.ref}>
             <Input
               aria-label={t('belt_length', { name })}
               step={1}
