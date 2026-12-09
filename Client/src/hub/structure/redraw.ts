@@ -6,7 +6,7 @@ import type { Cell, Hub, Line } from 'arm/hub/state';
 import { swap } from './swap';
 import { swappable } from './swappable';
 
-// A turned or resized belt is swapped whole in one step (D116), or not at all: the old one never comes off for a new one that can't go.
+// A resized belt is swapped whole in one step (D116), or not at all: the old one never comes off for a new one that can't go.
 const redraw = (
   hub: Hub,
   id: string,

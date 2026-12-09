@@ -12,8 +12,10 @@ type Cell = { hex: Hex; arm: string };
 /** A belt line, by the cells it's laid past, in a row: any arm within reach of it, on either side, works it. */
 type Line = { id: string; cells: Hex[] };
 
-/** An event from one station, with where it came from. */
-type Tagged = { hex: Hex; arm: string; event: Event };
+/** An event from one station, with where it came from, or a note of the floor's own about what no arm can tell (D160). */
+type Tagged =
+  | { hex: Hex; arm: string; event: Event }
+  | { hex: null; arm: null; event: Extract<Event, { type: 'note' }> };
 
 /** A case on a line, `at` metres from the line's origin. */
 type Riding = Omit<Rider, 'distance'> & { at: number };
@@ -38,9 +40,13 @@ type Hub = {
   running: Map<string, boolean>;
   /** The arms with their alarm on: while any is, every belt stands and every arm holds. */
   alarms: Set<string>;
+  /** Whether the visitor holds the floor while they drag a change to its stations: every belt stands and every arm holds, as for an alarm (D163). */
+  held: boolean;
   /** The obstacles on the floor, in its frame. Every station gets them in its own. */
   blocks: Box[];
   events: Tagged[];
+  /** The pallets the floor has said no arm reaches, each said once (D160). */
+  unreached: Set<string>;
   /** What the arms read and write. */
   board: Board;
 };

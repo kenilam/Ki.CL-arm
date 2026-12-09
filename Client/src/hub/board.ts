@@ -19,6 +19,8 @@ type Target = {
   cases: Case[];
   /** How many cases it was set up with: the count it was added or edited to, which unloading doesn't change. */
   count: number;
+  /** The slot whose pile it carries, set only when that isn't the slot it stands on: a moved pallet keeps its cases (D155). */
+  seed?: string;
   version: number;
   /** The arm working it, if one has picked it up. */
   claimed: string | null;

@@ -1,5 +1,5 @@
 import { redraw } from './redraw';
-import type { Answered, Applied } from './types';
+import type { Applied, Known } from './types';
 
 // The same way out of the same first cell, the new number of cells long (D108).
 const lengthBelt = ({
@@ -15,7 +15,7 @@ const lengthBelt = ({
     arm: string;
   };
   edit: number;
-  floor: Answered;
+  floor: Known;
 }): Applied => {
   return redraw({
     change,

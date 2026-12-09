@@ -5,6 +5,7 @@ import { Ground } from './ground';
 import { Lines } from './lines';
 import { Obstacles } from './obstacles';
 import { Outline } from './outline';
+import { Pallets } from './pallets';
 import { Stations } from './stations';
 import { Studio } from './studio';
 import { useDelete } from './use-delete';
@@ -20,6 +21,7 @@ const Contents: React.FunctionComponent = () => {
       <Drop />
       <Lines />
       <Stations />
+      <Pallets />
       <Obstacles />
       <Outline />
       <Studio />

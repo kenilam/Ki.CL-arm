@@ -8,17 +8,24 @@ import { seed } from './seed';
 // An arm across the belt finds no path to a case above the third layer.
 const LAYERS = 3;
 
-const build = ({ id, count }: { id: string; count: number }) => {
-  const next = random(seed(id));
+// A pile is seeded by its pallet's slot, or by the slot it came from when it was moved (D155).
+const build = ({
+  id,
+  seed: slot = id,
+  count,
+}: {
+  id: string;
+  seed?: string;
+  count: number;
+}) => {
+  const next = random(seed(slot));
 
   return Array.from({ length: LAYERS }).reduce<{
     cases: Case[];
     floor: number;
   }>(
-    ({ cases, floor }, _, index) => {
+    ({ cases, floor }) => {
       const laid = layer.lay({
-        id,
-        index,
         floor,
         room: count - cases.length,
         next,

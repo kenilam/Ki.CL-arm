@@ -2,6 +2,7 @@ import { useBoardContext } from './board-context';
 import { useCellsContext } from './cells-context';
 import { useConsoleContext } from './console-context';
 import { useEditsContext } from './edits-context';
+import { useHoldContext } from './hold-context';
 import { useLayoutContext } from './layout-context';
 import { useLogContext } from './log-context';
 import { useObstaclesContext } from './obstacles-context';
@@ -56,6 +57,7 @@ const useValue = () => {
     ...edits,
     ...changes,
     ...useRefusalsContext(hub),
+    ...useHoldContext(hub),
     ...panel,
     ...log,
     ...useTroublesContext(hub),

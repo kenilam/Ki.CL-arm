@@ -30,8 +30,10 @@ const boot = ({
     riders: new Map<string, Riding[]>(),
     running: new Map(),
     alarms: new Set(),
+    held: false,
     blocks: [],
     events: [],
+    unreached: new Set(),
     board: targets.board(found),
   };
 

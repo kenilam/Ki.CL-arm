@@ -26,7 +26,7 @@ const useMatch = () => {
       ? read('status', { ...values, context: line.key })
       : '';
 
-    return `${arm} ${read('log', { ...values, context: line.key }).replace(BADGE, status)}`
+    return `${arm ?? ''} ${read('log', { ...values, context: line.key }).replace(BADGE, status)}`
       .replace(TAGS, '')
       .toLocaleLowerCase()
       .includes(search);
@@ -37,7 +37,8 @@ const useMatch = () => {
     match: (lines: Line[]) => {
       return lines.filter((line) => {
         return (
-          (!home.followed.length || home.followed.includes(line.arm)) &&
+          (!home.followed.length ||
+            (line.arm !== undefined && home.followed.includes(line.arm))) &&
           (!search ||
             languages.some((language) => {
               return holds(line, language);

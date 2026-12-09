@@ -42,7 +42,9 @@ type Key =
   | 'stopped'
   | 'strayed'
   | 'struck'
+  | 'under_belt'
   | 'unknown'
+  | 'unreached'
   | 'unrouted'
   | 'waits';
 

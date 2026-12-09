@@ -29,6 +29,7 @@ const useRoom = ({
     return {
       stations: stations.map(({ arm, hex, layout }) => {
         return {
+          arm,
           hex,
           layout,
           cases: cells.current.get(arm)?.cases ?? [],

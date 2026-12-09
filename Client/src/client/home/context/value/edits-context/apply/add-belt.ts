@@ -1,7 +1,7 @@
 import type { Hex, Side } from 'arm/grid/hex';
 
 import { beltAt } from './belt-at';
-import type { Answered, Applied } from './types';
+import type { Applied, Known } from './types';
 
 // The belt the visitor chose (D117): from `start` out through `side`, `length` cells long, its pickup arm on the last.
 const addBelt = ({
@@ -18,7 +18,7 @@ const addBelt = ({
     arm: string;
   };
   edit: number;
-  floor: Answered;
+  floor: Known;
 }): Applied => {
   const laid = beltAt({ arm, floor, length, line, side, start });
 

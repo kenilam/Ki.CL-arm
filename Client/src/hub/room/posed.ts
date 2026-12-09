@@ -23,10 +23,10 @@ const poseOf = (joints: Joints) => {
 };
 
 /** The arms that, as they are posed now, stand in `box`: their links, wrists and grippers, each in its own cell's frame. */
-const posed = (
-  {
-    stations,
-  }: { stations: Pick<Room['stations'][number], 'hex' | 'joints'>[] },
+const posed = <
+  Station extends Pick<Room['stations'][number], 'hex' | 'joints'>,
+>(
+  { stations }: { stations: Station[] },
   box: Box
 ) => {
   return stations.filter(({ hex, joints }) => {

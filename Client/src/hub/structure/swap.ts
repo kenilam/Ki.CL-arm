@@ -1,4 +1,5 @@
 import { index } from 'arm/grid/hex';
+import * as obstacles from 'arm/hub/obstacles';
 import type { Cell, Hub, Line } from 'arm/hub/state';
 
 import { abandon } from './abandon';
@@ -20,6 +21,7 @@ const swap = (
   }
 ) => {
   const was = { cells: hub.cells, lines: hub.lines };
+  const before = obstacles.room(hub);
   const old = ends.map((key) => {
     return hub.stations.get(key)!;
   });
@@ -34,7 +36,7 @@ const swap = (
     hub.stations.delete(key);
   });
 
-  const reason = change(hub, cells, lines);
+  const reason = change(hub, cells, lines, before);
 
   if (reason) {
     hub.cells = was.cells;

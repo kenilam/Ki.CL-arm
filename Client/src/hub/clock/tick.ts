@@ -4,11 +4,12 @@ import type { Hub } from 'arm/hub/state';
 import * as structure from 'arm/hub/structure';
 
 import { absorb } from './absorb';
+import { unreached } from './unreached';
 
 /**
  * Runs the lines, then every station with what rides past it, and takes
  * what the arms set down. An alarm on any arm holds the whole floor till
- * it's off again.
+ * it's off again, as the visitor does while they drag a change (D163).
  */
 const tick = (hub: Hub, dt: number) => {
   // While any arm is between links, the whole floor waits: belts and arms alike, so nothing moves on
@@ -31,9 +32,10 @@ const tick = (hub: Hub, dt: number) => {
     one.tick(dt, hub.board, lines.view(hub, hex), lines.moving(hub, hex));
     absorb(hub, one, key);
   });
+  unreached(hub);
 
   hub.stations.forEach((one) => {
-    return one.pause(hub.alarms.size > 0);
+    return one.pause(hub.alarms.size > 0 || hub.held);
   });
   structure.settle(hub);
 };

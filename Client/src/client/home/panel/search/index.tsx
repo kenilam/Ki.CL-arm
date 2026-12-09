@@ -26,6 +26,7 @@ const Search: React.FunctionComponent = () => {
           setSearch(target.value);
         }}
         defaultValue={search}
+        placeholder={t('log_search_placeholder')}
         type='search'
       />
     </InputGroup>

@@ -1,15 +1,12 @@
 import type { Reason } from 'arm/grid/refused';
 import { index } from 'arm/grid/hex';
 import type { Hub } from 'arm/hub/state';
+import * as targets from 'arm/hub/targets';
 
-import { blocked } from './blocked';
 import type { Landed } from './landing';
 
-// No arm of a unit leaves behind a belt it has cases bound for, or lands on an obstacle (D121, D125); its own belts' cases are the change's check.
-const movable = (
-  hub: Hub,
-  { cells, hexes, lines: belts }: Landed
-): Reason | null => {
+// No arm of a unit leaves behind a belt it has cases bound for, or takes a working pallet with it (D164); its own belts' cases, and what it would put in an obstacle (D121, D125, D166), are the change's check.
+const movable = (hub: Hub, { cells, lines: belts }: Landed): Reason | null => {
   const ours = cells.map(({ hex }) => {
     return hub.stations.get(index(hex))!;
   });
@@ -28,20 +25,20 @@ const movable = (
     return 'carrying';
   }
 
-  return [
-    ...ours.map((one) => {
-      return { hex: hexes.get(index(one.hex))!, joints: one.snapshot().joints };
-    }),
-    ...belts.flatMap(({ cells: along }) => {
-      return along.map((hex) => {
-        return { hex: hexes.get(index(hex))!, joints: null };
-      });
-    }),
-  ].some((place) => {
-    return blocked(hub, place);
-  })
-    ? 'blocked'
-    : null;
+  if (
+    [...hub.targets.values()].some((target) => {
+      return (
+        targets.working(target) &&
+        cells.some(({ hex }) => {
+          return index(hex) === index(target.at.parent);
+        })
+      );
+    })
+  ) {
+    return 'working';
+  }
+
+  return null;
 };
 
 export { movable };

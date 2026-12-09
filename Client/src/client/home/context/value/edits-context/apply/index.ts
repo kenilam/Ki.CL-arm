@@ -8,8 +8,7 @@ import { deleteStation } from './delete-station';
 import { lengthBelt } from './length-belt';
 import { movePallet } from './move-pallet';
 import { relocate } from './relocate';
-import { turnBelt } from './turn-belt';
-import type { Answered } from './types';
+import type { Known } from './types';
 
 const TYPES = {
   'add-belt': addBelt,
@@ -22,7 +21,6 @@ const TYPES = {
   'length-belt': lengthBelt,
   'move-pallet': movePallet,
   relocate,
-  'turn-belt': turnBelt,
 };
 
 type Changes = {
@@ -34,7 +32,7 @@ type Change = Changes[keyof Changes];
 type ApplyProps<K extends keyof Changes> = {
   change: Changes[K] & { type: K };
   edit: number;
-  floor: Answered;
+  floor: Known;
 };
 
 type Handlers = {
@@ -52,5 +50,5 @@ export { LENGTHS } from './belt';
 export { belts } from './belts';
 export * as landings from './landings';
 export { loading, slots } from './slots';
-export type { Answered, Applied, Reason } from './types';
+export type { Answered, Applied, Arms, Known, Reason } from './types';
 export type { Change };

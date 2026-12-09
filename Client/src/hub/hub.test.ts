@@ -5,17 +5,18 @@ import { describe, test } from 'node:test';
 import { local } from 'arm/controller/local';
 
 // Grid
-import { childIndex } from 'arm/grid/child';
-import { centre, type Hex, neighbour, type Side } from 'arm/grid/hex';
+import { childCentre, childIndex } from 'arm/grid/child';
+import { centre, type Hex, neighbour, type Side, SIDES } from 'arm/grid/hex';
 
 // Grid
-import { alongBelt, onBelt, onLine, slot } from 'arm/grid/layout';
+import { alongBelt, on, onBelt, onLine, slot } from 'arm/grid/layout';
 
 // Model
 import { REST } from 'arm/model/kinematics';
 
 // Partials
 import { type Cell, create, type Line } from './hub';
+import * as lines from './lines';
 import { rules } from './structure';
 
 /** A hub over `cells` and `lines`, with an in-process controller for each arm, and a way to run it all. */
@@ -177,6 +178,85 @@ describe('the hub', () => {
     );
     assert.deepEqual(hub.board.targets()[0].queue, []);
     assert.equal(hub.board.targets()[0].claimed, null);
+  });
+
+  test("a pallet under its arm's belt is left, and the arm says why once", () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const { hub, log, run } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+    const lines: string[] = [];
+
+    assert.equal(hub.place({ ...one(b, a), at: { parent: a, slot: 1 } }), null);
+    run(5, () => {
+      lines.push(...log());
+
+      return false;
+    });
+
+    assert.deepEqual(
+      lines.filter((line) => {
+        return line.includes('under_belt');
+      }),
+      ['arm-a: under_belt p1']
+    );
+    assert.equal(hub.board.targets()[0].claimed, null);
+  });
+
+  test('a pallet where no arm stands is left, and the floor says why once', () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const { hub, log, run } = build([{ hex: a, arm: 'arm-a' }], []);
+    const lines: string[] = [];
+
+    assert.equal(hub.place({ ...one(a, b), at: { parent: b, slot: 3 } }), null);
+    run(5, () => {
+      lines.push(...log());
+
+      return false;
+    });
+
+    assert.deepEqual(
+      lines.filter((line) => {
+        return line.includes('unreached');
+      }),
+      ['null: unreached p1']
+    );
+    assert.equal(hub.board.targets()[0].claimed, null);
+  });
+
+  test("a belt that would move an arm's buffer onto its pallet is refused", () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 3);
+    const { hub, run } = build([{ hex: a, arm: 'arm-a' }], []);
+    const buffer = () => {
+      return hub.layouts().stations[0].layout.buffer;
+    };
+
+    hub.place({ ...one(a, a), at: { parent: a, slot: 2 }, queue: [] });
+    run(1, () => {
+      return false;
+    });
+
+    const was = buffer();
+
+    assert.equal(
+      hub.structure(
+        [
+          { hex: a, arm: 'arm-a' },
+          { hex: b, arm: 'arm-b' },
+        ],
+        [{ id: 'line', cells: [a, b] }]
+      ),
+      'slot_taken',
+      'the belt lies over the buffer, and a floor rebuilt from the draft would set it on the pallet'
+    );
+    assert.deepEqual(buffer(), was);
   });
 
   test('a case taken off the queue while its arm works the pallet stays on it, and the rest go', () => {
@@ -686,6 +766,51 @@ describe('the hub', () => {
       }),
       lines.join('\n')
     );
+  });
+
+  test('while the visitor holds the floor, every arm holds where it is and every belt stands, and both go on after (D163)', () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const { hub, run } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+    const joints = () => {
+      return JSON.stringify(
+        [...hub.stations.values()]
+          .find((one) => {
+            return one.id === 'arm-a';
+          })!
+          .snapshot().joints
+      );
+    };
+
+    hub.place({ ...one(b, a), at: { parent: a, slot: 4 } });
+    run(0.5, () => {
+      return false;
+    });
+    hub.hold(true);
+    // The hold reaches the arm, and its pose the hub, a few frames on.
+    run(0.25, () => {
+      return false;
+    });
+
+    const held = joints();
+
+    run(2, () => {
+      return false;
+    });
+    assert.equal(joints(), held, 'the arm holds where it is');
+    assert.equal(hub.running.get('line'), false, 'the belt stands');
+
+    hub.hold(false);
+    run(0.5, () => {
+      return false;
+    });
+    assert.notEqual(joints(), held, 'the arm goes on');
   });
 
   test('an obstacle put through an arm sets its alarm off, red, till it is moved clear', () => {
@@ -1783,7 +1908,20 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
     })!;
   };
 
-  test('moves an arm to a free cell with its pallets, each on the same side under its new slot', () => {
+  test('an arm whose pallet has a case queued stays, with its unit (D164)', () => {
+    const { hub } = build([{ hex: a, arm: 'arm-a' }], []);
+    const queued = pallet(2);
+
+    hub.place({ ...queued, queue: [queued.cases[0].id] });
+
+    assert.equal(
+      hub.relocate({ kind: 'arm', id: 'arm-a', to: far }),
+      'working'
+    );
+    assert.deepEqual(ids(hub), [queued.id]);
+  });
+
+  test('moves an arm to a free cell with its pallets, each on the same side under its new slot, carrying the slot its pile came from until it is back there', () => {
     const { hub } = build([{ hex: a, arm: 'arm-a' }], []);
 
     hub.place(pallet(2));
@@ -1795,14 +1933,19 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
     assert.equal(moved.id, childIndex({ parent: far, slot: 2 }));
     assert.deepEqual(moved.to, far);
     assert.deepEqual(moved.cases, pallet(2).cases);
+    assert.equal(moved.seed, pallet(2).id);
     assert.equal(moved.count, 4);
     assert.deepEqual(hub.layouts().structure.cells, [
       { hex: far, arm: 'arm-a' },
     ]);
     assert.deepEqual(arm(hub, 'arm-a').hex, far);
+
+    assert.equal(hub.relocate({ kind: 'arm', id: 'arm-a', to: a }), null);
+    assert.equal(hub.board.targets()[0].id, pallet(2).id);
+    assert.equal(hub.board.targets()[0].seed, undefined);
   });
 
-  test('an arm moved with a case in its grip carries on with it there', () => {
+  test('an arm with a case from its pallet in its grip stays, and carries on with it (D164)', () => {
     const { hub, log, run } = build([{ hex: a, arm: 'arm-a' }], []);
     const lines: string[] = [];
 
@@ -1811,10 +1954,11 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
       return arm(hub, 'arm-a').snapshot().holding !== null;
     });
 
-    assert.equal(hub.relocate({ kind: 'arm', id: 'arm-a', to: far }), null);
-    assert.equal(arm(hub, 'arm-a').snapshot().holding?.id, 'c1');
-    assert.deepEqual(ids(hub), [childIndex({ parent: far, slot: 3 })]);
-    assert.equal(hub.board.targets()[0].claimed, 'arm-a');
+    assert.equal(
+      hub.relocate({ kind: 'arm', id: 'arm-a', to: far }),
+      'working'
+    );
+    assert.deepEqual(arm(hub, 'arm-a').hex, a);
 
     run(60, () => {
       lines.push(...log());
@@ -1923,7 +2067,7 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
     );
   });
 
-  test('refuses moving a unit while a case rides its belt or is set aside for it', () => {
+  test('refuses moving a unit while its pallet is worked, the arm keeping it till its case has ridden the belt (D164)', () => {
     const cells = [
       { hex: a, arm: 'arm-a' },
       { hex: b, arm: 'arm-b' },
@@ -1938,7 +2082,7 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
 
     assert.equal(
       hub.relocate({ kind: 'belt', id: 'line', to: far }),
-      'carrying'
+      'working'
     );
 
     run(60, () => {
@@ -1947,7 +2091,7 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
 
     assert.equal(
       hub.relocate({ kind: 'arm', id: 'arm-a', to: far }),
-      'carrying'
+      'working'
     );
     assert.deepEqual(pick(hub), { cells, lines: [line] });
   });
@@ -2159,5 +2303,174 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
       floor(4).relocate({ kind: 'arm', id: 'arm-lone', to: across }),
       'slot_taken'
     );
+  });
+});
+
+describe('the hub, keeping obstacles clear of everything (D166)', () => {
+  const a = { q: 0, r: 0 };
+  const crate = (id: string, { x, z }: { x: number; z: number }) => {
+    return {
+      id,
+      min: { x: x - 0.2, y: 0, z: z - 0.2 },
+      max: { x: x + 0.2, y: 1, z: z + 0.2 },
+    };
+  };
+  const at = (slot: 2 | 3 | 4) => {
+    return {
+      ...one(a, a),
+      id: `p${slot}`,
+      queue: [],
+      at: { parent: a, slot },
+    };
+  };
+  const ids = (hub: ReturnType<typeof build>['hub']) => {
+    return hub.board
+      .targets()
+      .map(({ id }) => {
+        return id;
+      })
+      .sort();
+  };
+
+  test('refuses a pallet placed or moved into an obstacle, and keeps the board as it was', () => {
+    const { hub } = build([{ hex: a, arm: 'arm-a' }], []);
+
+    hub.block([crate('crate', childCentre(at(3).at))], false);
+
+    assert.equal(hub.place(at(3)), 'blocked');
+    assert.equal(hub.place(at(2)), null);
+    assert.equal(hub.move([{ from: 'p2', target: at(3) }]), 'blocked');
+    assert.deepEqual(ids(hub), ['p2']);
+  });
+
+  test("an obstacle already over a pallet doesn't stop a change that puts nothing in it", () => {
+    const { hub } = build([{ hex: a, arm: 'arm-a' }], []);
+
+    hub.place(at(2));
+    hub.block([crate('crate', childCentre(at(2).at))], false);
+
+    assert.equal(hub.place(at(3)), null);
+    assert.equal(hub.move([{ from: 'p2', target: at(4) }]), null);
+    assert.deepEqual(ids(hub), ['p3', 'p4']);
+  });
+
+  test("refuses a belt laid through an obstacle, though the obstacle stands over no cell's middle", () => {
+    const b = neighbour(a, 0);
+    const cells = [
+      { hex: a, arm: 'arm-a' },
+      { hex: b, arm: 'arm-b' },
+    ];
+    const line = { id: 'line', cells: [a, b] };
+    const [laid] = lines.floor({ cells, lines: [line] });
+    const { hub } = build(cells, []);
+
+    hub.block(
+      [crate('crate', onLine(laid, (laid.start + laid.end) / 2))],
+      false
+    );
+
+    assert.equal(hub.structure(cells, [line]), 'blocked');
+
+    hub.block([], false);
+
+    assert.equal(hub.structure(cells, [line]), null);
+  });
+
+  test('refuses moving an arm whose pallet would land in an obstacle, and keeps the floor as it was', () => {
+    const far = { q: 0, r: 3 };
+    const { hub } = build([{ hex: a, arm: 'arm-a' }], []);
+
+    hub.place(at(3));
+    hub.block([crate('crate', childCentre({ parent: far, slot: 3 }))], false);
+
+    assert.equal(
+      hub.relocate({ kind: 'arm', id: 'arm-a', to: far }),
+      'blocked'
+    );
+    assert.deepEqual(ids(hub), ['p3']);
+    assert.deepEqual(hub.board.targets()[0].at.parent, a);
+  });
+});
+
+describe('the hub, keeping each buffer where a floor rebuilt from the draft puts it (D168)', () => {
+  const a = { q: 0, r: 0 };
+  const lone = [{ hex: a, arm: 'arm-a' }];
+  const sideOf = ({ hub }: ReturnType<typeof build>) => {
+    const { layout } = hub.layouts().stations.find(({ arm }) => {
+      return arm === 'arm-a';
+    })!;
+
+    return SIDES.find((side) => {
+      return on(layout.buffer, side);
+    })!;
+  };
+  const beside = (side: Side) => {
+    return [...lone, { hex: neighbour(a, side), arm: 'arm-b' }];
+  };
+
+  test('moves a buffer that an arm added beside it faces to where a rebuild puts it', () => {
+    const built = build(lone, []);
+    const was = sideOf(built);
+
+    assert.equal(built.hub.structure(beside(was), []), null);
+    assert.notEqual(sideOf(built), was);
+    assert.equal(sideOf(built), sideOf(build(beside(was), [])));
+  });
+
+  test('refuses an arm whose neighbour would move its buffer onto a pallet', () => {
+    const built = build(lone, []);
+    const was = sideOf(built);
+    const to = sideOf(build(beside(was), []));
+
+    built.hub.place({ ...one(a, a), at: { parent: a, slot: to }, queue: [] });
+    built.run(1, () => {
+      return false;
+    });
+
+    assert.equal(built.hub.structure(beside(was), []), 'slot_taken');
+    assert.equal(sideOf(built), was);
+  });
+
+  test('refuses an arm whose neighbour would move its buffer off a case set aside on it', () => {
+    const b = neighbour(a, 0);
+    const cells = [...lone, { hex: b, arm: 'arm-end' }];
+    const line = { id: 'line', cells: [a, b] };
+    const built = build(cells, [line]);
+    const station = built.hub.stations.get('0,0')!;
+    const end = built.hub.stations.get('1,0')!;
+    const made = one(b, a);
+
+    built.hub.place({
+      ...made,
+      queue: ['low'],
+      count: 2,
+      cases: [
+        { ...made.cases[0], id: 'low' },
+        {
+          ...made.cases[0],
+          id: 'top',
+          at: { ...made.cases[0].at, y: made.cases[0].at.y + 0.3 },
+        },
+      ],
+    });
+    // Till the end arm has set the case down, since a case waiting at the belt's end lies over the end arm's slots.
+    built.run(120, () => {
+      return (
+        !!end.snapshot().cases.low &&
+        !end.snapshot().job &&
+        !station.snapshot().job
+      );
+    });
+    assert.ok(station.snapshot().cases.top, 'set aside on the buffer');
+
+    const was = sideOf(built);
+    assert.equal(
+      built.hub.structure(
+        [...cells, { hex: neighbour(a, was), arm: 'arm-b' }],
+        [line]
+      ),
+      'slot_taken'
+    );
+    assert.equal(sideOf(built), was);
   });
 });

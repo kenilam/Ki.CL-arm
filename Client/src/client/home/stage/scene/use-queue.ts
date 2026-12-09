@@ -7,19 +7,19 @@ import { DRAG } from 'arm/client/home/stage/scene/constants';
 
 type Group = Fiber.ThreeElements['group'];
 
-const useQueue = ({ arm, id }: Pick<Case, 'id'> & { arm: string }) => {
-  const { cells, hub, targets } = useHomeContext();
+type Aside = { arm: string; queue: string[] };
+
+// A click queues a case on its pallet and a second takes it off (D68, D130). A case an arm set aside on its buffer is on the buffer's own queue instead, whichever pallet it came from (D132): `aside` reads that queue at the moment it's asked.
+const useQueue = ({
+  aside,
+  id,
+}: Pick<Case, 'id'> & { aside: () => Aside | null }) => {
+  const { hub, targets } = useHomeContext();
   const target = targets.find((one) => {
     return one.cases.some((spec) => {
       return spec.id === id;
     });
   });
-  // A case set aside on the buffer is on the buffer's own queue, whichever pallet it came from (D132).
-  const buffered = () => {
-    const cell = cells.current.get(arm);
-
-    return cell?.aside.includes(id) ? cell.buffered : null;
-  };
   const toggled = (queue: string[]) => {
     return queue.includes(id)
       ? queue.filter((one) => {
@@ -27,22 +27,25 @@ const useQueue = ({ arm, id }: Pick<Case, 'id'> & { arm: string }) => {
         })
       : [...queue, id];
   };
-  const clickable = !!buffered() || !!target;
+  const clickable = !!aside() || !!target;
 
   return {
     highlight:
       targets.some(({ queue }) => {
         return queue.includes(id);
-      }) || buffered()?.includes(id)
+      }) || aside()?.queue.includes(id)
         ? ('queued' as const)
         : ('none' as const),
     onClick: ((event: Fiber.ThreeEvent<MouseEvent>) => {
       event.stopPropagation();
 
-      const aside = buffered();
-      // A click queues a case and a second takes it off the queue (D130).
-      const message = aside
-        ? { type: 'buffer' as const, arm, queue: toggled(aside) }
+      const buffer = aside();
+      const message = buffer
+        ? {
+            type: 'buffer' as const,
+            arm: buffer.arm,
+            queue: toggled(buffer.queue),
+          }
         : target
           ? {
               type: 'plan' as const,

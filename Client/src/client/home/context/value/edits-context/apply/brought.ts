@@ -1,16 +1,17 @@
 import { type Hex, index, SIDES } from 'arm/grid/hex';
-import { kept, on } from 'arm/grid/layout';
+import { clash, on } from 'arm/grid/layout';
 import type { Landed } from 'arm/hub/structure';
 
+import { held } from './held';
 import { open } from './open';
-import type { Answered } from './types';
+import type { Known } from './types';
 
-// Whether each arm's pallet and buffer slots are free where the unit lands (D121, D125).
+// Whether each arm's pallet and buffer slots are free where the unit lands (D121, D125), its buffer where a floor rebuilt from the draft puts it, moved only onto a free slot and off nothing set aside (D168).
 const brought = ({
-  floor: { stations, targets },
+  floor: { arms, stations, targets },
   landed: { cells, hexes, laid },
 }: {
-  floor: Pick<Answered, 'stations' | 'targets'>;
+  floor: Pick<Known, 'arms' | 'stations' | 'targets'>;
   landed: Pick<Landed, 'cells' | 'hexes' | 'laid'>;
 }) => {
   const ours = (hex: Hex) => {
@@ -41,21 +42,24 @@ const brought = ({
         .map(({ at }) => {
           return at.slot;
         });
-      const buffer = kept({
+      const clashes = clash({
         buffer: station.layout.buffer,
+        held: held({ arms, station, targets }),
         next: layout,
-        taken,
       });
 
-      return SIDES.filter((side) => {
-        return taken.includes(side) || on(buffer, side);
-      }).every((side) => {
-        return open({
-          side,
-          station: { ...station, hex, layout: { ...layout, buffer: null } },
-          ...others,
-        });
-      });
+      return (
+        !clashes.length &&
+        SIDES.filter((side) => {
+          return taken.includes(side) || on(layout.buffer, side);
+        }).every((side) => {
+          return open({
+            side,
+            station: { ...station, hex, layout: { ...layout, buffer: null } },
+            ...others,
+          });
+        })
+      );
     });
 };
 

@@ -2,8 +2,6 @@ import React from 'react';
 
 import { Button, Card as Root, Layout } from 'design/components';
 
-import { pile } from 'arm/client/home/context';
-
 import { Thumbnail } from 'arm/client/home/panel/stations/thumbnail';
 
 import { Leaving } from 'arm/client/home/panel/stations/leaving';
@@ -15,7 +13,7 @@ import { Remove } from 'arm/client/home/panel/stations/station/card/pallets/pall
 import { useCard } from './use-card';
 
 const Card: React.FunctionComponent = () => {
-  const { cases, id, leaving, name } = usePalletContext();
+  const { cases, leaving, name } = usePalletContext();
   const { selected, title } = useCard();
 
   return (
@@ -26,12 +24,7 @@ const Card: React.FunctionComponent = () => {
       gap='narrow'
     >
       <Root gap='narrow' is='li' level={selected ? 'confirm' : undefined}>
-        <Thumbnail
-          subject={{
-            kind: 'pallet',
-            cases: pile.build({ id, count: cases.length }),
-          }}
-        />
+        <Thumbnail subject={{ kind: 'pallet', cases }} />
         <Button className='kicl-text-align-start' {...title} unstyled>
           {name}
         </Button>

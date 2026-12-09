@@ -6,7 +6,10 @@ const receival = ({
   arm,
   number,
   room,
-}: Omit<Naming, 'number'> & { number: number }): Pictured | null => {
+}: Omit<Naming, 'arm' | 'number'> & {
+  arm: string;
+  number: number;
+}): Pictured | null => {
   const at = room.outbound[arm]?.[number - 1];
   const cases = room.cells.current.get(arm)?.cases ?? [];
 

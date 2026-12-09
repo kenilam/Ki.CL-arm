@@ -33,5 +33,4 @@ const useStationContext = () => {
 };
 
 export { StationProvider, useStationContext };
-export { useQueue } from './use-queue';
 export type { Station };

@@ -1,40 +1,28 @@
-import { useRef } from 'react';
-
 import type { Fiber } from 'arm/three';
-
-import type { Kind } from 'arm/client/home/kinds';
 
 import { useSceneContext } from 'arm/client/home/stage/scene/context';
 import { onFloor } from 'arm/client/home/stage/scene/on-floor';
 import { useHold } from 'arm/client/home/stage/scene/use-hold';
 
-import { MOVERS } from './movers';
+import { useHolding } from './use-holding';
 import { useLetGo } from './use-let-go';
+import { useMover } from './use-mover';
+import { useStays } from './use-stays';
 
 type Group = Fiber.ThreeElements['group'];
 
-// Pressed, it's held by where the pointer met it, its anchor at `from`; dragged, the spot it would land on is outlined; let go, it goes there or back.
+// Pressed, it's held by where the pointer met it, its anchor at `from`; dragged, the floor holds (D163) and the spot it would land on is outlined; let go, it goes there or back, and the floor goes on once the hub has answered. One that stays where it is flashes red instead, with why by the pointer (D164).
 const useDrag = ({
   from,
   id,
   kind,
-}: {
-  from: { x: number; z: number };
-  id: string;
-  kind: Kind;
-}) => {
-  const { answered, drag, grab, moving, show } = useSceneContext();
-  const { hold } = useHold();
+}: Parameters<typeof useMover>[0] & { from: { x: number; z: number } }) => {
+  const { drag, grab, show } = useSceneContext();
+  const view = useHold();
   const letGo = useLetGo();
-  const mover = useRef<ReturnType<(typeof MOVERS)[Kind]> | null>(null);
-  const held = () => {
-    const now = moving.current;
-    const mine = now?.kind === kind && now.id === id && now.state === 'held';
-
-    return mine && mover.current
-      ? { at: now.at, find: mover.current.find }
-      : null;
-  };
+  const { held, press } = useMover({ id, kind });
+  const stays = useStays(id);
+  const holding = useHolding();
 
   return {
     onPointerDown: ((event: Fiber.ThreeEvent<PointerEvent>) => {
@@ -46,32 +34,40 @@ const useDrag = ({
 
       event.stopPropagation();
       (event.target as Element).setPointerCapture(event.pointerId);
-      mover.current = MOVERS[kind]({ floor: answered, id });
-      grab({ event, from, id, kind, point, unit: mover.current.unit });
-      hold(true);
+      view.hold(true);
+
+      const mover = press();
+
+      if (!stays.press(event, mover.stays)) {
+        grab({ event, from, id, kind, point, unit: mover.unit });
+      }
     }) satisfies Group['onPointerDown'],
     onPointerMove: ((event: Fiber.ThreeEvent<PointerEvent>) => {
       const now = held();
       const point = onFloor(event);
 
-      if (!now || !point) {
+      if (stays.move(event) || !now || !point) {
         return;
       }
 
+      holding.drag({ at: event.nativeEvent, press: now.press });
       drag({ point });
       show(now.find({ at: now.at }));
     }) satisfies Group['onPointerMove'],
     onPointerUp: ((event: Fiber.ThreeEvent<PointerEvent>) => {
+      (event.target as Element).releasePointerCapture(event.pointerId);
+      view.hold(false);
+
       const now = held();
 
-      if (!now) {
+      if (stays.up() || !now) {
         return;
       }
 
-      (event.target as Element).releasePointerCapture(event.pointerId);
-      hold(false);
       show(null);
-      letGo({ event, id, landing: now.find({ at: now.at }) });
+      void letGo({ event, id, landing: now.find({ at: now.at }) }).then(
+        holding.end()
+      );
     }) satisfies Group['onPointerUp'],
   };
 };

@@ -39,6 +39,9 @@ const floor = ({
       };
     }),
     structure: { cells, lines: given, leaving },
+    targets: [],
+    obstacles: [],
+    arms: new Map(),
   };
 };
 

@@ -12,7 +12,6 @@ import { useBeltContext } from 'arm/client/home/panel/stations/belt/context';
 
 import { Length } from './length';
 import { Remove } from './remove';
-import { Rotate } from './rotate';
 
 // A belt that's leaving carries off what's on it and goes, so nothing in it changes any more. Edged while the belt is selected, as an obstacle's card is.
 const Card: React.FunctionComponent = () => {
@@ -42,7 +41,6 @@ const Card: React.FunctionComponent = () => {
           <Layout alignItems='center' display='flex' gap='narrower'>
             <div>
               <Length />
-              <Rotate />
               <Remove />
             </div>
           </Layout>

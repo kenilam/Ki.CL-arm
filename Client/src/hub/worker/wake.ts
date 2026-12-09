@@ -20,8 +20,10 @@ const wake = (session: Session) => {
   hub.tick((now - session.last) / 1000);
   session.last = now;
 
-  const out: Outbound[] = hub.drain().map(({ arm, event, hex }) => {
-    return { type: 'event', arm, event, hex };
+  const out: Outbound[] = hub.drain().map((tagged) => {
+    return tagged.arm === null
+      ? { type: 'note', event: tagged.event }
+      : { type: 'event', ...tagged };
   });
   const targets = hub.board.targets();
   const next = stamp(targets);
@@ -43,7 +45,7 @@ const wake = (session: Session) => {
 
   if (boxes !== session.drawn) {
     session.drawn = boxes;
-    out.push({ type: 'obstacles', boxes });
+    out.push({ type: 'obstacles', list: session.list, boxes });
   }
 
   if (out.length) {
