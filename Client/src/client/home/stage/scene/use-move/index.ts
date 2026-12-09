@@ -27,7 +27,11 @@ const useMove = (pressed: {
 
       // A press that dragged it isn't a click on it.
       if (event.delta <= DRAG) {
-        select(pressed.id, { focus: true, reveal: 'stations' });
+        select(pressed.id, {
+          focus: true,
+          kind: pressed.kind,
+          reveal: 'stations',
+        });
       }
     }) satisfies Fiber.ThreeElements['group']['onClick'],
   };
