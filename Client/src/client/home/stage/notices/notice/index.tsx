@@ -2,12 +2,13 @@ import React from 'react';
 
 import classNames from 'classnames';
 
-import { Badge } from 'design/components';
+import { Badge, BadgeLabel } from 'design/components';
 
 import { Status } from 'arm/client/home/say';
 
 import { useStageContext } from 'arm/client/home/stage/context';
 
+import { Icon } from './icon';
 import { useTrouble } from './use-trouble';
 
 // Hidden until its cell in the scene places it, and only for the eye: clicks go through to the arm, and the log is what a screen reader reads (D142).
@@ -25,7 +26,6 @@ const Notice: React.FunctionComponent<{ arm: string }> = ({ arm }) => {
         'kicl-position-absolute',
         'kicl-text-nowrap'
       )}
-      level={trouble.level}
       ref={(node: HTMLElement | null) => {
         if (node) {
           notices.current.set(arm, node);
@@ -37,9 +37,11 @@ const Notice: React.FunctionComponent<{ arm: string }> = ({ arm }) => {
       }}
       size='small'
       style={{ visibility: 'hidden' }}
-      variant='secondary'
     >
-      <Status line={trouble.line} />
+      <Icon level={trouble.level} />
+      <BadgeLabel>
+        <Status line={trouble.line} />
+      </BadgeLabel>
     </Badge>
   ) : null;
 };
