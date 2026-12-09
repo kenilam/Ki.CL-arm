@@ -6,11 +6,12 @@ import type { Case } from 'arm/station/spec';
 
 /**
  * What stands on the floor, as both the hub and the page know it: each
- * station's cell with the cases and own pallets in its frame, the lines,
- * the pallets on the board and the obstacles.
+ * station's arm and cell with the cases and own pallets in its frame, the
+ * lines, the pallets on the board and the obstacles.
  */
 type Room = {
   stations: {
+    arm: string;
     hex: Hex;
     layout: Layout;
     cases: Case[];
@@ -19,7 +20,7 @@ type Room = {
     joints: Joints | null;
   }[];
   lines: Line[];
-  targets: Target[];
+  targets: Pick<Target, 'at' | 'cases' | 'id'>[];
   obstacles: Box[];
   bounds: Bounds;
 };

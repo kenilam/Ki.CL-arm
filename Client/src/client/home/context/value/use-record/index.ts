@@ -6,6 +6,7 @@ import type { useLogContext } from 'arm/client/home/context/value/log-context';
 import { named } from 'arm/client/home/context/value/named';
 
 import { from } from './from';
+import { noted } from './noted';
 import { sent } from './sent';
 import { shared } from './shared';
 
@@ -35,16 +36,18 @@ const useRecord = (props: Props) => {
         return;
       }
 
-      if (message.type !== 'event' || message.event.type !== 'note') {
+      const found = noted(message);
+
+      if (!found) {
         return;
       }
 
-      const { type: _, ...note } = message.event;
+      const { type: _, ...note } = found.event;
       const names = named({
         ...now.current,
         ...floor,
         ...note,
-        arm: message.arm,
+        arm: found.arm,
       });
 
       if (!names) {
@@ -53,7 +56,7 @@ const useRecord = (props: Props) => {
 
       now.current.write({
         ...note,
-        arm: message.arm,
+        arm: found.arm,
         at: Date.now(),
         names: {
           ...names,

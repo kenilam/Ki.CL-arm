@@ -25,6 +25,17 @@ describe('the same setup', () => {
     assert.ok(!same(one, several));
   });
 
+  test('tells a pallet carrying the pile of another slot apart', () => {
+    assert.ok(
+      !same(one, {
+        ...one,
+        pallets: one.pallets.map((pallet) => {
+          return { ...pallet, seed: 'elsewhere' };
+        }),
+      })
+    );
+  });
+
   test('tells a pallet set to another count apart', () => {
     assert.ok(
       !same(one, {

@@ -6,7 +6,7 @@ import type { Names } from 'arm/client/home/context/value/named';
 type Line = Omit<Extract<Event, { type: 'note' }>, 'type'> & {
   id: number;
   at: number;
-  arm: string;
+  arm?: string;
   names: Names;
 };
 

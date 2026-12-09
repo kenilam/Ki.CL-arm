@@ -3,17 +3,19 @@ import * as structures from 'arm/hub/structure';
 import * as belt from 'arm/client/home/context/value/edits-context/apply/belt';
 import { wanted } from 'arm/client/home/context/value/wanted';
 
-import type { Answered, Applied } from './types';
+import { laidOut } from './laid-out';
+import type { Applied, Known } from './types';
 
 const deleteBelt = ({
   change: { id },
   edit,
-  floor: { lines: laid, stations, structure },
+  floor,
 }: {
   change: { type: 'delete-belt'; id: string };
   edit: number;
-  floor: Answered;
+  floor: Known;
 }): Applied => {
+  const { lines: laid, structure } = floor;
   const before = wanted(structure);
 
   if (
@@ -24,12 +26,10 @@ const deleteBelt = ({
     return { reason: 'gone' };
   }
 
-  const after = belt.without({ ...before, id, stations });
-  const reason = structures.rules(
-    { ...structure, floor: laid },
-    after.cells,
-    after.lines
-  );
+  const after = belt.without({ ...before, id, stations: floor.stations });
+  const reason =
+    structures.rules({ ...structure, floor: laid }, after.cells, after.lines) ??
+    laidOut({ ...after, floor });
 
   if (reason) {
     return { reason };

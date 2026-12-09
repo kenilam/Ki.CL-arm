@@ -4,6 +4,7 @@ import * as block from './block';
 import * as buffer from './buffer';
 import * as close from './close';
 import * as drain from './drain';
+import * as hold from './hold';
 import * as laid from './laid';
 import * as layouts from './layouts';
 import * as load from './load';
@@ -38,6 +39,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     ...buffer.create(hub),
     ...close.create(hub),
     ...drain.create(hub),
+    ...hold.create(hub),
     ...laid.create(hub),
     ...layouts.create(hub),
     ...load.create(hub),

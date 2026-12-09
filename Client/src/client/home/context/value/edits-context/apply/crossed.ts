@@ -1,4 +1,3 @@
-import { index } from 'arm/grid/hex';
 import type { Landed } from 'arm/hub/structure';
 
 import { joined } from './joined';
@@ -19,11 +18,6 @@ const crossed = ({
   const own = after.cells.filter(({ arm }) => {
     return arms.includes(arm);
   });
-  const others = floor.targets.filter(({ at }) => {
-    return !cells.some(({ hex }) => {
-      return index(hex) === index(at.parent);
-    });
-  });
 
   return after.lines
     .filter(({ id }) => {
@@ -34,12 +28,7 @@ const crossed = ({
     .reduce<Reason | null>((found, line) => {
       return (
         found ??
-        obstructed({
-          floor: { ...floor, targets: others },
-          laid: after,
-          line,
-          own,
-        }) ??
+        obstructed({ laid: after, line, own }) ??
         joined({ arms, laid, line, stations: floor.stations })
       );
     }, null);

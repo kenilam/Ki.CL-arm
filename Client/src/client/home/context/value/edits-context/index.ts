@@ -4,8 +4,9 @@ import type { consoles } from 'arm/hub';
 
 import { type Answered, type Applied, apply, type Change } from './apply';
 import { answered } from './answered';
-import { FLASHED, UNANSWERED } from './constants';
+import { UNANSWERED } from './constants';
 import { heard, type Out, type Queued } from './heard';
+import { useArms } from './use-arms';
 import { useSpots } from './use-spots';
 import { useTell } from './use-tell';
 
@@ -16,6 +17,7 @@ const useEditsContext = (hub: consoles.Console) => {
   const out = useRef<Out>(null);
   const sent = useRef(0);
   const [settled, setSettled] = useState(true);
+  const arms = useArms(hub);
   const tell = useTell();
 
   const next = useCallback(() => {
@@ -24,7 +26,7 @@ const useEditsContext = (hub: consoles.Console) => {
       const applied = apply({
         change: queued.change,
         edit: sent.current + 1,
-        floor: floor.current,
+        floor: { ...floor.current, arms: arms.current },
       });
 
       if ('reason' in applied) {
@@ -39,7 +41,7 @@ const useEditsContext = (hub: consoles.Console) => {
     }
 
     setSettled(out.current === null && !queue.current.length);
-  }, [hub]);
+  }, [arms, hub]);
 
   useEffect(() => {
     return hub.listen((message) => {
@@ -52,6 +54,7 @@ const useEditsContext = (hub: consoles.Console) => {
   }, [hub, next]);
 
   return {
+    arms,
     settled,
     ...useSpots(hub),
     change: useCallback(
@@ -60,10 +63,7 @@ const useEditsContext = (hub: consoles.Console) => {
           queue.current.push({
             change: one,
             settle: (outcome) => {
-              if ('reason' in outcome && !FLASHED.includes(one.type)) {
-                tell(outcome.reason);
-              }
-
+              tell({ change: one, outcome });
               resolve(outcome);
             },
           });

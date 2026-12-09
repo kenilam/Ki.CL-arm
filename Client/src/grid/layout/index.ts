@@ -3,6 +3,7 @@ export { alongBelt } from './along-belt';
 export { apart } from './apart';
 export { beside } from './beside';
 export { buffer } from './buffer';
+export { clash } from './clash';
 export {
   APART,
   FINE,
@@ -16,7 +17,7 @@ export { covers } from './covers';
 export { destination } from './destination';
 export { extended } from './extended';
 export { free } from './free';
-export { kept } from './kept';
+export { held } from './held';
 export { layout } from './layout';
 export { line } from './line';
 export { on } from './on';

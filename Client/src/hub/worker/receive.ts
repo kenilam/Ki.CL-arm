@@ -29,6 +29,9 @@ const HANDLERS: Handlers = {
   structure,
   redraw,
   relocate,
+  hold: ({ hub }, data) => {
+    return hub?.hold(data.on);
+  },
   load: ({ hub }, data) => {
     return hub?.load(data.hex);
   },

@@ -14,11 +14,6 @@ const UNANSWERED: Answered = {
 };
 
 // The changes made from a control that flashes red when they're refused, as an obstacle's turn does (D116), or by a drag that springs back and flashes on the floor (D121); every other refusal goes to the bell.
-const FLASHED: Change['type'][] = [
-  'length-belt',
-  'move-pallet',
-  'relocate',
-  'turn-belt',
-];
+const FLASHED: Change['type'][] = ['length-belt', 'move-pallet', 'relocate'];
 
 export { FLASHED, UNANSWERED };

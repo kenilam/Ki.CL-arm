@@ -4,10 +4,9 @@ import * as lines from 'arm/hub/lines';
 import * as belt from 'arm/client/home/context/value/edits-context/apply/belt';
 import { wanted } from 'arm/client/home/context/value/wanted';
 
-import { covered } from './covered';
-import type { Answered } from './types';
+import type { Known } from './types';
 
-// A belt from `start` out through `side`, `length` cells long, its pickup arm on the last (D86, D107): its first cell clear, on no other belt, laid by the hub's rules, and loaded by an arm already on the floor (D117).
+// A belt from `start` out through `side`, `length` cells long, its pickup arm on the last (D86, D107): its first cell on no other belt, laid by the hub's rules and clear of every obstacle (D166), and loaded by an arm already on the floor (D117).
 const beltAt = ({
   arm,
   floor,
@@ -17,13 +16,16 @@ const beltAt = ({
   start,
 }: {
   arm: string;
-  floor: Pick<Answered, 'lines' | 'obstacles' | 'stations' | 'structure'>;
+  floor: Pick<
+    Known,
+    'arms' | 'lines' | 'obstacles' | 'stations' | 'structure' | 'targets'
+  >;
   length: number;
   line: string;
   side: Side;
   start: Hex;
 }) => {
-  const { obstacles, stations, structure } = floor;
+  const { stations, structure } = floor;
   const here = (hex: Hex) => {
     return index(hex) === index(start);
   };
@@ -39,7 +41,7 @@ const beltAt = ({
       return !structure.leaving.lines.has(id);
     });
 
-  if (crossed || busy || covered({ hex: start, obstacles })) {
+  if (crossed || busy) {
     return { reason: 'no_cell' as const };
   }
 

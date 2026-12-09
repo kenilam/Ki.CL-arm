@@ -1,6 +1,7 @@
 import type { Reason } from 'arm/grid/refused';
 import { index } from 'arm/grid/hex';
 import * as arms from 'arm/hub/arms';
+import * as obstacles from 'arm/hub/obstacles';
 import type { Hub } from 'arm/hub/state';
 
 import { carried } from './carried';
@@ -20,6 +21,7 @@ const shift = (hub: Hub, found: Landed): Reason | null => {
   });
   const { ids, own, placed, places } = carried(hub, found);
   const was = { cells: hub.cells, floor: hub.floor };
+  const before = obstacles.room(hub);
 
   hub.cells = hub.cells.filter((cell) => {
     return !cells.includes(cell);
@@ -47,7 +49,9 @@ const shift = (hub: Hub, found: Landed): Reason | null => {
     });
   }
 
-  const reason = taken ? 'slot_taken' : change(hub, after.cells, after.lines);
+  const reason = taken
+    ? 'slot_taken'
+    : change(hub, after.cells, after.lines, before);
 
   if (reason) {
     hub.cells = was.cells;

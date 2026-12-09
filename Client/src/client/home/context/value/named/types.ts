@@ -11,8 +11,12 @@ type Room = Floor &
   Pick<ReturnType<typeof useCellsContext>, 'cells'> &
   Pick<ReturnType<typeof useLogContext>, 'origins'>;
 
-type Naming = { arm: string; number: ReturnType<typeof numbers>; room: Room };
+type Naming = {
+  arm?: string;
+  number: ReturnType<typeof numbers>;
+  room: Room;
+};
 
-type Pictured = { number: number; picture: Subject };
+type Pictured = { number: number | null; picture: Subject };
 
 export type { Naming, Pictured, Room };

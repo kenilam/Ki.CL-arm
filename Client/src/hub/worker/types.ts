@@ -27,8 +27,9 @@ type Inbound =
   | { type: 'redraw'; edit: number; id: string; line: Line; cell: Cell }
   | ({ type: 'relocate'; edit: number } & Parameters<Hub['relocate']>[0])
   | { type: 'link'; link?: string }
+  | { type: 'hold'; on: boolean }
   | { type: 'load'; hex: Hex }
-  | { type: 'block'; boxes: Box[]; moved: boolean }
+  | { type: 'block'; list: number; boxes: Box[]; moved: boolean }
   | {
       type: 'place';
       edit: number;
@@ -65,9 +66,10 @@ type Outbound =
     }
   | { type: 'board'; targets: Target[] }
   | { type: 'refused'; edit: number; reason: Reason }
-  | { type: 'obstacles'; boxes: Box[] }
+  | { type: 'obstacles'; list: number; boxes: Box[] }
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
-  | { type: 'event'; hex: Hex; arm: string; event: Event };
+  | { type: 'event'; hex: Hex; arm: string; event: Event }
+  | { type: 'note'; event: Extract<Event, { type: 'note' }> };
 
 /** Everything the worker keeps between messages: the hub, the bridge's wire, its clock, what the page was last told, and each arm's side door. */
 type Session = {
@@ -88,6 +90,8 @@ type Session = {
   blocks: { boxes: Box[]; moved: boolean } | null;
   /** The obstacles as the page was last told them. */
   drawn: Box[] | null;
+  /** The newest obstacle list the console sent, applied or dropped by a new floor: each report of the obstacles names it (D154). */
+  list: number;
 };
 
 export type { Inbound, Outbound, Session };

@@ -15,11 +15,11 @@ import { keys } from './keys';
 // Focusing the field selects its pallet, as focusing the pallet's name does. A typed count applies on Enter or on leaving the field, so the digits on the way to it never do. One past what the pile holds is taken as the most it holds. Its hint shows when the pallet is selected (D145).
 const useField = () => {
   const { change, select } = useHomeContext();
-  const { at, cases, id } = usePalletContext();
+  const { cases, id, seed } = usePalletContext();
   const { arm } = useStationContext();
   const [draft, setDraft] = useState<string | null>(null);
   const hint = useHint({ id });
-  const most = pile.capacity({ at });
+  const most = pile.capacity({ id, seed });
   const shown = draft ?? String(cases.length);
 
   const send = (typed: number) => {

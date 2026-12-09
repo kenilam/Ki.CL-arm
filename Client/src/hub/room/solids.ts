@@ -24,26 +24,37 @@ const shift = ({ id, min, max }: Box, x: number, z: number): Box => {
   };
 };
 
-/** Everything an obstacle may not stand in, on the floor's frame: each arm's base, every pallet and case, and the other obstacles. */
-const solids = ({ stations, targets, obstacles }: Room, except: string) => {
-  const cells = stations.flatMap(({ hex, layout, cases, outbound }) => {
+/** Everything an obstacle may not stand in, on the floor's frame, each by an id of its own: each arm's base, by its arm, every pallet and case, and the other obstacles. */
+const solids = (
+  {
+    stations,
+    targets,
+    obstacles,
+  }: Pick<Room, 'obstacles' | 'stations' | 'targets'>,
+  except: string
+) => {
+  const cells = stations.flatMap(({ arm, hex, layout, cases, outbound }) => {
     const { x, z } = centre(hex);
-    const stood: Vector[] = [
-      ...layout.pallets.map(({ at }) => {
-        return at;
+    const stood: [string, Vector][] = [
+      ...layout.pallets.map(({ at, id }): [string, Vector] => {
+        return [id, at];
       }),
-      ...(layout.buffer ? [layout.buffer] : []),
-      ...outbound,
+      ...(layout.buffer
+        ? [[`${arm}/buffer`, layout.buffer] as [string, Vector]]
+        : []),
+      ...outbound.map((at, i): [string, Vector] => {
+        return [`${arm}/outbound/${i}`, at];
+      }),
     ];
 
     return [
       {
-        id: 'base',
+        id: arm,
         min: { x: x - BASE, y: 0, z: z - BASE },
         max: { x: x + BASE, y: 1, z: z + BASE },
       },
-      ...stood.map(([px, , pz]) => {
-        return pallet('pallet', x + px, z + pz);
+      ...stood.map(([id, [px, , pz]]) => {
+        return pallet(id, x + px, z + pz);
       }),
       ...cases.map((one) => {
         return shift({ id: one.id, ...extent(one) }, x, z);

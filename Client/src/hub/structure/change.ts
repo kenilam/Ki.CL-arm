@@ -1,3 +1,4 @@
+import type * as room from 'arm/hub/room';
 import type { Cell, Hub, Line } from 'arm/hub/state';
 
 import { check } from './check';
@@ -5,9 +6,9 @@ import { next } from './next';
 import { rebind } from './rebind';
 import { relay } from './relay';
 
-const change = (hub: Hub, cells: Cell[], lines: Line[]) => {
+const change = (hub: Hub, cells: Cell[], lines: Line[], before: room.Floor) => {
   const after = next(hub, cells, lines);
-  const refused = check(hub, cells, lines, after);
+  const refused = check(hub, cells, lines, after, before);
 
   if (refused) {
     return refused;

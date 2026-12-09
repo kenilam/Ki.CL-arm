@@ -84,6 +84,78 @@ describe('motion', () => {
     assert.ok('waypoints' in one);
   });
 
+  test('walled in close, touching one wall at rest, the move names both walls, since neither alone blocks it', () => {
+    const walls: Box[] = [
+      {
+        id: 'left',
+        min: { x: -3, y: 0, z: -0.05 },
+        max: { x: -0.3, y: 3, z: 0.05 },
+      },
+      {
+        id: 'right',
+        min: { x: 0.3, y: 0, z: -0.05 },
+        max: { x: 3, y: 3, z: 0.05 },
+      },
+    ];
+    const ends = { rise: false, fall: false };
+    const both = transfer(
+      REST,
+      ABOVE_PALLET,
+      [0, 0],
+      undefined,
+      { obstacles: walls, cases: CASES },
+      HIGHEST,
+      ends
+    );
+    const each = walls.map((wall) => {
+      return transfer(
+        REST,
+        ABOVE_PALLET,
+        [0, 0],
+        undefined,
+        { obstacles: [wall], cases: CASES },
+        HIGHEST,
+        ends
+      );
+    });
+
+    assert.ok(
+      each.every((one) => {
+        return 'blocked' in one;
+      }),
+      'each wall blocks the move by itself'
+    );
+    assert.ok('blocked' in both);
+    assert.deepEqual(both.blocked(), ['left', 'right']);
+  });
+
+  test('a wall that alone blocks the move is named without another it meets', () => {
+    const walls: Box[] = [
+      {
+        id: 'left',
+        min: { x: -3, y: 0, z: -0.05 },
+        max: { x: -0.45, y: 3, z: 0.05 },
+      },
+      {
+        id: 'right',
+        min: { x: 0.45, y: 0, z: -0.05 },
+        max: { x: 3, y: 3, z: 0.05 },
+      },
+    ];
+    const both = transfer(
+      REST,
+      ABOVE_PALLET,
+      [0, 0],
+      undefined,
+      { obstacles: walls, cases: CASES },
+      HIGHEST,
+      { rise: false, fall: false }
+    );
+
+    assert.ok('blocked' in both);
+    assert.deepEqual(both.blocked(), ['left']);
+  });
+
   test('a swing that the short way round is blocked goes the long way', () => {
     const pillar: Box = {
       id: 'pillar',

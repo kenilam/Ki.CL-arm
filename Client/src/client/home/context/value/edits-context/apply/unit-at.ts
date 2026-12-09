@@ -2,15 +2,15 @@ import * as lines from 'arm/hub/lines';
 import * as structures from 'arm/hub/structure';
 
 import { brought } from './brought';
-import { covered } from './covered';
 import { crossed } from './crossed';
-import type { Answered, Reason } from './types';
+import { unitLaidOut } from './unit-laid-out';
+import type { Known, Reason } from './types';
 
-// Where an arm's or a belt's unit would stand with its anchor on `to`, or why it can't (D93, D125).
+// Where an arm's or a belt's unit would stand with its anchor on `to`, or why it can't (D93, D125); last, what the floor it lands on refuses: a buffer it moves (D162, D168) or anything in an obstacle (D166).
 const unitAt = ({
   floor,
   ...change
-}: Parameters<typeof structures.landing>[1] & { floor: Answered }):
+}: Parameters<typeof structures.landing>[1] & { floor: Known }):
   | { reason: Reason }
   | {
       cells: structures.Landed['after']['cells'];
@@ -43,14 +43,6 @@ const unitAt = ({
   };
 
   if (
-    cells.some(({ hex }) => {
-      return covered({ hex, obstacles: floor.obstacles });
-    })
-  ) {
-    return { reason: 'blocked' };
-  }
-
-  if (
     cells.some((cell) => {
       return working(cell).length > 1;
     })
@@ -62,7 +54,7 @@ const unitAt = ({
     return { reason: 'slot_taken' };
   }
 
-  const reason = crossed({ floor, landed });
+  const reason = crossed({ floor, landed }) ?? unitLaidOut({ floor, landed });
 
   return reason
     ? { reason }

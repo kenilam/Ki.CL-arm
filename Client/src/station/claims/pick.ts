@@ -8,6 +8,7 @@ import { follow } from './follow';
 import { here } from './here';
 import { route } from './route';
 import { slotOf } from './slot-of';
+import { stuck } from './stuck';
 
 /** Reads the board: picks up every pallet on its slots with cases queued, so the next case goes the moment the last is down (D131), follows plans that changed, puts back what is done. */
 const pick = (station: state.Station, board: Board) => {
@@ -37,16 +38,28 @@ const pick = (station: state.Station, board: Board) => {
 
     const side = slotOf(station, target);
 
-    if (side === undefined || !layout.free(station.layout, side)) {
+    if (side === undefined) {
       continue;
     }
 
-    // No belt that way: the pallet is left for an arm that has one, and said once.
+    // Its belt runs over the slot, so the arm can't work the pallet there: a floor can be sent with one (D160).
+    if (
+      station.layout.belts.some((belt) => {
+        return layout.under(belt, side);
+      })
+    ) {
+      stuck(station, 'under_belt', target.id);
+
+      continue;
+    }
+
+    if (!layout.free(station.layout, side)) {
+      continue;
+    }
+
+    // No belt that way: the pallet is left for an arm that has one.
     if (!here(station, target) && !route(station, target.to)) {
-      if (!station.stuck.has(target.id)) {
-        station.stuck.add(target.id);
-        state.note(station, 'unrouted', 'error', { pallet: target.id });
-      }
+      stuck(station, 'unrouted', target.id);
 
       continue;
     }

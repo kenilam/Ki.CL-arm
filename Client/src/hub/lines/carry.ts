@@ -21,8 +21,8 @@ const carry = (hub: Hub, found: Geometry, dt: number) => {
   });
   const zones = ending(hub, found);
 
-  // Nothing moves while an arm's alarm is on, or while an obstacle stands on this belt.
-  if (hub.alarms.size || blocking(hub, found).length) {
+  // Nothing moves while an arm's alarm is on, while the visitor holds the floor (D163), or while an obstacle stands on this belt.
+  if (hub.alarms.size || hub.held || blocking(hub, found).length) {
     hub.running.set(found.id, false);
 
     return;

@@ -21,7 +21,9 @@ const Pallet: React.FunctionComponent<
         className={classNames('kicl-hidden', 'kicl-user-select-none')}
         is='span'
       >
-        {t('pallet_name', { number: pallet?.number })}
+        {pallet?.number
+          ? t('pallet_name', { number: pallet.number })
+          : t('pallet_unnumbered')}
       </Text>
       <Text aria-hidden className='kicl-text-nowrap' dense is='span'>
         {pallet ? <Picture subject={pallet.picture} /> : null} {children}

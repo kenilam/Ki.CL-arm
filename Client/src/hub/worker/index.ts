@@ -22,6 +22,7 @@ const session: Session = {
   feeds: new Map(),
   blocks: null,
   drawn: null,
+  list: 0,
 };
 
 scope.onmessage = ({ data }) => {

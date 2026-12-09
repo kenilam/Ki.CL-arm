@@ -51,6 +51,7 @@ describe('the room', () => {
     const room: Room = {
       stations: [
         {
+          arm: 'a',
           hex: { q: 0, r: 0 },
           layout: layout({ belts: [] }),
           cases: [],

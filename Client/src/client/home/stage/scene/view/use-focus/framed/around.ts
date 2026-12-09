@@ -12,8 +12,12 @@ type Floor = Pick<
   'lines' | 'stations' | 'structure' | 'targets'
 >;
 
-// What's framed for a selection, and which way the view looks along, if any. An arm, or a pallet framed as its arm, is seen with its belt behind it; a pallet whose arm works no belt is kept in front of the arm (D127, D129). Anything else is framed with what's outlined with it.
-const around = ({ selected, ...floor }: Floor & { selected: string }) => {
+// What's framed for a selection, or for what a move took with its whole unit (D167), and which way the view looks along, if any. An arm, or a pallet framed as its arm, is seen with its belt behind it; a pallet whose arm works no belt is kept in front of the arm (D127, D129). Anything else is framed with what's outlined with it.
+const around = ({
+  moving,
+  selected,
+  ...floor
+}: Floor & { moving: boolean; selected: string }) => {
   const chosen = floor.targets.find(({ id }) => {
     return id === selected;
   });
@@ -32,7 +36,7 @@ const around = ({ selected, ...floor }: Floor & { selected: string }) => {
 
   return {
     looking: (cell ? beltBehind(floor, cell) : null) ?? fallback,
-    ids: members({ ...floor, id: arm ?? selected, moving: false }),
+    ids: members({ ...floor, id: arm ?? selected, moving }),
   };
 };
 

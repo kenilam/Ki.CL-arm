@@ -1,26 +1,56 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { childIndex } from 'arm/grid/child';
+import type { Case } from 'arm/station/spec';
+
 import { capacity, locked, pallet, recount } from '.';
 
+const laid = (cases: Case[]) => {
+  return cases.map(({ id: _, ...rest }) => {
+    return rest;
+  });
+};
+
 describe('a pile', () => {
-  test('holds its count, built the same from the same slot', () => {
+  test('holds its count, laid the same from the same slot, each case with an id of its own', () => {
     const at = { parent: { q: 0, r: 0 }, slot: 3 as const };
     const to = { q: 1, r: 0 };
     const first = pallet({ at, to, count: 8 });
+    const again = pallet({ at, to, count: 8 });
 
     assert.equal(first.cases.length, 8);
-    assert.deepEqual(first.cases, pallet({ at, to, count: 8 }).cases);
+    assert.deepEqual(laid(first.cases), laid(again.cases));
     assert.notDeepEqual(
-      first.cases,
-      pallet({ at: { ...at, slot: 4 }, to, count: 8 }).cases
+      laid(first.cases),
+      laid(pallet({ at: { ...at, slot: 4 }, to, count: 8 }).cases)
     );
+    const ids = [...first.cases, ...again.cases].map(({ id }) => {
+      return id;
+    });
+
+    assert.equal(new Set(ids).size, 16);
+  });
+
+  test('on another slot, laid and counted from the slot its pile came from', () => {
+    const at = { parent: { q: 0, r: 0 }, slot: 3 as const };
+    const to = { q: 1, r: 0 };
+    const seed = childIndex({ ...at, slot: 4 });
+    const moved = pallet({ at, to, count: 8, seed });
+
+    assert.equal(moved.id, childIndex(at));
+    assert.equal(moved.seed, seed);
+    assert.deepEqual(
+      laid(moved.cases),
+      laid(pallet({ at: { ...at, slot: 4 }, to, count: 8 }).cases)
+    );
+    assert.equal(capacity({ id: moved.id, seed }), capacity({ id: seed }));
   });
 
   test('holds no more than its capacity, which a larger count stops at', () => {
     const at = { parent: { q: 0, r: 0 }, slot: 3 as const };
     const to = { q: 1, r: 0 };
-    const most = capacity({ at });
+    const most = capacity({ id: childIndex(at) });
 
     assert.ok(most >= 12);
     assert.equal(pallet({ at, to, count: most + 5 }).cases.length, most);
@@ -71,7 +101,7 @@ describe('a pile', () => {
     const { id, cases } = pallet({
       at,
       to: { q: 1, r: 0 },
-      count: capacity({ at }),
+      count: capacity({ id: childIndex(at) }),
     });
     const below = cases.filter((one) => {
       return one.at.y === cases[0].at.y;

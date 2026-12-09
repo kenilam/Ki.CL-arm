@@ -4,10 +4,12 @@ import { Fiber } from 'arm/three';
 
 import { useHomeContext } from 'arm/client/home/context';
 
+import { useSceneContext } from 'arm/client/home/stage/scene/context';
 import type { useCover } from 'arm/client/home/stage/scene/view/use-cover';
 
 import { framed } from './framed';
 import { goalOf } from './goal';
+import { refit } from './refit';
 import { step } from './step';
 import type { Goal, Orbit } from './types';
 
@@ -16,21 +18,41 @@ const EASE = 5;
 
 type Props = { coverRef: ReturnType<typeof useCover> };
 
-// A new selection turns the view to it, centres it and fits it in the room the panel leaves.
+// A new selection turns the view to it, centres it and fits it in the room the panel leaves. A move leaves the view where it is unless part of what it took has gone out of sight, and a selection the move renamed isn't a new one (D167).
 const useFocus = ({ coverRef }: Props) => {
   const { lines, obstacles, selected, stations, structure, targets } =
     useHomeContext();
+  const { moved, moving } = useSceneContext();
+  const floor = { lines, obstacles, stations, structure, targets };
   const goalRef = useRef<Goal | null>(null);
-  // Only a new selection moves the view; what's selected moving, under a drag or as an arm works, doesn't.
+  const seenRef = useRef(moved);
+  // What the view last turned to: what's selected moving as an arm works doesn't move the view.
   const focusedRef = useRef<string | null>(null);
 
   Fiber.useFrame(({ camera, controls, scene, size }, delta) => {
     const orbit = controls as unknown as Orbit | null;
+    const settling = moved !== seenRef.current;
 
-    if (orbit && selected !== focusedRef.current) {
-      const framing = selected
-        ? framed({ lines, obstacles, selected, stations, structure, targets })
+    // Read once the drag is over, when the hub has drawn what it took where it went.
+    if (orbit && settling && !moving.current) {
+      const goal = moved
+        ? refit({
+            cover: coverRef.current,
+            floor,
+            id: moved.id,
+            orbit,
+            view: { camera, scene },
+            width: size.width,
+          })
         : null;
+
+      seenRef.current = moved;
+      focusedRef.current = selected;
+      goalRef.current = goal ?? goalRef.current;
+    }
+
+    if (orbit && !settling && selected !== focusedRef.current) {
+      const framing = selected ? framed({ ...floor, selected }) : null;
 
       focusedRef.current = selected;
       goalRef.current = framing

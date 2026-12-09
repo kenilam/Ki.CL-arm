@@ -4,8 +4,12 @@ import { index } from 'arm/grid/hex';
 import type { consoles } from 'arm/hub';
 
 import { answered } from './answered';
-import { belts, loading, slots } from './apply';
+import { type Arms, belts, loading, slots } from './apply';
+
 import { UNANSWERED } from './constants';
+
+// A spot moves no arm already on the floor, so what the arms carry can't change where one goes (D166).
+const UNMOVED: Arms = new Map();
 
 // The floor the hub last answered, where a pallet or a belt can be added on it, and why a kind can't be when there's nowhere (D117).
 const useSpots = (hub: consoles.Console) => {
@@ -21,11 +25,25 @@ const useSpots = (hub: consoles.Console) => {
   }, [hub]);
 
   const belt = useMemo(() => {
-    return belts({ lines, obstacles, stations, structure });
-  }, [lines, obstacles, stations, structure]);
+    return belts({
+      arms: UNMOVED,
+      lines,
+      obstacles,
+      stations,
+      structure,
+      targets,
+    });
+  }, [lines, obstacles, stations, structure, targets]);
   const pallet = useMemo(() => {
-    return slots({ stations, structure, targets });
-  }, [stations, structure, targets]);
+    return slots({
+      arms: UNMOVED,
+      lines,
+      obstacles,
+      stations,
+      structure,
+      targets,
+    });
+  }, [lines, obstacles, stations, structure, targets]);
   const armed = stations.some(({ hex }) => {
     return !structure.leaving.cells.has(index(hex));
   });

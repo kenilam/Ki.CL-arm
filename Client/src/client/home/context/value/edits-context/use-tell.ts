@@ -2,20 +2,25 @@ import { useCallback } from 'react';
 
 import { useNotificationContext } from 'notification';
 
-import type { Reason } from './apply';
+import type { Applied, Change } from './apply';
+import { FLASHED } from './constants';
 
-// Each refusal is a notice of its own, kept in the bell until the visitor dismisses it (D91).
+// Each refusal is a notice of its own, kept in the bell until the visitor dismisses it (D91), unless its control flashes instead (D116).
 const useTell = () => {
   const { push } = useNotificationContext();
 
   return useCallback(
-    (reason: Reason) => {
+    ({ change, outcome }: { change: Change; outcome: Applied }) => {
+      if (!('reason' in outcome) || FLASHED.includes(change.type)) {
+        return;
+      }
+
       push({
         id: crypto.randomUUID(),
         level: 'WARNING',
         namespace: 'arm',
         title: { key: 'change_refused', values: {} },
-        message: { key: 'refused', values: { context: reason } },
+        message: { key: 'refused', values: { context: outcome.reason } },
       });
     },
     [push]

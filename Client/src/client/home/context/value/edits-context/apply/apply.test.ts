@@ -1,18 +1,22 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { childIndex } from 'arm/grid/child';
+import { childCentre, childIndex } from 'arm/grid/child';
 import { centre, index, neighbour, type Side, SIDES } from 'arm/grid/hex';
+import * as layout from 'arm/grid/layout';
 import type { Cell, Line, Target } from 'arm/hub';
 import * as lines from 'arm/hub/lines';
+import * as structures from 'arm/hub/structure';
 import * as stations from 'arm/hub/stations';
+import { forward, HOME } from 'arm/model/kinematics';
 import type { Box } from 'arm/protocol';
 
 import * as pile from 'arm/client/home/context/value/pile';
 
 import { apply, belts, landings, slots } from '.';
+import { shifted } from './shifted';
 import { open } from './open';
-import type { Answered } from './types';
+import type { Known } from './types';
 
 const A = { q: 0, r: 0 };
 const FAR = { q: 3, r: 0 };
@@ -27,7 +31,7 @@ const floor = ({
   lines?: Line[];
   targets?: Target[];
   obstacles?: Box[];
-}): Answered => {
+}): Known => {
   const leaving = { cells: new Set<string>(), lines: new Set<string>() };
   const laid = lines.floor({ cells, lines: given });
 
@@ -43,6 +47,7 @@ const floor = ({
     structure: { cells, lines: given, leaving },
     targets,
     obstacles,
+    arms: new Map(),
   };
 };
 
@@ -277,27 +282,6 @@ describe('a belt changed', () => {
     lines: [{ id: 'belt', cells: [FAR, neighbour(FAR, 0)] }],
   });
 
-  const turn = { type: 'turn-belt', id: 'belt', line: 't', arm: 'n' } as const;
-
-  test('turns one side round its first cell, swapped in one message', () => {
-    assert.deepEqual(
-      sent(
-        apply({
-          change: { ...turn, line: 'turned', arm: 'new-end' },
-          edit: 1,
-          floor: belted,
-        })
-      ),
-      {
-        type: 'redraw',
-        edit: 1,
-        id: 'belt',
-        line: { id: 'turned', cells: [FAR, neighbour(FAR, 1)] },
-        cell: { hex: neighbour(FAR, 1), arm: 'new-end' },
-      }
-    );
-  });
-
   test('takes a new length out the same way', () => {
     const message = sent(
       apply({
@@ -322,12 +306,18 @@ describe('a belt changed', () => {
   });
 
   test('is refused where an obstacle stands in its way', () => {
-    const { x, z } = centre(neighbour(FAR, 1));
+    const { x, z } = centre(neighbour(neighbour(FAR, 0), 0));
 
     assert.equal(
       sent(
         apply({
-          change: turn,
+          change: {
+            type: 'length-belt',
+            id: 'belt',
+            length: 3,
+            line: 'longer',
+            arm: 'new-end',
+          },
           edit: 1,
           floor: {
             ...belted,
@@ -345,31 +335,21 @@ describe('a belt changed', () => {
     );
   });
 
-  test('is refused where it would pass over a pallet', () => {
-    const turned = floor({
-      cells: [
-        { hex: FAR, arm: 'arm-a' },
-        { hex: neighbour(FAR, 1), arm: 'n' },
-      ],
-      lines: [{ id: 't', cells: [FAR, neighbour(FAR, 1)] }],
-    });
-    const slot = SIDES.find((side) => {
-      return (
-        open({ side, station: belted.stations[0], ...belted }) &&
-        !open({ side, station: turned.stations[0], ...turned })
-      );
-    })!;
-
-    assert.equal(
-      sent(
-        apply({
-          change: turn,
-          edit: 1,
-          floor: { ...belted, targets: [target(slot, [], FAR)] },
-        })
-      ),
-      'slot_taken'
+  test("is refused where it would move a station's buffer onto its pallet", () => {
+    const end = { hex: neighbour(A, 3), arm: 'end' };
+    const laid = structures.proposed(
+      structures.next(
+        lone.structure,
+        [{ hex: A, arm: 'arm-a' }, end],
+        [{ id: 'new', cells: [A, end.hex] }]
+      )
     );
+    const moves = (targets: Target[]) => {
+      return shifted({ floor: { ...lone, targets }, laid });
+    };
+
+    assert.equal(moves([target(2)]), true);
+    assert.equal(moves([target(0)]), false);
   });
 
   test('leaves the belt when its station goes', () => {
@@ -400,7 +380,7 @@ describe('an arm moved', () => {
     to = FAR,
   }: {
     id: string;
-    on: Answered;
+    on: Known;
     to?: typeof FAR;
   }) => {
     return sent(
@@ -416,6 +396,13 @@ describe('an arm moved', () => {
     assert.deepEqual(
       move({ id: 'arm-a', on: { ...lone, targets: [target(free[0])] } }),
       { type: 'relocate', edit: 1, kind: 'arm', id: 'arm-a', to: FAR }
+    );
+  });
+
+  test('stays while a pallet in its cell has a case queued (D164)', () => {
+    assert.equal(
+      move({ id: 'arm-a', on: { ...lone, targets: [target(free[0], ['c'])] } }),
+      'working'
     );
   });
 
@@ -519,17 +506,52 @@ describe('a pallet moved', () => {
     );
   };
 
-  test("goes to a free slot, keeping its count and taking that slot's id and pile", () => {
-    const message = move();
+  test("goes to a free slot, taking that slot's id and keeping its count, its cases and the slot they came from", () => {
+    const placed = target(from);
+    const message = sent(
+      apply({
+        change: {
+          type: 'move-pallet',
+          id: placed.id,
+          at: { parent: A, slot: to },
+        },
+        edit: 1,
+        floor: { ...lone, targets: [placed] },
+      })
+    );
 
     assert.ok(typeof message === 'object' && message.type === 'move');
 
     const [moved] = message.moves;
 
-    assert.equal(moved.from, target(from).id);
+    assert.equal(moved.from, placed.id);
     assert.equal(moved.target.id, childIndex({ parent: A, slot: to }));
     assert.equal(moved.target.count, 3);
-    assert.equal(moved.target.cases.length, 3);
+    assert.deepEqual(moved.target.cases, placed.cases);
+    assert.equal(moved.target.seed, placed.id);
+  });
+
+  test('back on the slot its pile came from, carries no seed', () => {
+    const away = {
+      ...target(to),
+      cases: target(from).cases,
+      seed: target(from).id,
+    };
+    const message = sent(
+      apply({
+        change: {
+          type: 'move-pallet',
+          id: away.id,
+          at: { parent: A, slot: from },
+        },
+        edit: 1,
+        floor: { ...lone, targets: [away] },
+      })
+    );
+
+    assert.ok(typeof message === 'object' && message.type === 'move');
+    assert.equal(message.moves[0].target.id, target(from).id);
+    assert.equal(message.moves[0].target.seed, undefined);
   });
 
   test('is refused while cases on it are queued', () => {
@@ -590,6 +612,237 @@ describe('a belt moved', () => {
         })
       ),
       'blocked'
+    );
+  });
+});
+
+describe('an obstacle kept clear of everything (D166)', () => {
+  const [first, second] = free;
+  const crate = ({ x, y = 0.5, z }: { x: number; y?: number; z: number }) => {
+    return {
+      id: 'crate',
+      min: { x: x - 0.2, y: y - 0.5, z: z - 0.2 },
+      max: { x: x + 0.2, y: y + 0.5, z: z + 0.2 },
+    };
+  };
+  const over = (slot: Side, parent = A) => {
+    return crate(childCentre({ parent, slot }));
+  };
+
+  test('keeps a pallet off a slot under an obstacle, added or moved', () => {
+    const blocked = { ...lone, obstacles: [over(first)] };
+
+    assert.ok(
+      !slots(blocked).some(({ at }) => {
+        return at.slot === first;
+      })
+    );
+    assert.equal(
+      sent(
+        apply({
+          change: { type: 'add-pallet', at: { parent: A, slot: first } },
+          edit: 1,
+          floor: blocked,
+        })
+      ),
+      'no_slot'
+    );
+    assert.equal(
+      sent(
+        apply({
+          change: {
+            type: 'move-pallet',
+            id: target(second).id,
+            at: { parent: A, slot: first },
+          },
+          edit: 1,
+          floor: { ...blocked, targets: [target(second)] },
+        })
+      ),
+      'no_slot'
+    );
+  });
+
+  test("doesn't count an obstacle already over a pallet against a change that puts nothing in it", () => {
+    const message = sent(
+      apply({
+        change: { type: 'add-pallet', at: { parent: A, slot: second } },
+        edit: 1,
+        floor: { ...lone, targets: [target(first)], obstacles: [over(first)] },
+      })
+    );
+
+    assert.ok(typeof message === 'object' && message.type === 'place');
+  });
+
+  test("refuses a belt laid through an obstacle over no cell's middle", () => {
+    const [{ length, side, start }] = belts(lone);
+    const change = {
+      type: 'add-belt' as const,
+      start,
+      side,
+      length,
+      line: 'new',
+      arm: 'end',
+    };
+    const along = Array.from({ length: length - 1 }).reduce<(typeof start)[]>(
+      (cells) => {
+        return [...cells, neighbour(cells[cells.length - 1], side)];
+      },
+      [start]
+    );
+    const [laid] = lines
+      .floor({
+        cells: [...lone.structure.cells, { hex: along.at(-1)!, arm: 'end' }],
+        lines: [{ id: 'new', cells: along }],
+      })
+      .filter(({ id }) => {
+        return id === 'new';
+      });
+    const middle = laid.start + (laid.end - laid.start) / 2;
+    const point = {
+      x: laid.origin.x + middle * Math.cos(laid.heading),
+      z: laid.origin.z + middle * Math.sin(laid.heading),
+    };
+
+    assert.equal(
+      sent(
+        apply({
+          change,
+          edit: 1,
+          floor: { ...lone, obstacles: [crate(point)] },
+        })
+      ),
+      'blocked'
+    );
+    assert.equal(
+      typeof sent(apply({ change, edit: 1, floor: lone })),
+      'object'
+    );
+  });
+
+  test('refuses moving an arm whose pallet would land in an obstacle, and offers no landing there', () => {
+    const on = {
+      ...lone,
+      targets: [target(first)],
+      obstacles: [over(first, FAR)],
+    };
+
+    assert.equal(
+      sent(
+        apply({
+          change: { type: 'relocate', kind: 'arm', id: 'arm-a', to: FAR },
+          edit: 1,
+          floor: on,
+        })
+      ),
+      'blocked'
+    );
+    assert.equal(
+      landings.unit({ floor: on, id: 'arm-a', kind: 'arm' })({
+        at: centre(FAR),
+        within: 0.1,
+      }),
+      null
+    );
+  });
+
+  test('refuses moving an arm whose links, as it last reported them, would meet an obstacle there', () => {
+    const pad = forward(HOME);
+    const { x, z } = centre(FAR);
+    const on = {
+      ...lone,
+      obstacles: [crate({ x: x + pad.x, y: pad.y, z: z + pad.z })],
+    };
+    const change = {
+      type: 'relocate' as const,
+      kind: 'arm' as const,
+      id: 'arm-a',
+      to: FAR,
+    };
+    const posed = new Map([
+      ['arm-a', { cases: [], outbound: [], joints: HOME }],
+    ]);
+
+    assert.equal(typeof sent(apply({ change, edit: 1, floor: on })), 'object');
+    assert.equal(
+      sent(apply({ change, edit: 1, floor: { ...on, arms: posed } })),
+      'blocked'
+    );
+  });
+});
+
+describe('a buffer kept where a floor rebuilt from the draft puts it (D168)', () => {
+  const side = SIDES.find((one) => {
+    return layout.on(lone.stations[0].layout.buffer, one);
+  })!;
+  const next = neighbour(A, side);
+  // An arm added at the cell its buffer faces lands there, or on the nearest cell that takes it.
+  const lands = (floor: Known) => {
+    const message = sent(
+      apply({
+        change: { type: 'add-station', at: centre(next), arm: 'new' },
+        edit: 1,
+        floor,
+      })
+    );
+
+    assert.ok(typeof message === 'object' && message.type === 'structure');
+
+    return index(
+      message.cells.find(({ arm }) => {
+        return arm === 'new';
+      })!.hex
+    );
+  };
+  const moved = () => {
+    const laid = structures.proposed(
+      structures.next(
+        lone.structure,
+        [
+          { hex: A, arm: 'arm-a' },
+          { hex: next, arm: 'new' },
+        ],
+        []
+      )
+    );
+
+    return SIDES.find((one) => {
+      return layout.on(laid.layouts.get(index(A))!.buffer, one);
+    })!;
+  };
+
+  test('moves a buffer that an arm added beside it faces', () => {
+    assert.notEqual(moved(), side);
+    assert.equal(lands(lone), index(next));
+  });
+
+  test('keeps an arm off the cell where it would move a buffer onto a pallet', () => {
+    assert.notEqual(
+      lands({ ...lone, targets: [target(moved())] }),
+      index(next)
+    );
+  });
+
+  test('keeps an arm off the cell where it would move a buffer off a case set aside on it', () => {
+    const [x, y, z] = layout.slot(side);
+    const [aside] = target(0).cases;
+
+    assert.notEqual(
+      lands({
+        ...lone,
+        arms: new Map([
+          [
+            'arm-a',
+            {
+              cases: [{ ...aside, at: { x, y, z } }],
+              outbound: [],
+              joints: null,
+            },
+          ],
+        ]),
+      }),
+      index(next)
     );
   });
 });

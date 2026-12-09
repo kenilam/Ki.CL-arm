@@ -13,11 +13,12 @@ const named = ({
   values = {},
   ...room
 }: Pick<Extract<Event, { type: 'note' }>, 'values'> & {
-  arm: string;
+  arm?: string;
 } & Room) => {
   const naming = { arm, number: numbers(room), room };
   const said = {
-    arm: station(naming),
+    // A note of the floor's own names no arm (D160).
+    arm: arm === undefined ? undefined : station({ ...naming, arm }),
     pallet:
       values.case || values.pallet
         ? pallet({
@@ -28,7 +29,7 @@ const named = ({
           })
         : undefined,
     receival:
-      values.receival === undefined
+      values.receival === undefined || arm === undefined
         ? undefined
         : receival({ arm, number: values.receival, room }),
     obstacles:
@@ -36,7 +37,7 @@ const named = ({
   };
 
   if (
-    !said.arm ||
+    said.arm === null ||
     said.pallet === null ||
     said.receival === null ||
     said.obstacles === null

@@ -11,17 +11,19 @@ const inside = ({ one, spot }: { one: Case; spot: Case }) => {
   });
 };
 
-// A pile at a new count, with its cases kept where they are: the free spots fill in stacking order, lowest first, and cases come off the top. A new case has an id of its own, since one that left may still be on the floor under its spot's id (D153).
+// A pile at a new count, with its cases kept where they are: the free spots fill in stacking order, lowest first, and cases come off the top (D153). The spots come from the pile's seed, so a moved pallet fills with its own kind of case (D155).
 const recount = ({
   id,
+  seed,
   cases,
   count,
 }: {
   id: string;
+  seed?: string;
   cases: Case[];
   count: number;
 }) => {
-  const spots = build({ id, count: Infinity });
+  const spots = build({ id, seed, count: Infinity });
   const order = (one: Case) => {
     return spots.findIndex((spot) => {
       return inside({ one, spot });
@@ -38,12 +40,7 @@ const recount = ({
     });
   });
 
-  return [
-    ...kept,
-    ...free.slice(0, count - kept.length).map((spot) => {
-      return { ...spot, id: crypto.randomUUID() };
-    }),
-  ];
+  return [...kept, ...free.slice(0, count - kept.length)];
 };
 
 export { recount };

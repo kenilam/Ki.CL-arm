@@ -9,15 +9,12 @@ const CATALOG: { size: Case['size']; mass: number }[] = [
 
 const GAP = 0.01;
 
+// Each case has an id of its own, since a moved pallet carries its cases and a new one may take the slot they came from (D155).
 const lay = ({
-  id,
-  index,
   floor,
   room,
   next,
 }: {
-  id: string;
-  index: number;
   floor: number;
   room: number;
   next: () => number;
@@ -33,7 +30,7 @@ const lay = ({
     return { column: Math.floor(cell / rows), row: cell % rows };
   }).map(({ column, row }): Case => {
     return {
-      id: `${id}-${index}-${column}-${row}`,
+      id: crypto.randomUUID(),
       mass,
       size: turned ? [d, h, w] : [w, h, d],
       at: {

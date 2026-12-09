@@ -31,9 +31,15 @@ const countPallet = ({
         id,
         at: target.at,
         to: target.to,
-        cases: pile.recount({ id, cases: target.cases, count }),
+        cases: pile.recount({
+          id,
+          seed: target.seed,
+          cases: target.cases,
+          count,
+        }),
         count,
         queue: [],
+        seed: target.seed,
       },
     },
   };

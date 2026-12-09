@@ -25,8 +25,12 @@ const Line: React.FunctionComponent<{ line: Spec }> = ({ line }) => {
           )}
         >
           <Tb.TbCircleFilled aria-hidden className={`kicl-fill-${level}`} />
-          <Picture subject={names.arm.picture} />
-          {said.arm}
+          {names.arm ? (
+            <>
+              <Picture subject={names.arm.picture} />
+              {said.arm}
+            </>
+          ) : null}
           <Layout alignItems='center' display='flex' gap='narrower'>
             <Text dateTime={new Date(at).toISOString()} is='time'>
               <Tb.TbClock aria-hidden />

@@ -1,8 +1,8 @@
-import { childIndex } from 'arm/grid/child';
 import { type Hex, index, SIDES } from 'arm/grid/hex';
 import * as layout from 'arm/grid/layout';
 import type { Hub } from 'arm/hub/state';
 
+import { carry } from './carry';
 import type { Landed } from './landing';
 
 // The unit's pallets at their new cells and ids, and the slots each arm needs there (D121, D125).
@@ -15,16 +15,7 @@ const carried = (hub: Hub, { cells, hexes, laid }: Landed) => {
       return index(hex) === index(at.parent);
     });
   });
-  const placed = own.map((target) => {
-    const at = { parent: moved(target.at.parent)!, slot: target.at.slot };
-
-    return {
-      ...target,
-      id: childIndex(at),
-      at,
-      to: moved(target.to) ?? target.to,
-    };
-  });
+  const placed = carry({ hexes, own });
 
   return {
     own,
@@ -48,11 +39,7 @@ const carried = (hub: Hub, { cells, hexes, laid }: Landed) => {
           })
         );
       });
-      const buffer = layout.kept({
-        buffer: station.layout.buffer,
-        next: laid.layouts.get(index(parent))!,
-        taken,
-      });
+      const { buffer } = laid.layouts.get(index(parent))!;
 
       return SIDES.filter((side) => {
         return taken.includes(side) || layout.on(buffer, side);

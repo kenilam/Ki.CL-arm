@@ -21,7 +21,7 @@ test('the floor follows what the hub sends before the page draws it', () => {
     min: { x: 0, y: 0, z: 0 },
     max: { x: 1, y: 1, z: 1 },
   };
-  const blocked = sent(EMPTY, { type: 'obstacles', boxes: [box] });
+  const blocked = sent(EMPTY, { type: 'obstacles', list: 1, boxes: [box] });
 
   assert.deepEqual(blocked.obstacles, [box]);
   assert.deepEqual(blocked.targets, []);

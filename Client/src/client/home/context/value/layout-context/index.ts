@@ -4,7 +4,9 @@ import type { Outbound, consoles } from 'arm/hub';
 
 type Layouts = Extract<Outbound, { type: 'layouts' }>;
 
+// The floor as the hub last laid it out, and how many floors it has built, so a new one can be told from a change to this one.
 const useLayoutContext = (hub: consoles.Console) => {
+  const [built, setBuilt] = useState(0);
   const [stations, setStations] = useState<Layouts['stations']>([]);
   const [lines, setLines] = useState<Layouts['lines']>([]);
   const [bounds, setBounds] = useState<Layouts['bounds']>({
@@ -19,6 +21,14 @@ const useLayoutContext = (hub: consoles.Console) => {
 
   useEffect(() => {
     return hub.listen((message) => {
+      if (message.type === 'built') {
+        setBuilt((count) => {
+          return count + 1;
+        });
+
+        return;
+      }
+
       if (message.type !== 'layouts') {
         return;
       }
@@ -30,7 +40,7 @@ const useLayoutContext = (hub: consoles.Console) => {
     });
   }, [hub]);
 
-  return { bounds, lines, stations, structure };
+  return { bounds, built, lines, stations, structure };
 };
 
 export { useLayoutContext };

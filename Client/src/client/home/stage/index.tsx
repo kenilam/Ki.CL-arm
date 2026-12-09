@@ -12,6 +12,7 @@ import { StageProvider } from './context';
 import { Notices } from './notices';
 import { Open } from './open';
 import { Scene } from './scene';
+import { Stays } from './stays';
 
 const Stage: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
@@ -40,6 +41,7 @@ const Stage: React.FunctionComponent = () => {
             <Scene />
           </Canvas>
           <Notices />
+          <Stays />
           <Open />
         </figure>
       </Frame>

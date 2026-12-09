@@ -4,12 +4,15 @@ import * as belt from 'arm/client/home/context/value/edits-context/apply/belt';
 
 import { beltAt } from './belt-at';
 import { starts } from './starts';
-import type { Answered } from './types';
+import type { Known } from './types';
 
 // A spot is checked as a belt like any other, before it has names of its own.
 const NAME = 'spot';
 
-type Floor = Pick<Answered, 'lines' | 'obstacles' | 'stations' | 'structure'>;
+type Floor = Pick<
+  Known,
+  'arms' | 'lines' | 'obstacles' | 'stations' | 'structure' | 'targets'
+>;
 
 // The shortest belt out of a cell, through the first side it fits.
 const first = (floor: Floor, start: Hex) => {

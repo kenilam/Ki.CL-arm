@@ -22,8 +22,8 @@ const described = ({ belts, obstacles, pallets, stations }: Setup) => {
       })
     ),
     listed(
-      pallets.map(({ at, count, to }) => {
-        return [childIndex(at), index(to), count].join(' ');
+      pallets.map(({ at, count, seed, to }) => {
+        return [childIndex(at), index(to), count, seed].join(' ');
       })
     ),
     listed(
@@ -34,7 +34,7 @@ const described = ({ belts, obstacles, pallets, stations }: Setup) => {
   ].join('|');
 };
 
-// Two setups are the same when they hold the same things at the same places, each pallet with the count it was set to; ids and the order things were added in don't count (D119).
+// Two setups are the same when they hold the same things at the same places, each pallet with the count it was set to and the slot its pile came from when it was moved; ids and the order things were added in don't count (D119, D155).
 const same = (a: Setup, b: Setup) => {
   return described(a) === described(b);
 };
