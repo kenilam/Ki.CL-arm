@@ -15,7 +15,7 @@ const Search: React.FunctionComponent = () => {
   const { followed, search, setSearch } = useHomeContext();
 
   return (
-    <InputGroup aria-label={t('log_search')} className='kicl-flex-wrap-wrap'>
+    <InputGroup aria-label={t('log_search')} wrap>
       <Tb.TbSearch aria-hidden />
       {followed.map((arm) => {
         return <Arm arm={arm} key={arm} />;

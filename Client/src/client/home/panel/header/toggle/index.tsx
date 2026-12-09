@@ -15,12 +15,13 @@ const Toggle: React.FunctionComponent = () => {
     <Button
       aria-label={t('log_label')}
       aria-pressed={logging}
+      block
       level='confirm'
       onClick={() => {
         setLogging(!logging);
       }}
       size='small'
-      variant={logging ? 'primary' : 'secondary'}
+      variant='secondary'
     >
       <Tb.TbFile aria-hidden />
     </Button>
