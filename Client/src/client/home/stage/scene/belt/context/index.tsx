@@ -1,14 +1,6 @@
-import React, {
-  createContext,
-  type PropsWithChildren,
-  useContext,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
-import type { Line } from 'arm/grid/layout';
-
-type Value = { line: Line };
-
-const Context = createContext<Value | null>(null);
+import { Context, type Value } from './context';
 
 const BeltProvider: React.FunctionComponent<PropsWithChildren<Value>> = ({
   children,

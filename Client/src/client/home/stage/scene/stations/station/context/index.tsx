@@ -1,16 +1,8 @@
-import React, {
-  createContext,
-  useContext,
-  type PropsWithChildren,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-type Station = ReturnType<typeof useHomeContext>['stations'][number];
-
-const Context = createContext<{ end: string | null; station: Station } | null>(
-  null
-);
+import { Context, type Station } from './context';
 
 const StationProvider: React.FunctionComponent<
   PropsWithChildren<Pick<Station, 'arm'>>

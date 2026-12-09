@@ -1,16 +1,9 @@
-import React, {
-  createContext,
-  useContext,
-  type PropsWithChildren,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
 import type { Box } from 'arm/protocol';
 
+import { Context } from './context';
 import { useHeld } from './use-held';
-
-type ContextValue = ReturnType<typeof useHeld>;
-
-const Context = createContext<ContextValue | null>(null);
 
 const ObstacleProvider: React.FunctionComponent<
   PropsWithChildren<Pick<Box, 'id'>>

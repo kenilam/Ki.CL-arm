@@ -1,25 +1,7 @@
-import React, {
-  createContext,
-  type PropsWithChildren,
-  useContext,
-  useState,
-} from 'react';
+import React, { type PropsWithChildren, useContext } from 'react';
 
-const useAsking = () => {
-  const [asking, setAsking] = useState(false);
-
-  return {
-    asking,
-    ask: () => {
-      setAsking(true);
-    },
-    close: () => {
-      setAsking(false);
-    },
-  };
-};
-
-const Context = createContext<ReturnType<typeof useAsking> | null>(null);
+import { Context } from './context';
+import { useAsking } from './use-asking';
 
 const NarrowProvider: React.FunctionComponent<PropsWithChildren> = ({
   children,

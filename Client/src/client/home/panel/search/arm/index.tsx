@@ -6,7 +6,7 @@ import { Badge } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { useHomeContext } from 'arm/client/home/context';
-import { useNames } from 'arm/client/home/names';
+import { useNames } from 'arm/client/home/panel/names';
 
 // An arm followed, by its name today; one that's gone shows nothing, as its lines don't (D141).
 const Arm: React.FunctionComponent<{ arm: string }> = ({ arm }) => {
