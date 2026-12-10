@@ -1,5 +1,12 @@
-import loadMujoco from '@mujoco/mujoco';
+import type { MainModule } from '@mujoco/mujoco';
 
-const mujoco = await loadMujoco();
+/** MuJoCo once `load` has finished, so a thread that never steps a world never fetches it. */
+let mujoco: MainModule;
 
-export { mujoco };
+const load = async () => {
+  const { default: loadMujoco } = await import('@mujoco/mujoco');
+
+  mujoco ??= await loadMujoco();
+};
+
+export { load, mujoco };

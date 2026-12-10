@@ -1,7 +1,6 @@
 import type { Point } from 'arm/protocol';
-import type { Carried } from 'arm/model/body';
 import type { Layout } from 'arm/grid/layout';
-import { transfer } from 'arm/station/motion';
+import { type Carried, transfer } from 'arm/station/motion';
 import { remove } from 'arm/station/world';
 import type { Case, Refusal, Spot, Waypoint, World } from 'arm/station/spec';
 
@@ -29,6 +28,7 @@ const carry = (
   target: string
 ): { spot: Spot; waypoints: Waypoint[] } | { refused: Refusal } => {
   const carried: Carried = {
+    id: own.id,
     size: own.size,
     yaw: 0,
     offset: { x: 0, y: -own.size[1] / 2, z: 0 },

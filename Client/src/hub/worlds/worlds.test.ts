@@ -6,6 +6,9 @@ import { local } from 'arm/station/local';
 import { childCentre } from 'arm/grid/child';
 import { centre, neighbour } from 'arm/grid/hex';
 import { create } from 'arm/hub/hub';
+import * as physics from 'arm/physics';
+
+await physics.load();
 
 const A = { q: 0, r: 0 };
 const END = neighbour(A, 0);

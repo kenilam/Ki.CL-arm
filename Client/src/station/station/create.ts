@@ -38,6 +38,10 @@ const create = ({
     ...state.boot({ id, hex, layout }),
     link,
     unlisten: () => {},
+    scratch: state.scratch({
+      solids: { obstacles: [], pallets: [], belts: [], cases: [] },
+      from: null,
+    }),
   };
 
   station.unlisten = link.listen((report) => {

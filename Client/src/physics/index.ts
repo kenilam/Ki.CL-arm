@@ -1,8 +1,12 @@
+export { arrange } from './arrange';
 export { build } from './build';
+export { free } from './free';
 export { grip } from './grip';
 export { joints } from './joints';
-export { mujoco } from './mujoco';
+export { meets, type Carried, type Meeting } from './meets';
+export { load, mujoco } from './mujoco';
 export { place } from './place';
+export { probe } from './probe';
 export { release } from './release';
 export { touching } from './touching';
 export type { World } from './types';

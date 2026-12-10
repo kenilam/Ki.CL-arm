@@ -9,6 +9,7 @@ const world = (station: Station): World => {
   return {
     cases: station.cases,
     obstacles: known(station),
+    scratch: station.scratch,
     headroom: headroom(station),
   };
 };

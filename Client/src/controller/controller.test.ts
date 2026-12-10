@@ -12,6 +12,9 @@ import { REST } from 'arm/model/kinematics';
 import { TICK } from 'arm/physics/constants';
 
 import { ACCEL, SPEED } from './constants';
+import * as physics from 'arm/physics';
+
+await physics.load();
 
 const ARM = 'arm-1';
 

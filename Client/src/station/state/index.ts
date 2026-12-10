@@ -9,6 +9,7 @@ export { known } from './known';
 export { note } from './note';
 export { picture, type Picture } from './picture';
 export { say } from './say';
+export { scratch } from './scratch';
 export { send } from './send';
 export { show } from './show';
 export { spare } from './spare';

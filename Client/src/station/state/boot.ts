@@ -7,7 +7,7 @@ const boot = ({
   layout,
 }: Pick<Station, 'id' | 'hex' | 'layout'>): Omit<
   Station,
-  'link' | 'unlisten'
+  'link' | 'unlisten' | 'scratch'
 > => {
   return {
     id,

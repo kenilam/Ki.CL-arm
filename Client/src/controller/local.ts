@@ -42,7 +42,8 @@ const local = (arm: string): Link => {
       };
     },
     close: () => {
-      return handlers.clear();
+      handlers.clear();
+      controller.close();
     },
   };
 };

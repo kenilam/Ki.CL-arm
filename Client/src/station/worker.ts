@@ -1,4 +1,6 @@
-import type { Answer, Inbound, Spec } from './serve';
+import * as physics from 'arm/physics';
+
+import { boot, serve, type Answer, type Inbound, type Spec } from './serve';
 import type { Station } from './station';
 
 /** The worker's side of a message: `postMessage` here takes no target origin. */
@@ -8,8 +10,8 @@ const scope = self as unknown as {
   postMessage: (message: Answer) => void;
 };
 
-// Imported once the handler is set: the controller loads MuJoCo with a top-level await, and a module worker drops the messages that come before its own top level has run.
-const loaded = import('./serve');
+// The handler is set at once and waits for MuJoCo, so nothing sent while it loads is dropped.
+const loaded = physics.load();
 
 let station: Station | null = null;
 
@@ -19,7 +21,7 @@ let station: Station | null = null;
  * answer before its next.
  */
 scope.onmessage = ({ data }) => {
-  loaded.then(({ boot, serve }) => {
+  loaded.then(() => {
     if (data.type === 'boot') {
       station = boot(data);
 

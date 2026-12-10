@@ -18,7 +18,8 @@ const recheck = (station: state.Station) => {
         telemetry.pad.at,
         station.holding ?? undefined,
         station.cases,
-        state.known(station)
+        state.known(station),
+        station.scratch
       ))
   ) {
     jobs.replan(station);

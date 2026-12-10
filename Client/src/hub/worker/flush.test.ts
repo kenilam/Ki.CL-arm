@@ -7,6 +7,9 @@ import { local } from 'arm/station/local';
 
 import { flush } from './flush';
 import type { Inbound, Session } from './types';
+import * as physics from 'arm/physics';
+
+await physics.load();
 
 const A = { q: 0, r: 0 };
 const B = neighbour(A, 0);

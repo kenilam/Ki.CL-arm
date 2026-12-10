@@ -6,6 +6,9 @@ import { local } from 'arm/station/local';
 import { create } from 'arm/hub';
 
 import { floor, PRESETS } from '.';
+import * as physics from 'arm/physics';
+
+await physics.load();
 
 const build = (preset: (typeof PRESETS)[number]) => {
   const { cells, lines, pallets } = floor(preset);

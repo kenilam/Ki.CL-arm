@@ -6,6 +6,7 @@ import { body } from './body';
 import { box } from './box';
 import { cone } from './cone';
 import { FREE, GROUPS, TICK } from './constants';
+import { free } from './free';
 import { grip } from './grip';
 import { mujoco } from './mujoco';
 import type { World } from './types';
@@ -16,7 +17,7 @@ const SHAPES = { block: box, post: box, cone, wall: box };
 const FLOOR = '<geom name="floor" type="plane" size="0 0 1"/>';
 
 /** Where a free body's position and speed start in `qpos` and `qvel`. */
-const free = ({ model }: World, at: number) => {
+const address = ({ model }: World, at: number) => {
   const joint = model.body_jntadr[at];
 
   return { qpos: model.jnt_qposadr[joint], qvel: model.jnt_dofadr[joint] };
@@ -138,8 +139,8 @@ const build = ({
         return [];
       }
 
-      const old = free(from, was);
-      const fresh = free(world, now.body);
+      const old = address(from, was);
+      const fresh = address(world, now.body);
 
       data.qpos.set(
         from.data.qpos.subarray(old.qpos, old.qpos + FREE.qpos),
@@ -153,8 +154,7 @@ const build = ({
       return [id];
     });
 
-  from.data.delete();
-  from.model.delete();
+  free(from);
   mujoco.mj_forward(model, data);
   carried.forEach((id) => {
     return grip({ world, id });

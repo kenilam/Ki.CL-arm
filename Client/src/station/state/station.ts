@@ -1,4 +1,5 @@
 import type { Box, Link, Solids, Telemetry } from 'arm/protocol';
+import type * as physics from 'arm/physics';
 import type { Hex, Side } from 'arm/grid/hex';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
 import type { Event, Rider } from 'arm/station/events';
@@ -30,6 +31,8 @@ type Station = {
   solids: Omit<Solids, 'cases'>;
   /** What the arm's world was last told stands round it, with the cases, as a stamp. */
   told: string;
+  /** The cell in MuJoCo as last told to the arm's world, which the planner tries poses in. */
+  scratch: physics.World;
   cases: Record<string, Case>;
   /** Every obstacle the cell may hold, whether or not the station knows of it yet. */
   catalogue: Box[];

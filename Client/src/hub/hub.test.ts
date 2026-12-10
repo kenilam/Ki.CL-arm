@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
+import { afterEach, describe, test } from 'node:test';
 
 // Controller
 import { TICK } from 'arm/physics/constants';
@@ -22,11 +22,25 @@ import type { Obstacle } from 'arm/protocol';
 import { type Cell, create, type Line } from './hub';
 import * as lines from './lines';
 import { rules } from './structure';
+import * as physics from 'arm/physics';
+
+await physics.load();
+
+/** Every hub a test made, closed once the test is done so its arms' worlds give back their memory. */
+const made: ReturnType<typeof create>[] = [];
+
+afterEach(() => {
+  made.splice(0).forEach((hub) => {
+    hub.close();
+  });
+});
 
 /** A hub over `cells` and `lines`, with an in-process controller for each arm, and a way to run it all. */
 const build = (cells: Cell[], lines: Line[]) => {
   const hub = create({ cells, lines, connect: local });
   const steps = 8;
+
+  made.push(hub);
 
   cells.forEach(({ hex }) => {
     return hub.load(hex);
@@ -1277,6 +1291,8 @@ describe('the hub', () => {
         return local(arm);
       },
     });
+
+    made.push(hub);
     const told: string[] = [];
 
     hub.stations.forEach((station) => {
@@ -1304,7 +1320,6 @@ describe('the hub', () => {
     );
 
     assert.deepEqual(told, ['arm-near']);
-    hub.close();
   });
   test('an obstacle moved where it cannot stand stays where it was', () => {
     const a = { q: 0, r: 0 };
@@ -1343,7 +1358,6 @@ describe('the hub', () => {
 
     hub.block([moved], true);
     assert.deepEqual(hub.obstacles(), [moved], 'anywhere free');
-    hub.close();
   });
 });
 

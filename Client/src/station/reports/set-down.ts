@@ -14,7 +14,11 @@ const setDown = (
 ) => {
   if (stays(move.to)) {
     station.cases = place(
-      { cases: { ...station.cases, [move.id]: held }, obstacles: [] },
+      {
+        cases: { ...station.cases, [move.id]: held },
+        obstacles: [],
+        scratch: station.scratch,
+      },
       move.id,
       move.at,
       move.facing

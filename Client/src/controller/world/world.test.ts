@@ -7,6 +7,9 @@ import { HOME } from 'arm/model/kinematics';
 import { build, mujoco, place } from 'arm/physics';
 
 import { look } from './look';
+import * as physics from 'arm/physics';
+
+await physics.load();
 
 const NOTHING: Solids = { obstacles: [], pallets: [], belts: [], cases: [] };
 

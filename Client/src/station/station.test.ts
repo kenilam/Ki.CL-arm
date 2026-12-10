@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 // Controller
-import { TICK } from 'arm/physics/constants';
 import { local } from 'arm/controller/local';
 
 // Grid
@@ -15,12 +14,18 @@ import type { Board, Target } from 'arm/hub/board';
 // Partials
 import { create } from './station';
 
+// Physics
+import * as physics from 'arm/physics';
+import { TICK } from 'arm/physics/constants';
+
 // Protocol
-import type { Report } from 'arm/protocol';
+import type { Obstacle, Report } from 'arm/protocol';
 
 // Spec
 import { DECK } from './constants';
 import type { Case } from './spec';
+
+await physics.load();
 
 /** A neat stack, relative to a pallet's centre: `layers` deep, four cases a layer. */
 const stacked = (layers: number): Case[] => {
@@ -81,12 +86,25 @@ const board = (queue: string[]) => {
   return { target, board: made };
 };
 
-/** Tells the station what the hub would of what stands round its arm: the board's pallet on slot 3, the buffer and the pallets it sets out, each from the floor to its deck. */
+/** The obstacles each station has been told of, which `round` tells its arm's world of too. */
+const standing = new WeakMap<ReturnType<typeof create>, Obstacle[]>();
+
+/** Tells the station of `obstacles` as the hub would, and its arm's world with them at the next `round`; `moved` when the operator moved one. */
+const obstruct = (
+  station: ReturnType<typeof create>,
+  obstacles: Obstacle[],
+  moved: boolean
+) => {
+  standing.set(station, obstacles);
+  station.obstacles(obstacles, moved);
+};
+
+/** Tells the station what the hub would of what stands round its arm: its obstacles, the board's pallet on slot 3, the buffer and the pallets it sets out, each from the floor to its deck. */
 const round = (station: ReturnType<typeof create>) => {
   const { layout: laid, outbound } = station.picture();
 
   station.solids({
-    obstacles: [],
+    obstacles: standing.get(station) ?? [],
     pallets: [slot(3), ...(laid.buffer ? [laid.buffer] : []), ...outbound].map(
       ([x, , z], index) => {
         return {
@@ -387,7 +405,7 @@ describe('a station', () => {
       max: { x: x + 0.53, y: 0.914, z: z + 0.43 },
     };
 
-    station.obstacles([beam], false);
+    obstruct(station, [{ ...beam, shape: 'block' }], false);
 
     const events = run(station, made, target);
 
@@ -577,12 +595,7 @@ describe('perception', () => {
       max: { x: x - 0.8, y: 1.6, z: z + 0.1 },
     };
 
-    const { solids } = station;
-
-    station.obstacles([pillar], false);
-    station.solids = (next) => {
-      return solids({ ...next, obstacles: [{ ...pillar, shape: 'post' }] });
-    };
+    obstruct(station, [{ ...pillar, shape: 'post' }], false);
     target.queue = target.cases
       .map(({ id }) => {
         return id;
@@ -626,7 +639,7 @@ describe('perception', () => {
     };
     const before = sent.length;
 
-    station.obstacles([across], true);
+    obstruct(station, [{ ...across, shape: 'block' }], true);
     events.push(...run(station, made, target, 5));
 
     assert.ok(sent.slice(before).includes('hold'), sent.join(', '));
@@ -669,7 +682,7 @@ describe('perception', () => {
     };
     const before = sent.length;
 
-    station.obstacles([far], true);
+    obstruct(station, [{ ...far, shape: 'block' }], true);
     events.push(...run(station, made, target));
 
     assert.deepEqual(

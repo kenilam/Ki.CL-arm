@@ -108,6 +108,9 @@ const create = ({ arm: id }: { arm: string }) => {
     solids,
     telemetry,
     tick,
+    close: () => {
+      physics.free(arm.world);
+    },
   };
 };
 

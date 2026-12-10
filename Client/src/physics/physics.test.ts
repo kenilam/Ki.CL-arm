@@ -4,13 +4,18 @@ import { test } from 'node:test';
 import type { Box, Solids } from 'arm/protocol';
 import { forward, HOME } from 'arm/model/kinematics';
 
+import { arrange } from './arrange';
 import { build } from './build';
 import { grip } from './grip';
-import { mujoco } from './mujoco';
+import { meets } from './meets';
+import { load, mujoco } from './mujoco';
 import { place } from './place';
+import { probe } from './probe';
 import { release } from './release';
 import { touching } from './touching';
 import type { World } from './types';
+
+await load();
 
 const NOTHING: Solids = { obstacles: [], pallets: [], belts: [], cases: [] };
 
@@ -203,4 +208,56 @@ test('the pad may touch the case it carries and the one it works; the carried ca
   assert.equal(touches(pile, 'taken', true), false);
   assert.equal(touches(pile, null, true), true);
   assert.equal(touches(obstacle, 'taken', true), true);
+});
+
+test('a probe finds what the arm and its load come near, and nothing among the cases themselves', () => {
+  const pad = forward(HOME);
+  const beside = { x: pad.x, y: pad.y - 0.15, z: pad.z + 0.32 };
+  const below = { x: pad.x, y: pad.y - 0.48, z: pad.z };
+  const world = home({
+    ...NOTHING,
+    pallets: [cube({ ...below, y: below.y - 0.2 }, 0.05)],
+    cases: [
+      kase('beside', beside, 0.15),
+      kase('below', below, 0.15),
+      kase('carried', { x: 1.5, y: 0.5, z: 0 }, 0.15),
+    ],
+  });
+  const near = (carried: boolean) => {
+    return meets({
+      world,
+      joints: HOME,
+      carried: carried
+        ? { id: 'carried', offset: { x: 0, y: -0.15, z: 0 }, yaw: 0 }
+        : undefined,
+    });
+  };
+
+  probe({ world, margin: 0.05 });
+  arrange({
+    world,
+    cases: [
+      { id: 'beside', at: beside, yaw: 0 },
+      { id: 'below', at: below, yaw: 0 },
+    ],
+  });
+
+  assert.deepEqual(near(false), []);
+  assert.ok(apart(centre(world, 'carried'), { x: 0, y: -100, z: 0 }) < 1e-9);
+
+  const found = near(true);
+
+  assert.ok(
+    apart(centre(world, 'carried'), { ...pad, y: pad.y - 0.15 }) < 1e-9
+  );
+  assert.deepEqual(
+    [
+      ...new Set(
+        found.map(({ part, near }) => {
+          return `${part} ${JSON.stringify(near)}`;
+        })
+      ),
+    ].sort(),
+    ['load {"case":"below"}', 'load {"case":"beside"}']
+  );
 });

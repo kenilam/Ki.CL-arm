@@ -1,5 +1,6 @@
 // Protocol
 import type { Box, Ease, Point } from 'arm/protocol';
+import type * as physics from 'arm/physics';
 
 /**
  * A case as the station knows it. `size` is its extent along x, up and
@@ -22,6 +23,8 @@ type Case = {
 type World = {
   cases: Record<string, Case>;
   obstacles: Box[];
+  /** The cell in MuJoCo, every case and solid the station has, which the planner tries the arm's poses in. */
+  scratch: physics.World;
   /** How much higher than the stacks a swing has to go here, in metres: an arm with a body runs lower than its model. */
   headroom?: number;
 };

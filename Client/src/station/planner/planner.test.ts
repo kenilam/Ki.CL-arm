@@ -3,11 +3,14 @@ import { describe, test } from 'node:test';
 
 import type { Box } from 'arm/protocol';
 import { forward, HOME } from 'arm/model/kinematics';
-import { LAYOUT, WORLD } from 'arm/station/fixture';
+import { cell, LAYOUT, WORLD } from 'arm/station/fixture';
 import { clears, order, plan } from 'arm/station/planner';
 import { BUFFER, type World } from 'arm/station/spec';
 import { stable } from 'arm/station/stability';
 import { extent, place, remove } from 'arm/station/world';
+import * as physics from 'arm/physics';
+
+await physics.load();
 
 const [BELT] = LAYOUT.belts;
 const REST = forward(HOME);
@@ -64,7 +67,7 @@ describe('planner', () => {
     };
     const result = plan(
       LAYOUT,
-      { ...WORLD, obstacles: [beam] },
+      cell({ ...WORLD, obstacles: [beam] }),
       { target: '2-1-0', belt: BELT },
       REST
     );
@@ -166,7 +169,8 @@ describe('planner', () => {
         REST,
         undefined,
         WORLD.cases,
-        obstacles
+        obstacles,
+        cell({ ...WORLD, obstacles }).scratch
       );
     };
 
