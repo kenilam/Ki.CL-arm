@@ -1,10 +1,13 @@
 import { RANGE } from 'arm/controller/constants';
 
+import { GROUPS } from './constants';
 import { DIRECTIONS } from './fan';
 import { mujoco } from './mujoco';
 import type { World } from './types';
 
-const OBSTACLES = [0, 0, 1, 0, 0, 0];
+const SEEN = [0, 1, 2, 3, 4, 5].map((group) => {
+  return Number(group === GROUPS.obstacles);
+});
 
 const look = ({ model, data, obstacles, sites, hits }: World) => {
   return sites.map((site) => {
@@ -19,7 +22,7 @@ const look = ({ model, data, obstacles, sites, hits }: World) => {
           return axes[row] * x + axes[row + 1] * y + axes[row + 2] * z;
         });
       }),
-      OBSTACLES,
+      SEEN,
       true,
       -1,
       hits.geoms,

@@ -1,4 +1,3 @@
-export { DROP_TYPE, SHAPES, type Shape, type Size } from './constants';
-export { shapeOf } from './shape-of';
+export { DROP_TYPE, SHAPES, type Size } from './constants';
 export { sizeOf } from './size-of';
 export { sized } from './sized';

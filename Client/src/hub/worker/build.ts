@@ -1,4 +1,4 @@
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 import { connect } from 'arm/controller/link';
 import { type Cell, create, type Line } from 'arm/hub/hub';
 
@@ -13,7 +13,7 @@ const build = (
   cells: Cell[],
   lines: Line[],
   link?: string,
-  obstacles?: Box[]
+  obstacles?: Obstacle[]
 ) => {
   session.hub?.close();
 
@@ -24,19 +24,13 @@ const build = (
     lines,
     obstacles,
     connect: (arm) => {
-      const found = bridge ? bridge.link(arm) : connect(arm);
-
-      session.feeds.set(arm, found.feed);
-
-      return found;
-    },
-    feed: (arm, boxes, cases, pallets, belts) => {
-      return session.feeds.get(arm)?.(boxes, cases, pallets, belts);
+      return bridge ? bridge.link(arm) : connect(arm);
     },
   });
 
   session.hub = hub;
   session.last = performance.now();
+  session.owed = 0;
   session.shown = '';
   session.rode.clear();
   session.blocks = null;

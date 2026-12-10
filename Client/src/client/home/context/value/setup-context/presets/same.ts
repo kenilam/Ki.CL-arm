@@ -27,8 +27,8 @@ const described = ({ belts, obstacles, pallets, stations }: Setup) => {
       })
     ),
     listed(
-      obstacles.map(({ max, min, yaw = 0 }) => {
-        return [min.x, min.y, min.z, max.x, max.y, max.z, yaw].join(' ');
+      obstacles.map(({ max, min, shape, yaw = 0 }) => {
+        return [shape, min.x, min.y, min.z, max.x, max.y, max.z, yaw].join(' ');
       })
     ),
   ].join('|');

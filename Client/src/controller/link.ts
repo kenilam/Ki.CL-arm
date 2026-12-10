@@ -1,23 +1,22 @@
 // Protocol
-import type { Feed, Link, Report } from 'arm/protocol';
+import type { Link, Report } from 'arm/protocol';
 
-/**
- * An arm's controller running in a worker on this page, as the hub sees it.
- * `feed` is the simulation's side door: it hands the worker the boxes its
- * sensors would meet, which a real arm gets from the world itself.
- */
-const connect = (arm: string): Link & { feed: Feed } => {
+/** An arm's controller running in a worker on this page, as the hub sees it. */
+const connect = (arm: string): Link => {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), {
     type: 'module',
   });
   const handlers = new Set<(report: Report) => void>();
+  const answers: (() => void)[] = [];
 
+  // The worker posts only to answer a tick.
   worker.onmessage = ({ data }: MessageEvent<Report[]>) => {
-    return data.forEach((report) => {
+    data.forEach((report) => {
       return handlers.forEach((handler) => {
         return handler(report);
       });
     });
+    answers.shift()?.();
   };
   worker.postMessage({ type: 'boot', arm });
 
@@ -27,8 +26,14 @@ const connect = (arm: string): Link & { feed: Feed } => {
     send: (command) => {
       return worker.postMessage(command);
     },
-    feed: (boxes, cases, pallets) => {
-      return worker.postMessage({ type: 'scene', boxes, cases, pallets });
+    tick: (steps) => {
+      return new Promise((answered) => {
+        answers.push(answered);
+        worker.postMessage({ type: 'tick', steps });
+      });
+    },
+    solids: (solids) => {
+      return worker.postMessage({ type: 'solids', solids });
     },
     listen: (handler) => {
       handlers.add(handler);
@@ -37,9 +42,13 @@ const connect = (arm: string): Link & { feed: Feed } => {
         return handlers.delete(handler);
       };
     },
+    // A tick still waiting settles, so the hub's clock never waits on an arm that's gone.
     close: () => {
       handlers.clear();
       worker.terminate();
+      answers.splice(0).forEach((answered) => {
+        return answered();
+      });
     },
   };
 };

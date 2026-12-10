@@ -1,12 +1,14 @@
 import type { Box } from 'arm/protocol';
 
 // MuJoCo is z up: the arm's x, y and z are its y, z and x.
-const geom = ({
+const box = ({
   box: { min, max, yaw = 0 },
   name,
+  group,
 }: {
   box: Box;
   name: string;
+  group: number;
 }) => {
   const centre = [
     (min.z + max.z) / 2,
@@ -15,7 +17,10 @@ const geom = ({
   ];
   const half = [(max.z - min.z) / 2, (max.x - min.x) / 2, (max.y - min.y) / 2];
 
-  return `<geom name="${name}" type="box" group="2" pos="${centre.join(' ')}" size="${half.join(' ')}" euler="0 0 ${yaw}"/>`;
+  return {
+    asset: '',
+    geom: `<geom name="${name}" type="box" group="${group}" pos="${centre.join(' ')}" size="${half.join(' ')}" euler="0 0 ${yaw}"/>`,
+  };
 };
 
-export { geom };
+export { box };

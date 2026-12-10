@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 // Controller
+import { TICK } from 'arm/controller/constants';
 import { local } from 'arm/controller/local';
 
 // Grid
@@ -91,14 +92,15 @@ const run = (
   seconds = 90
 ) => {
   const events: ReturnType<typeof station.drain> = [];
-  const frame = 1 / 60;
+  const steps = 8;
+  const frame = steps * TICK;
   let claimed = false;
   let linger = 6;
 
   for (let at = 0; at < seconds && linger > 0; at += frame) {
     claimed ||= target.claimed !== null;
     linger -= claimed && target.claimed === null ? frame : 0;
-    wire.tick(frame);
+    wire.tick(steps);
     station.tick(frame, made, []);
     events.push(...station.drain());
   }
@@ -228,7 +230,7 @@ describe('a station', () => {
           instructions: [],
         },
       });
-      wire.tick(1);
+      wire.tick(1 / TICK);
     });
     const events = run(wire, station, made, target);
     const notes = texts(events);
@@ -252,7 +254,8 @@ describe('a station', () => {
     const second = local('arm-a');
     const heard: string[] = [];
     const events: ReturnType<typeof station.drain> = [];
-    const frame = 1 / 60;
+    const steps = 8;
+    const frame = steps * TICK;
     let claimed = false;
     let linger = 6;
 
@@ -267,8 +270,8 @@ describe('a station', () => {
 
       claimed ||= target.claimed !== null;
       linger -= claimed && target.claimed === null ? frame : 0;
-      wire.tick(frame);
-      second.tick(frame);
+      wire.tick(steps);
+      second.tick(steps);
       station.tick(frame, made, []);
       events.push(...station.drain());
     }
@@ -518,12 +521,13 @@ describe('perception', () => {
       link,
     });
     const { board: made } = board(['1rf']);
-    const frame = 1 / 60;
+    const steps = 8;
+    const frame = steps * TICK;
 
     station.load([]);
 
     for (let at = 0; at < 5 && !station.snapshot().cases['1rf']; at += frame) {
-      wire.tick(frame);
+      wire.tick(steps);
       station.tick(frame, made, []);
     }
 
@@ -601,7 +605,11 @@ describe('perception', () => {
     };
 
     station.obstacles([pillar], false);
-    wire.feed([pillar]);
+    wire.solids({
+      obstacles: [{ ...pillar, shape: 'post' }],
+      pallets: [],
+      belts: [],
+    });
     target.queue = target.cases
       .map(({ id }) => {
         return id;

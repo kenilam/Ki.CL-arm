@@ -1,6 +1,6 @@
 import type { Box, Point } from 'arm/protocol';
 
-const centred = ({ box, at }: { box: Box; at: Point }): Box => {
+const centred = <T extends Box>({ box, at }: { box: T; at: Point }): T => {
   const half = {
     x: (box.max.x - box.min.x) / 2,
     y: (box.max.y - box.min.y) / 2,

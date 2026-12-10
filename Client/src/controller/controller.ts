@@ -1,5 +1,5 @@
 // Protocol
-import type { Box, Command, Telemetry } from 'arm/protocol';
+import type { Command, Solids, Telemetry } from 'arm/protocol';
 
 // Model
 import { bearing, forward } from 'arm/model/kinematics';
@@ -18,7 +18,7 @@ import { SCAN, TICK } from './constants';
  * One arm's controller box, with the arm itself in a MuJoCo world beside it.
  * It takes plans from the hub, sends each joint's motor along a path toward
  * each instruction in turn, steps the world, reads the sensors' rays on the
- * way, and reports back. `feed` tells it what stands round the arm.
+ * way, and reports back. `solids` tells it what stands round the arm.
  */
 const create = ({ arm: id }: { arm: string }) => {
   const arm = boot(id);
@@ -59,8 +59,8 @@ const create = ({ arm: id }: { arm: string }) => {
     }
   };
 
-  const feed = (boxes: Box[]) => {
-    arm.world = world.build({ boxes, from: arm.world });
+  const solids = (next: Solids) => {
+    arm.world = world.build({ solids: next, from: arm.world });
     arm.sight = world.look(arm.world);
   };
 
@@ -100,7 +100,7 @@ const create = ({ arm: id }: { arm: string }) => {
       return command(arm, received);
     },
     drain,
-    feed,
+    solids,
     telemetry,
     tick,
   };

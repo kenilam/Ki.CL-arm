@@ -8,10 +8,7 @@ const relink = (session: Session, link?: string) => {
   const bridge = link ? wireTo(session, link) : null;
 
   session.hub?.stations.forEach(({ id }) => {
-    const found = bridge ? bridge.link(id) : connect(id);
-
-    session.feeds.set(id, found.feed);
-    session.hub?.relink(id, found);
+    session.hub?.relink(id, bridge ? bridge.link(id) : connect(id));
   });
 };
 

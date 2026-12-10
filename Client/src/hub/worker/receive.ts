@@ -48,9 +48,6 @@ const HANDLERS: Handlers = {
   ride: ({ hub }, data) => {
     return hub?.ride(data.line, data.riders);
   },
-  scene: ({ feeds }, data) => {
-    return feeds.get(data.arm)?.(data.boxes);
-  },
 };
 
 /** What the console sent, done to the hub. */

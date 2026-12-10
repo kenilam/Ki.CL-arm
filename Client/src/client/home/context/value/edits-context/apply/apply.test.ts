@@ -9,7 +9,7 @@ import * as lines from 'arm/hub/lines';
 import * as structures from 'arm/hub/structure';
 import * as stations from 'arm/hub/stations';
 import { forward, HOME } from 'arm/model/kinematics';
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 
 import * as pile from 'arm/client/home/context/value/pile';
 
@@ -30,7 +30,7 @@ const floor = ({
   cells: Cell[];
   lines?: Line[];
   targets?: Target[];
-  obstacles?: Box[];
+  obstacles?: Obstacle[];
 }): Known => {
   const leaving = { cells: new Set<string>(), lines: new Set<string>() };
   const laid = lines.floor({ cells, lines: given });
@@ -102,6 +102,7 @@ describe('an arm added', () => {
           obstacles: [
             {
               id: 'o',
+              shape: 'block',
               min: { x: x - 1, y: 0, z: z - 1 },
               max: { x: x + 1, y: 1, z: z + 1 },
             },
@@ -324,6 +325,7 @@ describe('a belt changed', () => {
             obstacles: [
               {
                 id: 'o',
+                shape: 'block',
                 min: { x: x - 0.2, y: 0, z: z - 0.2 },
                 max: { x: x + 0.2, y: 1, z: z + 0.2 },
               },
@@ -418,8 +420,9 @@ describe('an arm moved', () => {
 
   test("is refused at a belt's end or under an obstacle, and takes every arm loading its belt", () => {
     const { x, z } = centre(FAR);
-    const box = {
+    const box: Obstacle = {
       id: 'box',
+      shape: 'block',
       min: { x: x - 0.5, y: 0, z: z - 0.5 },
       max: { x: x + 0.5, y: 1, z: z + 0.5 },
     };
@@ -597,8 +600,9 @@ describe('a belt moved', () => {
 
   test('is refused where an obstacle stands on a cell of its unit', () => {
     const { x, z } = centre(neighbour(to, 0));
-    const box = {
+    const box: Obstacle = {
       id: 'box',
+      shape: 'block',
       min: { x: x - 0.5, y: 0, z: z - 0.5 },
       max: { x: x + 0.5, y: 1, z: z + 0.5 },
     };
@@ -618,9 +622,18 @@ describe('a belt moved', () => {
 
 describe('an obstacle kept clear of everything (D166)', () => {
   const [first, second] = free;
-  const crate = ({ x, y = 0.5, z }: { x: number; y?: number; z: number }) => {
+  const crate = ({
+    x,
+    y = 0.5,
+    z,
+  }: {
+    x: number;
+    y?: number;
+    z: number;
+  }): Obstacle => {
     return {
       id: 'crate',
+      shape: 'block',
       min: { x: x - 0.2, y: y - 0.5, z: z - 0.2 },
       max: { x: x + 0.2, y: y + 0.5, z: z + 0.2 },
     };

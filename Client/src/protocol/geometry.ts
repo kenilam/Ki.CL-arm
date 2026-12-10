@@ -10,4 +10,11 @@ type Box = { id: string; min: Point; max: Point; yaw?: number };
 /** Where the pad is sent: a position and the heading it faces, in the arm's own frame. */
 type Pose = { at: Point; facing: number };
 
-export type { Box, Point, Pose };
+type Shape = 'block' | 'post' | 'cone' | 'wall';
+
+type Obstacle = Box & { shape: Shape };
+
+/** What stands round an arm, in its own frame, for its world: the obstacles, and the pallets and belts in reach. */
+type Solids = { obstacles: Obstacle[]; pallets: Box[]; belts: Box[] };
+
+export type { Box, Obstacle, Point, Pose, Shape, Solids };

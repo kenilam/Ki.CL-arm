@@ -7,8 +7,8 @@ import type { Dialled } from './types';
 /**
  * One socket to a bridge with arms behind it, and a `Link` on it for each
  * arm. Every frame is one protobuf message; the arm's id in it tells the
- * links apart. While the socket is down, commands queue and only the last
- * scene per arm is kept, and all of it goes out once it is up again.
+ * links apart. While the socket is down, commands queue, and they all go
+ * out once it is up again.
  * `reopened` is called on every open after the first: the arms on the far
  * end may have restarted meanwhile, and the hub should greet them again.
  */
@@ -20,7 +20,6 @@ const dial = (address: string, reopened: () => void = () => {}) => {
     opened: false,
     handlers: new Map(),
     commands: [],
-    scenes: new Map(),
     socket: null,
     retry: null,
     closed: false,

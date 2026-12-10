@@ -1,5 +1,3 @@
-import { shapeOf } from 'arm/client/home/shapes';
-
 import type { Naming } from './types';
 
 // Each obstacle by its shape and its place in the list; null once any is gone.
@@ -14,7 +12,7 @@ const obstacles = ({
     });
     const index = number.obstacle(id);
 
-    return box && index ? [{ shape: shapeOf(box), index }] : [];
+    return box && index ? [{ shape: box.shape, index }] : [];
   });
 
   return found.length === ids.length ? found : null;

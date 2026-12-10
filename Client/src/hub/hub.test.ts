@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 // Controller
+import { TICK } from 'arm/controller/constants';
 import { local } from 'arm/controller/local';
 
 // Grid
@@ -14,6 +15,9 @@ import { alongBelt, on, onBelt, onLine, slot } from 'arm/grid/layout';
 // Model
 import { REST } from 'arm/model/kinematics';
 
+// Protocol
+import type { Obstacle } from 'arm/protocol';
+
 // Partials
 import { type Cell, create, type Line } from './hub';
 import * as lines from './lines';
@@ -21,33 +25,16 @@ import { rules } from './structure';
 
 /** A hub over `cells` and `lines`, with an in-process controller for each arm, and a way to run it all. */
 const build = (cells: Cell[], lines: Line[]) => {
-  const wires = new Map<string, ReturnType<typeof local>>();
-  const hub = create({
-    cells,
-    lines,
-    connect: (arm) => {
-      const wire = local(arm);
-
-      wires.set(arm, wire);
-
-      return wire;
-    },
-    feed: (arm, boxes) => {
-      return wires.get(arm)?.feed(boxes);
-    },
-  });
-  const frame = 1 / 60;
+  const hub = create({ cells, lines, connect: local });
+  const steps = 8;
 
   cells.forEach(({ hex }) => {
     return hub.load(hex);
   });
 
   const run = (seconds: number, until: () => boolean) => {
-    for (let at = 0; at < seconds && !until(); at += frame) {
-      wires.forEach((wire) => {
-        return wire.tick(frame);
-      });
-      hub.tick(frame);
+    for (let at = 0; at < seconds && !until(); at += steps * TICK) {
+      hub.tick(steps);
     }
   };
 
@@ -738,6 +725,7 @@ describe('the hub', () => {
       [
         {
           id: 'wall',
+          shape: 'block',
           min: { x: at.x - 1, y: 0, z: at.z + 0.6 },
           max: { x: at.x + 1, y: 2, z: at.z + 0.7 },
         },
@@ -853,6 +841,7 @@ describe('the hub', () => {
       [
         {
           id: 'wall',
+          shape: 'block',
           min: { x: at.x - 1, y: 0, z: at.z + 0.75 },
           max: { x: at.x + 1, y: 2, z: at.z + 0.85 },
         },
@@ -925,8 +914,9 @@ describe('the hub', () => {
     // A pillar on the belt a metre ahead of the case.
     const rider = riding()[0];
     const ahead = onLine(hub.layouts().lines[0], rider.at + 1);
-    const pillar = {
+    const pillar: Obstacle = {
       id: 'pillar',
+      shape: 'block',
       min: { x: ahead.x - 0.1, y: 0, z: ahead.z - 0.1 },
       max: { x: ahead.x + 0.1, y: 2, z: ahead.z + 0.1 },
     };
@@ -1305,6 +1295,7 @@ describe('the hub', () => {
       [
         {
           id: 'crate',
+          shape: 'block',
           min: { x: at.x + 1, y: 0, z: at.z - 0.2 },
           max: { x: at.x + 1.4, y: 0.6, z: at.z + 0.2 },
         },
@@ -1326,9 +1317,10 @@ describe('the hub', () => {
       [{ id: 'line', cells: [a, b] }]
     );
     const at = centre(a);
-    const crate = (x: number, z: number) => {
+    const crate = (x: number, z: number): Obstacle => {
       return {
         id: 'crate',
+        shape: 'block',
         min: { x: x - 0.3, y: 0, z: z - 0.3 },
         max: { x: x + 0.3, y: 0.9, z: z + 0.3 },
       };
@@ -2142,6 +2134,7 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
       [
         {
           id: 'crate',
+          shape: 'block',
           min: { x: at.x - 0.3, y: 0, z: at.z - 0.3 },
           max: { x: at.x + 0.3, y: 1, z: at.z + 0.3 },
         },
@@ -2335,9 +2328,10 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
 
 describe('the hub, keeping obstacles clear of everything (D166)', () => {
   const a = { q: 0, r: 0 };
-  const crate = (id: string, { x, z }: { x: number; z: number }) => {
+  const crate = (id: string, { x, z }: { x: number; z: number }): Obstacle => {
     return {
       id,
+      shape: 'block',
       min: { x: x - 0.2, y: 0, z: z - 0.2 },
       max: { x: x + 0.2, y: 1, z: z + 0.2 },
     };

@@ -1,23 +1,15 @@
 // Protocol
-import type { Box, Command, Report } from 'arm/protocol';
+import type { Command, Report, Solids } from 'arm/protocol';
 
 // Partials
 import type { Controller } from './controller';
 
-// Constants
-import { REPORT, TICK } from './constants';
-
-/** How often the loop wakes, in milliseconds; each wake runs the ticks owed since the last. */
-const WAKE = 4;
-
-/** The most time one wake makes up for, in seconds, so a tab coming back doesn't run a backlog. */
-const CATCHUP = 0.25;
-
-/** What reaches the worker besides commands: its own boot, and the cell's solids for its sensors to meet. */
+/** What reaches the worker besides commands: its own boot, each tick of the hub's clock, and what stands round the arm. */
 type Inbound =
   | Command
   | { type: 'boot'; arm: string }
-  | { type: 'scene'; boxes: Box[]; cases?: Box[]; pallets?: Box[] };
+  | { type: 'tick'; steps: number }
+  | { type: 'solids'; solids: Solids };
 
 /** The worker's side of a message: `postMessage` here takes no target origin. */
 const scope = self as unknown as {
@@ -29,37 +21,20 @@ const scope = self as unknown as {
 const loaded = import('./controller');
 
 let controller: Controller | null = null;
-let last = 0;
-let owed = 0;
-let since = 0;
 
-// The servo loop: fixed ticks, as many as the wall clock owes, then one batch of reports.
-const loop = () => {
+// Every tick is answered, with the reports since the last and the arm's telemetry: the hub waits for every arm's answer before its next tick.
+const tick = (steps: number) => {
   if (!controller) {
+    scope.postMessage([]);
+
     return;
   }
 
-  const now = performance.now();
-
-  owed = Math.min(CATCHUP, owed + (now - last) / 1000);
-  last = now;
-
-  while (owed >= TICK) {
+  for (let step = 0; step < steps; step += 1) {
     controller.tick();
-    owed -= TICK;
-    since += TICK;
   }
 
-  const reports = controller.drain();
-
-  if (since >= REPORT) {
-    since = 0;
-    reports.push(controller.telemetry());
-  }
-
-  if (reports.length) {
-    scope.postMessage(reports);
-  }
+  scope.postMessage([...controller.drain(), controller.telemetry()]);
 };
 
 scope.onmessage = ({ data }) => {
@@ -67,12 +42,14 @@ scope.onmessage = ({ data }) => {
     switch (data.type) {
       case 'boot':
         controller = create({ arm: data.arm });
-        last = performance.now();
-        setInterval(loop, WAKE);
 
         return;
-      case 'scene':
-        controller?.feed(data.boxes);
+      case 'tick':
+        tick(data.steps);
+
+        return;
+      case 'solids':
+        controller?.solids(data.solids);
 
         return;
       default:

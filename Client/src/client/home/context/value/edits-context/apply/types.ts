@@ -1,14 +1,14 @@
 import type { Reason as Refused } from 'arm/grid/refused';
 import type { Inbound, Outbound, Target } from 'arm/hub';
 import type * as room from 'arm/hub/room';
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 
 type Layouts = Extract<Outbound, { type: 'layouts' }>;
 
 // The floor as the hub last answered it.
 type Answered = Pick<Layouts, 'lines' | 'stations' | 'structure'> & {
   targets: Target[];
-  obstacles: Box[];
+  obstacles: Obstacle[];
 };
 
 // What each arm last reported of what it carries in its cell's frame: its cases, the pallets it has set out and its joints, which go with it when its unit moves (D166).

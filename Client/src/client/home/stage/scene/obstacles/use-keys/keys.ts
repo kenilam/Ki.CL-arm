@@ -1,4 +1,4 @@
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 
 import type { THREE } from 'arm/three';
 
@@ -12,7 +12,7 @@ type Pressed = Pick<
   ReturnType<typeof useHomeContext>,
   'place' | 'remove' | 'room' | 'select'
 > & {
-  box: Box;
+  box: Obstacle;
   controls: { target: THREE.Vector3; update: () => void } | null;
 };
 

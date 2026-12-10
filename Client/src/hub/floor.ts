@@ -1,5 +1,5 @@
 // Protocol
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 
 // Partials
 import type { Target } from './board';
@@ -15,7 +15,7 @@ type Floor = {
   cells: Cell[];
   lines: Line[];
   pallets: Omit<Target, 'claimed' | 'leaving' | 'version'>[];
-  obstacles?: Box[];
+  obstacles?: Obstacle[];
 };
 
 export type { Floor };

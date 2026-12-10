@@ -9,8 +9,6 @@ type Dialled = {
   opened: boolean;
   handlers: Map<string, Set<(report: Report) => void>>;
   commands: Uint8Array[];
-  /** Only the last scene per arm is kept while the socket is down. */
-  scenes: Map<string, Uint8Array>;
   socket: WebSocket | null;
   retry: ReturnType<typeof setTimeout> | null;
   closed: boolean;

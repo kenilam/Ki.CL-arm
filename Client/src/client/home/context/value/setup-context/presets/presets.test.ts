@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { TICK } from 'arm/controller/constants';
 import { local } from 'arm/controller/local';
 import { create } from 'arm/hub';
 
@@ -8,21 +9,7 @@ import { floor, PRESETS } from '.';
 
 const build = (preset: (typeof PRESETS)[number]) => {
   const { cells, lines, pallets } = floor(preset);
-  const wires = new Map<string, ReturnType<typeof local>>();
-  const hub = create({
-    cells,
-    lines,
-    connect: (arm) => {
-      const wire = local(arm);
-
-      wires.set(arm, wire);
-
-      return wire;
-    },
-    feed: (arm, boxes) => {
-      return wires.get(arm)?.feed(boxes);
-    },
-  });
+  const hub = create({ cells, lines, connect: local });
 
   cells.forEach(({ hex }) => {
     return hub.load(hex);
@@ -31,11 +18,8 @@ const build = (preset: (typeof PRESETS)[number]) => {
 
   const notes: string[] = [];
   const run = (seconds: number, until: () => boolean) => {
-    for (let at = 0; at < seconds && !until(); at += 1 / 60) {
-      wires.forEach((wire) => {
-        return wire.tick(1 / 60);
-      });
-      hub.tick(1 / 60);
+    for (let at = 0; at < seconds && !until(); at += 8 * TICK) {
+      hub.tick(8);
       hub.drain().forEach(({ arm, event }) => {
         return event.type === 'note'
           ? notes.push(

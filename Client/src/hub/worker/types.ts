@@ -1,5 +1,5 @@
 import type { Reason } from 'arm/grid/refused';
-import type { Box, Feed } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 import type { Wire } from 'arm/controller/remote';
 import type { Hex } from 'arm/grid/hex';
 import type { Layout, Line as Geometry } from 'arm/grid/layout';
@@ -16,9 +16,7 @@ import type { Event } from 'arm/station/events';
  * arm for another in one step, and `relocate` moves an arm or a belt with
  * its whole unit, or either refuses (D116, D125). A `link` puts the arms on a bridge at
  * that address rather than in workers here, and `link` on its own moves the
- * arms of a running floor there, or back, without starting it over. `scene` is the simulation's
- * side door: the boxes an arm's sensors would meet, which a real arm gets
- * from the world itself.
+ * arms of a running floor there, or back, without starting it over.
  */
 type Inbound =
   | { type: 'floor'; floor: Floor; link?: string }
@@ -29,7 +27,7 @@ type Inbound =
   | { type: 'link'; link?: string }
   | { type: 'hold'; on: boolean }
   | { type: 'load'; hex: Hex }
-  | { type: 'block'; list: number; boxes: Box[]; moved: boolean }
+  | { type: 'block'; list: number; boxes: Obstacle[]; moved: boolean }
   | {
       type: 'place';
       edit: number;
@@ -46,8 +44,7 @@ type Inbound =
   | { type: 'plan'; id: string; queue?: string[]; to?: Hex }
   | { type: 'buffer'; arm: string; queue: string[] }
   | { type: 'remove'; edit: number; id: string }
-  | { type: 'ride'; line: string; riders: Riding[] }
-  | { type: 'scene'; arm: string; boxes: Box[] };
+  | { type: 'ride'; line: string; riders: Riding[] };
 
 /**
  * What the hub sends back: that a new floor was built, each station's layout
@@ -66,17 +63,21 @@ type Outbound =
     }
   | { type: 'board'; targets: Target[] }
   | { type: 'refused'; edit: number; reason: Reason }
-  | { type: 'obstacles'; list: number; boxes: Box[] }
+  | { type: 'obstacles'; list: number; boxes: Obstacle[] }
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
   | { type: 'event'; hex: Hex; arm: string; event: Event }
   | { type: 'note'; event: Extract<Event, { type: 'note' }> };
 
-/** Everything the worker keeps between messages: the hub, the bridge's wire, its clock, what the page was last told, and each arm's side door. */
+/** Everything the worker keeps between messages: the hub, the bridge's wire, its clock, and what the page was last told. */
 type Session = {
   post: (message: Outbound[]) => void;
   hub: Hub | null;
   wire: Wire | null;
   last: number;
+  /** The time the wall clock has run that the floor hasn't yet, in seconds, never more than a frame. */
+  owed: number;
+  /** Whether the arms are still answering the last tick: the next waits for every one. */
+  ticking: boolean;
   shown: string;
   laid: number;
   /** The newest edit the hub applied, and the newest the page was told of. */
@@ -85,11 +86,10 @@ type Session = {
   loop: ReturnType<typeof setInterval> | null;
   /** What each line last carried, as the page was told it. */
   rode: Map<string, string>;
-  feeds: Map<string, Feed>;
   /** The newest obstacles the console sent since the last wake, applied once on the next (D68). */
-  blocks: { boxes: Box[]; moved: boolean } | null;
+  blocks: { boxes: Obstacle[]; moved: boolean } | null;
   /** The obstacles as the page was last told them. */
-  drawn: Box[] | null;
+  drawn: Obstacle[] | null;
   /** The newest obstacle list the console sent, applied or dropped by a new floor: each report of the obstacles names it (D154). */
   list: number;
 };

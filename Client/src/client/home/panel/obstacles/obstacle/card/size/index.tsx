@@ -8,8 +8,7 @@ import { Dimension } from './dimension';
 import { dimensionsOf } from './dimensions';
 
 const Size: React.FunctionComponent = () => {
-  const { id } = useObstacleContext();
-  const dimensions = dimensionsOf({ id });
+  const dimensions = dimensionsOf(useObstacleContext());
 
   return (
     <ListItem>

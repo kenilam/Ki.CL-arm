@@ -5,7 +5,10 @@ import * as world from 'arm/controller/world';
 import type { Arm } from './types';
 
 const boot = (id: string): Arm => {
-  const built = world.build({ boxes: [], from: null });
+  const built = world.build({
+    solids: { obstacles: [], pallets: [], belts: [] },
+    from: null,
+  });
 
   world.place({ world: built, joints: HOME });
 

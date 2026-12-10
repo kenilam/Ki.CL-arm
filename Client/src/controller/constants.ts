@@ -36,9 +36,6 @@ const CONE = Math.PI / 2;
 
 const FAN = { rings: 3, around: 8 };
 
-/** How often telemetry goes out, in seconds. */
-const REPORT = 1 / 60;
-
 /** How close every joint must be to its goal, in radians, to count as there. */
 const SETTLED = 0.002;
 
@@ -54,7 +51,6 @@ export {
   LINE,
   PASSING,
   RANGE,
-  REPORT,
   SCAN,
   SETTLED,
   SPEED,

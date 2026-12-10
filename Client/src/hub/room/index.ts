@@ -8,6 +8,7 @@ export type { Bounds, Room } from './types';
 export { reach } from './reach';
 export { nearest } from './nearest';
 export { overlapped } from './overlapped';
+export { pallets } from './pallets';
 export type { Floor } from './overlapped';
 export { rebuilt } from './rebuilt';
 export { turned } from './turned';

@@ -1,10 +1,10 @@
-import type { Feed, Link, Report } from 'arm/protocol';
+import type { Link, Report } from 'arm/protocol';
 
 import { send } from './send';
 import type { Dialled } from './types';
 
 /** A link on the wire for `arm`: what it sends goes out on the socket, and only its reports come back to it. */
-const link = (wire: Dialled, arm: string): Link & { feed: Feed } => {
+const link = (wire: Dialled, arm: string): Link => {
   const own = new Set<(report: Report) => void>();
 
   wire.handlers.set(arm, own);
@@ -15,9 +15,12 @@ const link = (wire: Dialled, arm: string): Link & { feed: Feed } => {
     send: (message) => {
       return send(wire, message);
     },
-    feed: (boxes, cases, pallets, belts) => {
-      return send(wire, { type: 'scene', arm, boxes, cases, pallets, belts });
+    // A bridge arm runs on its own clock, so the hub's never waits for it.
+    tick: () => {
+      return Promise.resolve();
     },
+    // A bridge arm has no world here, and its scene comes back with remote mode.
+    solids: () => {},
     listen: (handler) => {
       own.add(handler);
 

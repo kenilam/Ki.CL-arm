@@ -2,7 +2,8 @@ import { useDeferredValue, useMemo } from 'react';
 
 import * as place from 'arm/hub/room';
 
-import { SHAPES, type Shape, sized } from 'arm/client/home/shapes';
+import { SHAPES, sized } from 'arm/client/home/shapes';
+import type { Shape } from 'arm/protocol';
 import { useHomeContext } from 'arm/client/home/context';
 
 // Which shapes have room somewhere on the floor at their preset size (D70). Worked out once for all of them, from a deferred copy of the floor: while an obstacle is dragged the floor changes many times a second, and this can wait until it settles.

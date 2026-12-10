@@ -1,43 +1,19 @@
-import { parse } from 'arm/grid/hex';
-import * as lines from 'arm/hub/lines';
 import type { Hub } from 'arm/hub/state';
-import * as structure from 'arm/hub/structure';
+import * as worlds from 'arm/hub/worlds';
+import { TICK } from 'arm/controller/constants';
 
-import { absorb } from './absorb';
-import { unreached } from './unreached';
+import { run } from './run';
 
-/**
- * Runs the lines, then every station with what rides past it, and takes
- * what the arms set down. An alarm on any arm holds the whole floor till
- * it's off again, as the visitor does while they drag a change (D163).
- */
-const tick = (hub: Hub, dt: number) => {
-  // While any arm is between links, the whole floor waits: belts and arms alike, so nothing moves on
-  // without the arm that was working it, and the switch is one pause rather than a scramble.
-  if (
-    [...hub.stations.values()].some((one) => {
-      return one.switching();
+/** Runs the floor for `steps` steps of `TICK` seconds, then every arm's world as far, settling once each arm has answered. Worlds run even while the floor waits on an arm between links, since that arm answers on its first telemetry. */
+const tick = (hub: Hub, steps: number) => {
+  worlds.send(hub);
+  run(hub, steps * TICK);
+
+  return Promise.all(
+    [...hub.stations.values()].map((one) => {
+      return one.step(steps);
     })
-  ) {
-    return;
-  }
-
-  hub.floor.forEach((found) => {
-    return lines.carry(hub, found, dt);
-  });
-
-  hub.stations.forEach((one, key) => {
-    const hex = parse(key);
-
-    one.tick(dt, hub.board, lines.view(hub, hex), lines.moving(hub, hex));
-    absorb(hub, one, key);
-  });
-  unreached(hub);
-
-  hub.stations.forEach((one) => {
-    return one.pause(hub.alarms.size > 0 || hub.held);
-  });
-  structure.settle(hub);
+  ).then(() => {});
 };
 
 export { tick };

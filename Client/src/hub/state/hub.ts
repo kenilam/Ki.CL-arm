@@ -1,4 +1,4 @@
-import type { Box, Feed, Link } from 'arm/protocol';
+import type { Link, Obstacle } from 'arm/protocol';
 import type { Hex } from 'arm/grid/hex';
 import type { Line as Geometry } from 'arm/grid/layout';
 import type { Board, Target } from 'arm/hub/board';
@@ -27,13 +27,13 @@ type Hub = {
   leaving: { cells: Set<string>; lines: Set<string> };
   laid: number;
   connect: (arm: string) => Link;
-  /** Hands an arm's sensors the boxes round it, in its own frame: the simulation's side door. */
-  feed: (arm: string, ...scene: Parameters<Feed>) => void;
   /** Each line as laid on the floor. */
   floor: Geometry[];
   bounds: Bounds;
   /** Each station, by its cell's index. */
   stations: Map<string, Station>;
+  /** What each station's arm was last told stands round it, as its stamp. */
+  told: WeakMap<Station, string>;
   targets: Map<string, Target>;
   riders: Map<string, Riding[]>;
   /** Whether each line's belt is running, as of the last tick. */
@@ -43,7 +43,7 @@ type Hub = {
   /** Whether the visitor holds the floor while they drag a change to its stations: every belt stands and every arm holds, as for an alarm (D163). */
   held: boolean;
   /** The obstacles on the floor, in its frame. Every station gets them in its own. */
-  blocks: Box[];
+  blocks: Obstacle[];
   events: Tagged[];
   /** The pallets the floor has said no arm reaches, each said once (D160). */
   unreached: Set<string>;

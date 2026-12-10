@@ -20,6 +20,8 @@ import * as relayout from './relayout';
 import * as relink from './relink';
 import * as relocate from './relocate';
 import * as snapshot from './snapshot';
+import * as solids from './solids';
+import * as step from './step';
 import * as switching from './switching';
 import * as tick from './tick';
 import * as wake from './wake';
@@ -72,6 +74,8 @@ const create = ({
     ...relocate.create(station),
     ...switching.create(station),
     ...snapshot.create(station),
+    ...solids.create(station),
+    ...step.create(station),
     ...tick.create(station),
     ...wake.create(station),
   };

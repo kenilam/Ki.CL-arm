@@ -5,8 +5,8 @@
  * drive a controller in a worker, in another tab, or on a real arm.
  */
 export type { Command } from './commands';
-export type { Box, Point, Pose } from './geometry';
+export type { Box, Obstacle, Point, Pose, Shape, Solids } from './geometry';
 export type { Joints } from './joints';
-export type { Feed, Link } from './link';
+export type { Link } from './link';
 export type { Ease, Instruction, Plan } from './plan';
 export type { Report, State, Telemetry } from './reports';

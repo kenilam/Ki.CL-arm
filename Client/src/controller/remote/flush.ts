@@ -10,10 +10,6 @@ const flush = (wire: Dialled) => {
   wire.commands.splice(0).forEach((bytes) => {
     return wire.socket?.send(new Uint8Array(bytes));
   });
-  wire.scenes.forEach((bytes) => {
-    return wire.socket?.send(new Uint8Array(bytes));
-  });
-  wire.scenes.clear();
 };
 
 export { flush };

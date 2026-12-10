@@ -1,32 +1,64 @@
 import robot from 'arm/model/arm/robot.xml?raw';
-import type { Box } from 'arm/protocol';
+import type { Solids } from 'arm/protocol';
 import * as arm from 'arm/model/arm';
 import { TICK } from 'arm/controller/constants';
 
+import { box } from './box';
+import { cone } from './cone';
+import { GROUPS } from './constants';
 import { DIRECTIONS } from './fan';
-import { geom } from './geom';
 import { mujoco } from './mujoco';
 import type { World } from './types';
 
+const SHAPES = { block: box, post: box, cone, wall: box };
+
 const build = ({
-  boxes,
+  solids: { obstacles, pallets, belts },
   from,
 }: {
-  boxes: Box[];
+  solids: Solids;
   from: World | null;
 }): World => {
-  const names = boxes.map((_box, index) => {
+  const names = obstacles.map((_obstacle, index) => {
     return `obstacle-${index}`;
   });
+  const parts = [
+    ...obstacles.map((obstacle, index) => {
+      return SHAPES[obstacle.shape]({
+        box: obstacle,
+        name: names[index],
+        group: GROUPS.obstacles,
+      });
+    }),
+    ...pallets.map((pallet, index) => {
+      return box({
+        box: pallet,
+        name: `pallet-${index}`,
+        group: GROUPS.standing,
+      });
+    }),
+    ...belts.map((belt, index) => {
+      return box({ box: belt, name: `belt-${index}`, group: GROUPS.standing });
+    }),
+  ];
   const model = mujoco.MjModel.from_xml_string(
-    robot.replace(
-      '</worldbody>',
-      `${boxes
-        .map((box, index) => {
-          return geom({ box, name: names[index] });
-        })
-        .join('')}</worldbody>`
-    )
+    robot
+      .replace(
+        '<worldbody>',
+        `<asset>${parts
+          .map(({ asset }) => {
+            return asset;
+          })
+          .join('')}</asset><worldbody>`
+      )
+      .replace(
+        '</worldbody>',
+        `${parts
+          .map(({ geom }) => {
+            return geom;
+          })
+          .join('')}</worldbody>`
+      )
   );
   const data = new mujoco.MjData(model);
 
@@ -48,7 +80,7 @@ const build = ({
     model,
     data,
     obstacles: new Map(
-      boxes.map(({ id }, index) => {
+      obstacles.map(({ id }, index) => {
         return [
           mujoco.mj_name2id(
             model,

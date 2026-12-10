@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import type { Obstacle } from 'arm/protocol';
+
 import { PRESETS, same } from '.';
 
 const [one, several] = PRESETS;
@@ -59,8 +61,9 @@ describe('the same setup', () => {
   });
 
   test('tells an obstacle moved apart', () => {
-    const box = {
+    const box: Obstacle = {
       id: 'box',
+      shape: 'block',
       min: { x: 0, y: 0, z: 0 },
       max: { x: 1, y: 1, z: 1 },
     };
