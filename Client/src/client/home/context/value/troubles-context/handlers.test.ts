@@ -3,19 +3,26 @@ import { test } from 'node:test';
 
 import type { Event } from 'arm/station/events';
 
+import { LINGER } from './constants';
 import { handlers } from './handlers';
 import type { Troubles } from './types';
 
 const watch = () => {
   const troubles = new Map<string, Troubles>();
+  const change = (arm: string, changed: (was: Troubles) => Troubles) => {
+    troubles.set(
+      arm,
+      changed(troubles.get(arm) ?? { states: new Map(), moments: [] })
+    );
+  };
   const on = handlers({
-    change: (arm, changed) => {
-      troubles.set(
-        arm,
-        changed(troubles.get(arm) ?? { states: new Map(), moments: [] })
-      );
-    },
+    change,
     opening: { current: new Map() },
+    settle: (arm) => {
+      change(arm, ({ states }) => {
+        return { states, moments: [] };
+      });
+    },
   });
 
   return {
@@ -90,7 +97,9 @@ test('a belt is stopped from its stopped note to its running note', () => {
   assert.deepEqual(shown('b').states, []);
 });
 
-test('any other warning or error is a moment, and the rest is news', () => {
+test('any other warning or error is a moment, and the rest is news', (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+
   const { say, shown } = watch();
 
   say('a', { type: 'note', key: 'held', level: 'warning' });
@@ -107,4 +116,49 @@ test('any other warning or error is a moment, and the rest is news', () => {
     values: { case: 'c2' },
   });
   assert.deepEqual(shown('a'), { moments: ['held', 'lost'], states: [] });
+});
+
+test("an arm's moments leave together once it has said no warning or error for a while", (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+
+  const { say, shown } = watch();
+
+  say('a', { type: 'alarm' });
+  say('a', { type: 'note', key: 'struck', level: 'error' });
+  say('a', { type: 'note', key: 'held', level: 'warning' });
+  say('b', { type: 'note', key: 'held', level: 'warning' });
+  context.mock.timers.tick(LINGER - 1000);
+  say('a', {
+    type: 'note',
+    key: 'lost',
+    level: 'warning',
+    values: { case: 'c1' },
+  });
+  context.mock.timers.tick(1000);
+  assert.deepEqual(
+    shown('a').moments,
+    ['held', 'lost'],
+    'a newer warning puts off the older one'
+  );
+  assert.deepEqual(shown('b').moments, [], 'each arm keeps its own time');
+
+  say('a', {
+    type: 'note',
+    key: 'picked',
+    level: 'confirm',
+    values: { case: 'c2' },
+  });
+  context.mock.timers.tick(LINGER - 1001);
+  assert.deepEqual(
+    shown('a').moments,
+    ['held', 'lost'],
+    'they stay until the newest has shown its while'
+  );
+
+  context.mock.timers.tick(1);
+  assert.deepEqual(
+    shown('a'),
+    { moments: [], states: ['stop struck'] },
+    'news puts nothing off, and a state stays'
+  );
 });
