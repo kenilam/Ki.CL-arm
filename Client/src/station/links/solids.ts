@@ -19,13 +19,14 @@ const solids = (station: Station) => {
       ...[...station.landing.values()].map(({ rider }) => {
         return rider.own;
       }),
-    ].map(({ id, mass, at, size: [x, y, z], yaw }) => {
+    ].map(({ id, mass, at, size: [x, y, z], yaw, propped }) => {
       return {
         id,
         mass,
         min: { x: at.x - x / 2, y: at.y - y / 2, z: at.z - z / 2 },
         max: { x: at.x + x / 2, y: at.y + y / 2, z: at.z + z / 2 },
         yaw,
+        propped,
       };
     }),
   };

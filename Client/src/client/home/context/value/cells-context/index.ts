@@ -11,8 +11,8 @@ const ids = ({ aside, buffered, cases, holding, riders }: Cell) => {
     '|',
     ...buffered,
     '|',
-    ...cases.map(({ id }) => {
-      return id;
+    ...cases.map(({ id, propped }) => {
+      return propped ? `${id}/` : id;
     }),
     '|',
     ...riders.map(({ id }) => {
@@ -23,7 +23,7 @@ const ids = ({ aside, buffered, cases, holding, riders }: Cell) => {
   ].join();
 };
 
-// Read every frame, so a ref; `stocked` goes up only when which cases a station has, or which its buffer holds or queues, changes.
+// Read every frame, so a ref; `stocked` goes up only when which cases a station has, which of them are propped on an edge, or which its buffer holds or queues, changes.
 const useCellsContext = (hub: consoles.Console) => {
   const cells = useRef(new Map<string, Cell>());
   const had = useRef(new Map<string, string>());

@@ -1,13 +1,14 @@
 import type { Side } from 'arm/grid/hex';
 import * as layout from 'arm/grid/layout';
+import { edges, onBuffer } from 'arm/station/placement';
 import type { Station } from 'arm/station/state';
 
-/** The cases standing on the pallet on slot `side`. */
+/** The cases standing on the pallet on slot `side`: a case knocked off beside it isn't (D178). */
 const standing = (station: Station, side: Side) => {
-  const [x, , z] = layout.slot(side);
+  const pallet = edges(layout.slot(side));
 
   return Object.values(station.cases).filter((one) => {
-    return Math.abs(one.at.x - x) < 0.75 && Math.abs(one.at.z - z) < 0.75;
+    return onBuffer(pallet, one);
   });
 };
 

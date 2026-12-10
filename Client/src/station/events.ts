@@ -31,6 +31,7 @@ type Key =
   | `no_room_${'belt' | 'buffer' | 'receival'}`
   | 'not_planned'
   | 'picked'
+  | 'propped'
   | 'queued'
   | 'received'
   | 'rejected'
@@ -43,6 +44,7 @@ type Key =
   | 'struck'
   | 'under_belt'
   | 'unknown'
+  | 'unreachable'
   | 'unreached'
   | 'unrouted'
   | 'waits';
@@ -76,7 +78,10 @@ type Other = Placement & { resting: boolean };
  * light, and the cell as it stands whenever a case moves. Telemetry passes
  * straight through from the arm. `placed` is a case set on a belt, for the
  * hub to carry along it, and `received` one the arm has taken off a belt,
- * for the hub to take off it. `claim` and `release` are a pallet this arm
+ * for the hub to take off it. `loose` is a case knocked off its pallet that
+ * the arm keeps, for the hub to forget from that pallet, and `hand` one
+ * that came to rest in another cell, in the floor's frame, for the hub to
+ * hand to that cell's arm with where it's bound (D178). `claim` and `release` are a pallet this arm
  * has taken up and put back, with what is left on it, for the hub's board; `pallet` is one of the cell's own set down on a
  * slot, for the cases that arrive here; `idle` says the arm has nothing
  * to do, or has again. `struck` names the obstacles standing in the arm
@@ -100,6 +105,8 @@ type Event =
       buffered: string[];
     }
   | { type: 'placed'; rider: Rider }
+  | { type: 'loose'; target: string }
+  | { type: 'hand'; own: Case; to: Hex | null }
   | { type: 'received'; rider: string }
   | { type: 'claim'; target: string }
   | { type: 'release'; target: string; cases: Case[]; queue: string[] }

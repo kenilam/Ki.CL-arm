@@ -1,3 +1,4 @@
+import { LOOSE } from 'arm/station/spec';
 import { note, type Order, type Station } from 'arm/station/state';
 
 import { dispatch } from './dispatch';
@@ -7,6 +8,7 @@ import { request } from './request';
 import { spread } from './spread';
 import { stop } from './stop';
 import { think } from './think';
+import { toBuffer } from './to-buffer';
 
 /** Works out the plan for `order`, then takes it off the queue and acts on it, unless it's no longer next. */
 function* plan(station: Station, order: Order) {
@@ -21,6 +23,7 @@ function* plan(station: Station, order: Order) {
     'refused' in found &&
     full(found.refused) &&
     order.belt === null &&
+    !toBuffer(station, order) &&
     found.refused.id === order.target
   ) {
     if (!spread(station)) {
@@ -31,6 +34,20 @@ function* plan(station: Station, order: Order) {
   }
 
   station.queue.shift();
+
+  if (
+    'refused' in found &&
+    order.of === LOOSE &&
+    found.refused.reason === 'reach' &&
+    found.refused.id === order.target
+  ) {
+    if (!station.noted.has(order.target)) {
+      station.noted.add(order.target);
+      note(station, 'unreachable', 'warning', { case: order.target });
+    }
+
+    return;
+  }
 
   if (
     'refused' in found &&
@@ -67,7 +84,8 @@ const next = (station: Station) => {
     return;
   }
 
-  if (!station.cases[order.target]) {
+  // The arm can't pick a case propped on an edge, which the log has said (D178).
+  if (!station.cases[order.target] || station.cases[order.target].propped) {
     station.queue.shift();
 
     return;

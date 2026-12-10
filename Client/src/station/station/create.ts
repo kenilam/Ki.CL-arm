@@ -19,6 +19,7 @@ import * as relocate from './relocate';
 import * as rest from './rest';
 import * as snapshot from './snapshot';
 import * as solids from './solids';
+import * as take from './take';
 import * as step from './step';
 import * as tick from './tick';
 
@@ -77,6 +78,7 @@ const create = ({
     ...rest.create(station),
     ...snapshot.create(station),
     ...solids.create(station),
+    ...take.create(station),
     ...step.create(station),
     ...tick.create(station),
   };

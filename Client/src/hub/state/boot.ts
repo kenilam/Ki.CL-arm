@@ -35,6 +35,8 @@ const boot = ({
     blocks: [],
     events: [],
     unreached: new Set(),
+    loose: new Map(),
+    stranded: new Set(),
     board: targets.board(found),
   };
 

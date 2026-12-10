@@ -5,6 +5,7 @@ import type { Board, Target } from 'arm/hub/board';
 import type { Bounds } from 'arm/hub/room';
 import type { Event, Rider } from 'arm/station/events';
 import type { Spec, Station } from 'arm/station';
+import type { Case } from 'arm/station/spec';
 
 /** One arm in one cell of the grid. */
 type Cell = { hex: Hex; arm: string };
@@ -50,6 +51,10 @@ type Hub = {
   events: Tagged[];
   /** The pallets the floor has said no arm reaches, each said once (D160). */
   unreached: Set<string>;
+  /** Cases knocked loose into a cell with no arm, or outside every cell, in the floor's frame, each with where it's bound; an arm in its cell takes it (D178). */
+  loose: Map<string, { own: Case; to: Hex | null }>;
+  /** The loose cases the floor has said no arm reaches, each said once. */
+  stranded: Set<string>;
   /** What the arms read and write. */
   board: Board;
 };

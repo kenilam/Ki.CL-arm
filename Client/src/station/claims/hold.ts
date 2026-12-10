@@ -7,7 +7,12 @@ import { stack } from './stack';
 
 /** Takes the pile of a pallet that has come onto one of this arm's slots, worked or not, and keeps it until the pallet leaves the slot (D178). */
 const hold = (station: state.Station, target: Target, side: Side) => {
-  const claim: state.Claim = { side, version: -1, working: false };
+  const claim: state.Claim = {
+    side,
+    version: -1,
+    working: false,
+    to: target.to,
+  };
 
   station.layout.pallets.push({ id: target.id, side, at: layout.slot(side) });
   stack(station, target.cases, side);

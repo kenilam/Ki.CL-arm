@@ -1,4 +1,5 @@
 import type { Box, Placement, Solids } from 'arm/protocol';
+import type { Hex } from 'arm/grid/hex';
 import type { Layout } from 'arm/grid/layout';
 import type { Target } from 'arm/hub/board';
 import type * as commands from 'arm/station/commands';
@@ -13,9 +14,10 @@ type Spec = Pick<Station, 'id' | 'hex' | 'layout'>;
  * What the hub gives a station with each tick: how many steps to run its
  * arm's world, whether the floor is held, the pallets on its cell's slots
  * as the board has them, what rides the belts past it and which of them
- * run, the cases the hub offers it at a belt's end, and the cases other
- * worlds and the hub hold within its reach with how many can be there at
- * once, when those have changed since the last tick (D178).
+ * run, the cases the hub offers it at a belt's end, the loose cases it
+ * hands the arm, and the cases other worlds and the hub hold within its
+ * reach with how many can be there at once, when those have changed since
+ * the last tick (D178).
  */
 type Input = {
   steps: number;
@@ -24,6 +26,7 @@ type Input = {
   riders: Rider[];
   moving: string[];
   offered: Rider[];
+  handed: { own: Case; to: Hex | null }[];
   others: { cases: Other[]; room: number } | null;
 };
 

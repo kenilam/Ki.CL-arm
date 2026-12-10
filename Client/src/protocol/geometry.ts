@@ -28,13 +28,17 @@ type Obstacle = Box & { shape: Shape };
 /**
  * What stands round an arm, in its own frame, for its world: the obstacles,
  * the pallets and belts in reach, and the cases its station has in the cell
- * and in the grip, each with its mass in kilograms.
+ * and in the grip, each with its mass in kilograms. A case propped on an
+ * edge is built at its own sizes and turn, inside the box round it.
  */
 type Solids = {
   obstacles: Obstacle[];
   pallets: Box[];
   belts: Box[];
-  cases: (Box & { mass: number })[];
+  cases: (Box & {
+    mass: number;
+    propped?: Pick<Placement, 'size' | 'quaternion'>;
+  })[];
 };
 
 export type {

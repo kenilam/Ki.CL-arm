@@ -33,6 +33,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     board: hub.board,
     riders: hub.riders,
     running: hub.running,
+    loose: hub.loose,
     ...taken.create(hub),
     ...block.create(hub),
     ...buffer.create(hub),

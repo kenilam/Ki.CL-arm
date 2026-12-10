@@ -31,7 +31,8 @@ function* plan(
     target,
     belt,
     onto = [],
-  }: { target: string; belt: Belt | null; onto?: Vector[] },
+    aside = false,
+  }: { target: string; belt: Belt | null; onto?: Vector[]; aside?: boolean },
   pad: Point,
   {
     facing: start = 0,
@@ -53,7 +54,11 @@ function* plan(
     touching,
   };
   const bound = (id: string): Bound => {
-    return id === target ? (belt ?? onto) : (reserved[id] ?? BUFFER);
+    if (id !== target) {
+      return reserved[id] ?? BUFFER;
+    }
+
+    return aside ? BUFFER : (belt ?? onto);
   };
 
   // A case already on the pad goes first: its belt if it's asked for.

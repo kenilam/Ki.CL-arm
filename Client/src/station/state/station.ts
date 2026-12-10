@@ -7,8 +7,8 @@ import type { Case } from 'arm/station/spec';
 
 import type { Job, Order } from './job';
 
-/** A pallet on one of this arm's slots: its slot, the plan version it last read, and whether the arm is working it. */
-type Claim = { side: Side; version: number; working: boolean };
+/** A pallet on one of this arm's slots: its slot, the plan version it last read, whether the arm is working it, and the cell it sends cases to. */
+type Claim = { side: Side; version: number; working: boolean; to: Hex };
 
 /** Everything the station keeps between ticks. */
 type Station = {
@@ -51,6 +51,10 @@ type Station = {
   landing: Map<string, { rider: Rider; since: number }>;
   /** Where the arm's world last said each of its cases stands. */
   said: Map<string, Placement>;
+  /** Cases of the cell knocked loose, which the arm takes to its buffer, each with the cell it's bound for there (D178). */
+  loose: Map<string, Hex | null>;
+  /** Cases the log has said the arm can't pick or reach, so it says so once each (D178). */
+  noted: Set<string>;
   /** The belts past here that are running, as the hub last said. */
   moving: Set<string>;
   /** Orders waiting their turn. */

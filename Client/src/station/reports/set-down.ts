@@ -61,6 +61,7 @@ const setDown = (
       return onBuffer(edges(pallet), move);
     }) + 1;
 
+  station.loose.delete(move.id);
   station.holding = null;
   station.touching = true;
   note(

@@ -1,4 +1,4 @@
-import type { Point } from 'arm/protocol';
+import type { Placement, Point } from 'arm/protocol';
 
 import type { World } from './types';
 
@@ -10,21 +10,25 @@ const at = ({ model }: World, body: number) => {
   return model.jnt_qposadr[model.body_jntadr[body]];
 };
 
-/** Stands case body `body` at `centre`, turned `yaw` about the vertical, in the arm's frame. */
+/** Stands case body `body` at `centre`, turned `yaw` about the vertical, or by `quaternion`, in the arm's frame. */
 const stand = ({
   world,
   body,
   centre: { x, y, z },
   yaw,
+  quaternion,
 }: {
   world: World;
   body: number;
   centre: Point;
   yaw: number;
+  quaternion?: Placement['quaternion'];
 }) => {
   // MuJoCo's x, y and z are the arm's z, x and y, so a turn about the arm's y is one about MuJoCo's z.
   world.data.qpos.set(
-    [z, x, y, Math.cos(yaw / 2), 0, 0, Math.sin(yaw / 2)],
+    quaternion
+      ? [z, x, y, quaternion.w, quaternion.z, quaternion.x, quaternion.y]
+      : [z, x, y, Math.cos(yaw / 2), 0, 0, Math.sin(yaw / 2)],
     at(world, body)
   );
 };
@@ -35,7 +39,12 @@ const arrange = ({
   cases,
 }: {
   world: World;
-  cases: { id: string; at: Point; yaw: number }[];
+  cases: {
+    id: string;
+    at: Point;
+    yaw: number;
+    propped?: Pick<Placement, 'quaternion'>;
+  }[];
 }) => {
   const placed = new Map(
     cases.map((one) => {
@@ -51,6 +60,7 @@ const arrange = ({
       body,
       centre: one?.at ?? { x: 0, y: AWAY, z: 0 },
       yaw: one?.yaw ?? 0,
+      quaternion: one?.propped?.quaternion,
     });
   });
 };

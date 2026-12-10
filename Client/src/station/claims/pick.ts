@@ -65,6 +65,8 @@ const pick = (station: state.Station, board: Board) => {
 
     const claim = held ?? hold(station, target, side);
 
+    claim.to = target.to;
+
     if (claim.working) {
       follow(station, target, claim, board);
 

@@ -7,7 +7,7 @@ import type { Outbound, Session } from './types';
 /**
  * Tells the page what changed on the floor since it was last told: the
  * stations' events, the board, the layouts after an edit, what rides each
- * line, and the obstacles. A station's layout is its picture's, so the
+ * line, the loose cases the hub holds, and the obstacles. A station's layout is its picture's, so the
  * layouts wait for every station to answer the changes sent it.
  */
 const tell = (session: Session, hub: Hub) => {
@@ -36,6 +36,16 @@ const tell = (session: Session, hub: Hub) => {
   }
 
   rides(session, hub, out);
+
+  const loose = [...hub.loose.values()].map(({ own }) => {
+    return own;
+  });
+  const told = JSON.stringify(loose);
+
+  if (told !== session.loose) {
+    session.loose = told;
+    out.push({ type: 'loose', cases: loose });
+  }
 
   const boxes = hub.obstacles();
 

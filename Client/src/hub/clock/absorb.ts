@@ -33,6 +33,13 @@ const HANDLERS: Handlers = {
     land(hub, hex, rider);
     targets.forget(hub, rider.id);
   },
+  loose: (hub, _from, { target }) => {
+    targets.forget(hub, target);
+  },
+  hand: (hub, _from, { own, to }) => {
+    targets.forget(hub, own.id);
+    hub.loose.set(own.id, { own, to });
+  },
   received: (hub, _from, { rider }) => {
     hub.riders.forEach((riding, line) => {
       hub.riders.set(

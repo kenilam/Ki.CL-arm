@@ -20,6 +20,7 @@ const session: Session = {
   answered: 0,
   loop: null,
   rode: new Map(),
+  loose: '',
   blocks: null,
   drawn: null,
   list: 0,

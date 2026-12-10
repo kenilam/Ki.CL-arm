@@ -43,7 +43,7 @@ const places = (
     if (found.length === TRIES) {
       break;
     }
-    if (to !== BUFFER || clear(spot)) {
+    if (to !== BUFFER || own.id === target || clear(spot)) {
       found.push(spot);
     }
   }

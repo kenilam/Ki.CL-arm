@@ -30,6 +30,7 @@ const create = ({
   let changed = false;
   const events: Event[] = [];
   const offered: Rider[] = [];
+  const handed: Input['handed'] = [];
   // Where each case the station holds stands in its arm's world, and the ones that moved in the last tick (D178).
   const placed = new Map<string, Placement>();
   let moving = new Set<string>();
@@ -53,13 +54,22 @@ const create = ({
       return !changed;
     },
     /** Runs the station and its arm's world for a tick; `answered` is called once the station has answered. */
-    tick: (input: Omit<Input, 'offered'>, answered: () => void) => {
+    tick: (input: Omit<Input, 'offered' | 'handed'>, answered: () => void) => {
       answers.push(answered);
-      post({ type: 'tick', ...input, offered: offered.splice(0) });
+      post({
+        type: 'tick',
+        ...input,
+        offered: offered.splice(0),
+        handed: handed.splice(0),
+      });
     },
     /** A case at this arm's end of a belt, offered with the next tick: the station says whether it took it. */
     offer: (rider: Rider) => {
       offered.push(rider);
+    },
+    /** A loose case in this arm's cell, in the floor's frame, handed it with the next tick: its world has it from then (D178). */
+    hand: (own: Case, to: Input['handed'][number]['to']) => {
+      handed.push({ own, to });
     },
     drain: () => {
       return events.splice(0);

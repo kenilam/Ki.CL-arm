@@ -7,6 +7,7 @@ import type { Bounds } from 'arm/hub/room';
 import type { Floor } from 'arm/hub/floor';
 import type { Cell, Hub, Line, Riding, Structure } from 'arm/hub/hub';
 import type { Event } from 'arm/station/events';
+import type { Case } from 'arm/station/spec';
 
 /**
  * What the console sends the hub. `floor` is the whole thing at once: the
@@ -45,7 +46,8 @@ type Inbound =
 /**
  * What the hub sends back: that a new floor was built, each station's layout
  * and the lines on the floor once built, the board as it changes, what rides
- * each line, and every station's events.
+ * each line, the loose cases the hub holds, in the floor's frame (D178), and
+ * every station's events.
  */
 type Outbound =
   | { type: 'built' }
@@ -61,6 +63,7 @@ type Outbound =
   | { type: 'refused'; edit: number; reason: Reason }
   | { type: 'obstacles'; list: number; boxes: Obstacle[] }
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
+  | { type: 'loose'; cases: Case[] }
   | { type: 'event'; hex: Hex; arm: string; event: Event }
   | { type: 'note'; event: Extract<Event, { type: 'note' }> };
 
@@ -81,6 +84,8 @@ type Session = {
   loop: ReturnType<typeof setInterval> | null;
   /** What each line last carried, as the page was told it. */
   rode: Map<string, string>;
+  /** The loose cases the hub holds, as the page was last told them. */
+  loose: string;
   /** The newest obstacles the console sent since the last wake, applied once on the next (D68). */
   blocks: { boxes: Obstacle[]; moved: boolean } | null;
   /** The obstacles as the page was last told them. */

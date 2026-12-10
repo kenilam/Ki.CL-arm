@@ -232,6 +232,78 @@ describe('the hub', () => {
     assert.equal(hub.board.targets()[0].claimed, null);
   });
 
+  test("a case knocked loose into a cell goes to that cell's arm, which takes it (D178)", () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const { hub, log, run } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      []
+    );
+    const { x, z } = centre(b);
+    const lines: string[] = [];
+
+    // As arm-a's station says it when a case it held comes to rest in b.
+    hub.loose.set('k', {
+      own: {
+        id: 'k',
+        mass: 5,
+        size: [0.5, 0.3, 0.4],
+        at: { x: x + 1.6, y: 0.15, z },
+        yaw: 0,
+      },
+      to: b,
+    });
+    run(60, () => {
+      lines.push(...log());
+
+      return lines.includes('arm-b: set_down_buffer k');
+    });
+
+    assert.equal(hub.loose.size, 0);
+    assert.ok(lines.includes('arm-b: set_down_buffer k'), lines.join('\n'));
+    assert.ok(
+      !lines.some((line) => {
+        return line.startsWith('arm-a') && line.includes(' k');
+      }),
+      lines.join('\n')
+    );
+  });
+
+  test('a case knocked loose where no arm stands is held by the hub, and the floor says why once (D178)', () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const { hub, log, run } = build([{ hex: a, arm: 'arm-a' }], []);
+    const { x, z } = centre(b);
+    const lines: string[] = [];
+
+    hub.loose.set('k', {
+      own: {
+        id: 'k',
+        mass: 5,
+        size: [0.5, 0.3, 0.4],
+        at: { x: x + 1.6, y: 0.15, z },
+        yaw: 0,
+      },
+      to: b,
+    });
+    run(5, () => {
+      lines.push(...log());
+
+      return false;
+    });
+
+    assert.deepEqual(
+      lines.filter((line) => {
+        return line.includes('unreachable');
+      }),
+      ['null: unreachable k']
+    );
+    assert.ok(hub.loose.has('k'));
+  });
+
   test("a belt that would move an arm's buffer onto its pallet is refused", () => {
     const a = { q: 0, r: 0 };
     const b = neighbour(a, 3);

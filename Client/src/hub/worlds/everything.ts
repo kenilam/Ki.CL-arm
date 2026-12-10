@@ -13,7 +13,7 @@ const about = (yaw: number) => {
  * Every case on the floor where it stands, in the floor's frame, with the
  * station whose world holds it, or none for the hub's own (D178): what each
  * station holds, where its world last said, the riders along their belts,
- * and the piles on pallets no station holds.
+ * the piles on pallets no station holds, and the loose cases the hub holds.
  */
 const everything = (hub: Hub): (Other & { owner: Station | null })[] => {
   const stations = [...hub.stations.values()];
@@ -70,7 +70,20 @@ const everything = (hub: Hub): (Other & { owner: Station | null })[] => {
       });
   });
 
-  return [...held, ...riding, ...piled];
+  const loose = [...hub.loose.values()].map(
+    ({ own: { id, size, at, yaw } }) => {
+      return {
+        id,
+        size,
+        at,
+        quaternion: about(yaw),
+        resting: true,
+        owner: null,
+      };
+    }
+  );
+
+  return [...held, ...riding, ...piled, ...loose];
 };
 
 export { everything };

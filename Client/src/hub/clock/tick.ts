@@ -6,6 +6,7 @@ import * as structure from 'arm/hub/structure';
 import * as worlds from 'arm/hub/worlds';
 
 import { absorb } from './absorb';
+import { hand } from './hand';
 import { unreached } from './unreached';
 
 /**
@@ -14,7 +15,8 @@ import { unreached } from './unreached';
  * what rides past it and whether the floor is held: an alarm on any arm
  * holds it, as the visitor does while they drag a change (D163). Each world
  * is sent the cases other worlds and the hub hold within its reach, where
- * they stood after the last tick (D178). Once every
+ * they stood after the last tick, and the loose cases the hub holds in its
+ * cell (D178). Once every
  * station has answered, the hub takes what each said, and what was leaving
  * goes. It settles then, at once for stations on this thread.
  */
@@ -27,6 +29,8 @@ const tick = (hub: Hub, steps: number) => {
   const paused = hub.alarms.size > 0 || hub.held;
   const floor = worlds.everything(hub);
   const running = [...hub.stations];
+
+  hand(hub);
   const settle = () => {
     running.forEach(([key, one]) => {
       return absorb(hub, one, key);
