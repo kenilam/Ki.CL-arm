@@ -1,3 +1,5 @@
+import { index } from 'arm/grid/hex';
+
 import type { useBoardContext } from 'arm/client/home/context/value/board-context';
 import type { useLayoutContext } from 'arm/client/home/context/value/layout-context';
 import type { useObstaclesContext } from 'arm/client/home/context/value/obstacles-context';
@@ -44,26 +46,17 @@ const numbers = (floor: Floor) => {
 
       return named.number ? named : null;
     },
-    // Numbered in the first of these arms' cards that lists it, else the first card that does.
-    pallet: (id: string, arms: (string | null)[]) => {
-      return (
-        [
-          ...arms.map((arm) => {
-            return shown.find((one) => {
-              return one.arm === arm;
-            });
-          }),
-          ...shown,
-        ]
-          .map((station) => {
-            return station
-              ? reachable({ ...floor, hex: station.hex }).findIndex((one) => {
-                  return one.id === id;
-                }) + 1
-              : 0;
-          })
-          .find(Boolean) ?? null
-      );
+    // Numbered in its own station's card, the one cell whose arm works it (D171).
+    pallet: ({ at, id }: Pick<Floor['targets'][number], 'at' | 'id'>) => {
+      const station = shown.find((one) => {
+        return index(one.hex) === index(at.parent);
+      });
+
+      return station
+        ? reachable({ ...floor, hex: station.hex }).findIndex((one) => {
+            return one.id === id;
+          }) + 1
+        : null;
     },
     obstacle: (id: string) => {
       return (

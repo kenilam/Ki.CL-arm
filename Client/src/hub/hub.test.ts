@@ -1659,12 +1659,32 @@ describe('the hub, changed while it runs', () => {
     assert.deepEqual(hub.board.targets()[0].to, b);
   });
 
-  test('a station taken off takes its own pallets with it, and one it shares with a neighbour stays', () => {
+  test('a station taken off takes the pallet on its slot facing a neighbour, since only its own arm works it (D171)', () => {
     const { hub, run } = build(cells, []);
 
     hub.place({
       ...one(a, a),
-      id: 'shared',
+      id: 'facing',
+      at: { parent: a, slot: 0 },
+      queue: [],
+    });
+
+    assert.equal(hub.structure([cells[1]], []), null);
+
+    run(30, () => {
+      return !running(hub, 'arm-a');
+    });
+
+    assert.ok(!running(hub, 'arm-a'));
+    assert.deepEqual(hub.board.targets(), []);
+  });
+
+  test("a station taken off takes its own pallets with it, and the neighbour's on the slot facing it stays", () => {
+    const { hub, run } = build(cells, []);
+
+    hub.place({
+      ...one(a, a),
+      id: 'facing',
       at: { parent: a, slot: 0 },
       queue: [],
     });
@@ -1687,7 +1707,7 @@ describe('the hub, changed while it runs', () => {
       hub.board.targets().map(({ id }) => {
         return id;
       }),
-      ['shared']
+      ['facing']
     );
   });
 
