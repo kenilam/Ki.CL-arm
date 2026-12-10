@@ -2,12 +2,12 @@ import { solve } from 'arm/model/kinematics';
 import { advance, ahead, begin, finished, pose } from 'arm/controller/motion';
 import { servo, settled } from 'arm/controller/servo';
 import type { Arm } from 'arm/controller/state';
-import { PASSING, SCAN } from 'arm/controller/constants';
+import * as world from 'arm/controller/world';
+import { PASSING } from 'arm/controller/constants';
 
 import { complete } from './complete';
-import { watch } from './watch';
 
-/** One running tick: the instruction under way moves the joints a step, then the sensors are read. */
+/** One running tick: the instruction under way moves the motors' path a step. */
 const run = (arm: Arm, dt: number) => {
   const instruction = arm.plan?.instructions[arm.step];
 
@@ -35,9 +35,16 @@ const run = (arm: Arm, dt: number) => {
         next?.do === 'move' &&
         next.ease === 'swing';
 
+      // A waypoint passed through is the path's alone; where a move ends, the joints in the world have to be there too, and still.
       if (
         finished(arm.segment) &&
-        settled(arm.drive.joints, arm.goal, passing ? PASSING : undefined)
+        settled(arm.drive.joints, arm.goal, passing ? PASSING : undefined) &&
+        (passing ||
+          (settled(
+            world.joints({ world: arm.world, grip: arm.drive.joints.grip }),
+            arm.goal
+          ) &&
+            world.still(arm.world)))
       ) {
         arm.swept = passing ? arm.segment.before + arm.segment.length : 0;
         complete(arm);
@@ -70,13 +77,6 @@ const run = (arm: Arm, dt: number) => {
       if (arm.opened.has(instruction.id)) {
         complete(arm);
       }
-  }
-
-  arm.scanned += dt;
-
-  if (arm.scanned >= SCAN) {
-    arm.scanned = 0;
-    watch(arm);
   }
 };
 

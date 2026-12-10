@@ -22,11 +22,19 @@ const ACCEL = {
  */
 const LINE = { fast: 1.2, near: 0.25, ramp: 3, slow: 0.05, swing: 1.1 };
 
-/** The servo loop's step, in seconds: a thousand a second, as a controller box runs. */
-const TICK = 0.001;
+/** The servo loop's step, in seconds, and the arm's world's physics step with it. */
+const TICK = 0.002;
 
 /** How often the arm's sensors are read, in seconds. */
 const SCAN = 0.01;
+
+/** How far a sensor sees, in metres. */
+const RANGE = 0.5;
+
+/** Half the angle of a sensor's view, in radians: a half sphere. */
+const CONE = Math.PI / 2;
+
+const FAN = { rings: 3, around: 8 };
 
 /** How often telemetry goes out, in seconds. */
 const REPORT = 1 / 60;
@@ -34,7 +42,22 @@ const REPORT = 1 / 60;
 /** How close every joint must be to its goal, in radians, to count as there. */
 const SETTLED = 0.002;
 
+const STILL = 0.01;
+
 /** How close the joints must be to pass a swing waypoint without stopping, in radians. */
 const PASSING = 0.05;
 
-export { ACCEL, LINE, PASSING, REPORT, SCAN, SETTLED, SPEED, TICK };
+export {
+  ACCEL,
+  CONE,
+  FAN,
+  LINE,
+  PASSING,
+  RANGE,
+  REPORT,
+  SCAN,
+  SETTLED,
+  SPEED,
+  STILL,
+  TICK,
+};

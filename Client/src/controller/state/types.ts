@@ -1,13 +1,14 @@
-import type { Box, Joints, Plan, Pose, Report, State } from 'arm/protocol';
+import type { Joints, Plan, Pose, Report, State } from 'arm/protocol';
 import type { Segment } from 'arm/controller/motion';
 import type { Drive } from 'arm/controller/servo';
+import type { World } from 'arm/controller/world';
 
-/** Everything one controller box keeps between ticks. Mutated in place: it runs a thousand times a second. */
+/** Everything one controller box keeps between ticks. Mutated in place: it runs five hundred times a second. */
 type Arm = {
   id: string;
   state: State;
-  /** Why the arm is held: the operator, or its own sensors. */
-  cause: 'command' | 'sensor';
+  /** Why the arm is held: the operator, its own sensors, or something it touched. */
+  cause: 'command' | 'sensor' | 'contact';
   drive: Drive;
   goal: Joints;
   /** The pad pose last sent to the joints; a move starts from here. */
@@ -25,8 +26,8 @@ type Arm = {
   holding: string | null;
   /** Gates the hub has opened in the plan under way. */
   opened: Set<string>;
-  /** What is physically around the arm, for its sensors to meet. */
-  boxes: Box[];
+  world: World;
+  sight: { distance: number; seen: string[] }[];
   scanned: number;
   clock: number;
   reports: Report[];

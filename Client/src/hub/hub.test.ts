@@ -779,12 +779,19 @@ describe('the hub', () => {
       [{ id: 'line', cells: [a, b] }]
     );
     const joints = () => {
-      return JSON.stringify(
+      return Object.values(
         [...hub.stations.values()]
           .find((one) => {
             return one.id === 'arm-a';
           })!
-          .snapshot().joints
+          .snapshot().joints ?? {}
+      );
+    };
+    const moved = (from: number[]) => {
+      return Math.max(
+        ...joints().map((value, index) => {
+          return Math.abs(value - from[index]);
+        })
       );
     };
 
@@ -793,8 +800,8 @@ describe('the hub', () => {
       return false;
     });
     hub.hold(true);
-    // The hold reaches the arm, and its pose the hub, a few frames on.
-    run(0.25, () => {
+    // The hold reaches the arm, which brakes and comes to rest, and its pose the hub, a few frames on.
+    run(1, () => {
       return false;
     });
 
@@ -803,14 +810,14 @@ describe('the hub', () => {
     run(2, () => {
       return false;
     });
-    assert.equal(joints(), held, 'the arm holds where it is');
+    assert.ok(moved(held) < 1e-3, 'the arm holds where it is');
     assert.equal(hub.running.get('line'), false, 'the belt stands');
 
     hub.hold(false);
     run(0.5, () => {
       return false;
     });
-    assert.notEqual(joints(), held, 'the arm goes on');
+    assert.ok(moved(held) > 1e-2, 'the arm goes on');
   });
 
   test('an obstacle put through an arm sets its alarm off, red, till it is moved clear', () => {

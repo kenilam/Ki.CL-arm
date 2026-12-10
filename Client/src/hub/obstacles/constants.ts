@@ -1,6 +1,6 @@
 import * as arm from 'arm/model/arm';
 import * as solver from 'arm/model/solvers/arm';
-import { RANGE } from 'arm/controller/sensors';
+import { RANGE } from 'arm/controller/constants';
 
 const LINK = solver.lengths({ description: arm.MODEL });
 

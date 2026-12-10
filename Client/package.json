@@ -7,7 +7,7 @@
     "build": "vite build",
     "describe": "tsx --tsconfig tsconfig.json scripts/describe.ts",
     "dev": "vite dev",
-    "test": "tsx --tsconfig tsconfig.json --test 'src/**/*.test.ts'",
+    "test": "tsx --tsconfig tsconfig.json --import ./scripts/raw.mjs --test 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

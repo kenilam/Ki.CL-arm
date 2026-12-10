@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 
 import * as arm from 'arm/model/arm';
 import type { Sensor } from 'arm/model/description';
-import { RANGE } from 'arm/controller/sensors';
+import { RANGE } from 'arm/controller/constants';
 
 import { Fiber, THREE } from 'arm/three';
 

@@ -2,7 +2,7 @@
 import type { Box, Command, Report } from 'arm/protocol';
 
 // Partials
-import { create, type Controller } from './controller';
+import type { Controller } from './controller';
 
 // Constants
 import { REPORT, TICK } from './constants';
@@ -25,6 +25,9 @@ const scope = self as unknown as {
   postMessage: (message: Report[]) => void;
 };
 
+// Imported once the handler is set: MuJoCo loads with a top-level await, and a module worker drops the messages that come before its own top level has run.
+const loaded = import('./controller');
+
 let controller: Controller | null = null;
 let last = 0;
 let owed = 0;
@@ -42,7 +45,7 @@ const loop = () => {
   last = now;
 
   while (owed >= TICK) {
-    controller.tick(TICK);
+    controller.tick();
     owed -= TICK;
     since += TICK;
   }
@@ -60,18 +63,20 @@ const loop = () => {
 };
 
 scope.onmessage = ({ data }) => {
-  switch (data.type) {
-    case 'boot':
-      controller = create({ arm: data.arm });
-      last = performance.now();
-      setInterval(loop, WAKE);
+  loaded.then(({ create }) => {
+    switch (data.type) {
+      case 'boot':
+        controller = create({ arm: data.arm });
+        last = performance.now();
+        setInterval(loop, WAKE);
 
-      return;
-    case 'scene':
-      controller?.feed(data.boxes);
+        return;
+      case 'scene':
+        controller?.feed(data.boxes);
 
-      return;
-    default:
-      controller?.command(data);
-  }
+        return;
+      default:
+        controller?.command(data);
+    }
+  });
 };

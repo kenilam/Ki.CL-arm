@@ -1,0 +1,55 @@
+import { RANGE } from 'arm/controller/constants';
+
+import { DIRECTIONS } from './fan';
+import { mujoco } from './mujoco';
+import type { World } from './types';
+
+const OBSTACLES = [0, 0, 1, 0, 0, 0];
+
+const look = ({ model, data, obstacles, sites, hits }: World) => {
+  return sites.map((site) => {
+    const axes = data.site_xmat.subarray(site * 9, site * 9 + 9);
+
+    mujoco.mj_multiRay(
+      model,
+      data,
+      Array.from(data.site_xpos.subarray(site * 3, site * 3 + 3)),
+      DIRECTIONS.flatMap(([x, y, z]) => {
+        return [0, 3, 6].map((row) => {
+          return axes[row] * x + axes[row + 1] * y + axes[row + 2] * z;
+        });
+      }),
+      OBSTACLES,
+      true,
+      -1,
+      hits.geoms,
+      hits.distances,
+      null,
+      DIRECTIONS.length,
+      RANGE
+    );
+
+    const geoms: Int32Array = hits.geoms.GetView();
+    const distances: Float64Array = hits.distances.GetView();
+    const met = [...geoms.keys()].filter((ray) => {
+      return geoms[ray] >= 0;
+    });
+
+    return {
+      distance: Math.min(
+        ...met.map((ray) => {
+          return distances[ray];
+        })
+      ),
+      seen: [
+        ...new Set(
+          met.map((ray) => {
+            return obstacles.get(geoms[ray]) ?? '';
+          })
+        ),
+      ],
+    };
+  });
+};
+
+export { look };

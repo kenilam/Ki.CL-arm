@@ -51,7 +51,7 @@ const local = (
       owed += dt;
 
       while (owed >= TICK) {
-        controller.tick(TICK);
+        controller.tick();
         owed -= TICK;
         since += TICK;
       }

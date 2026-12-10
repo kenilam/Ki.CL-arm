@@ -1,9 +1,14 @@
 import { HOME, bearing, forward } from 'arm/model/kinematics';
 import { rest } from 'arm/controller/servo';
+import * as world from 'arm/controller/world';
 
 import type { Arm } from './types';
 
 const boot = (id: string): Arm => {
+  const built = world.build({ boxes: [], from: null });
+
+  world.place({ world: built, joints: HOME });
+
   return {
     id,
     state: 'idle',
@@ -20,7 +25,8 @@ const boot = (id: string): Arm => {
     waited: 0,
     holding: null,
     opened: new Set(),
-    boxes: [],
+    world: built,
+    sight: world.look(built),
     scanned: 0,
     clock: 0,
     reports: [],

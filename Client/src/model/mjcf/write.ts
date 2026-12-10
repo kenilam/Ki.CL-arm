@@ -7,7 +7,7 @@ import type { Sidecar } from 'arm/model/description/parse';
 
 import { bodies } from './bodies';
 import { convert } from './convert';
-import { childrenOf, type Node, tagOf } from './node';
+import { attributesOf, childrenOf, type Node, tagOf } from './node';
 
 const OPTIONS = {
   preserveOrder: true,
@@ -33,10 +33,9 @@ const write = ({
   const worldbody = sections.find((section) => {
     return tagOf(section) === 'worldbody';
   })!;
-  const excludes: Node[] = [];
-
   childrenOf(worldbody).forEach((node) => {
-    bodies({ description, node, parent: null, excludes });
+    node[':@'] = { ...attributesOf(node), childclass: 'arm' };
+    bodies({ description, node });
   });
 
   root[tagOf(root)] = [
@@ -44,9 +43,16 @@ const write = ({
       return tagOf(section) === 'compiler';
     }),
     { option: [], ':@': { integrator: 'implicitfast' } },
-    { default: [{ joint: [], ':@': { actuatorgravcomp: 'true' } }] },
+    {
+      default: [
+        { joint: [], ':@': { actuatorgravcomp: 'true' } },
+        {
+          default: [{ geom: [], ':@': { contype: '1', conaffinity: '0' } }],
+          ':@': { class: 'arm' },
+        },
+      ],
+    },
     worldbody,
-    ...(excludes.length ? [{ contact: excludes }] : []),
     {
       actuator: joints.movable({ description }).map((joint) => {
         return {

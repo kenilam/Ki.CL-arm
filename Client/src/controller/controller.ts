@@ -6,36 +6,53 @@ import { bearing, forward } from 'arm/model/kinematics';
 
 // Partials
 import { command } from './commands';
-import { clear, run } from './run';
-import { distances } from './sensors';
+import { clear, run, touched, watch } from './run';
 import { brake } from './servo';
 import { boot } from './state';
+import * as world from './world';
+
+// Constants
+import { SCAN, TICK } from './constants';
 
 /**
- * One arm's controller box. It takes plans from the hub, drives the joints
- * toward each instruction in turn at a fixed tick, reads its own sensors on
- * the way, and reports back. It knows the arm's geometry and nothing about
- * the cell: `feed` tells it what is physically around it, standing in for
- * what the sensors would meet on a real arm.
+ * One arm's controller box, with the arm itself in a MuJoCo world beside it.
+ * It takes plans from the hub, sends each joint's motor along a path toward
+ * each instruction in turn, steps the world, reads the sensors' rays on the
+ * way, and reports back. `feed` tells it what stands round the arm.
  */
 const create = ({ arm: id }: { arm: string }) => {
   const arm = boot(id);
 
-  /** One servo tick of `dt` seconds. Held or idle, the joints brake; stopped, nothing moves. */
-  const tick = (dt: number) => {
-    arm.clock += dt;
+  const measured = () => {
+    return world.joints({ world: arm.world, grip: arm.drive.joints.grip });
+  };
+
+  /** One step of `TICK` seconds. Held or idle, the motors' path brakes; stopped, it stays where the joints stood. */
+  const tick = () => {
+    arm.clock += TICK;
 
     if (arm.state === 'running') {
-      run(arm, dt);
-
-      return;
+      run(arm, TICK);
+    } else if (arm.state !== 'stopped') {
+      arm.drive = brake(arm.drive, TICK);
     }
 
-    if (arm.state === 'stopped') {
-      return;
+    world.step({ world: arm.world, drive: arm.drive });
+    arm.scanned += TICK;
+
+    if (arm.scanned >= SCAN) {
+      arm.scanned = 0;
+      arm.sight = world.look(arm.world);
     }
 
-    arm.drive = brake(arm.drive, dt);
+    // What the sensors last saw is checked before contacts, so a plan that sets off toward an obstacle they already see is held by them.
+    if (arm.state === 'running') {
+      watch(arm);
+    }
+
+    if (arm.state === 'running' && world.touching(arm.world)) {
+      touched(arm);
+    }
 
     if (arm.state === 'held' && arm.cause === 'sensor') {
       clear(arm);
@@ -43,7 +60,8 @@ const create = ({ arm: id }: { arm: string }) => {
   };
 
   const feed = (boxes: Box[]) => {
-    arm.boxes = boxes;
+    arm.world = world.build({ boxes, from: arm.world });
+    arm.sight = world.look(arm.world);
   };
 
   /** The reports since last asked. */
@@ -56,6 +74,8 @@ const create = ({ arm: id }: { arm: string }) => {
   };
 
   const telemetry = (): Telemetry => {
+    const joints = measured();
+
     return {
       type: 'telemetry',
       arm: id,
@@ -64,11 +84,13 @@ const create = ({ arm: id }: { arm: string }) => {
       // The last accepted, not the plan under way: it survives a reset, so a new hub can number its plans after it.
       revision: arm.revision || null,
       step: arm.step,
-      joints: arm.drive.joints,
-      pad: { at: forward(arm.drive.joints), facing: bearing(arm.drive.joints) },
+      joints,
+      pad: { at: forward(joints), facing: bearing(joints) },
       holding: arm.holding,
-      target: null,
-      sensors: distances(arm.drive.joints, arm.boxes),
+      target: arm.drive.joints,
+      sensors: arm.sight.map(({ distance }) => {
+        return distance;
+      }),
     };
   };
 
