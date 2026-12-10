@@ -18,8 +18,9 @@ import type { Bound } from './types';
  * cases stay put in physics once it's down. `later` are cases
  * still to be picked up, which a buffer place shouldn't bury. It never goes
  * back in the way of `target`, on it or where the arm reaches through to it.
+ * It pauses after each way it looks for (D177).
  */
-const carry = (
+function* carry(
   layout: Layout,
   cell: World,
   own: Case,
@@ -28,7 +29,10 @@ const carry = (
   to: Bound,
   later: string[],
   target: string
-): { spot: Spot; waypoints: Waypoint[] } | { refused: Refusal } => {
+): Generator<
+  void,
+  { spot: Spot; waypoints: Waypoint[] } | { refused: Refusal }
+> {
   const carried: Carried = {
     id: own.id,
     size: own.size,
@@ -53,13 +57,15 @@ const carry = (
       { rise: true, fall: true }
     );
 
+    yield;
+
     if (!('waypoints' in way)) {
       blocked.push(way.blocked);
 
       continue;
     }
 
-    if (!onto || steady({ cell, own, spot, onto })) {
+    if (!onto || (yield* steady({ cell, own, spot, onto }))) {
       return { spot, waypoints: way.waypoints };
     }
   }
@@ -78,6 +84,6 @@ const carry = (
       ],
     },
   };
-};
+}
 
 export { carry };

@@ -19,7 +19,7 @@ import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 
 // Protocol
-import type { Obstacle, Report } from 'arm/protocol';
+import type { Obstacle, Point, Report } from 'arm/protocol';
 
 // Spec
 import { DECK } from './constants';
@@ -313,6 +313,36 @@ describe('a station', () => {
       'the case on the buffer stays with the arm'
     );
     assert.ok(station.snapshot().cases['1rf']);
+  });
+
+  test("works a buried case's plan out over several ticks, standing still meanwhile (D177)", () => {
+    const { station, board: made } = setup(['0rf']);
+    const steps = 8;
+    // The pad at each tick while the case is queued and the arm has no job yet: its plan being worked out.
+    const planning: Point[] = [];
+
+    for (let tick = 0; tick < 200 && !station.picture().job; tick += 1) {
+      round(station);
+      station.step(steps);
+      station.tick(steps * TICK, made, []);
+      station.drain();
+
+      const { queue, job, telemetry } = station.picture();
+
+      if (queue.length && !job && telemetry) {
+        planning.push(telemetry.pad.at);
+      }
+    }
+
+    assert.ok(station.picture().job, 'the plan came');
+    assert.ok(planning.length > 5, `${planning.length} ticks`);
+    assert.ok(
+      planning.every(({ x, y, z }) => {
+        const [first] = planning;
+
+        return Math.hypot(x - first.x, y - first.y, z - first.z) < 0.001;
+      })
+    );
   });
 
   test('follows a plan that changes while it works', () => {

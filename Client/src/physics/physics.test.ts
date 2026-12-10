@@ -276,14 +276,23 @@ test('a case squarely on another holds for half a second, and one mostly past it
   withdraw({ world });
 
   const standing = (shift: number) => {
-    return holds({
+    const steps = holds({
       world,
       cases: [
         { id: 'under', at: { x: 10, y: 0.2, z: 0 }, yaw: 0 },
         { id: 'over', at: { x: 10 + shift, y: 0.6, z: 0 }, yaw: 0 },
       ],
       seconds: 0.5,
+      every: 25,
     });
+
+    for (;;) {
+      const next = steps.next();
+
+      if (next.done) {
+        return next.value;
+      }
+    }
   };
 
   assert.ok(standing(0));

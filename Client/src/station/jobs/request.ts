@@ -4,7 +4,7 @@ import { type Order, type Station, world } from 'arm/station/state';
 
 import { reserved } from './reserved';
 
-/** A plan for `order` from where the arm is now. */
+/** The plan for `order` from where the arm is now, worked out a pause at a time (D177). */
 const request = (station: Station, order: Order) => {
   const { pad } = station.telemetry!;
 

@@ -10,4 +10,7 @@ const BACK = 0.6;
 /** How long a set-down spot is tried for in physics, in seconds (D173). */
 const TRIAL = 0.5;
 
-export { BACK, REACH, TRIAL, TRIES };
+/** How many physics steps a set-down test runs between pauses (D177). */
+const PAUSE = 25;
+
+export { BACK, PAUSE, REACH, TRIAL, TRIES };

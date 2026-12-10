@@ -8,16 +8,20 @@ import type { World } from './types';
 /**
  * Whether `cases`, stood where they are in `world` at rest and let go, each
  * stay within `DRIFT` of it for `seconds`. Every other case is out of the way.
+ * It pauses after every `every` steps, and `world` must be left as it is
+ * until it's done.
  */
-const holds = ({
+function* holds({
   world,
   cases,
   seconds,
+  every,
 }: {
   world: World;
   cases: { id: string; at: Point; yaw: number }[];
   seconds: number;
-}) => {
+  every: number;
+}) {
   const { model, data } = world;
   const listed = new Set(
     cases.map(({ id }) => {
@@ -36,8 +40,12 @@ const holds = ({
 
   const before = at.map(pose);
 
-  for (let step = 0; step < Math.round(seconds / TICK); step += 1) {
+  for (let step = 1; step <= Math.round(seconds / TICK); step += 1) {
     mujoco.mj_step(model, data);
+
+    if (step % every === 0) {
+      yield;
+    }
   }
 
   return at.every((start, index) => {
@@ -53,6 +61,6 @@ const holds = ({
       2 * Math.acos(Math.min(1, Math.abs(dot))) < DRIFT.turn
     );
   });
-};
+}
 
 export { holds };

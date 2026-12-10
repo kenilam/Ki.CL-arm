@@ -1,24 +1,36 @@
 import { note, type Station } from 'arm/station/state';
 
 import { request } from './request';
+import { think } from './think';
 import { unpark } from './unpark';
 
-/** Tries the refused cases again: any with a way now go back in the queue. */
+/** Each refused case planned again in turn; any with a way now goes back in the queue. */
+function* plan(station: Station) {
+  for (const [target, { belt, of, to }] of station.parked) {
+    if (!station.cases[target]) {
+      unpark(station, target);
+
+      continue;
+    }
+
+    const found = yield* request(station, { belt, target, of, to });
+
+    if ('moves' in found && station.parked.has(target)) {
+      unpark(station, target);
+      station.queue.push({ belt, target, of, to });
+      note(station, 'retry', 'info', { case: target });
+    }
+  }
+}
+
+/** Tries the refused cases again, a few pauses a tick (D177). */
 const retry = (station: Station) => {
   if (!station.telemetry) {
     return;
   }
 
-  station.parked.forEach(({ belt, of, to }, target) => {
-    if (!station.cases[target]) {
-      return unpark(station, target);
-    }
-
-    if ('moves' in request(station, { belt, target, of, to })) {
-      unpark(station, target);
-      station.queue.push({ belt, target, of, to });
-      note(station, 'retry', 'info', { case: target });
-    }
+  think(station, 'retry', () => {
+    return station.parked.size ? plan(station) : null;
   });
 };
 

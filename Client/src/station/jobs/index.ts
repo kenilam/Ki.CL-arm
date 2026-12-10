@@ -1,4 +1,5 @@
 export { abandon } from './abandon';
+export { advance } from './advance';
 export { at } from './at';
 export { cancel } from './cancel';
 export { current } from './current';

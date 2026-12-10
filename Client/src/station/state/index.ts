@@ -8,6 +8,7 @@ export { headroom } from './headroom';
 export { known } from './known';
 export { note } from './note';
 export { picture, type Picture } from './picture';
+export { restart } from './restart';
 export { say } from './say';
 export { scratch } from './scratch';
 export { trial } from './trial';

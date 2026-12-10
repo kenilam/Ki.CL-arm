@@ -28,7 +28,11 @@ const tick = (
   );
   station.moving = new Set(moving);
 
-  if (station.unsettled && station.clock - station.moved >= SETTLE) {
+  if (
+    station.unsettled &&
+    !station.planning &&
+    station.clock - station.moved >= SETTLE
+  ) {
     station.unsettled = false;
     jobs.retry(station);
   }
@@ -47,6 +51,7 @@ const tick = (
   }
 
   jobs.next(station);
+  jobs.advance(station);
   belts.stage(station);
   jobs.gates(station);
   idle(station);

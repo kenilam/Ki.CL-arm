@@ -90,6 +90,16 @@ type Station = {
   /** When the operator last moved an obstacle, and whether refused cases have been tried since. */
   moved: number;
   unsettled: boolean;
+  /**
+   * The plan being worked out a few pauses a tick (D177): for the job, the
+   * rest of the job under way, or the refused cases tried again. `begin`
+   * starts it from the station as it stands, again whenever that changes.
+   */
+  planning: {
+    kind: 'job' | 'rest' | 'retry';
+    begin: () => Generator<void, void> | null;
+    steps: Generator<void, void>;
+  } | null;
 };
 
 export type { Claim, Station };

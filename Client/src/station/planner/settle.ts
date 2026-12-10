@@ -13,7 +13,7 @@ import { toward } from './toward';
 import type { Bound, Progress } from './types';
 
 /** Takes the case on the pad to where it's bound, after `reach`, and plays the move forward; or says why it can't. */
-const settle = (
+function* settle(
   layout: Layout,
   target: string,
   progress: Progress,
@@ -21,9 +21,18 @@ const settle = (
   to: Bound,
   later: string[],
   reach: Waypoint[]
-): Refusal | null => {
+): Generator<void, Refusal | null> {
   const { cell, from, facing } = progress;
-  const found = carry(layout, cell, own, from, facing, to, later, target);
+  const found = yield* carry(
+    layout,
+    cell,
+    own,
+    from,
+    facing,
+    to,
+    later,
+    target
+  );
 
   if ('refused' in found) {
     return found.refused;
@@ -54,6 +63,6 @@ const settle = (
   progress.touching = true;
 
   return null;
-};
+}
 
 export { settle };

@@ -1,6 +1,9 @@
 // Grid
 import { PALLET } from 'arm/grid/layout';
 
+/** How many pauses a plan being worked out moves on by each tick (D177). */
+const PACE = 2;
+
 /** The top of a pallet's boards, where the first layer stands. */
 const DECK = PALLET.size[1];
 
@@ -57,6 +60,7 @@ export {
   ONSLOT,
   RESEND,
   ROOM,
+  PACE,
   SAG,
   SETTLE,
   STRAYED,

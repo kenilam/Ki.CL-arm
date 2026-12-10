@@ -19,8 +19,12 @@ import type { Bound, Plan, Progress, Reserved } from './types';
  * A plan is only returned when every move in it works, so the arm never
  * picks up a case it has nowhere to put. Otherwise it says which case
  * couldn't be moved, why, and what was in the way.
+ *
+ * It pauses after each way it looks for and every few steps of a set-down
+ * test, so a station works it out over several ticks (D177); `finish` runs
+ * it to the end at once.
  */
-const plan = (
+function* plan(
   layout: Layout,
   state: World,
   {
@@ -40,7 +44,7 @@ const plan = (
     reserved?: Reserved;
     touching?: boolean;
   } = {}
-): Plan => {
+): Generator<void, Plan> {
   const progress: Progress = {
     moves: [],
     cell: state,
@@ -54,7 +58,7 @@ const plan = (
 
   // A case already on the pad goes first: its belt if it's asked for.
   if (holding) {
-    const refused = settle(
+    const refused = yield* settle(
       layout,
       target,
       progress,
@@ -73,13 +77,13 @@ const plan = (
     }
   }
 
-  const refused = unstack(layout, target, progress, bound, reserved);
+  const refused = yield* unstack(layout, target, progress, bound, reserved);
 
   if (refused) {
     return { refused };
   }
 
   return { moves: progress.moves, world: progress.cell };
-};
+}
 
 export { plan };
