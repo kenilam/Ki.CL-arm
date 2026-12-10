@@ -11,7 +11,6 @@ const session: Session = {
     return scope.postMessage(message);
   },
   hub: null,
-  wire: null,
   last: 0,
   owed: 0,
   ticking: false,

@@ -22,7 +22,6 @@ const connect = (arm: string): Link => {
 
   return {
     arm,
-    where: 'worker',
     send: (command) => {
       return worker.postMessage(command);
     },

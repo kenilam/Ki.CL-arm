@@ -26,7 +26,6 @@ const start = (t: TestContext) => {
       posted.push(...messages);
     },
     hub: null,
-    wire: null,
     last: 0,
     owed: 0,
     ticking: false,

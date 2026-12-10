@@ -4,7 +4,6 @@ import { floor } from './floor';
 import { move } from './move';
 import { place } from './place';
 import { redraw } from './redraw';
-import { relink } from './relink';
 import { relocate } from './relocate';
 import { remove } from './remove';
 import { structure } from './structure';
@@ -18,13 +17,10 @@ type Handlers = {
 
 const HANDLERS: Handlers = {
   floor: (session, data) => {
-    return floor(session, data.floor, data.link);
+    return floor(session, data.floor);
   },
   build: (session, data) => {
-    return build(session, data.cells, data.lines, data.link);
-  },
-  link: (session, data) => {
-    return relink(session, data.link);
+    return build(session, data.cells, data.lines);
   },
   structure,
   redraw,

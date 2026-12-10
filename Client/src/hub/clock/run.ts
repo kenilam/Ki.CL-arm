@@ -12,16 +12,6 @@ import { unreached } from './unreached';
  * it's off again, as the visitor does while they drag a change (D163).
  */
 const run = (hub: Hub, dt: number) => {
-  // While any arm is between links, the whole floor waits: belts and arms alike, so nothing moves on
-  // without the arm that was working it, and the switch is one pause rather than a scramble.
-  if (
-    [...hub.stations.values()].some((one) => {
-      return one.switching();
-    })
-  ) {
-    return;
-  }
-
   hub.floor.forEach((found) => {
     return lines.carry(hub, found, dt);
   });

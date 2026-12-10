@@ -17,14 +17,11 @@ import * as pause from './pause';
 import * as ready from './ready';
 import * as receive from './receive';
 import * as relayout from './relayout';
-import * as relink from './relink';
 import * as relocate from './relocate';
 import * as snapshot from './snapshot';
 import * as solids from './solids';
 import * as step from './step';
-import * as switching from './switching';
 import * as tick from './tick';
-import * as wake from './wake';
 
 /**
  * The software fitted to one arm: its picture of the cell round it, the
@@ -70,14 +67,11 @@ const create = ({
     ...ready.create(station),
     ...receive.create(station),
     ...relayout.create(station),
-    ...relink.create(station),
     ...relocate.create(station),
-    ...switching.create(station),
     ...snapshot.create(station),
     ...solids.create(station),
     ...step.create(station),
     ...tick.create(station),
-    ...wake.create(station),
   };
 };
 

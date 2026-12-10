@@ -249,57 +249,6 @@ describe('a station', () => {
     );
   });
 
-  test('carries on with a new arm as soon as it is relinked', () => {
-    const { station, wire, board: made, target } = setup(['1rf', '1lf']);
-    const second = local('arm-a');
-    const heard: string[] = [];
-    const events: ReturnType<typeof station.drain> = [];
-    const steps = 8;
-    const frame = steps * TICK;
-    let claimed = false;
-    let linger = 6;
-
-    second.listen((report) => {
-      return heard.push(report.type);
-    });
-
-    for (let at = 0; at < 90 && linger > 0; at += frame) {
-      if (Math.abs(at - 3) < frame / 2) {
-        station.relink(second);
-      }
-
-      claimed ||= target.claimed !== null;
-      linger -= claimed && target.claimed === null ? frame : 0;
-      wire.tick(steps);
-      second.tick(steps);
-      station.tick(frame, made, []);
-      events.push(...station.drain());
-    }
-
-    const notes = texts(events);
-
-    assert.ok(heard.includes('loaded'), 'the new arm was never given a plan');
-    assert.ok(
-      !notes.some((text) => {
-        return text.startsWith('rejected');
-      }),
-      notes.join('\n')
-    );
-    assert.ok(
-      notes.some((text) => {
-        return text.startsWith('released p1');
-      }),
-      notes.join('\n')
-    );
-    assert.equal(
-      events.filter((event) => {
-        return event.type === 'placed';
-      }).length,
-      2
-    );
-    assert.equal(target.cases.length, 6);
-  });
-
   test('moves what is on top of a buried case to the buffer first', () => {
     const { station, wire, board: made, target } = setup(['0rf']);
     const events = run(wire, station, made, target);

@@ -12,13 +12,11 @@ import * as move from './move';
 import * as obstacles from './obstacles';
 import * as place from './place';
 import * as plan from './plan';
-import * as relink from './relink';
 import * as remove from './remove';
 import * as ride from './ride';
 import * as structure from './structure';
 import * as taken from './taken';
 import * as tick from './tick';
-import * as wake from './wake';
 
 /**
  * The hub: the grid of stations, the belt lines on the floor, and the board
@@ -47,9 +45,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     ...obstacles.create(hub),
     ...place.create(hub),
     ...plan.create(hub),
-    ...relink.create(hub),
     ...remove.create(hub),
-    ...wake.create(hub),
     ...ride.create(hub),
     ...structure.create(hub),
     ...tick.create(hub),

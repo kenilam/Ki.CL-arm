@@ -6,7 +6,7 @@ import { create } from './controller';
 
 /**
  * An arm's controller on this thread, as the hub sees it: the same `Link`
- * a worker or a socket gives, for tests and for hosts without workers.
+ * a worker gives, for tests and for hosts without workers.
  * A tick runs at once, its reports delivered before it returns.
  */
 const local = (arm: string): Link => {
@@ -15,7 +15,6 @@ const local = (arm: string): Link => {
 
   return {
     arm,
-    where: 'worker',
     send: (command) => {
       return controller.command(command);
     },

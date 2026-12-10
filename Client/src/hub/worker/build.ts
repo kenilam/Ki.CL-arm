@@ -5,28 +5,17 @@ import { type Cell, create, type Line } from 'arm/hub/hub';
 import type { Session } from './types';
 import { wake } from './wake';
 import { WAKE } from './constants';
-import { wireTo } from './wire-to';
 
-/** A new hub from `cells` and `lines`, its arms in workers here or on the bridge at `link`. */
+/** A new hub from `cells` and `lines`, each arm's controller in a worker of its own, as its own box would be. */
 const build = (
   session: Session,
   cells: Cell[],
   lines: Line[],
-  link?: string,
   obstacles?: Obstacle[]
 ) => {
   session.hub?.close();
 
-  const bridge = link ? wireTo(session, link) : null;
-  // Each arm's controller runs in a worker of its own, as its own box would, unless a bridge has them.
-  const hub = create({
-    cells,
-    lines,
-    obstacles,
-    connect: (arm) => {
-      return bridge ? bridge.link(arm) : connect(arm);
-    },
-  });
+  const hub = create({ cells, lines, obstacles, connect });
 
   session.hub = hub;
   session.last = performance.now();

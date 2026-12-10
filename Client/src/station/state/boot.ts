@@ -12,7 +12,6 @@ const boot = ({
     layout,
     link,
     unlisten: () => {},
-    dialling: null,
     claims: new Map(),
     stuck: new Set(),
     staged: false,

@@ -17,8 +17,6 @@ type Station = {
   link: Link;
   /** Stops listening to the link the arm is on. */
   unlisten: () => void;
-  /** A link dialled but not yet taken over: closed if another comes first. */
-  dialling: { link: Link; stop: () => void } | null;
   /** The pallets this arm is working, by id. */
   claims: Map<string, Claim>;
   /** Pallets left where they are for want of a belt, so the log says so once. */
