@@ -3,11 +3,12 @@ import { advance, ahead, begin, finished, pose } from 'arm/controller/motion';
 import { servo, settled } from 'arm/controller/servo';
 import type { Arm } from 'arm/controller/state';
 import * as world from 'arm/controller/world';
+import * as physics from 'arm/physics';
 import { PASSING } from 'arm/controller/constants';
 
 import { complete } from './complete';
 
-const GRIP = { pick: world.grip, place: world.release };
+const GRIP = { pick: physics.grip, place: physics.release };
 
 /** One running tick: the instruction under way moves the motors' path a step. */
 const run = (arm: Arm, dt: number) => {
@@ -43,7 +44,7 @@ const run = (arm: Arm, dt: number) => {
         settled(arm.drive.joints, arm.goal, passing ? PASSING : undefined) &&
         (passing ||
           (settled(
-            world.joints({ world: arm.world, grip: arm.drive.joints.grip }),
+            physics.joints({ world: arm.world, grip: arm.drive.joints.grip }),
             arm.goal
           ) &&
             world.still(arm.world)))

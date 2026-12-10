@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { type TestContext, test } from 'node:test';
 
 import type { Obstacle } from 'arm/protocol';
-import { TICK } from 'arm/controller/constants';
+import { TICK } from 'arm/physics/constants';
 
 import { build } from './build';
 import { FRAME } from './constants';

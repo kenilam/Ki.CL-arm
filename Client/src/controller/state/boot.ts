@@ -1,16 +1,17 @@
 import { HOME, bearing, forward } from 'arm/model/kinematics';
 import { rest } from 'arm/controller/servo';
 import * as world from 'arm/controller/world';
+import * as physics from 'arm/physics';
 
 import type { Arm } from './types';
 
 const boot = (id: string): Arm => {
-  const built = world.build({
+  const built = physics.build({
     solids: { obstacles: [], pallets: [], belts: [], cases: [] },
     from: null,
   });
 
-  world.place({ world: built, joints: HOME });
+  physics.place({ world: built, joints: HOME });
 
   return {
     id,

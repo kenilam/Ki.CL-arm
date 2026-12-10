@@ -1,4 +1,4 @@
-import { TICK } from 'arm/controller/constants';
+import { TICK } from 'arm/physics/constants';
 import { index, parse } from 'arm/grid/hex';
 import * as lines from 'arm/hub/lines';
 import type { Hub } from 'arm/hub/state';

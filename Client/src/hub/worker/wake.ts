@@ -1,4 +1,4 @@
-import { TICK } from 'arm/controller/constants';
+import { TICK } from 'arm/physics/constants';
 
 import { FRAME } from './constants';
 import { flush } from './flush';

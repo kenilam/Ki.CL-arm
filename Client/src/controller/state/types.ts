@@ -1,7 +1,7 @@
 import type { Joints, Plan, Pose, Report, State } from 'arm/protocol';
 import type { Segment } from 'arm/controller/motion';
 import type { Drive } from 'arm/controller/servo';
-import type { World } from 'arm/controller/world';
+import type { World } from 'arm/physics';
 
 /** Everything one controller box keeps between ticks. Mutated in place: it runs five hundred times a second. */
 type Arm = {

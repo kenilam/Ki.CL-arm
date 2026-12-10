@@ -1,13 +1,11 @@
 import robot from 'arm/model/arm/robot.xml?raw';
 import type { Solids } from 'arm/protocol';
 import * as arm from 'arm/model/arm';
-import { TICK } from 'arm/controller/constants';
 
 import { body } from './body';
 import { box } from './box';
 import { cone } from './cone';
-import { FREE, GROUPS } from './constants';
-import { DIRECTIONS } from './fan';
+import { FREE, GROUPS, TICK } from './constants';
 import { grip } from './grip';
 import { mujoco } from './mujoco';
 import type { World } from './types';
@@ -112,19 +110,6 @@ const build = ({
       })
     ),
     pad: named(mujoco.mjtObj.mjOBJ_BODY, arm.MODEL.tool.link),
-    sites: arm.MODEL.sensors.map(({ id }) => {
-      return named(mujoco.mjtObj.mjOBJ_SITE, id);
-    }),
-    lead: Array.from({ length: model.nu }, (_unused, index) => {
-      return (
-        -model.actuator_biasprm[index * 10 + 2] /
-        model.actuator_gainprm[index * 10]
-      );
-    }),
-    hits: {
-      geoms: new mujoco.IntBuffer(DIRECTIONS.length),
-      distances: new mujoco.DoubleBuffer(DIRECTIONS.length),
-    },
   };
 
   model.opt.timestep = TICK;
@@ -168,8 +153,6 @@ const build = ({
       return [id];
     });
 
-  from.hits.geoms.delete();
-  from.hits.distances.delete();
   from.data.delete();
   from.model.delete();
   mujoco.mj_forward(model, data);

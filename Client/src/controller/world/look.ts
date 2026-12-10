@@ -1,16 +1,21 @@
 import { RANGE } from 'arm/controller/constants';
+import * as arm from 'arm/model/arm';
+import { mujoco, type World } from 'arm/physics';
+import { GROUPS } from 'arm/physics/constants';
 
-import { GROUPS } from './constants';
 import { DIRECTIONS } from './fan';
-import { mujoco } from './mujoco';
-import type { World } from './types';
 
 const SEEN = [0, 1, 2, 3, 4, 5].map((group) => {
   return Number(group === GROUPS.obstacles);
 });
 
-const look = ({ model, data, obstacles, sites, hits }: World) => {
-  return sites.map((site) => {
+const look = ({ model, data, obstacles }: World) => {
+  const hits = {
+    geoms: new mujoco.IntBuffer(DIRECTIONS.length),
+    distances: new mujoco.DoubleBuffer(DIRECTIONS.length),
+  };
+  const sight = arm.MODEL.sensors.map(({ id }) => {
+    const site = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE.value, id);
     const axes = data.site_xmat.subarray(site * 9, site * 9 + 9);
 
     mujoco.mj_multiRay(
@@ -53,6 +58,11 @@ const look = ({ model, data, obstacles, sites, hits }: World) => {
       ],
     };
   });
+
+  hits.geoms.delete();
+  hits.distances.delete();
+
+  return sight;
 };
 
 export { look };

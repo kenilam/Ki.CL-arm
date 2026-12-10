@@ -1,4 +1,4 @@
-import { TICK } from 'arm/controller/constants';
+import { TICK } from 'arm/physics/constants';
 import type { Station } from 'arm/station/station';
 
 import { board } from './board';

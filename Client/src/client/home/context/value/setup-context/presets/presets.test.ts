@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { TICK } from 'arm/controller/constants';
+import { TICK } from 'arm/physics/constants';
 import { local } from 'arm/station/local';
 import { create } from 'arm/hub';
 

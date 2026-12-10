@@ -9,7 +9,9 @@ import { create } from './controller';
 
 // Constants
 import { REST } from 'arm/model/kinematics';
-import { ACCEL, SPEED, TICK } from './constants';
+import { TICK } from 'arm/physics/constants';
+
+import { ACCEL, SPEED } from './constants';
 
 const ARM = 'arm-1';
 

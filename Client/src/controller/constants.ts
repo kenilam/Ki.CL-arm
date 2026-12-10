@@ -22,9 +22,6 @@ const ACCEL = {
  */
 const LINE = { fast: 1.2, near: 0.25, ramp: 3, slow: 0.05, swing: 1.1 };
 
-/** The servo loop's step, in seconds, and the arm's world's physics step with it. */
-const TICK = 0.002;
-
 /** How often the arm's sensors are read, in seconds. */
 const SCAN = 0.01;
 
@@ -44,16 +41,4 @@ const STILL = 0.01;
 /** How close the joints must be to pass a swing waypoint without stopping, in radians. */
 const PASSING = 0.05;
 
-export {
-  ACCEL,
-  CONE,
-  FAN,
-  LINE,
-  PASSING,
-  RANGE,
-  SCAN,
-  SETTLED,
-  SPEED,
-  STILL,
-  TICK,
-};
+export { ACCEL, CONE, FAN, LINE, PASSING, RANGE, SCAN, SETTLED, SPEED, STILL };

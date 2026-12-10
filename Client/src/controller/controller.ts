@@ -1,5 +1,7 @@
 // Protocol
 import type { Command, Solids, Telemetry } from 'arm/protocol';
+import * as physics from 'arm/physics';
+import { TICK } from 'arm/physics/constants';
 
 // Model
 import { bearing, forward } from 'arm/model/kinematics';
@@ -12,7 +14,7 @@ import { boot, working } from './state';
 import * as world from './world';
 
 // Constants
-import { SCAN, TICK } from './constants';
+import { SCAN } from './constants';
 
 /**
  * One arm's controller box, with the arm itself in a MuJoCo world beside it.
@@ -24,7 +26,7 @@ const create = ({ arm: id }: { arm: string }) => {
   const arm = boot(id);
 
   const measured = () => {
-    return world.joints({ world: arm.world, grip: arm.drive.joints.grip });
+    return physics.joints({ world: arm.world, grip: arm.drive.joints.grip });
   };
 
   /** One step of `TICK` seconds. Held or idle, the motors' path brakes; stopped, it stays where the joints stood. */
@@ -52,7 +54,7 @@ const create = ({ arm: id }: { arm: string }) => {
 
     if (
       arm.state === 'running' &&
-      world.touching({ world: arm.world, target: working(arm) })
+      physics.touching({ world: arm.world, target: working(arm) })
     ) {
       touched(arm);
     }
@@ -63,7 +65,7 @@ const create = ({ arm: id }: { arm: string }) => {
   };
 
   const solids = (next: Solids) => {
-    arm.world = world.build({ solids: next, from: arm.world });
+    arm.world = physics.build({ solids: next, from: arm.world });
     arm.sight = world.look(arm.world);
   };
 

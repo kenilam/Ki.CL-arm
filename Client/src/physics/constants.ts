@@ -4,4 +4,7 @@ const GROUPS = { obstacles: 2, standing: 3 };
 /** A free body's numbers in `qpos`, its position and the quaternion of its turn, and in `qvel`. */
 const FREE = { qpos: 7, qvel: 6 };
 
-export { FREE, GROUPS };
+/** The world's physics step, in seconds, and the servo loop's step with it. */
+const TICK = 0.002;
+
+export { FREE, GROUPS, TICK };
