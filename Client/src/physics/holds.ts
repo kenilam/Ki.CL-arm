@@ -1,4 +1,4 @@
-import type { Point } from 'arm/protocol';
+import type { Placement, Point } from 'arm/protocol';
 
 import { arrange } from './arrange';
 import { DRIFT, FREE, TICK } from './constants';
@@ -18,7 +18,12 @@ function* holds({
   every,
 }: {
   world: World;
-  cases: { id: string; at: Point; yaw: number }[];
+  cases: {
+    id: string;
+    at: Point;
+    yaw: number;
+    quaternion?: Placement['quaternion'];
+  }[];
   seconds: number;
   every: number;
 }) {

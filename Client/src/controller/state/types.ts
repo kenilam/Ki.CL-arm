@@ -15,8 +15,8 @@ import type { World } from 'arm/physics';
 type Arm = {
   id: string;
   state: State;
-  /** Why the arm is held: the operator, its own sensors, or something it touched. */
-  cause: 'command' | 'sensor' | 'contact';
+  /** Why the arm is held: the operator, its own sensors, something it touched, or a move it couldn't finish (D179). */
+  cause: 'command' | 'sensor' | 'contact' | 'stall';
   drive: Drive;
   goal: Joints;
   /** The pad pose last sent to the joints; a move starts from here. */
@@ -31,6 +31,8 @@ type Arm = {
   /** How far the pad has swung since it last stood still: a swing runs on into the next at speed (D133). */
   swept: number;
   waited: number;
+  /** How long the joints have stood still short of where the move ends, in seconds (D179). */
+  stalled: number;
   holding: string | null;
   /** The case the pad last took hold of or let go of, which a plan that starts by rising rises from. */
   handled: string | null;

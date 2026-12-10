@@ -3,6 +3,7 @@ export { clears } from './clears';
 export { finish } from './finish';
 export { gate } from './gate';
 export { instructions } from './instructions';
+export { lands } from './lands';
 export { order } from './order';
 export { plan } from './plan';
 export { putBack } from './put-back';

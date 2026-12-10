@@ -33,7 +33,7 @@ const stand = ({
   );
 };
 
-/** Stands each case of `cases` where it is, and every other case of the world out of the way. */
+/** Stands each case of `cases` where it is, turned by its own `quaternion` when it has one, and every other case of the world out of the way. */
 const arrange = ({
   world,
   cases,
@@ -43,6 +43,7 @@ const arrange = ({
     id: string;
     at: Point;
     yaw: number;
+    quaternion?: Placement['quaternion'];
     propped?: Pick<Placement, 'quaternion'>;
   }[];
 }) => {
@@ -60,7 +61,7 @@ const arrange = ({
       body,
       centre: one?.at ?? { x: 0, y: AWAY, z: 0 },
       yaw: one?.yaw ?? 0,
-      quaternion: one?.propped?.quaternion,
+      quaternion: one?.quaternion ?? one?.propped?.quaternion,
     });
   });
 };

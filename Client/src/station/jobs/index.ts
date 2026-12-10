@@ -15,4 +15,5 @@ export { rest } from './rest';
 export { retry } from './retry';
 export { spread } from './spread';
 export { stop } from './stop';
+export { stuck } from './stuck';
 export { unpark } from './unpark';

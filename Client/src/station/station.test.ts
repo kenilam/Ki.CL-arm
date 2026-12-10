@@ -952,3 +952,85 @@ describe('loose cases (D178)', () => {
     assert.ok(station.snapshot().cases['1rf'].propped, 'recorded level');
   });
 });
+
+/** Stands between a station and its arm, building case `id` `extra` metres taller in the arm's world than the station has it, and reporting it at the station's sizes, its underside where it is, as a case bigger than its label says. */
+const taller = (id: string, extra: number) => {
+  return (wire: ReturnType<typeof local>): Link => {
+    return {
+      ...wire,
+      solids: (solids) => {
+        wire.solids({
+          ...solids,
+          cases: solids.cases.map((one) => {
+            return one.id === id
+              ? { ...one, max: { ...one.max, y: one.max.y + extra } }
+              : one;
+          }),
+        });
+      },
+      moved: () => {
+        return wire.moved().map((one) => {
+          return one.id === id
+            ? {
+                ...one,
+                at: { ...one.at, y: one.at.y - extra / 2 },
+                size: [one.size[0], one.size[1] - extra, one.size[2]],
+              }
+            : one;
+        });
+      },
+    };
+  };
+};
+
+describe('a move the arm cannot finish (D179)', () => {
+  test('grips a case where the pad stopped on it, and lets it go where it stopped once a trial holds', () => {
+    const { station, board: made } = setup(
+      ['0rf'],
+      undefined,
+      taller('1rf', 0.015)
+    );
+    const notes = texts(settle(station, made, 60));
+
+    assert.ok(notes.includes('set_down_buffer 1rf'), notes.join('\n'));
+    assert.ok(notes.includes('set_down_belt 0rf'), notes.join('\n'));
+    assert.ok(!notes.includes('stuck'), notes.join('\n'));
+  });
+
+  test('stops with the alarm on after a stall it has no answer for', () => {
+    let report: Parameters<Link['listen']>[0] = () => {};
+    const { station, board: made } = setup(['1rf'], undefined, (wire) => {
+      return {
+        ...wire,
+        listen: (handler) => {
+          report = handler;
+
+          return wire.listen(handler);
+        },
+      };
+    });
+    const events = settle(station, made, 0.2);
+
+    for (
+      let at = 0;
+      at < 30 && !texts(events).includes('picked 1rf');
+      at += 0.2
+    ) {
+      events.push(...settle(station, made, 0.2));
+    }
+
+    // As the controller says it when the joints stand still short of a move's end on the way out.
+    report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['stall'] });
+    events.push(...settle(station, made, 1));
+
+    const notes = texts(events);
+
+    assert.ok(notes.includes('stuck'), notes.join('\n'));
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'alarm';
+      }),
+      'no alarm'
+    );
+  });
+});

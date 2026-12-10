@@ -38,7 +38,22 @@ const SETTLED = 0.002;
 
 const STILL = 0.01;
 
+/** How long the joints may stand still short of where a move ends before it's stuck, in seconds: three times the longest set-down in the tests, 1.96 s; a move that ends well stands still short of its end for 8 ms at most (D179). */
+const STALL = 6;
+
 /** How close the joints must be to pass a swing waypoint without stopping, in radians. */
 const PASSING = 0.05;
 
-export { ACCEL, CONE, FAN, LINE, PASSING, RANGE, SCAN, SETTLED, SPEED, STILL };
+export {
+  ACCEL,
+  CONE,
+  FAN,
+  LINE,
+  PASSING,
+  RANGE,
+  SCAN,
+  SETTLED,
+  SPEED,
+  STALL,
+  STILL,
+};

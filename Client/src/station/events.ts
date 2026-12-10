@@ -41,6 +41,7 @@ type Key =
   | 'set_down_belt'
   | 'set_down_buffer'
   | 'stopped'
+  | 'stuck'
   | 'struck'
   | 'under_belt'
   | 'unknown'

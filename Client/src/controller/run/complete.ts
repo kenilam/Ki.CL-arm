@@ -15,6 +15,7 @@ const complete = (arm: Arm) => {
   arm.step += 1;
   arm.segment = null;
   arm.waited = 0;
+  arm.stalled = 0;
 
   if (arm.pending) {
     const plan = arm.pending;

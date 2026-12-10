@@ -10,6 +10,7 @@ export { meets, type Carried, type Meeting } from './meets';
 export { load, mujoco } from './mujoco';
 export { place } from './place';
 export { placements } from './placements';
+export { pressing } from './pressing';
 export { probe } from './probe';
 export { release } from './release';
 export { show } from './show';

@@ -4,9 +4,10 @@ import { servo, settled } from 'arm/controller/servo';
 import type { Arm } from 'arm/controller/state';
 import * as world from 'arm/controller/world';
 import * as physics from 'arm/physics';
-import { PASSING } from 'arm/controller/constants';
+import { PASSING, STALL } from 'arm/controller/constants';
 
 import { complete } from './complete';
+import { stall } from './stall';
 
 const GRIP = { pick: physics.grip, place: physics.release };
 
@@ -38,10 +39,13 @@ const run = (arm: Arm, dt: number) => {
         next?.do === 'move' &&
         next.ease === 'swing';
 
+      const sent =
+        finished(arm.segment) &&
+        settled(arm.drive.joints, arm.goal, passing ? PASSING : undefined);
+
       // A waypoint passed through is the path's alone; where a move ends, the joints in the world have to be there too, and still.
       if (
-        finished(arm.segment) &&
-        settled(arm.drive.joints, arm.goal, passing ? PASSING : undefined) &&
+        sent &&
         (passing ||
           (settled(
             physics.joints({ world: arm.world, grip: arm.drive.joints.grip }),
@@ -51,6 +55,14 @@ const run = (arm: Arm, dt: number) => {
       ) {
         arm.swept = passing ? arm.segment.before + arm.segment.length : 0;
         complete(arm);
+
+        break;
+      }
+
+      arm.stalled = sent && world.still(arm.world) ? arm.stalled + dt : 0;
+
+      if (arm.stalled >= STALL) {
+        stall(arm, next);
       }
 
       break;

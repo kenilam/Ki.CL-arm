@@ -35,6 +35,12 @@ function* plan(station: Station, job: Job) {
     cancel(station);
     refuse(station, job, found.refused);
     resume(station);
+
+    // A job given up leaves nothing the arm stopped for (D179).
+    if (station.halted) {
+      station.halted = false;
+      say(station, { type: 'calm' });
+    }
   }
 }
 
