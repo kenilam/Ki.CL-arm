@@ -219,6 +219,7 @@ describe('the sensors', () => {
       obstacles: [{ ...beam, shape: 'block' }],
       pallets: [],
       belts: [],
+      cases: [],
     });
     controller.command({
       type: 'load',
@@ -258,6 +259,7 @@ describe('the sensors', () => {
       obstacles: [{ ...beam, shape: 'block' }],
       pallets: [],
       belts: [],
+      cases: [],
     });
     controller.command({
       type: 'load',
@@ -267,7 +269,7 @@ describe('the sensors', () => {
     run(controller);
     assert.equal(controller.telemetry().state, 'held');
 
-    controller.solids({ obstacles: [], pallets: [], belts: [] });
+    controller.solids({ obstacles: [], pallets: [], belts: [], cases: [] });
     controller.tick();
 
     assert.deepEqual(kinds(controller.drain()), ['resumed']);

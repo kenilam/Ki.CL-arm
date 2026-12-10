@@ -7,7 +7,7 @@ import { local } from 'arm/controller/local';
 
 // Grid
 import { neighbour, type Side } from 'arm/grid/hex';
-import { layout, line, slot, stretch } from 'arm/grid/layout';
+import { layout, line, PALLET, slot, stretch } from 'arm/grid/layout';
 
 // Hub
 import type { Board, Target } from 'arm/hub/board';
@@ -19,6 +19,7 @@ import { create } from './station';
 import type { Report } from 'arm/protocol';
 
 // Spec
+import { DECK } from './constants';
 import type { Case } from './spec';
 
 /** A neat stack, relative to a pallet's centre: `layers` deep, four cases a layer. */
@@ -80,12 +81,34 @@ const board = (queue: string[]) => {
   return { target, board: made };
 };
 
+/** Tells the station what the hub would of what stands round its arm: the board's pallet on slot 3, the buffer and the pallets it sets out, each from the floor to its deck. */
+const round = (station: ReturnType<typeof create>) => {
+  const { layout: laid, outbound } = station.picture();
+
+  station.solids({
+    obstacles: [],
+    pallets: [slot(3), ...(laid.buffer ? [laid.buffer] : []), ...outbound].map(
+      ([x, , z], index) => {
+        return {
+          id: `pallet-${index}`,
+          min: { x: x - PALLET.size[0] / 2, y: 0, z: z - PALLET.size[2] / 2 },
+          max: {
+            x: x + PALLET.size[0] / 2,
+            y: DECK,
+            z: z + PALLET.size[2] / 2,
+          },
+        };
+      }
+    ),
+    belts: [],
+  });
+};
+
 /**
  * Runs the arm and the station together until the pallet has been picked up
  * and put back and its last case has had time to cross, or `seconds` pass.
  */
 const run = (
-  wire: ReturnType<typeof local>,
   station: ReturnType<typeof create>,
   made: Board,
   target: Target,
@@ -100,7 +123,8 @@ const run = (
   for (let at = 0; at < seconds && linger > 0; at += frame) {
     claimed ||= target.claimed !== null;
     linger -= claimed && target.claimed === null ? frame : 0;
-    wire.tick(steps);
+    round(station);
+    station.step(steps);
     station.tick(frame, made, []);
     events.push(...station.drain());
   }
@@ -180,8 +204,8 @@ const texts = (events: ReturnType<ReturnType<typeof create>['drain']>) => {
 
 describe('a station', () => {
   test('picks up a pallet on its slot, sends its queue out, and puts it back', () => {
-    const { station, wire, board: made, target } = setup(['1rf', '1lf']);
-    const events = run(wire, station, made, target);
+    const { station, board: made, target } = setup(['1rf', '1lf']);
+    const events = run(station, made, target);
     const notes = texts(events);
 
     assert.ok(
@@ -215,7 +239,6 @@ describe('a station', () => {
   test('numbers its plans after those an earlier hub sent the arm', () => {
     const {
       station,
-      wire,
       board: made,
       target,
     } = setup(['1rf'], (wire) => {
@@ -232,7 +255,7 @@ describe('a station', () => {
       });
       wire.tick(1 / TICK);
     });
-    const events = run(wire, station, made, target);
+    const events = run(station, made, target);
     const notes = texts(events);
 
     assert.ok(
@@ -250,8 +273,8 @@ describe('a station', () => {
   });
 
   test('moves what is on top of a buried case to the buffer first', () => {
-    const { station, wire, board: made, target } = setup(['0rf']);
-    const events = run(wire, station, made, target);
+    const { station, board: made, target } = setup(['0rf']);
+    const events = run(station, made, target);
     const notes = texts(events);
 
     assert.ok(
@@ -275,14 +298,14 @@ describe('a station', () => {
   });
 
   test('follows a plan that changes while it works', () => {
-    const { station, wire, board: made, target } = setup(['1rf', '1lf', '1rb']);
+    const { station, board: made, target } = setup(['1rf', '1lf', '1rb']);
 
-    const first = run(wire, station, made, target, 5);
+    const first = run(station, made, target, 5);
 
     target.queue = ['1lb'];
     target.version += 1;
 
-    const sent = [...first, ...run(wire, station, made, target)]
+    const sent = [...first, ...run(station, made, target)]
       .filter((event) => {
         return event.type === 'placed';
       })
@@ -313,7 +336,7 @@ describe('a station', () => {
     };
 
     for (let at = 0; at < 30 && !under; at += 0.25) {
-      events.push(...run(wire, station, made, target, 0.25));
+      events.push(...run(station, made, target, 0.25));
       under = events.findLast((event) => {
         return event.type === 'cell';
       })?.holding?.id;
@@ -325,7 +348,7 @@ describe('a station', () => {
 
     target.queue = ['0rf', '1lf'];
     target.version += 1;
-    events.push(...run(wire, station, made, target));
+    events.push(...run(station, made, target));
 
     const lines = texts(events);
 
@@ -356,7 +379,7 @@ describe('a station', () => {
   });
 
   test('leaves a case it has no way to, and sends the next', () => {
-    const { station, wire, board: made, target } = setup(['1rf', '1lb']);
+    const { station, board: made, target } = setup(['1rf', '1lb']);
     const [x, , z] = slot(3);
     const beam = {
       id: 'beam',
@@ -366,7 +389,7 @@ describe('a station', () => {
 
     station.obstacles([beam], false);
 
-    const events = run(wire, station, made, target);
+    const events = run(station, made, target);
 
     assert.ok(
       events.some((event) => {
@@ -391,11 +414,11 @@ describe('a station', () => {
   });
 
   test('leaves a pallet alone when it has no belt toward its cell', () => {
-    const { station, wire, board: made, target } = setup(['1rf']);
+    const { station, board: made, target } = setup(['1rf']);
 
     target.to = { q: -1, r: 0 };
 
-    const events = run(wire, station, made, target, 3);
+    const events = run(station, made, target, 3);
 
     assert.equal(target.claimed, null);
     assert.ok(
@@ -476,7 +499,8 @@ describe('perception', () => {
     station.load([]);
 
     for (let at = 0; at < 5 && !station.snapshot().cases['1rf']; at += frame) {
-      wire.tick(steps);
+      round(station);
+      station.step(steps);
       station.tick(frame, made, []);
     }
 
@@ -544,7 +568,7 @@ describe('perception', () => {
     );
   });
   test('carries on after its sensors find an obstacle its plan already clears', () => {
-    const { wire, station, board: made, target } = setup([]);
+    const { station, board: made, target } = setup([]);
     const [x, , z] = slot(3);
     // Beside the pallet, near enough for the sensors on the way down, but clear of every path.
     const pillar = {
@@ -553,19 +577,19 @@ describe('perception', () => {
       max: { x: x - 0.8, y: 1.6, z: z + 0.1 },
     };
 
+    const { solids } = station;
+
     station.obstacles([pillar], false);
-    wire.solids({
-      obstacles: [{ ...pillar, shape: 'post' }],
-      pallets: [],
-      belts: [],
-    });
+    station.solids = (next) => {
+      return solids({ ...next, obstacles: [{ ...pillar, shape: 'post' }] });
+    };
     target.queue = target.cases
       .map(({ id }) => {
         return id;
       })
       .reverse();
 
-    const events = run(wire, station, made, target, 300);
+    const events = run(station, made, target, 300);
 
     assert.ok(
       events.some((event) => {
@@ -591,7 +615,7 @@ describe('perception', () => {
       return send(command);
     };
 
-    const events = run(wire, station, made, target, 0.5);
+    const events = run(station, made, target, 0.5);
 
     assert.ok(sent.includes('load'), sent.join(', '));
 
@@ -603,7 +627,7 @@ describe('perception', () => {
     const before = sent.length;
 
     station.obstacles([across], true);
-    events.push(...run(wire, station, made, target, 5));
+    events.push(...run(station, made, target, 5));
 
     assert.ok(sent.slice(before).includes('hold'), sent.join(', '));
     assert.ok(
@@ -634,7 +658,7 @@ describe('perception', () => {
       return send(command);
     };
 
-    const events = run(wire, station, made, target, 0.5);
+    const events = run(station, made, target, 0.5);
 
     assert.ok(sent.includes('load'), sent.join(', '));
 
@@ -646,7 +670,7 @@ describe('perception', () => {
     const before = sent.length;
 
     station.obstacles([far], true);
-    events.push(...run(wire, station, made, target));
+    events.push(...run(station, made, target));
 
     assert.deepEqual(
       sent.slice(before).filter((type) => {
@@ -667,9 +691,9 @@ describe('perception', () => {
   });
 
   test('takes back a pallet it just put back, for a case clicked after, without waiting out its period', () => {
-    const { wire, station, board: made, target } = setup(['1rf']);
+    const { station, board: made, target } = setup(['1rf']);
 
-    run(wire, station, made, target);
+    run(station, made, target);
     assert.equal(
       target.claimed,
       null,
@@ -679,7 +703,7 @@ describe('perception', () => {
     target.queue = ['1lf'];
     target.version += 1;
 
-    const events = run(wire, station, made, target, 30);
+    const events = run(station, made, target, 30);
 
     assert.ok(
       events.some((event) => {

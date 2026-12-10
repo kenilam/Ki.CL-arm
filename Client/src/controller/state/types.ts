@@ -24,6 +24,8 @@ type Arm = {
   swept: number;
   waited: number;
   holding: string | null;
+  /** The case the pad last took hold of or let go of, which a plan that starts by rising rises from. */
+  handled: string | null;
   /** Gates the hub has opened in the plan under way. */
   opened: Set<string>;
   world: World;

@@ -18,6 +18,8 @@ const boot = ({
     staged: false,
     idled: false,
     telemetry: null,
+    solids: { obstacles: [], pallets: [], belts: [] },
+    told: '',
     cases: {},
     catalogue: [],
     sensed: new Set(),

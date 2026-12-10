@@ -1,4 +1,4 @@
-import type { Box, Link, Telemetry } from 'arm/protocol';
+import type { Box, Link, Solids, Telemetry } from 'arm/protocol';
 import type { Hex, Side } from 'arm/grid/hex';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
 import type { Event, Rider } from 'arm/station/events';
@@ -26,6 +26,10 @@ type Station = {
   /** Whether the arm had nothing to do, as last said. */
   idled: boolean;
   telemetry: Telemetry | null;
+  /** What stands round the arm, as the hub last said. */
+  solids: Omit<Solids, 'cases'>;
+  /** What the arm's world was last told stands round it, with the cases, as a stamp. */
+  told: string;
   cases: Record<string, Case>;
   /** Every obstacle the cell may hold, whether or not the station knows of it yet. */
   catalogue: Box[];

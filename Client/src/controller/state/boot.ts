@@ -6,7 +6,7 @@ import type { Arm } from './types';
 
 const boot = (id: string): Arm => {
   const built = world.build({
-    solids: { obstacles: [], pallets: [], belts: [] },
+    solids: { obstacles: [], pallets: [], belts: [], cases: [] },
     from: null,
   });
 
@@ -27,6 +27,7 @@ const boot = (id: string): Arm => {
     swept: 0,
     waited: 0,
     holding: null,
+    handled: null,
     opened: new Set(),
     world: built,
     sight: world.look(built),

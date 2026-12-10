@@ -8,7 +8,7 @@ import { bearing, forward } from 'arm/model/kinematics';
 import { command } from './commands';
 import { clear, run, touched, watch } from './run';
 import { brake } from './servo';
-import { boot } from './state';
+import { boot, working } from './state';
 import * as world from './world';
 
 // Constants
@@ -50,7 +50,10 @@ const create = ({ arm: id }: { arm: string }) => {
       watch(arm);
     }
 
-    if (arm.state === 'running' && world.touching(arm.world)) {
+    if (
+      arm.state === 'running' &&
+      world.touching({ world: arm.world, target: working(arm) })
+    ) {
       touched(arm);
     }
 

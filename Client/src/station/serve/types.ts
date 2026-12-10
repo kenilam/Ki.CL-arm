@@ -32,7 +32,7 @@ type Inbound =
   | { type: 'obstacles'; catalogue: Box[]; moved: boolean }
   | { type: 'relayout'; layout: Layout }
   | { type: 'relocate'; to: Parameters<typeof commands.relocate>[1] }
-  | { type: 'solids'; solids: Solids };
+  | { type: 'solids'; solids: Omit<Solids, 'cases'> };
 
 /** A station's answer to a tick: what it said since the last, and its picture as it stands now. */
 type Answer = { events: Event[]; picture: Picture };

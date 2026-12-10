@@ -1,8 +1,86 @@
 import type { World } from './types';
 
-// The arm's links never touch each other, and the static shapes round it never each other, so any contact is the arm's.
-const touching = ({ data }: World) => {
-  return data.ncon > 0;
+/**
+ * Whether the arm, or the case it carries, touches anything it shouldn't
+ * (D173). The pad may touch the case it carries and `target`, the case it
+ * takes or sets down. With a target, the carried case may touch the pile it
+ * leaves or comes down on: cases, pallets and belts, never an obstacle. Cases
+ * resting on each other and on what stands round them are none of the arm's
+ * business.
+ */
+const touching = ({
+  world: { model, data, cases, obstacles, pad },
+  target,
+}: {
+  world: World;
+  target: string | null;
+}) => {
+  if (!data.ncon) {
+    return false;
+  }
+
+  const root = model.body_rootid[pad];
+  const carried =
+    [...cases].find(([, { weld }]) => {
+      return data.eq_active[weld];
+    })?.[0] ?? -1;
+  const aimed =
+    [...cases].find(([, { id }]) => {
+      return id === target;
+    })?.[0] ?? -1;
+  const kind = (geom: number) => {
+    const body = model.geom_bodyid[geom];
+
+    if (body === pad) {
+      return 'pad';
+    }
+
+    if (model.body_rootid[body] === root) {
+      return 'arm';
+    }
+
+    if (geom === carried) {
+      return 'carried';
+    }
+
+    return obstacles.has(geom) ? 'obstacle' : 'pile';
+  };
+  const list = data.contact;
+  const contacts = Array.from({ length: data.ncon }, (_unused, index) => {
+    const contact = list.get(index)!;
+    const geoms = [contact.geom1, contact.geom2];
+
+    contact.delete();
+
+    return geoms;
+  });
+
+  list.delete();
+
+  return contacts.some((geoms) => {
+    const kinds = geoms.map(kind);
+
+    if (
+      !kinds.some((each) => {
+        return each === 'pad' || each === 'arm' || each === 'carried';
+      })
+    ) {
+      return false;
+    }
+
+    if (
+      kinds.includes('pad') &&
+      (kinds.includes('carried') || geoms.includes(aimed))
+    ) {
+      return false;
+    }
+
+    return !(
+      target !== null &&
+      kinds.includes('carried') &&
+      kinds.includes('pile')
+    );
+  });
 };
 
 export { touching };

@@ -98,7 +98,7 @@ const create = ({
       hex = to.hexes.get(index(hex)) ?? hex;
       send({ type: 'relocate', to });
     },
-    solids: (solids: Solids) => {
+    solids: (solids: Omit<Solids, 'cases'>) => {
       post({ type: 'solids', solids });
     },
     // A tick still waiting settles, so the hub's clock never waits on a station that's gone.

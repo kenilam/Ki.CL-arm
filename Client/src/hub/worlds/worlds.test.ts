@@ -13,7 +13,7 @@ const FAR = { q: 6, r: 0 };
 
 /** A floor of an arm, the belt past it to an arm at its end, and an arm far off, each arm's world's solids written down as it hears them. */
 const floor = () => {
-  const told = new Map<string, Solids[]>();
+  const told = new Map<string, Omit<Solids, 'cases'>[]>();
   const hub = create({
     cells: [
       { hex: A, arm: 'arm-a' },

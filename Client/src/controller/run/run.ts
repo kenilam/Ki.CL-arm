@@ -7,6 +7,8 @@ import { PASSING } from 'arm/controller/constants';
 
 import { complete } from './complete';
 
+const GRIP = { pick: world.grip, place: world.release };
+
 /** One running tick: the instruction under way moves the motors' path a step. */
 const run = (arm: Arm, dt: number) => {
   const instruction = arm.plan?.instructions[arm.step];
@@ -58,6 +60,8 @@ const run = (arm: Arm, dt: number) => {
 
       if (settled(arm.drive.joints, arm.goal)) {
         arm.holding = instruction.do === 'pick' ? instruction.case : null;
+        arm.handled = instruction.case;
+        GRIP[instruction.do]({ world: arm.world, id: instruction.case });
         complete(arm);
       }
 

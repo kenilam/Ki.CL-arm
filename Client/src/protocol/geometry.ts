@@ -14,7 +14,16 @@ type Shape = 'block' | 'post' | 'cone' | 'wall';
 
 type Obstacle = Box & { shape: Shape };
 
-/** What stands round an arm, in its own frame, for its world: the obstacles, and the pallets and belts in reach. */
-type Solids = { obstacles: Obstacle[]; pallets: Box[]; belts: Box[] };
+/**
+ * What stands round an arm, in its own frame, for its world: the obstacles,
+ * the pallets and belts in reach, and the cases its station has in the cell
+ * and in the grip, each with its mass in kilograms.
+ */
+type Solids = {
+  obstacles: Obstacle[];
+  pallets: Box[];
+  belts: Box[];
+  cases: (Box & { mass: number })[];
+};
 
 export type { Box, Obstacle, Point, Pose, Shape, Solids };

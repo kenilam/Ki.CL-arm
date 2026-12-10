@@ -3,7 +3,10 @@ import { centre, type Hex } from 'arm/grid/hex';
 import { near } from 'arm/hub/obstacles';
 
 /** What stands within reach of the arm at `hex`, moved into its frame. */
-const solids = ({ hex, ...floor }: Solids & { hex: Hex }): Solids => {
+const solids = ({
+  hex,
+  ...floor
+}: Omit<Solids, 'cases'> & { hex: Hex }): Omit<Solids, 'cases'> => {
   const { x, z } = centre(hex);
   const reached = <Solid extends Box>(boxes: Solid[]) => {
     return boxes

@@ -5,13 +5,15 @@ import type { Box, Solids } from 'arm/protocol';
 import { forward, HOME } from 'arm/model/kinematics';
 
 import { build } from './build';
+import { grip } from './grip';
 import { look } from './look';
 import { mujoco } from './mujoco';
 import { place } from './place';
+import { release } from './release';
 import { touching } from './touching';
 import type { World } from './types';
 
-const NOTHING: Solids = { obstacles: [], pallets: [], belts: [] };
+const NOTHING: Solids = { obstacles: [], pallets: [], belts: [], cases: [] };
 
 /** A world at home with `solids` round the arm. */
 const home = (solids: Solids) => {
@@ -29,6 +31,40 @@ const cube = (at: { x: number; y: number; z: number }, half: number): Box => {
     min: { x: at.x - half, y: at.y - half, z: at.z - half },
     max: { x: at.x + half, y: at.y + half, z: at.z + half },
   };
+};
+
+/** A 5 kg case `half` metres each way round `at`. */
+const kase = (
+  id: string,
+  at: { x: number; y: number; z: number },
+  half: number
+) => {
+  return { ...cube(at, half), id, mass: 5 };
+};
+
+/** Where case `id`'s centre is, in the arm's frame. */
+const centre = ({ data, cases }: World, id: string) => {
+  const { body } = [...cases.values()].find((one) => {
+    return one.id === id;
+  })!;
+  const [z, x, y] = data.xpos.subarray(body * 3, body * 3 + 3);
+
+  return { x, y, z };
+};
+
+/** How far apart two points are, in metres. */
+const apart = (
+  a: { x: number; y: number; z: number },
+  b: { x: number; y: number; z: number }
+) => {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+};
+
+/** Steps `world` a second on. */
+const wait = ({ model, data }: World) => {
+  Array.from({ length: 500 }).forEach(() => {
+    mujoco.mj_step(model, data);
+  });
 };
 
 /** How high whatever is there stands at `x` and `z` on the arm's frame, seen from above, or -1 for nothing. */
@@ -105,12 +141,93 @@ test('the sensors meet an obstacle, and not a pallet or a belt in the same place
 
 test('the arm touches pallets and belts as it touches obstacles', () => {
   const box = cube(forward(HOME), 0.1);
+  const touches = (solids: Solids) => {
+    return touching({ world: home(solids), target: null });
+  };
 
-  assert.equal(touching(home(NOTHING)), false);
+  assert.equal(touches(NOTHING), false);
   assert.equal(
-    touching(home({ ...NOTHING, obstacles: [{ ...box, shape: 'block' }] })),
+    touches({ ...NOTHING, obstacles: [{ ...box, shape: 'block' }] }),
     true
   );
-  assert.equal(touching(home({ ...NOTHING, pallets: [box] })), true);
-  assert.equal(touching(home({ ...NOTHING, belts: [box] })), true);
+  assert.equal(touches({ ...NOTHING, pallets: [box] }), true);
+  assert.equal(touches({ ...NOTHING, belts: [box] }), true);
+});
+
+test('a case stands where its station puts it, and goes back there when the world is built again', () => {
+  const pallet = cube({ x: 1.5, y: 0.075, z: 0 }, 0.075);
+  const resting = { x: 1.5, y: 0.3, z: 0 };
+  const falling = { x: 1.5, y: 0.6, z: 0.5 };
+  const solids = {
+    ...NOTHING,
+    pallets: [pallet],
+    cases: [kase('resting', resting, 0.15), kase('falling', falling, 0.15)],
+  };
+  const world = home(solids);
+
+  wait(world);
+  assert.ok(apart(centre(world, 'resting'), resting) < 0.002);
+  assert.ok(centre(world, 'falling').y < 0.2);
+  assert.ok(
+    apart(centre(build({ solids, from: world }), 'falling'), falling) < 1e-9
+  );
+});
+
+test('a gripped case hangs from the pad, through a rebuild, until it is let go', () => {
+  const pad = forward(HOME);
+  const world = home({
+    ...NOTHING,
+    cases: [kase('held', { ...pad, y: pad.y - 0.15 }, 0.15)],
+  });
+
+  grip({ world, id: 'held' });
+  const hung = centre(world, 'held');
+
+  wait(world);
+  const before = centre(world, 'held');
+
+  assert.ok(apart(before, hung) < 0.005);
+
+  const again = build({
+    solids: {
+      ...NOTHING,
+      cases: [kase('held', { x: 1.5, y: 0.6, z: 0 }, 0.15)],
+    },
+    from: world,
+  });
+
+  assert.ok(apart(centre(again, 'held'), before) < 1e-9);
+  wait(again);
+  assert.ok(apart(centre(again, 'held'), hung) < 0.005);
+
+  release({ world: again, id: 'held' });
+  wait(again);
+  assert.ok(centre(again, 'held').y < hung.y - 0.1);
+});
+
+test('the pad may touch the case it carries and the one it works; the carried case may touch the pile only while the arm works a case, and an obstacle never', () => {
+  const pad = forward(HOME);
+  const taken = kase('taken', { ...pad, y: pad.y - 0.145 }, 0.15);
+  const below = { ...pad, y: pad.y - 0.44 };
+  const touches = (solids: Solids, target: string | null, held: boolean) => {
+    const world = home(solids);
+
+    if (held) {
+      grip({ world, id: 'taken' });
+    }
+
+    return touching({ world, target });
+  };
+  const pile = { ...NOTHING, cases: [taken, kase('pile', below, 0.15)] };
+  const obstacle = {
+    ...NOTHING,
+    cases: [taken],
+    obstacles: [{ ...cube(below, 0.15), shape: 'block' as const }],
+  };
+
+  assert.equal(touches({ ...NOTHING, cases: [taken] }, 'taken', false), false);
+  assert.equal(touches({ ...NOTHING, cases: [taken] }, null, false), true);
+  assert.equal(touches(pile, 'taken', true), false);
+  assert.equal(touches(pile, null, true), true);
+  assert.equal(touches(obstacle, 'taken', true), true);
 });
