@@ -45,8 +45,6 @@ type Station = {
   catalogue: Box[];
   /** Obstacles the arm's sensors have found. The overhead camera's are worked out as needed. */
   sensed: Set<string>;
-  /** Cases perception has seen standing well away from where the station had them, so it is said once each. */
-  strayed: Set<string>;
   /** What rides the belts past here, as the hub last said, distances from this arm. */
   riders: Map<string, Rider>;
   /** Cases set on a belt that the arm's world keeps until they come to rest there, each with when it was set down, then hands to the hub (D178). */

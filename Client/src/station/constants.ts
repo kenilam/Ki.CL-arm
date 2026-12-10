@@ -21,12 +21,6 @@ const LOOKOUT = ROOM + 0.35 * 2.5;
 /** How long the station waits after a refused plan before sending again, in seconds: refusals that come from a mismatch do not clear by themselves, so asking every tick only floods the log. */
 const RESEND = 1;
 
-/** How far a case may be seen from where the station has it, in metres, before the station moves it there. */
-const DRIFT = 0.02;
-
-/** How far a seen case has to be from its place to be said in the log, in metres. */
-const STRAYED = 0.1;
-
 /** How close the pad must be to the end of a move into a grip, in metres, for the arm to count as gripping: the station's word of the step may be a report behind. */
 const GRIPPING = 0.02;
 
@@ -53,7 +47,6 @@ const TALLEST = 0.45;
 export {
   COMING,
   DECK,
-  DRIFT,
   GRIPPING,
   HOVER,
   LOOKOUT,
@@ -63,6 +56,5 @@ export {
   PACE,
   SAG,
   SETTLE,
-  STRAYED,
   TALLEST,
 };

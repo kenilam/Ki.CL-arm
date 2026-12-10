@@ -11,7 +11,6 @@ const load = (station: state.Station, catalogue: Box[]) => {
   station.cases = {};
   station.catalogue = catalogue;
   station.sensed.clear();
-  station.strayed.clear();
   station.riders.clear();
   station.moving.clear();
   station.queue = [];

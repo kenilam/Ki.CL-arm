@@ -5,6 +5,7 @@ export { grip } from './grip';
 export { holds } from './holds';
 export { joints } from './joints';
 export { level } from './level';
+export { lying } from './lying';
 export { meets, type Carried, type Meeting } from './meets';
 export { load, mujoco } from './mujoco';
 export { place } from './place';

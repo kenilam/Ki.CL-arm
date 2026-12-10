@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 
 // Controller
-import { TICK } from 'arm/physics/constants';
+import { DRIFT, TICK } from 'arm/physics/constants';
 import { local } from 'arm/station/local';
 
 // Grid
@@ -569,12 +569,13 @@ describe('the hub', () => {
     });
 
     assert.ok(back, lines.join('\n'));
+    // The record takes where it came to rest, not the planned spot (D178).
     assert.ok(
       Math.hypot(
         back.at.x - placed.cases[0].at.x,
         back.at.y - placed.cases[0].at.y,
         back.at.z - placed.cases[0].at.z
-      ) < 1e-6,
+      ) < DRIFT.distance,
       JSON.stringify(back.at)
     );
     assert.equal(hub.riders.get('line')?.length ?? 0, 0);

@@ -40,7 +40,6 @@ type Key =
   | 'set_down_belt'
   | 'set_down_buffer'
   | 'stopped'
-  | 'strayed'
   | 'struck'
   | 'under_belt'
   | 'unknown'
@@ -55,7 +54,6 @@ type Values = {
   receival?: number;
   obstacles?: string[];
   count?: number;
-  distance?: number;
 };
 
 /** A case riding a belt: which one, how far along it from this arm, how far right of its middle, its heading, and the cell it's bound for. */

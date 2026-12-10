@@ -19,7 +19,7 @@ import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 
 // Protocol
-import type { Obstacle, Point, Report } from 'arm/protocol';
+import type { Obstacle, Point } from 'arm/protocol';
 
 // Spec
 import { DECK } from './constants';
@@ -144,7 +144,11 @@ const run = (
     round(station);
     station.step(steps);
     station.tick(frame, made, []);
-    station.land(station.moved());
+
+    const moved = station.moved();
+
+    station.land(moved);
+    station.rest(moved);
     events.push(...station.drain());
   }
 
@@ -534,111 +538,67 @@ describe('a station', () => {
 });
 
 describe('perception', () => {
-  test('moves a case to where it is seen, and says so once when it has strayed', () => {
-    const wire = local('arm-a');
-    const handlers = new Set<(report: Report) => void>();
-    // The worker's link, with a way in for reports the worker never sends.
-    const link = {
-      ...wire,
-      listen: (handler: (report: Report) => void) => {
-        handlers.add(handler);
-
-        const off = wire.listen(handler);
-
-        return () => {
-          handlers.delete(handler);
-          off();
-        };
-      },
-    };
-    const station = create({
-      id: 'arm-a',
-      hex: HEX,
-      layout: layout({
-        belts: [
-          stretch(line('a>b', [HEX, neighbour(HEX, 0)]), HEX, {
-            end: false,
-            downstream: [neighbour(HEX, 0)],
-          }),
-        ],
-      }),
-      link,
-    });
-    const { board: made } = board(['1rf']);
+  test('takes where a case comes to rest into its record, so building its world again leaves it there (D178)', () => {
+    const { station, board: made, target } = setup([]);
+    const top = target.cases.find(({ id }) => {
+      return id === '1rf';
+    })!;
+    const stood = top.at.y;
     const steps = 8;
     const frame = steps * TICK;
+    const play = (seconds: number) => {
+      const said: string[] = [];
 
-    station.load([]);
+      for (let at = 0; at < seconds; at += frame) {
+        round(station);
+        station.step(steps);
+        station.tick(frame, made, []);
 
-    for (let at = 0; at < 5 && !station.snapshot().cases['1rf']; at += frame) {
-      round(station);
-      station.step(steps);
-      station.tick(frame, made, []);
-    }
+        const moved = station.moved();
+
+        station.land(moved);
+        station.rest(moved);
+        said.push(
+          ...moved.map(({ id }) => {
+            return id;
+          })
+        );
+      }
+
+      return said;
+    };
+
+    // 3 cm above the pile, so it drops onto it in the arm's world.
+    top.at = { ...top.at, y: stood + 0.03 };
+    play(2);
 
     const own = station.snapshot().cases['1rf'];
 
     assert.ok(own, 'the station never took the pallet');
-    station.drain();
-
-    const [w, h, d] = own.size;
-    // Where it stood before perception speaks: the station moves the very object, so a copy.
-    const stood = { ...own.at };
-    const seen = (shift: number): Report => {
-      return {
-        type: 'seen',
-        arm: 'arm-a',
-        cases: [
-          {
-            id: '1rf',
-            min: {
-              x: stood.x + shift - w / 2,
-              y: stood.y - h / 2,
-              z: stood.z - d / 2,
-            },
-            max: {
-              x: stood.x + shift + w / 2,
-              y: stood.y + h / 2,
-              z: stood.z + d / 2,
-            },
-          },
-        ],
-        others: [],
-        held: null,
-      };
-    };
-
-    // A hair off: left where it is.
-    handlers.forEach((handler) => {
-      return handler(seen(0.01));
-    });
     assert.ok(
-      Math.abs(station.snapshot().cases['1rf'].at.x - stood.x) < 1e-9,
-      `hair: ${station.snapshot().cases['1rf'].at.x} vs ${stood.x}`
+      Math.abs(own.at.y - stood) < 0.005,
+      `recorded at ${own.at.y}, resting on the pile at ${stood}`
     );
 
-    // Well off: moved there, and said once.
-    handlers.forEach((handler) => {
-      return handler(seen(0.3));
-    });
-    handlers.forEach((handler) => {
-      return handler(seen(0.3));
-    });
-
-    const notes = texts(station.drain());
-
-    assert.ok(
-      Math.abs(station.snapshot().cases['1rf'].at.x - (stood.x + 0.3)) < 1e-6,
-      `moved: ${JSON.stringify(station.snapshot().cases['1rf'].at)} vs ${JSON.stringify(stood)}`
+    // An obstacle far off only builds the arm's world again.
+    obstruct(
+      station,
+      [
+        {
+          id: 'far',
+          shape: 'block',
+          min: { x: 10, y: 0, z: 10 },
+          max: { x: 10.5, y: 0.5, z: 10.5 },
+        },
+      ],
+      false
     );
-    assert.equal(
-      notes.filter((text) => {
-        return text.startsWith('strayed 1rf');
-      }).length,
-      1,
-      notes.join('\n')
-    );
+
+    const after = play(1);
+
+    assert.deepEqual(after, [], `moved after the rebuild: ${after.join(', ')}`);
   });
+
   test('carries on after its sensors find an obstacle its plan already clears', () => {
     const { station, board: made, target } = setup([]);
     const [x, , z] = slot(3);

@@ -26,7 +26,6 @@ const boot = ({
     cases: {},
     catalogue: [],
     sensed: new Set(),
-    strayed: new Set(),
     riders: new Map(),
     landing: new Map(),
     said: new Map(),

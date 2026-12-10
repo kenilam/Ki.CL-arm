@@ -16,6 +16,7 @@ import * as ready from './ready';
 import * as receive from './receive';
 import * as relayout from './relayout';
 import * as relocate from './relocate';
+import * as rest from './rest';
 import * as snapshot from './snapshot';
 import * as solids from './solids';
 import * as step from './step';
@@ -73,6 +74,7 @@ const create = ({
     ...receive.create(station),
     ...relayout.create(station),
     ...relocate.create(station),
+    ...rest.create(station),
     ...snapshot.create(station),
     ...solids.create(station),
     ...step.create(station),
