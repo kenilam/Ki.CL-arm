@@ -2,7 +2,7 @@ import React from 'react';
 
 import classNames from 'classnames';
 
-import { Badge, BadgeLabel } from 'design/components';
+import { Badge } from 'design/components';
 
 import { Status } from 'arm/client/home/say';
 
@@ -39,9 +39,9 @@ const Notice: React.FunctionComponent<{ arm: string }> = ({ arm }) => {
       style={{ visibility: 'hidden' }}
     >
       <Icon level={trouble.level} />
-      <BadgeLabel>
+      <span>
         <Status line={trouble.line} />
-      </BadgeLabel>
+      </span>
     </Badge>
   ) : null;
 };
