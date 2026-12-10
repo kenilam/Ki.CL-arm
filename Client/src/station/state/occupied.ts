@@ -4,6 +4,7 @@ import type { Station } from './station';
 
 const occupied = (station: Station) => {
   return layout.held({
+    belts: station.layout.belts,
     cases: Object.values(station.cases),
     outbound: station.outbound,
     pallets: [

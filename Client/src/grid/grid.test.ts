@@ -13,7 +13,9 @@ import {
   SIDES,
 } from './hex';
 import {
+  clash,
   free,
+  held,
   layout,
   line,
   onBelt,
@@ -22,6 +24,7 @@ import {
   SLOT,
   slot,
   stretch,
+  under,
 } from './layout';
 
 describe('the grid', () => {
@@ -138,5 +141,41 @@ describe('a station layout', () => {
     assert.ok(!reaches(made, neighbour(next, 0)), 'past the end of the belt');
     assert.ok(!reaches(made, neighbour(home, 3)), 'before its start');
     assert.ok(!reaches(made, neighbour(home, 5)), 'too far to the side');
+  });
+  describe('with a case waiting at the end of a belt (D172)', () => {
+    const home = { q: 0, r: 0 };
+    const made = layout({
+      belts: [
+        stretch(line('line', [neighbour(home, 3), home]), home, {
+          end: true,
+          downstream: [],
+        }),
+      ],
+    });
+    const [belt] = made.belts;
+    const size: [number, number, number] = [0.4, 0.3, 0.4];
+    const waiting = {
+      at: { ...onBelt(belt, belt.pick), y: belt.height + size[1] / 2 },
+      size,
+    };
+    const covered = SIDES.filter((side) => {
+      return under(belt, side);
+    });
+
+    test('a case on the belt holds no slot, though it lies over one', () => {
+      const off = { belts: [], cases: [waiting], outbound: [], pallets: [] };
+
+      assert.ok(held(off).length > 0, 'over a slot');
+      assert.deepEqual(held({ ...off, belts: made.belts }), []);
+    });
+
+    test('a change counts only the slots it newly puts under a belt', () => {
+      assert.ok(covered.length > 0, 'the belt covers a slot');
+      assert.deepEqual(clash({ held: covered, next: made, now: made }), []);
+      assert.deepEqual(
+        clash({ held: covered, next: made, now: { belts: [], buffer: null } }),
+        covered
+      );
+    });
   });
 });

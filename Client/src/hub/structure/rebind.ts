@@ -1,45 +1,37 @@
-import { type Hex, index } from 'arm/grid/hex';
+import { index } from 'arm/grid/hex';
 import { destination } from 'arm/grid/layout';
 import type { Hub } from 'arm/hub/state';
 import * as stations from 'arm/hub/stations';
 import * as targets from 'arm/hub/targets';
 
 /**
- * Binds a pallet again to where its arm sends cases: when no arm that works
- * its slot can send it where it was bound (D90), or when it was bound for
- * its arm's own cell before that arm had a belt to load (D124).
+ * Binds a pallet again to where its arm sends cases: when its arm can't
+ * send it where it was bound (D90), or when it was bound for its arm's own
+ * cell before that arm had a belt to load (D124). Its arm is the one in the
+ * cell it stands in (D171).
  */
 const rebind = (hub: Hub) => {
-  const sends = (hex: Hex) => {
-    return destination({ ...stations.layoutOf(hub, hex), hex });
-  };
-
   for (const target of hub.targets.values()) {
+    const hex = target.at.parent;
     const to = index(target.to);
-    const working = targets.reach(target.at).filter((hex) => {
-      return hub.stations.has(index(hex)) && !hub.leaving.cells.has(index(hex));
-    });
-    const reached = working.some((hex) => {
-      return (
-        (index(hex) === to && index(sends(hex)) === to) ||
-        stations.layoutOf(hub, hex).belts.some(({ downstream }) => {
-          return downstream.some((cell) => {
-            return index(cell) === to;
-          });
-        })
-      );
-    });
 
-    if (!working.length || reached) {
+    if (!hub.stations.has(index(hex)) || hub.leaving.cells.has(index(hex))) {
       continue;
     }
 
-    const by =
-      working.find((hex) => {
-        return index(hex) === to;
-      }) ?? working[0];
+    const layout = stations.layoutOf(hub, hex);
+    const sends = destination({ ...layout, hex });
+    const reached =
+      (index(hex) === to && index(sends) === to) ||
+      layout.belts.some(({ downstream }) => {
+        return downstream.some((cell) => {
+          return index(cell) === to;
+        });
+      });
 
-    targets.plan(hub, target.id, { to: sends(by) });
+    if (!reached) {
+      targets.plan(hub, target.id, { to: sends });
+    }
   }
 };
 

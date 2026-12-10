@@ -43,9 +43,9 @@ const brought = ({
           return at.slot;
         });
       const clashes = clash({
-        buffer: station.layout.buffer,
         held: held({ arms, station, targets }),
         next: layout,
+        now: station.layout,
       });
 
       return (
