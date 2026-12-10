@@ -3,6 +3,7 @@ import { index } from 'arm/grid/hex';
 import type { Layout } from 'arm/grid/layout';
 import * as belts from 'arm/station/belts';
 import type { Event, Rider } from 'arm/station/events';
+import type { Case } from 'arm/station/spec';
 import type { Answer, Inbound, Input, Spec } from 'arm/station/serve';
 import type * as commands from 'arm/station/commands';
 import * as state from 'arm/station/state';
@@ -89,6 +90,10 @@ const create = ({
     },
     obstacles: (catalogue: Box[], moved: boolean) => {
       send({ type: 'obstacles', catalogue, moved });
+    },
+    /** The pile the visitor set anew on a pallet on this arm's slots (D178). */
+    pile: (id: string, cases: Case[]) => {
+      send({ type: 'pile', id, cases });
     },
     relayout: (layout: Layout) => {
       send({ type: 'relayout', layout });

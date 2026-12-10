@@ -46,7 +46,7 @@ const tick = (
     recheck(station);
   }
 
-  if (board && station.telemetry) {
+  if (board) {
     claims.pick(station, board);
   }
 

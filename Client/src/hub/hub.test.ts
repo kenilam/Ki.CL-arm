@@ -2343,6 +2343,86 @@ describe('the hub, moving what stands on the floor (D121, D125)', () => {
   });
 });
 
+describe('the hub, each pile held by the arm whose slot it stands on (D178)', () => {
+  const a = { q: 0, r: 0 };
+  const far = { q: -3, r: 0 };
+  const idle = (parent: Hex, slot: Side, ids: string[]) => {
+    const at = { parent, slot };
+
+    return {
+      id: childIndex(at),
+      at,
+      to: parent,
+      queue: [],
+      count: ids.length,
+      cases: ids.map((id, index) => {
+        return {
+          id,
+          mass: 5,
+          size: [0.5, 0.3, 0.4] as [number, number, number],
+          at: { x: 0, y: 0.294 + index * 0.3, z: 0 },
+          yaw: 0,
+        };
+      }),
+    };
+  };
+  const held = (hub: ReturnType<typeof build>['hub'], id: string) => {
+    return Object.keys(
+      [...hub.stations.values()]
+        .find((one) => {
+          return one.id === id;
+        })!
+        .snapshot().cases
+    ).sort();
+  };
+
+  test('an arm holds the pile of a pallet on its slot with nothing queued, and lets it go when the pallet is deleted', () => {
+    const { hub } = build([{ hex: a, arm: 'arm-a' }], []);
+    const pallet = idle(a, 2, ['c1', 'c2']);
+
+    hub.place(pallet);
+    hub.tick(1);
+
+    assert.deepEqual(held(hub, 'arm-a'), ['c1', 'c2']);
+    assert.equal(hub.board.targets()[0].claimed, null);
+
+    hub.remove(pallet.id);
+    hub.tick(1);
+
+    assert.deepEqual(held(hub, 'arm-a'), []);
+  });
+
+  test('a pile set anew where it stands, as by typing its count, takes the place of the one its arm holds', () => {
+    const { hub } = build([{ hex: a, arm: 'arm-a' }], []);
+
+    hub.place(idle(a, 2, ['c1', 'c2']));
+    hub.tick(1);
+    hub.place(idle(a, 2, ['c3']));
+    hub.tick(1);
+
+    assert.deepEqual(held(hub, 'arm-a'), ['c3']);
+  });
+
+  test("a pallet moved to another arm's slot takes its pile from one arm to the other", () => {
+    const { hub } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: far, arm: 'arm-f' },
+      ],
+      []
+    );
+    const pallet = idle(a, 2, ['c1', 'c2']);
+
+    hub.place(pallet);
+    hub.tick(1);
+    hub.move([{ from: pallet.id, target: idle(far, 4, ['c1', 'c2']) }]);
+    hub.tick(1);
+
+    assert.deepEqual(held(hub, 'arm-a'), []);
+    assert.deepEqual(held(hub, 'arm-f'), ['c1', 'c2']);
+  });
+});
+
 describe('the hub, keeping obstacles clear of everything (D166)', () => {
   const a = { q: 0, r: 0 };
   const crate = (id: string, { x, z }: { x: number; z: number }): Obstacle => {

@@ -9,6 +9,7 @@ import * as load from './load';
 import * as obstacles from './obstacles';
 import * as pause from './pause';
 import * as picture from './picture';
+import * as pile from './pile';
 import * as ready from './ready';
 import * as receive from './receive';
 import * as relayout from './relayout';
@@ -63,6 +64,7 @@ const create = ({
     ...obstacles.create(station),
     ...pause.create(station),
     ...picture.create(station),
+    ...pile.create(station),
     ...ready.create(station),
     ...receive.create(station),
     ...relayout.create(station),

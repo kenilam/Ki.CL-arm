@@ -26,6 +26,9 @@ const HANDLERS: Handlers = {
   obstacles: (station, { catalogue, moved }) => {
     station.obstacles(catalogue, moved);
   },
+  pile: (station, { id, cases }) => {
+    station.pile(id, cases);
+  },
   relayout: (station, { layout }) => {
     station.relayout(layout);
   },

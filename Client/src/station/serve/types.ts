@@ -3,6 +3,7 @@ import type { Layout } from 'arm/grid/layout';
 import type { Target } from 'arm/hub/board';
 import type * as commands from 'arm/station/commands';
 import type { Event, Rider } from 'arm/station/events';
+import type { Case } from 'arm/station/spec';
 import type { Picture, Station } from 'arm/station/state';
 
 /** Which arm a station runs, and where it starts. */
@@ -30,6 +31,7 @@ type Inbound =
   | { type: 'leave' }
   | { type: 'load'; catalogue: Box[] }
   | { type: 'obstacles'; catalogue: Box[]; moved: boolean }
+  | { type: 'pile'; id: string; cases: Case[] }
   | { type: 'relayout'; layout: Layout }
   | { type: 'relocate'; to: Parameters<typeof commands.relocate>[1] }
   | { type: 'solids'; solids: Omit<Solids, 'cases'> };

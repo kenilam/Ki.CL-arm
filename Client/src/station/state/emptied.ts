@@ -5,7 +5,9 @@ const emptied = (station: Picture) => {
     !station.job &&
     !station.queue.length &&
     !station.holding &&
-    !station.claims.size
+    ![...station.claims.values()].some(({ working }) => {
+      return working;
+    })
   );
 };
 

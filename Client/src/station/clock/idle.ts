@@ -3,7 +3,11 @@ import * as state from 'arm/station/state';
 
 /** Nothing queued, under way, held or picked up, and not stopped: said once each way, and the arm goes back up to rest (D131). */
 const idle = (station: state.Station) => {
-  const now = !state.busy(station) && !station.claims.size;
+  const now =
+    !state.busy(station) &&
+    ![...station.claims.values()].some(({ working }) => {
+      return working;
+    });
 
   if (now !== station.idled) {
     station.idled = now;

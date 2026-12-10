@@ -221,7 +221,7 @@ const texts = (events: ReturnType<ReturnType<typeof create>['drain']>) => {
 };
 
 describe('a station', () => {
-  test('picks up a pallet on its slot, sends its queue out, and puts it back', () => {
+  test('works a pallet on its slot, sends its queue out, and stops working it, keeping its pile', () => {
     const { station, board: made, target } = setup(['1rf', '1lf']);
     const events = run(station, made, target);
     const notes = texts(events);
@@ -251,7 +251,14 @@ describe('a station', () => {
       2
     );
     assert.equal(target.cases.length, 6);
-    assert.deepEqual(Object.keys(station.snapshot().cases), []);
+    assert.deepEqual(
+      Object.keys(station.snapshot().cases).sort(),
+      target.cases
+        .map(({ id }) => {
+          return id;
+        })
+        .sort()
+    );
   });
 
   test('numbers its plans after those an earlier hub sent the arm', () => {

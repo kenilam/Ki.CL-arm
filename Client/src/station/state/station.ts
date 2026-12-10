@@ -7,8 +7,8 @@ import type { Case } from 'arm/station/spec';
 
 import type { Job, Order } from './job';
 
-/** A pallet this arm is working: its slot, and the plan version it last read. */
-type Claim = { side: Side; version: number };
+/** A pallet on one of this arm's slots: its slot, the plan version it last read, and whether the arm is working it. */
+type Claim = { side: Side; version: number; working: boolean };
 
 /** Everything the station keeps between ticks. */
 type Station = {
@@ -18,7 +18,7 @@ type Station = {
   link: Link;
   /** Stops listening to the link the arm is on. */
   unlisten: () => void;
-  /** The pallets this arm is working, by id. */
+  /** Every pallet on this arm's slots, by id, worked or not: the station keeps its pile until it leaves the slot (D178). */
   claims: Map<string, Claim>;
   /** Pallets left where they are for want of a belt, so the log says so once. */
   stuck: Set<string>;
