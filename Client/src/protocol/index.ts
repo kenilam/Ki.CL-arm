@@ -5,7 +5,16 @@
  * controller beside it or, with remote mode, one on a real arm.
  */
 export type { Command } from './commands';
-export type { Box, Obstacle, Point, Pose, Shape, Solids } from './geometry';
+export type {
+  Box,
+  Obstacle,
+  Placement,
+  Point,
+  Pose,
+  Quaternion,
+  Shape,
+  Solids,
+} from './geometry';
 export type { Joints } from './joints';
 export type { Link } from './link';
 export type { Ease, Instruction, Plan } from './plan';

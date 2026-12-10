@@ -1,5 +1,5 @@
 // Protocol
-import type { Command, Solids, Telemetry } from 'arm/protocol';
+import type { Command, Placement, Solids, Telemetry } from 'arm/protocol';
 import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 
@@ -20,7 +20,8 @@ import { SCAN } from './constants';
  * One arm's controller box, with the arm itself in a MuJoCo world beside it.
  * It takes plans from the hub, sends each joint's motor along a path toward
  * each instruction in turn, steps the world, reads the sensors' rays on the
- * way, and reports back. `solids` tells it what stands round the arm.
+ * way, and reports back. `solids` tells it what stands round the arm, and
+ * `others` the cases other worlds hold within its reach.
  */
 const create = ({ arm: id }: { arm: string }) => {
   const arm = boot(id);
@@ -64,9 +65,34 @@ const create = ({ arm: id }: { arm: string }) => {
     }
   };
 
-  const solids = (next: Solids) => {
-    arm.world = physics.build({ solids: next, from: arm.world });
+  /** Builds the world again from `next`, with a spare for each case that can be in reach at once, and shows the others on them. */
+  const rebuild = (next: Solids, spares: number) => {
+    arm.solids = next;
+    arm.world = physics.build({ solids: next, from: arm.world, spares });
+    physics.show({ world: arm.world, cases: arm.others });
     arm.sight = world.look(arm.world);
+  };
+
+  const solids = (next: Solids) => {
+    rebuild(next, Math.max(arm.room, arm.others.length));
+  };
+
+  /** Shows the cases other worlds hold; with more in reach than spares, the world is built again with twice as many (D178). */
+  const others = (cases: Placement[], room: number) => {
+    arm.others = cases;
+    arm.room = room;
+
+    if (!physics.show({ world: arm.world, cases })) {
+      rebuild(
+        arm.solids,
+        Math.max(2 * arm.world.spares.length, cases.length, room)
+      );
+    }
+  };
+
+  /** The world's cases that moved since last asked. */
+  const moved = () => {
+    return world.moved({ world: arm.world, said: arm.said });
   };
 
   /** The reports since last asked. */
@@ -105,6 +131,8 @@ const create = ({ arm: id }: { arm: string }) => {
       return command(arm, received);
     },
     drain,
+    moved,
+    others,
     solids,
     telemetry,
     tick,

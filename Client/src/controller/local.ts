@@ -34,6 +34,12 @@ const local = (arm: string): Link => {
     solids: (solids) => {
       return controller.solids(solids);
     },
+    others: (cases, room) => {
+      return controller.others(cases, room);
+    },
+    moved: () => {
+      return controller.moved();
+    },
     listen: (handler) => {
       handlers.add(handler);
 

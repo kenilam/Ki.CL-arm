@@ -1,4 +1,12 @@
-import type { Joints, Plan, Pose, Report, State } from 'arm/protocol';
+import type {
+  Joints,
+  Placement,
+  Plan,
+  Pose,
+  Report,
+  Solids,
+  State,
+} from 'arm/protocol';
 import type { Segment } from 'arm/controller/motion';
 import type { Drive } from 'arm/controller/servo';
 import type { World } from 'arm/physics';
@@ -29,6 +37,13 @@ type Arm = {
   /** Gates the hub has opened in the plan under way. */
   opened: Set<string>;
   world: World;
+  /** What stands round the arm, as last told, which the world is built from again when it needs more spares. */
+  solids: Solids;
+  /** The cases other worlds hold that the world shows, and how many it keeps spares for (D178). */
+  others: Placement[];
+  room: number;
+  /** Where the world last said each of its cases stands. */
+  said: Map<string, Placement>;
   sight: { distance: number; seen: string[] }[];
   scanned: number;
   clock: number;

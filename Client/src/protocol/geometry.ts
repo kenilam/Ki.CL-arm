@@ -10,6 +10,17 @@ type Box = { id: string; min: Point; max: Point; yaw?: number };
 /** Where the pad is sent: a position and the heading it faces, in the arm's own frame. */
 type Pose = { at: Point; facing: number };
 
+/** A turn, as three.js and MuJoCo keep one. */
+type Quaternion = { x: number; y: number; z: number; w: number };
+
+/** A case as it stands, by its sizes along its own axes, its centre and its turn, in an arm's frame. */
+type Placement = {
+  id: string;
+  size: [number, number, number];
+  at: Point;
+  quaternion: Quaternion;
+};
+
 type Shape = 'block' | 'post' | 'cone' | 'wall';
 
 type Obstacle = Box & { shape: Shape };
@@ -26,4 +37,13 @@ type Solids = {
   cases: (Box & { mass: number })[];
 };
 
-export type { Box, Obstacle, Point, Pose, Shape, Solids };
+export type {
+  Box,
+  Obstacle,
+  Placement,
+  Point,
+  Pose,
+  Quaternion,
+  Shape,
+  Solids,
+};

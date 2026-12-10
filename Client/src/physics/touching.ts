@@ -3,13 +3,14 @@ import type { World } from './types';
 /**
  * Whether the arm, or the case it carries, touches anything it shouldn't
  * (D173). The pad may touch the case it carries and `target`, the case it
- * takes or sets down. With a target, the carried case may touch the pile it
+ * takes or sets down, whether the world has it as a body of its own or
+ * shows it on a spare once another world holds it (D178). With a target, the carried case may touch the pile it
  * leaves or comes down on: cases, pallets and belts, never an obstacle. Cases
  * resting on each other and on what stands round them are none of the arm's
  * business.
  */
 const touching = ({
-  world: { model, data, cases, obstacles, pad },
+  world: { model, data, cases, obstacles, pad, spares, shown },
   target,
 }: {
   world: World;
@@ -24,10 +25,11 @@ const touching = ({
     [...cases].find(([, { weld }]) => {
       return data.eq_active[weld];
     })?.[0] ?? -1;
+  const shows = target === null ? undefined : shown.get(target);
   const aimed =
     [...cases].find(([, { id }]) => {
       return id === target;
-    })?.[0] ?? -1;
+    })?.[0] ?? (shows === undefined ? -1 : spares[shows].geom);
   const kind = (geom: number) => {
     const body = model.geom_bodyid[geom];
 

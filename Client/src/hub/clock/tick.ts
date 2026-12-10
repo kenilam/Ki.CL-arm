@@ -12,7 +12,9 @@ import { unreached } from './unreached';
  * One tick of `steps` steps of `TICK` seconds. The belts run, then every
  * station and its arm's world as far, each given the pallets on its slots,
  * what rides past it and whether the floor is held: an alarm on any arm
- * holds it, as the visitor does while they drag a change (D163). Once every
+ * holds it, as the visitor does while they drag a change (D163). Each world
+ * is sent the cases other worlds and the hub hold within its reach, where
+ * they stood after the last tick (D178). Once every
  * station has answered, the hub takes what each said, and what was leaving
  * goes. It settles then, at once for stations on this thread.
  */
@@ -23,6 +25,7 @@ const tick = (hub: Hub, steps: number) => {
   });
 
   const paused = hub.alarms.size > 0 || hub.held;
+  const floor = worlds.everything(hub);
   const running = [...hub.stations];
   const settle = () => {
     running.forEach(([key, one]) => {
@@ -54,6 +57,7 @@ const tick = (hub: Hub, steps: number) => {
           }),
           riders: lines.view(hub, hex),
           moving: lines.moving(hub, hex),
+          others: worlds.others(hub, one, floor),
         },
         () => {
           left -= 1;

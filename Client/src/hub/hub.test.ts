@@ -17,6 +17,7 @@ import { REST } from 'arm/model/kinematics';
 
 // Protocol
 import type { Obstacle } from 'arm/protocol';
+import type { Other } from 'arm/station';
 
 // Partials
 import { type Cell, create, type Line } from './hub';
@@ -2420,6 +2421,124 @@ describe('the hub, each pile held by the arm whose slot it stands on (D178)', ()
 
     assert.deepEqual(held(hub, 'arm-a'), []);
     assert.deepEqual(held(hub, 'arm-f'), ['c1', 'c2']);
+  });
+});
+
+describe('the hub, sending each world the cases other worlds hold within its reach (D178)', () => {
+  const a = { q: 0, r: 0 };
+  const b = neighbour(a, 0);
+  const far = { q: -3, r: 0 };
+  /** What the hub last sent each arm's world of the cases others hold, by arm. */
+  const watch = (hub: ReturnType<typeof build>['hub']) => {
+    const sent = new Map<string, Other[]>();
+
+    hub.stations.forEach((station) => {
+      const own = station.tick;
+
+      station.tick = (input, answered) => {
+        if (input.others) {
+          sent.set(station.id, input.others.cases);
+        }
+
+        own(input, answered);
+      };
+    });
+
+    return sent;
+  };
+  const ids = (cases: Other[] = []) => {
+    return cases
+      .map(({ id }) => {
+        return id;
+      })
+      .sort();
+  };
+
+  test("a pile one arm holds stands still in its neighbour's world, where it stands on the floor, and in no world out of reach", () => {
+    const { hub } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+        { hex: far, arm: 'arm-f' },
+      ],
+      []
+    );
+    const sent = watch(hub);
+    const at = { parent: a, slot: 0 as const };
+
+    hub.place({
+      id: childIndex(at),
+      at,
+      to: a,
+      queue: [],
+      count: 2,
+      cases: ['c1', 'c2'].map((id, index) => {
+        return {
+          id,
+          mass: 5,
+          size: [0.5, 0.3, 0.4] as [number, number, number],
+          at: { x: 0, y: 0.294 + index * 0.3, z: 0 },
+          yaw: 0,
+        };
+      }),
+    });
+    hub.tick(1);
+    hub.tick(1);
+    hub.tick(1);
+
+    const there = sent.get('arm-b') ?? [];
+    const pallet = childCentre(at);
+    const base = centre(b);
+
+    assert.deepEqual(ids(there), ['c1', 'c2']);
+    assert.ok(
+      there.every(({ resting }) => {
+        return resting;
+      }),
+      'standing still'
+    );
+    assert.ok(
+      Math.hypot(
+        there[0].at.x - (pallet.x - base.x),
+        there[0].at.z - (pallet.z - base.z)
+      ) < 0.01,
+      'where its pallet stands'
+    );
+    assert.deepEqual(ids(sent.get('arm-a')), []);
+    assert.deepEqual(ids(sent.get('arm-f')), []);
+  });
+
+  test('a case riding a belt is sent, as one that moves, to each world it comes within reach of', () => {
+    const { hub, run } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+    const sent = watch(hub);
+    const rides = () => {
+      return hub.riders.get('line')!.some(({ id }) => {
+        return id === 'c1';
+      });
+    };
+    const shown = (arm: string) => {
+      return sent.get(arm)?.find(({ id }) => {
+        return id === 'c1';
+      });
+    };
+
+    hub.place(one(b, a));
+    run(60, rides);
+    hub.tick(8);
+
+    assert.equal(shown('arm-a')?.resting, false, 'the arm that set it down');
+
+    run(60, () => {
+      return shown('arm-b') !== undefined || !rides();
+    });
+
+    assert.equal(shown('arm-b')?.resting, false, 'the arm it rides to');
   });
 });
 

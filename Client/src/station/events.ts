@@ -1,5 +1,5 @@
 // Protocol
-import type { Telemetry } from 'arm/protocol';
+import type { Placement, Telemetry } from 'arm/protocol';
 
 // Grid
 import type { Hex } from 'arm/grid/hex';
@@ -68,6 +68,9 @@ type Rider = {
   to: Hex | null;
 };
 
+/** A case another world or the hub holds, within this arm's reach, and whether it stands still: a rider or a case in a grip never does (D178). */
+type Other = Placement & { resting: boolean };
+
 /**
  * What the station tells whoever watches it: notes for a log, each a key
  * and the ids it names; what to
@@ -104,4 +107,4 @@ type Event =
   | { type: 'pallet'; at: Vector }
   | { type: 'idle'; idle: boolean };
 
-export type { Event, Key, Level, Rider, Values };
+export type { Event, Key, Level, Other, Rider, Values };

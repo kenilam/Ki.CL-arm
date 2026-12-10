@@ -5,11 +5,11 @@ import * as physics from 'arm/physics';
 
 import type { Arm } from './types';
 
+/** What stands round an arm before it's told. */
+const NOTHING = { obstacles: [], pallets: [], belts: [], cases: [] };
+
 const boot = (id: string): Arm => {
-  const built = physics.build({
-    solids: { obstacles: [], pallets: [], belts: [], cases: [] },
-    from: null,
-  });
+  const built = physics.build({ solids: NOTHING, from: null });
 
   physics.place({ world: built, joints: HOME });
 
@@ -31,6 +31,10 @@ const boot = (id: string): Arm => {
     handled: null,
     opened: new Set(),
     world: built,
+    solids: NOTHING,
+    others: [],
+    room: 0,
+    said: new Map(),
     sight: world.look(built),
     scanned: 0,
     clock: 0,

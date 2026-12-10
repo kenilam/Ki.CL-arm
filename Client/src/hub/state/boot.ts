@@ -26,6 +26,7 @@ const boot = ({
     bounds: { min: { x: 0, z: 0 }, max: { x: 0, z: 0 } },
     stations: new Map(),
     told: new WeakMap(),
+    shown: new WeakMap(),
     targets: found,
     riders: new Map<string, Riding[]>(),
     running: new Map(),

@@ -35,6 +35,8 @@ type Hub = {
   stations: Map<string, Station>;
   /** What each station's arm was last told stands round it, as its stamp. */
   told: WeakMap<Station, string>;
+  /** The cases other worlds hold within each station's reach, as last sent it, as a stamp (D178). */
+  shown: WeakMap<Station, string>;
   targets: Map<string, Target>;
   riders: Map<string, Riding[]>;
   /** Whether each line's belt is running, as of the last tick. */

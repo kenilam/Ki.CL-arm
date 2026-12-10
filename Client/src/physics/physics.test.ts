@@ -1,18 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { Box, Solids } from 'arm/protocol';
+import type { Box, Placement, Solids } from 'arm/protocol';
 import { forward, HOME } from 'arm/model/kinematics';
 
 import { arrange } from './arrange';
 import { build } from './build';
 import { grip } from './grip';
 import { holds } from './holds';
+import { level } from './level';
 import { meets } from './meets';
+import { park } from './park';
 import { load, mujoco } from './mujoco';
 import { place } from './place';
+import { placements } from './placements';
 import { probe } from './probe';
 import { release } from './release';
+import { show } from './show';
 import { touching } from './touching';
 import type { World } from './types';
 import { withdraw } from './withdraw';
@@ -298,4 +302,144 @@ test('a case squarely on another holds for half a second, and one mostly past it
   assert.ok(standing(0));
   assert.ok(!standing(0.24));
   assert.ok(standing(0), 'each try starts afresh');
+});
+
+/** A case of `size` at `at`, turned `angle` radians about `axis`, as another world says it stands. */
+const said = (
+  id: string,
+  size: Placement['size'],
+  at: Placement['at'],
+  axis = { x: 0, y: 1, z: 0 },
+  angle = 0
+): Placement => {
+  const sin = Math.sin(angle / 2);
+
+  return {
+    id,
+    size,
+    at,
+    quaternion: {
+      x: axis.x * sin,
+      y: axis.y * sin,
+      z: axis.z * sin,
+      w: Math.cos(angle / 2),
+    },
+  };
+};
+
+/** Where spare `index` of `world` stands, in the arm's frame, and its sizes along its own axes. */
+const spare = ({ model, data, spares }: World, index: number) => {
+  const { geom, mocap } = spares[index];
+  const [z, x, y] = data.mocap_pos.subarray(mocap * 3, mocap * 3 + 3);
+  const [hz, hx, hy] = model.geom_size.subarray(geom * 3, geom * 3 + 3);
+
+  return { at: { x, y, z }, size: [hx * 2, hy * 2, hz * 2] };
+};
+
+test('cases other worlds hold stand on spares sized to each, and a spare no case is on goes back where it waits (D178)', () => {
+  const world = build({ solids: NOTHING, from: null, spares: 2 });
+  const one = said('one', [0.5, 0.3, 0.4], { x: 2, y: 0.15, z: 1 });
+  const two = said('two', [0.6, 0.35, 0.4], { x: 2, y: 0.5, z: -1 });
+
+  assert.ok(show({ world, cases: [one, two] }));
+  assert.deepEqual(spare(world, 0).at, one.at);
+  assert.deepEqual(
+    spare(world, 1).size.map((each) => {
+      return Number(each.toFixed(6));
+    }),
+    two.size
+  );
+
+  assert.ok(show({ world, cases: [two] }));
+  assert.deepEqual(world.shown, new Map([['two', 1]]));
+  assert.deepEqual(spare(world, 0).at, {
+    x: park(0)[1],
+    y: park(0)[2],
+    z: park(0)[0],
+  });
+
+  assert.equal(
+    show({ world, cases: [one, two, said('three', [0.4, 0.3, 0.3], one.at)] }),
+    false,
+    'two spares show no more than two cases'
+  );
+});
+
+test('a world shows no case on a spare that it has as a body of its own, as one its arm just took', () => {
+  const world = build({
+    solids: {
+      ...NOTHING,
+      cases: [kase('mine', { x: 1.5, y: 0.2, z: 0 }, 0.2)],
+    },
+    from: null,
+    spares: 1,
+  });
+
+  assert.ok(
+    show({
+      world,
+      cases: [said('mine', [0.4, 0.4, 0.4], { x: 1.5, y: 0.2, z: 0 })],
+    })
+  );
+  assert.equal(world.shown.size, 0);
+});
+
+test('a case falling on a spare grown to a larger case rests on top of it', () => {
+  const world = build({
+    solids: {
+      ...NOTHING,
+      cases: [kase('falling', { x: 3, y: 1.2, z: 0 }, 0.1)],
+    },
+    from: null,
+    spares: 1,
+  });
+
+  show({
+    world,
+    cases: [said('below', [0.6, 0.8, 0.6], { x: 3, y: 0.4, z: 0 })],
+  });
+  wait(world);
+
+  assert.ok(Math.abs(centre(world, 'falling').y - 0.9) < 0.01);
+});
+
+test("a world's cases stand where it says, along its own axes, with how each is turned", () => {
+  const world = build({
+    solids: {
+      ...NOTHING,
+      cases: [
+        { ...kase('flat', { x: 2, y: 0.15, z: 0 }, 0.15), yaw: Math.PI / 6 },
+      ],
+    },
+    from: null,
+  });
+  const [flat] = placements(world);
+
+  assert.equal(flat.id, 'flat');
+  assert.ok(apart(flat.at, { x: 2, y: 0.15, z: 0 }) < 1e-9);
+  assert.ok(Math.abs(flat.quaternion.y - Math.sin(Math.PI / 12)) < 1e-9);
+});
+
+test('a case lying flat on any face is the level box of its sizes, its height the one standing up; one propped on an edge is the box round it', () => {
+  const size: Placement['size'] = [0.6, 0.3, 0.4];
+  const upright = level(
+    said('c', size, { x: 0, y: 0.15, z: 0 }, { x: 0, y: 1, z: 0 }, Math.PI / 2)
+  );
+  const tipped = level(
+    said('c', size, { x: 0, y: 0.3, z: 0 }, { x: 0, y: 0, z: 1 }, Math.PI / 2)
+  );
+  const propped = level(
+    said('c', size, { x: 0, y: 0.4, z: 0 }, { x: 0, y: 0, z: 1 }, Math.PI / 4)
+  );
+  const extent = ({ min, max }: Box) => {
+    return [max.x - min.x, max.y - min.y, max.z - min.z].map((each) => {
+      return Number(each.toFixed(6));
+    });
+  };
+
+  assert.deepEqual(extent(upright), [0.6, 0.3, 0.4]);
+  assert.ok(Math.abs(upright.yaw! - Math.PI / 2) < 1e-9);
+  assert.deepEqual(extent(tipped), [0.3, 0.6, 0.4]);
+  assert.equal(propped.yaw, 0);
+  assert.ok(Math.abs(extent(propped)[1] - 0.9 * Math.SQRT1_2) < 1e-6);
 });

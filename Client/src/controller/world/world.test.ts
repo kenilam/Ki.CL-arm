@@ -7,6 +7,7 @@ import { HOME } from 'arm/model/kinematics';
 import { build, mujoco, place } from 'arm/physics';
 
 import { look } from './look';
+import { moved } from './moved';
 import * as physics from 'arm/physics';
 
 await physics.load();
@@ -59,4 +60,45 @@ test('the sensors meet an obstacle, and not a pallet or a belt in the same place
   );
   assert.equal(seen({ ...NOTHING, pallets: [box] }).distance, Infinity);
   assert.equal(seen({ ...NOTHING, belts: [box] }).distance, Infinity);
+});
+
+test('a world says where each case stands once, then again only once it has moved a millimetre or turned half a degree (D178)', () => {
+  const world = build({
+    solids: {
+      ...NOTHING,
+      cases: [{ ...cube({ x: 3, y: 0.2, z: 0 }, 0.2), id: 'c1', mass: 5 }],
+    },
+    from: null,
+  });
+  const said = new Map();
+  const ids = () => {
+    return moved({ world, said }).map(({ id }) => {
+      return id;
+    });
+  };
+  const shift = (index: number, by: number) => {
+    const at =
+      world.model.jnt_qposadr[
+        world.model.body_jntadr[[...world.cases.values()][0].body]
+      ];
+
+    world.data.qpos[at + index] += by;
+  };
+
+  assert.deepEqual(ids(), ['c1']);
+  assert.deepEqual(ids(), []);
+
+  shift(0, 0.0005);
+  assert.deepEqual(ids(), [], 'half a millimetre is not a move');
+
+  shift(0, 0.0007);
+  assert.deepEqual(
+    ids(),
+    ['c1'],
+    'a millimetre and more since it was last said is'
+  );
+
+  shift(3, -0.00002);
+  shift(6, 0.006);
+  assert.deepEqual(ids(), ['c1'], 'so is a turn past half a degree');
 });

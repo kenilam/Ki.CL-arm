@@ -1,7 +1,15 @@
 import type { Solids } from 'arm/protocol';
+import * as physics from 'arm/physics';
 import { restart, scratch, trial, type Station } from 'arm/station/state';
 
-/** Tells the arm's world what stands round it and the cases the station has, in the cell and in the grip, when that has changed since it was last told, and builds the planner's two worlds to match. */
+/**
+ * Tells the arm's world what stands round it and the cases the station has,
+ * in the cell and in the grip, when that has changed since it was last told,
+ * and builds the planner's two worlds to match. The world the planner tries
+ * poses in also has the cases other worlds hold that stand still, each as
+ * the level box round it; a rider or a case in a grip moves every tick, so
+ * it would start every plan over (D178).
+ */
 const solids = (station: Station) => {
   const next: Solids = {
     ...station.solids,
@@ -18,16 +26,26 @@ const solids = (station: Station) => {
       };
     }),
   };
+  const fixed = station.others
+    .filter(({ resting }) => {
+      return resting;
+    })
+    .map(physics.level);
   const stamp = JSON.stringify(next);
+  const steady = JSON.stringify(fixed);
 
-  if (stamp === station.told) {
+  if (stamp === station.told && steady === station.steady) {
     return;
   }
 
-  station.told = stamp;
-  station.link.solids(next);
-  station.scratch = scratch({ solids: next, from: station.scratch });
-  station.trial = trial({ solids: next, from: station.trial });
+  if (stamp !== station.told) {
+    station.told = stamp;
+    station.link.solids(next);
+    station.trial = trial({ solids: next, from: station.trial });
+  }
+
+  station.steady = steady;
+  station.scratch = scratch({ solids: next, fixed, from: station.scratch });
   // A plan being worked out was tried in the worlds just replaced.
   restart(station);
 };

@@ -1,5 +1,5 @@
 import robot from 'arm/model/arm/robot.xml?raw';
-import type { Solids } from 'arm/protocol';
+import type { Box, Solids } from 'arm/protocol';
 import * as arm from 'arm/model/arm';
 
 import { body } from './body';
@@ -9,6 +9,7 @@ import { FREE, GROUPS, TICK } from './constants';
 import { free } from './free';
 import { grip } from './grip';
 import { mujoco } from './mujoco';
+import { park } from './park';
 import type { World } from './types';
 
 const SHAPES = { block: box, post: box, cone, wall: box };
@@ -26,14 +27,21 @@ const address = ({ model }: World, at: number) => {
 /**
  * The arm's world with `solids` round it. Each case stands where `solids`
  * puts it, except one welded to the pad in `from`, which stays where it
- * hangs, welded; the arm's joints carry over from `from` too.
+ * hangs, welded; the arm's joints carry over from `from` too. `spares` are
+ * bodies moved by hand, waiting below the floor for cases other worlds hold
+ * (`show`), and `fixed` are such cases standing still, as boxes that never
+ * move, for the planner's world (D178).
  */
 const build = ({
   solids: { obstacles, pallets, belts, cases },
   from,
+  spares = 0,
+  fixed = [],
 }: {
   solids: Solids;
   from: World | null;
+  spares?: number;
+  fixed?: Box[];
 }): World => {
   const names = obstacles.map((_obstacle, index) => {
     return `obstacle-${index}`;
@@ -56,7 +64,13 @@ const build = ({
     ...belts.map((belt, index) => {
       return box({ box: belt, name: `belt-${index}`, group: GROUPS.standing });
     }),
+    ...fixed.map((one, index) => {
+      return box({ box: one, name: `fixed-${index}`, group: GROUPS.standing });
+    }),
   ];
+  const waiting = Array.from({ length: spares }, (_unused, index) => {
+    return `<body name="spare-${index}" mocap="true" pos="${park(index).join(' ')}"><geom name="spare-${index}" type="box" size="0.1 0.1 0.1" group="${GROUPS.standing}"/></body>`;
+  });
   const model = mujoco.MjModel.from_xml_string(
     robot
       .replace(
@@ -77,7 +91,7 @@ const build = ({
           .map((one, index) => {
             return body({ box: one, name: `case-${index}` });
           })
-          .join('')}</worldbody><equality>${cases
+          .join('')}${waiting.join('')}</worldbody><equality>${cases
           .map((_one, index) => {
             return `<weld name="case-${index}" body1="${arm.MODEL.tool.link}" body2="case-${index}" active="false"/>`;
           })
@@ -111,6 +125,14 @@ const build = ({
       })
     ),
     pad: named(mujoco.mjtObj.mjOBJ_BODY, arm.MODEL.tool.link),
+    spares: waiting.map((_spare, index) => {
+      return {
+        geom: named(mujoco.mjtObj.mjOBJ_GEOM, `spare-${index}`),
+        mocap:
+          model.body_mocapid[named(mujoco.mjtObj.mjOBJ_BODY, `spare-${index}`)],
+      };
+    }),
+    shown: new Map(),
   };
 
   model.opt.timestep = TICK;

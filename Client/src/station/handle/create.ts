@@ -1,8 +1,8 @@
-import type { Box, Solids } from 'arm/protocol';
+import type { Box, Placement, Solids } from 'arm/protocol';
 import { index } from 'arm/grid/hex';
 import type { Layout } from 'arm/grid/layout';
 import * as belts from 'arm/station/belts';
-import type { Event, Rider } from 'arm/station/events';
+import type { Event, Other, Rider } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
 import type { Answer, Inbound, Input, Spec } from 'arm/station/serve';
 import type * as commands from 'arm/station/commands';
@@ -30,6 +30,9 @@ const create = ({
   let changed = false;
   const events: Event[] = [];
   const offered: Rider[] = [];
+  // Where each case the station holds stands in its arm's world, and the ones that moved in the last tick (D178).
+  const placed = new Map<string, Placement>();
+  let moving = new Set<string>();
   const answers: (() => void)[] = [];
 
   const send = (message: Inbound) => {
@@ -60,6 +63,15 @@ const create = ({
     },
     drain: () => {
       return events.splice(0);
+    },
+    /** The cases the station holds, where its arm's world last had them, each standing still unless it moved in the last tick or is in the grip. */
+    cases: (): Other[] => {
+      return [...placed.values()].map((one) => {
+        return {
+          ...one,
+          resting: !moving.has(one.id) && one.id !== picture.holding?.id,
+        };
+      });
     },
     snapshot: () => {
       return watchers.snapshot(picture);
@@ -119,6 +131,19 @@ const create = ({
     picture = given.picture;
     changed = false;
     events.push(...given.events);
+    moving = new Set(
+      given.moved.map(({ id }) => {
+        return id;
+      })
+    );
+    given.moved.forEach((one) => {
+      placed.set(one.id, one);
+    });
+    [...placed.keys()].forEach((id) => {
+      if (!picture.cases[id] && picture.holding?.id !== id) {
+        placed.delete(id);
+      }
+    });
     answers.shift()?.();
   };
 

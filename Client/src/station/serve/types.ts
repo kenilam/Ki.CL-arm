@@ -1,8 +1,8 @@
-import type { Box, Solids } from 'arm/protocol';
+import type { Box, Placement, Solids } from 'arm/protocol';
 import type { Layout } from 'arm/grid/layout';
 import type { Target } from 'arm/hub/board';
 import type * as commands from 'arm/station/commands';
-import type { Event, Rider } from 'arm/station/events';
+import type { Event, Other, Rider } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
 import type { Picture, Station } from 'arm/station/state';
 
@@ -13,7 +13,9 @@ type Spec = Pick<Station, 'id' | 'hex' | 'layout'>;
  * What the hub gives a station with each tick: how many steps to run its
  * arm's world, whether the floor is held, the pallets on its cell's slots
  * as the board has them, what rides the belts past it and which of them
- * run, and the cases the hub offers it at a belt's end.
+ * run, the cases the hub offers it at a belt's end, and the cases other
+ * worlds and the hub hold within its reach with how many can be there at
+ * once, when those have changed since the last tick (D178).
  */
 type Input = {
   steps: number;
@@ -22,6 +24,7 @@ type Input = {
   riders: Rider[];
   moving: string[];
   offered: Rider[];
+  others: { cases: Other[]; room: number } | null;
 };
 
 /** What the hub sends a station: each tick, and between ticks the changes it makes to the floor, which the station takes before its next tick. */
@@ -36,7 +39,7 @@ type Inbound =
   | { type: 'relocate'; to: Parameters<typeof commands.relocate>[1] }
   | { type: 'solids'; solids: Omit<Solids, 'cases'> };
 
-/** A station's answer to a tick: what it said since the last, and its picture as it stands now. */
-type Answer = { events: Event[]; picture: Picture };
+/** A station's answer to a tick: what it said since the last, its picture as it stands now, and the cases of its arm's world that moved (D178). */
+type Answer = { events: Event[]; picture: Picture; moved: Placement[] };
 
 export type { Answer, Inbound, Input, Spec };

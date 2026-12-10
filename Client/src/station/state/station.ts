@@ -2,7 +2,7 @@ import type { Box, Link, Solids, Telemetry } from 'arm/protocol';
 import type * as physics from 'arm/physics';
 import type { Hex, Side } from 'arm/grid/hex';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
-import type { Event, Rider } from 'arm/station/events';
+import type { Event, Other, Rider } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
 
 import type { Job, Order } from './job';
@@ -31,7 +31,12 @@ type Station = {
   solids: Omit<Solids, 'cases'>;
   /** What the arm's world was last told stands round it, with the cases, as a stamp. */
   told: string;
-  /** The cell in MuJoCo as last told to the arm's world, which the planner tries poses in. */
+  /** The cases other worlds and the hub hold within reach, as the hub last said, and how many can be in reach at once (D178). */
+  others: Other[];
+  room: number;
+  /** The ones standing still, as last built into the planner's world, as a stamp. */
+  steady: string;
+  /** The cell in MuJoCo as last told to the arm's world, with the cases other worlds hold standing still, which the planner tries poses in. */
   scratch: physics.World;
   /** The same cell with the arm left out, which the planner tries set-down spots in. */
   trial: physics.World;

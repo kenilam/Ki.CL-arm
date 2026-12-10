@@ -7,6 +7,7 @@ import * as drain from './drain';
 import * as leave from './leave';
 import * as load from './load';
 import * as obstacles from './obstacles';
+import * as others from './others';
 import * as pause from './pause';
 import * as picture from './picture';
 import * as pile from './pile';
@@ -62,6 +63,7 @@ const create = ({
     ...leave.create(station),
     ...load.create(station),
     ...obstacles.create(station),
+    ...others.create(station),
     ...pause.create(station),
     ...picture.create(station),
     ...pile.create(station),

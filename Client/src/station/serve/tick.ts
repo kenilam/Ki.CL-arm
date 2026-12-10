@@ -11,9 +11,13 @@ import type { Answer, Input } from './types';
  */
 const tick = (
   station: Station,
-  { steps, paused, targets, riders, moving, offered }: Input
+  { steps, paused, targets, riders, moving, offered, others }: Input
 ): Answer => {
   const read = board(targets);
+
+  if (others) {
+    station.others(others.cases, others.room);
+  }
 
   station.pause(paused);
   offered.forEach((rider) => {
@@ -25,6 +29,7 @@ const tick = (
   return {
     events: [...read.said, ...station.drain()],
     picture: station.picture(),
+    moved: station.moved(),
   };
 };
 
