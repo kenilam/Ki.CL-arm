@@ -1,6 +1,6 @@
-import type { Station } from './station';
+import type { Picture } from './picture';
 
-const emptied = (station: Station) => {
+const emptied = (station: Picture) => {
   return (
     !station.job &&
     !station.queue.length &&

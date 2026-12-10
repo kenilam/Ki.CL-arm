@@ -87,6 +87,8 @@ type Session = {
   drawn: Obstacle[] | null;
   /** The newest obstacle list the console sent, applied or dropped by a new floor: each report of the obstacles names it (D154). */
   list: number;
+  /** What the console sent that waits for the stations to answer: see `flush`. */
+  inbox: Inbound[];
 };
 
 export type { Inbound, Outbound, Session };

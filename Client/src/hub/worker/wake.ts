@@ -1,15 +1,17 @@
 import { TICK } from 'arm/controller/constants';
 
 import { FRAME } from './constants';
-import { rides } from './rides';
-import { stamp } from './stamp';
-import type { Outbound, Session } from './types';
+import { flush } from './flush';
+import { tell } from './tell';
+import type { Session } from './types';
 
 /**
  * The hub's own clock: each wake runs the floor and every arm's world for
  * the whole steps of time gone by, a frame at most. It waits while any arm
  * is still answering the last tick, so the slowest world sets the pace and
- * the floor runs in slow motion rather than falling apart (D173).
+ * the floor runs in slow motion rather than falling apart (D173). Once
+ * every arm has answered, the page is told what changed, and what the
+ * console sent meanwhile is done.
  */
 const wake = (session: Session) => {
   const { hub } = session;
@@ -32,39 +34,9 @@ const wake = (session: Session) => {
   session.ticking = true;
   hub.tick(steps).then(() => {
     session.ticking = false;
+    tell(session, hub);
+    flush(session);
   });
-
-  const out: Outbound[] = hub.drain().map((tagged) => {
-    return tagged.arm === null
-      ? { type: 'note', event: tagged.event }
-      : { type: 'event', ...tagged };
-  });
-  const targets = hub.board.targets();
-  const next = stamp(targets);
-
-  if (next !== session.shown) {
-    session.shown = next;
-    out.push({ type: 'board', targets });
-  }
-
-  if (hub.laid() !== session.laid || session.edit !== session.answered) {
-    session.laid = hub.laid();
-    session.answered = session.edit;
-    out.push({ type: 'layouts', edit: session.edit, ...hub.layouts() });
-  }
-
-  rides(session, hub, out);
-
-  const boxes = hub.obstacles();
-
-  if (boxes !== session.drawn) {
-    session.drawn = boxes;
-    out.push({ type: 'obstacles', list: session.list, boxes });
-  }
-
-  if (out.length) {
-    session.post(out);
-  }
 };
 
 export { wake };

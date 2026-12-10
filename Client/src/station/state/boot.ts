@@ -1,17 +1,18 @@
 import type { Station } from './station';
 
+/** A station as it starts, before it's put on its arm's link. */
 const boot = ({
   id,
   hex,
   layout,
-  link,
-}: Pick<Station, 'id' | 'hex' | 'layout' | 'link'>): Station => {
+}: Pick<Station, 'id' | 'hex' | 'layout'>): Omit<
+  Station,
+  'link' | 'unlisten'
+> => {
   return {
     id,
     hex,
     layout,
-    link,
-    unlisten: () => {},
     claims: new Map(),
     stuck: new Set(),
     staged: false,

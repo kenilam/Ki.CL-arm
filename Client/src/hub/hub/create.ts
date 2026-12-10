@@ -20,9 +20,10 @@ import * as tick from './tick';
 
 /**
  * The hub: the grid of stations, the belt lines on the floor, and the board
- * of pallets with their plans. It assigns nothing. It puts pallets on the
- * board; the arms pick up what they can reach.
- * It carries what the arms set on a line to the arm at its end.
+ * of pallets with their plans. Each tick it hands every arm the pallets on
+ * its own cell's slots, which only that arm works (D171), and offers a case
+ * at a belt's end to the arm there once it's ready. It carries what the
+ * arms set on a line to the arm at its end.
  */
 const create = (given: Parameters<typeof state.boot>[0]) => {
   const hub = state.boot(given);

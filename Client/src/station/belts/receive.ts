@@ -44,6 +44,7 @@ const receive = (station: state.Station, rider: Rider) => {
     of: null,
     to: station.hex,
   });
+  state.say(station, { type: 'received', rider: rider.id });
   state.note(station, 'arrived', 'info', { case: rider.id });
   state.show(station);
 

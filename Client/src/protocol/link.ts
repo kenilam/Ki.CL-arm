@@ -2,7 +2,7 @@ import type { Command } from './commands';
 import type { Solids } from './geometry';
 import type { Report } from './reports';
 
-/** One arm's controller as its station sees it: in a worker on this page, or on this thread for tests. */
+/** One arm's controller as its station sees it, beside it on the station's own thread. */
 type Link = {
   arm: string;
   send: (command: Command) => void;

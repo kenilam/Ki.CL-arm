@@ -1,10 +1,10 @@
-import type { Link, Obstacle } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 import type { Hex } from 'arm/grid/hex';
 import type { Line as Geometry } from 'arm/grid/layout';
 import type { Board, Target } from 'arm/hub/board';
 import type { Bounds } from 'arm/hub/room';
 import type { Event, Rider } from 'arm/station/events';
-import type { Station } from 'arm/station/station';
+import type { Spec, Station } from 'arm/station';
 
 /** One arm in one cell of the grid. */
 type Cell = { hex: Hex; arm: string };
@@ -26,7 +26,8 @@ type Hub = {
   lines: Line[];
   leaving: { cells: Set<string>; lines: Set<string> };
   laid: number;
-  connect: (arm: string) => Link;
+  /** Starts the station for an arm, wherever it runs. */
+  connect: (spec: Spec) => Station;
   /** Each line as laid on the floor. */
   floor: Geometry[];
   bounds: Bounds;

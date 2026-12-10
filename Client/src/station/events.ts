@@ -73,7 +73,9 @@ type Rider = {
  * and the ids it names; what to
  * light, and the cell as it stands whenever a case moves. Telemetry passes
  * straight through from the arm. `placed` is a case set on a belt, for the
- * hub to carry along it; `pallet` is one of the cell's own set down on a
+ * hub to carry along it, and `received` one the arm has taken off a belt,
+ * for the hub to take off it. `claim` and `release` are a pallet this arm
+ * has taken up and put back, with what is left on it, for the hub's board; `pallet` is one of the cell's own set down on a
  * slot, for the cases that arrive here; `idle` says the arm has nothing
  * to do, or has again. `struck` names the obstacles standing in the arm
  * as it is posed, or none once they are moved clear.
@@ -96,6 +98,9 @@ type Event =
       buffered: string[];
     }
   | { type: 'placed'; rider: Rider }
+  | { type: 'received'; rider: string }
+  | { type: 'claim'; target: string }
+  | { type: 'release'; target: string; cases: Case[]; queue: string[] }
   | { type: 'pallet'; at: Vector }
   | { type: 'idle'; idle: boolean };
 

@@ -1,6 +1,6 @@
-import type { Station } from 'arm/station/state';
+import type { Picture } from 'arm/station/state';
 
-const snapshot = (station: Station) => {
+const snapshot = (station: Picture) => {
   return {
     cases: station.cases,
     holding: station.holding,

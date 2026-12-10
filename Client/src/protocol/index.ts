@@ -1,8 +1,8 @@
 /*
- * The wire between the hub and its arms. The hub plans in pad poses and case
- * ids; each arm's controller turns those into joint motion on its own. Nothing
- * here depends on the scene or the old engine, so a hub built on it could
- * drive a controller in a worker, in another tab, or on a real arm.
+ * The wire between a station and its arm. The station plans in pad poses and
+ * case ids; the arm's controller turns those into joint motion on its own.
+ * Nothing here depends on the scene, so a station built on it could drive a
+ * controller beside it or, with remote mode, one on a real arm.
  */
 export type { Command } from './commands';
 export type { Box, Obstacle, Point, Pose, Shape, Solids } from './geometry';

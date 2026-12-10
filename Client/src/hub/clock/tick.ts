@@ -1,19 +1,73 @@
-import type { Hub } from 'arm/hub/state';
-import * as worlds from 'arm/hub/worlds';
 import { TICK } from 'arm/controller/constants';
+import { index, parse } from 'arm/grid/hex';
+import * as lines from 'arm/hub/lines';
+import type { Hub } from 'arm/hub/state';
+import * as structure from 'arm/hub/structure';
+import * as worlds from 'arm/hub/worlds';
 
-import { run } from './run';
+import { absorb } from './absorb';
+import { unreached } from './unreached';
 
-/** Runs the floor for `steps` steps of `TICK` seconds, then every arm's world as far, settling once each arm has answered. Worlds run even while the floor waits on an arm between links, since that arm answers on its first telemetry. */
+/**
+ * One tick of `steps` steps of `TICK` seconds. The belts run, then every
+ * station and its arm's world as far, each given the pallets on its slots,
+ * what rides past it and whether the floor is held: an alarm on any arm
+ * holds it, as the visitor does while they drag a change (D163). Once every
+ * station has answered, the hub takes what each said, and what was leaving
+ * goes. It settles then, at once for stations on this thread.
+ */
 const tick = (hub: Hub, steps: number) => {
   worlds.send(hub);
-  run(hub, steps * TICK);
+  hub.floor.forEach((found) => {
+    return lines.carry(hub, found, steps * TICK);
+  });
 
-  return Promise.all(
-    [...hub.stations.values()].map((one) => {
-      return one.step(steps);
-    })
-  ).then(() => {});
+  const paused = hub.alarms.size > 0 || hub.held;
+  const running = [...hub.stations];
+  const settle = () => {
+    running.forEach(([key, one]) => {
+      return absorb(hub, one, key);
+    });
+    unreached(hub);
+    structure.settle(hub);
+  };
+
+  return new Promise<void>((done) => {
+    let left = running.length;
+
+    if (!left) {
+      settle();
+      done();
+
+      return;
+    }
+
+    running.forEach(([key, one]) => {
+      const hex = parse(key);
+
+      one.tick(
+        {
+          steps,
+          paused,
+          targets: hub.board.targets().filter(({ at }) => {
+            return index(at.parent) === key;
+          }),
+          riders: lines.view(hub, hex),
+          moving: lines.moving(hub, hex),
+        },
+        () => {
+          left -= 1;
+
+          if (left) {
+            return;
+          }
+
+          settle();
+          done();
+        }
+      );
+    });
+  });
 };
 
 export { tick };

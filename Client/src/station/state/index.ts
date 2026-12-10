@@ -7,6 +7,7 @@ export { fit } from './fit';
 export { headroom } from './headroom';
 export { known } from './known';
 export { note } from './note';
+export { picture, type Picture } from './picture';
 export { say } from './say';
 export { send } from './send';
 export { show } from './show';

@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 
 // Controller
 import { TICK } from 'arm/controller/constants';
-import { local } from 'arm/controller/local';
+import { local } from 'arm/station/local';
 
 // Grid
 import { childCentre, childIndex } from 'arm/grid/child';
@@ -1383,6 +1383,7 @@ describe('the hub, changed while it runs', () => {
     });
 
     assert.equal(hub.structure(cells, []), null);
+    hub.tick(1);
 
     const { stations } = hub.layouts();
 
@@ -1470,8 +1471,6 @@ describe('the hub, changed while it runs', () => {
       return !hub.layouts().lines.length;
     });
 
-    const { stations } = hub.layouts();
-
     assert.equal(hub.layouts().lines.length, 0, lines.join('\n'));
     assert.ok(
       lines.some((each) => {
@@ -1480,6 +1479,10 @@ describe('the hub, changed while it runs', () => {
       lines.join('\n')
     );
     assert.equal(claimed(hub, 'p2'), null);
+    hub.tick(1);
+
+    const { stations } = hub.layouts();
+
     assert.ok(
       stations.every(({ layout }) => {
         return !layout.belts.length;
@@ -2434,6 +2437,7 @@ describe('the hub, keeping each buffer where a floor rebuilt from the draft puts
     const was = sideOf(built);
 
     assert.equal(built.hub.structure(beside(was), []), null);
+    built.hub.tick(1);
     assert.notEqual(sideOf(built), was);
     assert.equal(sideOf(built), sideOf(build(beside(was), [])));
   });

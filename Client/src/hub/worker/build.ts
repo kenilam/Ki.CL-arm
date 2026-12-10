@@ -1,12 +1,12 @@
 import type { Obstacle } from 'arm/protocol';
-import { connect } from 'arm/controller/link';
+import { connect } from 'arm/station';
 import { type Cell, create, type Line } from 'arm/hub/hub';
 
 import type { Session } from './types';
 import { wake } from './wake';
 import { WAKE } from './constants';
 
-/** A new hub from `cells` and `lines`, each arm's controller in a worker of its own, as its own box would be. */
+/** A new hub from `cells` and `lines`, each arm's station in a worker of its own with its controller and world. */
 const build = (
   session: Session,
   cells: Cell[],

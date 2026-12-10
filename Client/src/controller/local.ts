@@ -5,8 +5,8 @@ import type { Link, Report } from 'arm/protocol';
 import { create } from './controller';
 
 /**
- * An arm's controller on this thread, as the hub sees it: the same `Link`
- * a worker gives, for tests and for hosts without workers.
+ * An arm's controller on this thread, as its station sees it: the station's
+ * worker runs it beside the station, and the tests run it on theirs.
  * A tick runs at once, its reports delivered before it returns.
  */
 const local = (arm: string): Link => {

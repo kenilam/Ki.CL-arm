@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Obstacle, Solids } from 'arm/protocol';
-import { local } from 'arm/controller/local';
+import { local } from 'arm/station/local';
 import { childCentre } from 'arm/grid/child';
 import { centre, neighbour } from 'arm/grid/hex';
 import { create } from 'arm/hub/hub';
@@ -21,18 +21,17 @@ const floor = () => {
       { hex: FAR, arm: 'arm-far' },
     ],
     lines: [{ id: 'belt', cells: [A, END] }],
-    connect: (arm) => {
-      const link = local(arm);
+    connect: (spec) => {
+      const station = local(spec);
+      const { solids } = station;
 
-      told.set(arm, []);
-
-      return {
-        ...link,
-        solids: (solids) => {
-          told.get(arm)!.push(solids);
-          link.solids(solids);
-        },
+      told.set(spec.id, []);
+      station.solids = (next) => {
+        told.get(spec.id)!.push(next);
+        solids(next);
       };
+
+      return station;
     },
   });
 

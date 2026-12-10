@@ -19,6 +19,13 @@ const block = (x: number): Obstacle => {
   };
 };
 
+/** Once the arms have answered the tick a wake sent, and the page has been told. */
+const answered = () => {
+  return new Promise((settled) => {
+    return setImmediate(settled);
+  });
+};
+
 const start = (t: TestContext) => {
   const posted: Outbound[] = [];
   const session: Session = {
@@ -38,6 +45,7 @@ const start = (t: TestContext) => {
     blocks: null,
     drawn: null,
     list: 0,
+    inbox: [],
   };
 
   build(session, [], []);
@@ -57,12 +65,13 @@ const start = (t: TestContext) => {
   };
 };
 
-test('the newest list sent between wakes is applied and named in the report', (t) => {
+test('the newest list sent between wakes is applied and named in the report', async (t) => {
   const { session, reported } = start(t);
 
   receive(session, { type: 'block', list: 1, boxes: [block(0)], moved: true });
   receive(session, { type: 'block', list: 2, boxes: [block(1)], moved: true });
   wake(session);
+  await answered();
 
   assert.deepEqual(reported(), {
     type: 'obstacles',
@@ -71,12 +80,13 @@ test('the newest list sent between wakes is applied and named in the report', (t
   });
 });
 
-test('a list a new floor drops is still named in the next report', (t) => {
+test('a list a new floor drops is still named in the next report', async (t) => {
   const { session, reported } = start(t);
 
   receive(session, { type: 'block', list: 1, boxes: [block(0)], moved: true });
   build(session, [], []);
   wake(session);
+  await answered();
 
   assert.deepEqual(reported(), { type: 'obstacles', list: 1, boxes: [] });
 });
@@ -100,9 +110,7 @@ test('a wake runs the floor for the whole steps gone by, a frame at most, and no
 
   assert.deepEqual(ticked, [Math.floor(FRAME / TICK)]);
 
-  await new Promise((settled) => {
-    return setImmediate(settled);
-  });
+  await answered();
   wake(session);
 
   assert.equal(ticked.length, 2);

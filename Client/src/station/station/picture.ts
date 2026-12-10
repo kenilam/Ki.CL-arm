@@ -1,9 +1,10 @@
 import * as state from 'arm/station/state';
 
+/** The station's picture of its cell, for the hub. */
 const create = (station: state.Station) => {
   return {
-    emptied: () => {
-      return state.emptied(station);
+    picture: () => {
+      return state.picture(station);
     },
   };
 };

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { TICK } from 'arm/controller/constants';
-import { local } from 'arm/controller/local';
+import { local } from 'arm/station/local';
 import { create } from 'arm/hub';
 
 import { floor, PRESETS } from '.';
