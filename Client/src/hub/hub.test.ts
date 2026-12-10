@@ -2494,3 +2494,33 @@ describe('the hub, keeping each buffer where a floor rebuilt from the draft puts
     assert.equal(sideOf(built), was);
   });
 });
+
+describe('the hub, with a case waiting at the end of a belt (D172)', () => {
+  const a = { q: 0, r: 0 };
+  const b = neighbour(a, 0);
+  const cells = [
+    { hex: a, arm: 'arm-a' },
+    { hex: b, arm: 'arm-b' },
+  ];
+  const line = { id: 'line', cells: [a, b] };
+
+  test('takes a change elsewhere while the case waits for the end arm', () => {
+    const { hub, log, run } = build(cells, [line]);
+    const lines: string[] = [];
+
+    hub.place(one(b, a));
+    run(90, () => {
+      lines.push(...log());
+
+      return lines.some((each) => {
+        return each.startsWith('arm-b: arrived c1');
+      });
+    });
+
+    assert.ok(hub.stations.get('1,0')!.snapshot().cases.c1, lines.join('\n'));
+    assert.equal(
+      hub.structure([...cells, { hex: { q: 0, r: 3 }, arm: 'arm-c' }], [line]),
+      null
+    );
+  });
+});

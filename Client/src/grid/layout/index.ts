@@ -25,6 +25,7 @@ export { onBelt } from './on-belt';
 export { onLine } from './on-line';
 export { own } from './own';
 export { reaches } from './reaches';
+export { riding } from './riding';
 export { slot } from './slot';
 export { stretch } from './stretch';
 export { under } from './under';

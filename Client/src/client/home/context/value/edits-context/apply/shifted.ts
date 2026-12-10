@@ -21,9 +21,9 @@ const shifted = ({
     return (
       stays &&
       layout.clash({
-        buffer: station.layout.buffer,
         held: held({ ...floor, station }),
         next: laid.layouts.get(index(station.hex))!,
+        now: station.layout,
       }).length > 0
     );
   });
