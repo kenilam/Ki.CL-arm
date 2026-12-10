@@ -12,6 +12,7 @@ const adopt = (arm: Arm, plan: Plan) => {
   arm.segment = null;
   arm.swept = 0;
   arm.waited = 0;
+  arm.stalled = 0;
   arm.opened.clear();
   arm.state = plan.instructions.length ? 'running' : 'idle';
   say(arm, { type: 'loaded', arm: arm.id, revision: plan.revision });

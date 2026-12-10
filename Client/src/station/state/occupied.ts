@@ -1,8 +1,8 @@
 import * as layout from 'arm/grid/layout';
 
-import type { Station } from './station';
+import type { Picture } from './picture';
 
-const occupied = (station: Station) => {
+const occupied = (station: Picture) => {
   return layout.held({
     belts: station.layout.belts,
     cases: Object.values(station.cases),

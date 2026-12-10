@@ -4,7 +4,6 @@ import type { Station } from 'arm/station/state';
 import { done } from './done';
 import { held } from './held';
 import { loaded } from './loaded';
-import { observe } from './observe';
 import { progress } from './progress';
 import { rejected } from './rejected';
 import { telemetry } from './telemetry';
@@ -21,7 +20,6 @@ const HANDLERS: Handlers = {
   rejected,
   progress,
   done,
-  seen: observe,
   held,
 };
 

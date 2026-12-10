@@ -1,4 +1,5 @@
 export { abandon } from './abandon';
+export { advance } from './advance';
 export { at } from './at';
 export { cancel } from './cancel';
 export { current } from './current';
@@ -14,4 +15,5 @@ export { rest } from './rest';
 export { retry } from './retry';
 export { spread } from './spread';
 export { stop } from './stop';
+export { stuck } from './stuck';
 export { unpark } from './unpark';

@@ -1,28 +1,36 @@
 import type { Station } from './station';
 
+/** A station as it starts, before it's put on its arm's link. */
 const boot = ({
   id,
   hex,
   layout,
-  link,
-}: Pick<Station, 'id' | 'hex' | 'layout' | 'link'>): Station => {
+}: Pick<Station, 'id' | 'hex' | 'layout'>): Omit<
+  Station,
+  'link' | 'unlisten' | 'scratch' | 'trial'
+> => {
   return {
     id,
     hex,
     layout,
-    link,
-    unlisten: () => {},
-    dialling: null,
     claims: new Map(),
     stuck: new Set(),
     staged: false,
     idled: false,
     telemetry: null,
+    solids: { obstacles: [], pallets: [], belts: [] },
+    told: '',
+    others: [],
+    room: 0,
+    steady: '',
     cases: {},
     catalogue: [],
     sensed: new Set(),
-    strayed: new Set(),
     riders: new Map(),
+    landing: new Map(),
+    said: new Map(),
+    loose: new Map(),
+    noted: new Set(),
     moving: new Set(),
     queue: [],
     aside: new Map(),
@@ -48,6 +56,7 @@ const boot = ({
     clock: 0,
     moved: 0,
     unsettled: false,
+    planning: null,
   };
 };
 

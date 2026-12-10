@@ -6,7 +6,7 @@ import { local } from 'arm/controller/local';
 
 // Grid
 import { neighbour, type Side } from 'arm/grid/hex';
-import { layout, line, slot, stretch } from 'arm/grid/layout';
+import { layout, line, onBelt, PALLET, slot, stretch } from 'arm/grid/layout';
 
 // Hub
 import type { Board, Target } from 'arm/hub/board';
@@ -14,11 +14,18 @@ import type { Board, Target } from 'arm/hub/board';
 // Partials
 import { create } from './station';
 
+// Physics
+import * as physics from 'arm/physics';
+import { TICK } from 'arm/physics/constants';
+
 // Protocol
-import type { Report } from 'arm/protocol';
+import type { Box, Link, Obstacle, Placement, Point } from 'arm/protocol';
 
 // Spec
+import { DECK } from './constants';
 import type { Case } from './spec';
+
+await physics.load();
 
 /** A neat stack, relative to a pallet's centre: `layers` deep, four cases a layer. */
 const stacked = (layers: number): Case[] => {
@@ -79,37 +86,82 @@ const board = (queue: string[]) => {
   return { target, board: made };
 };
 
+/** The obstacles each station has been told of, which `round` tells its arm's world of too. */
+const standing = new WeakMap<ReturnType<typeof create>, Obstacle[]>();
+
+/** Tells the station of `obstacles` as the hub would, and its arm's world with them at the next `round`; `moved` when the operator moved one. */
+const obstruct = (
+  station: ReturnType<typeof create>,
+  obstacles: Obstacle[],
+  moved: boolean
+) => {
+  standing.set(station, obstacles);
+  station.obstacles(obstacles, moved);
+};
+
+/** Tells the station what the hub would of what stands round its arm: its obstacles, the board's pallet on slot 3, the buffer and the pallets it sets out, each from the floor to its deck, and `belts`. */
+const round = (station: ReturnType<typeof create>, belts: Box[] = []) => {
+  const { layout: laid, outbound } = station.picture();
+
+  station.solids({
+    obstacles: standing.get(station) ?? [],
+    pallets: [slot(3), ...(laid.buffer ? [laid.buffer] : []), ...outbound].map(
+      ([x, , z], index) => {
+        return {
+          id: `pallet-${index}`,
+          min: { x: x - PALLET.size[0] / 2, y: 0, z: z - PALLET.size[2] / 2 },
+          max: {
+            x: x + PALLET.size[0] / 2,
+            y: DECK,
+            z: z + PALLET.size[2] / 2,
+          },
+        };
+      }
+    ),
+    belts,
+  });
+};
+
 /**
  * Runs the arm and the station together until the pallet has been picked up
  * and put back and its last case has had time to cross, or `seconds` pass.
  */
 const run = (
-  wire: ReturnType<typeof local>,
   station: ReturnType<typeof create>,
   made: Board,
   target: Target,
   seconds = 90
 ) => {
   const events: ReturnType<typeof station.drain> = [];
-  const frame = 1 / 60;
+  const steps = 8;
+  const frame = steps * TICK;
   let claimed = false;
   let linger = 6;
 
   for (let at = 0; at < seconds && linger > 0; at += frame) {
     claimed ||= target.claimed !== null;
     linger -= claimed && target.claimed === null ? frame : 0;
-    wire.tick(frame);
+    round(station);
+    station.step(steps);
     station.tick(frame, made, []);
+
+    const moved = station.moved();
+
+    station.land(moved);
+    station.rest(moved);
     events.push(...station.drain());
   }
 
   return events;
 };
 
-/** A station on a fresh arm, or on one `prime` has already worked, as an arm that outlived the last hub. */
+/** A station on a fresh arm, or on one `prime` has already worked, as an arm that outlived the last hub; `wrap` stands between the station and its arm. */
 const setup = (
   queue: string[],
-  prime: (wire: ReturnType<typeof local>) => void = () => {}
+  prime: (wire: ReturnType<typeof local>) => void = () => {},
+  wrap: (wire: ReturnType<typeof local>) => Link = (wire) => {
+    return wire;
+  }
 ) => {
   const wire = local('arm-a');
 
@@ -126,7 +178,7 @@ const setup = (
         }),
       ],
     }),
-    link: wire,
+    link: wrap(wire),
   });
   const { board: made, target } = board(queue);
 
@@ -154,13 +206,14 @@ const ending = (shared: Side[]) => {
     own,
     belt: belt.id,
     distance: 0,
+    lateral: 0,
     yaw: 0,
     to: HEX,
   };
 
   station.load([]);
 
-  return { station, rider };
+  return { station, rider, belt };
 };
 
 /** Each note as one line: its key, then the ids it names. */
@@ -177,9 +230,9 @@ const texts = (events: ReturnType<ReturnType<typeof create>['drain']>) => {
 };
 
 describe('a station', () => {
-  test('picks up a pallet on its slot, sends its queue out, and puts it back', () => {
-    const { station, wire, board: made, target } = setup(['1rf', '1lf']);
-    const events = run(wire, station, made, target);
+  test('works a pallet on its slot, sends its queue out, and stops working it, keeping its pile', () => {
+    const { station, board: made, target } = setup(['1rf', '1lf']);
+    const events = run(station, made, target);
     const notes = texts(events);
 
     assert.ok(
@@ -207,13 +260,19 @@ describe('a station', () => {
       2
     );
     assert.equal(target.cases.length, 6);
-    assert.deepEqual(Object.keys(station.snapshot().cases), []);
+    assert.deepEqual(
+      Object.keys(station.snapshot().cases).sort(),
+      target.cases
+        .map(({ id }) => {
+          return id;
+        })
+        .sort()
+    );
   });
 
   test('numbers its plans after those an earlier hub sent the arm', () => {
     const {
       station,
-      wire,
       board: made,
       target,
     } = setup(['1rf'], (wire) => {
@@ -228,9 +287,9 @@ describe('a station', () => {
           instructions: [],
         },
       });
-      wire.tick(1);
+      wire.tick(1 / TICK);
     });
-    const events = run(wire, station, made, target);
+    const events = run(station, made, target);
     const notes = texts(events);
 
     assert.ok(
@@ -245,61 +304,11 @@ describe('a station', () => {
       }),
       notes.join('\n')
     );
-  });
-
-  test('carries on with a new arm as soon as it is relinked', () => {
-    const { station, wire, board: made, target } = setup(['1rf', '1lf']);
-    const second = local('arm-a');
-    const heard: string[] = [];
-    const events: ReturnType<typeof station.drain> = [];
-    const frame = 1 / 60;
-    let claimed = false;
-    let linger = 6;
-
-    second.listen((report) => {
-      return heard.push(report.type);
-    });
-
-    for (let at = 0; at < 90 && linger > 0; at += frame) {
-      if (Math.abs(at - 3) < frame / 2) {
-        station.relink(second);
-      }
-
-      claimed ||= target.claimed !== null;
-      linger -= claimed && target.claimed === null ? frame : 0;
-      wire.tick(frame);
-      second.tick(frame);
-      station.tick(frame, made, []);
-      events.push(...station.drain());
-    }
-
-    const notes = texts(events);
-
-    assert.ok(heard.includes('loaded'), 'the new arm was never given a plan');
-    assert.ok(
-      !notes.some((text) => {
-        return text.startsWith('rejected');
-      }),
-      notes.join('\n')
-    );
-    assert.ok(
-      notes.some((text) => {
-        return text.startsWith('released p1');
-      }),
-      notes.join('\n')
-    );
-    assert.equal(
-      events.filter((event) => {
-        return event.type === 'placed';
-      }).length,
-      2
-    );
-    assert.equal(target.cases.length, 6);
   });
 
   test('moves what is on top of a buried case to the buffer first', () => {
-    const { station, wire, board: made, target } = setup(['0rf']);
-    const events = run(wire, station, made, target);
+    const { station, board: made, target } = setup(['0rf']);
+    const events = run(station, made, target);
     const notes = texts(events);
 
     assert.ok(
@@ -322,15 +331,45 @@ describe('a station', () => {
     assert.ok(station.snapshot().cases['1rf']);
   });
 
-  test('follows a plan that changes while it works', () => {
-    const { station, wire, board: made, target } = setup(['1rf', '1lf', '1rb']);
+  test("works a buried case's plan out over several ticks, standing still meanwhile (D177)", () => {
+    const { station, board: made } = setup(['0rf']);
+    const steps = 8;
+    // The pad at each tick while the case is queued and the arm has no job yet: its plan being worked out.
+    const planning: Point[] = [];
 
-    const first = run(wire, station, made, target, 5);
+    for (let tick = 0; tick < 200 && !station.picture().job; tick += 1) {
+      round(station);
+      station.step(steps);
+      station.tick(steps * TICK, made, []);
+      station.drain();
+
+      const { queue, job, telemetry } = station.picture();
+
+      if (queue.length && !job && telemetry) {
+        planning.push(telemetry.pad.at);
+      }
+    }
+
+    assert.ok(station.picture().job, 'the plan came');
+    assert.ok(planning.length > 5, `${planning.length} ticks`);
+    assert.ok(
+      planning.every(({ x, y, z }) => {
+        const [first] = planning;
+
+        return Math.hypot(x - first.x, y - first.y, z - first.z) < 0.001;
+      })
+    );
+  });
+
+  test('follows a plan that changes while it works', () => {
+    const { station, board: made, target } = setup(['1rf', '1lf', '1rb']);
+
+    const first = run(station, made, target, 5);
 
     target.queue = ['1lb'];
     target.version += 1;
 
-    const sent = [...first, ...run(wire, station, made, target)]
+    const sent = [...first, ...run(station, made, target)]
       .filter((event) => {
         return event.type === 'placed';
       })
@@ -361,7 +400,7 @@ describe('a station', () => {
     };
 
     for (let at = 0; at < 30 && !under; at += 0.25) {
-      events.push(...run(wire, station, made, target, 0.25));
+      events.push(...run(station, made, target, 0.25));
       under = events.findLast((event) => {
         return event.type === 'cell';
       })?.holding?.id;
@@ -373,7 +412,7 @@ describe('a station', () => {
 
     target.queue = ['0rf', '1lf'];
     target.version += 1;
-    events.push(...run(wire, station, made, target));
+    events.push(...run(station, made, target));
 
     const lines = texts(events);
 
@@ -404,7 +443,7 @@ describe('a station', () => {
   });
 
   test('leaves a case it has no way to, and sends the next', () => {
-    const { station, wire, board: made, target } = setup(['1rf', '1lb']);
+    const { station, board: made, target } = setup(['1rf', '1lb']);
     const [x, , z] = slot(3);
     const beam = {
       id: 'beam',
@@ -412,9 +451,9 @@ describe('a station', () => {
       max: { x: x + 0.53, y: 0.914, z: z + 0.43 },
     };
 
-    station.obstacles([beam], false);
+    obstruct(station, [{ ...beam, shape: 'block' }], false);
 
-    const events = run(wire, station, made, target);
+    const events = run(station, made, target);
 
     assert.ok(
       events.some((event) => {
@@ -439,17 +478,32 @@ describe('a station', () => {
   });
 
   test('leaves a pallet alone when it has no belt toward its cell', () => {
-    const { station, wire, board: made, target } = setup(['1rf']);
+    const { station, board: made, target } = setup(['1rf']);
 
     target.to = { q: -1, r: 0 };
 
-    const events = run(wire, station, made, target, 3);
+    const events = run(station, made, target, 3);
 
     assert.equal(target.claimed, null);
     assert.ok(
       events.some((event) => {
         return event.type === 'note' && event.key === 'unrouted';
       })
+    );
+  });
+
+  test('at the end of a line, takes a case where it rode, across the belt too (D178)', () => {
+    const { station, rider, belt } = ending([]);
+
+    assert.ok(station.receive({ ...rider, lateral: 0.05 }));
+
+    const taken = station.snapshot().cases[rider.id];
+    const rode = onBelt(belt, belt.pick, 0.05);
+
+    assert.ok(taken, 'the arm took the case');
+    assert.ok(
+      Math.hypot(taken.at.x - rode.x, taken.at.z - rode.z) < 1e-9,
+      `taken at ${JSON.stringify(taken.at)}, rode at ${JSON.stringify(rode)}`
     );
   });
 
@@ -487,111 +541,69 @@ describe('a station', () => {
 });
 
 describe('perception', () => {
-  test('moves a case to where it is seen, and says so once when it has strayed', () => {
-    const wire = local('arm-a');
-    const handlers = new Set<(report: Report) => void>();
-    // The worker's link, with a way in for reports the worker never sends.
-    const link = {
-      ...wire,
-      listen: (handler: (report: Report) => void) => {
-        handlers.add(handler);
+  test('takes where a case comes to rest into its record, so building its world again leaves it there (D178)', () => {
+    const { station, board: made, target } = setup([]);
+    const top = target.cases.find(({ id }) => {
+      return id === '1rf';
+    })!;
+    const stood = top.at.y;
+    const steps = 8;
+    const frame = steps * TICK;
+    const play = (seconds: number) => {
+      const said: string[] = [];
 
-        const off = wire.listen(handler);
+      for (let at = 0; at < seconds; at += frame) {
+        round(station);
+        station.step(steps);
+        station.tick(frame, made, []);
 
-        return () => {
-          handlers.delete(handler);
-          off();
-        };
-      },
+        const moved = station.moved();
+
+        station.land(moved);
+        station.rest(moved);
+        said.push(
+          ...moved.map(({ id }) => {
+            return id;
+          })
+        );
+      }
+
+      return said;
     };
-    const station = create({
-      id: 'arm-a',
-      hex: HEX,
-      layout: layout({
-        belts: [
-          stretch(line('a>b', [HEX, neighbour(HEX, 0)]), HEX, {
-            end: false,
-            downstream: [neighbour(HEX, 0)],
-          }),
-        ],
-      }),
-      link,
-    });
-    const { board: made } = board(['1rf']);
-    const frame = 1 / 60;
 
-    station.load([]);
-
-    for (let at = 0; at < 5 && !station.snapshot().cases['1rf']; at += frame) {
-      wire.tick(frame);
-      station.tick(frame, made, []);
-    }
+    // 3 cm above the pile, so it drops onto it in the arm's world.
+    top.at = { ...top.at, y: stood + 0.03 };
+    play(2);
 
     const own = station.snapshot().cases['1rf'];
 
     assert.ok(own, 'the station never took the pallet');
-    station.drain();
-
-    const [w, h, d] = own.size;
-    // Where it stood before perception speaks: the station moves the very object, so a copy.
-    const stood = { ...own.at };
-    const seen = (shift: number): Report => {
-      return {
-        type: 'seen',
-        arm: 'arm-a',
-        cases: [
-          {
-            id: '1rf',
-            min: {
-              x: stood.x + shift - w / 2,
-              y: stood.y - h / 2,
-              z: stood.z - d / 2,
-            },
-            max: {
-              x: stood.x + shift + w / 2,
-              y: stood.y + h / 2,
-              z: stood.z + d / 2,
-            },
-          },
-        ],
-        others: [],
-        held: null,
-      };
-    };
-
-    // A hair off: left where it is.
-    handlers.forEach((handler) => {
-      return handler(seen(0.01));
-    });
     assert.ok(
-      Math.abs(station.snapshot().cases['1rf'].at.x - stood.x) < 1e-9,
-      `hair: ${station.snapshot().cases['1rf'].at.x} vs ${stood.x}`
+      Math.abs(own.at.y - stood) < 0.005,
+      `recorded at ${own.at.y}, resting on the pile at ${stood}`
     );
 
-    // Well off: moved there, and said once.
-    handlers.forEach((handler) => {
-      return handler(seen(0.3));
-    });
-    handlers.forEach((handler) => {
-      return handler(seen(0.3));
-    });
-
-    const notes = texts(station.drain());
-
-    assert.ok(
-      Math.abs(station.snapshot().cases['1rf'].at.x - (stood.x + 0.3)) < 1e-6,
-      `moved: ${JSON.stringify(station.snapshot().cases['1rf'].at)} vs ${JSON.stringify(stood)}`
+    // An obstacle far off only builds the arm's world again.
+    obstruct(
+      station,
+      [
+        {
+          id: 'far',
+          shape: 'block',
+          min: { x: 10, y: 0, z: 10 },
+          max: { x: 10.5, y: 0.5, z: 10.5 },
+        },
+      ],
+      false
     );
-    assert.equal(
-      notes.filter((text) => {
-        return text.startsWith('strayed 1rf');
-      }).length,
-      1,
-      notes.join('\n')
-    );
+
+    const after = play(1);
+
+    assert.deepEqual(after, [], `moved after the rebuild: ${after.join(', ')}`);
   });
+
   test('carries on after its sensors find an obstacle its plan already clears', () => {
-    const { wire, station, board: made, target } = setup([]);
+    const { station, board: made, target } = setup([]);
     const [x, , z] = slot(3);
     // Beside the pallet, near enough for the sensors on the way down, but clear of every path.
     const pillar = {
@@ -600,15 +612,14 @@ describe('perception', () => {
       max: { x: x - 0.8, y: 1.6, z: z + 0.1 },
     };
 
-    station.obstacles([pillar], false);
-    wire.feed([pillar]);
+    obstruct(station, [{ ...pillar, shape: 'post' }], false);
     target.queue = target.cases
       .map(({ id }) => {
         return id;
       })
       .reverse();
 
-    const events = run(wire, station, made, target, 300);
+    const events = run(station, made, target, 300);
 
     assert.ok(
       events.some((event) => {
@@ -634,7 +645,7 @@ describe('perception', () => {
       return send(command);
     };
 
-    const events = run(wire, station, made, target, 0.5);
+    const events = run(station, made, target, 0.5);
 
     assert.ok(sent.includes('load'), sent.join(', '));
 
@@ -645,8 +656,8 @@ describe('perception', () => {
     };
     const before = sent.length;
 
-    station.obstacles([across], true);
-    events.push(...run(wire, station, made, target, 5));
+    obstruct(station, [{ ...across, shape: 'block' }], true);
+    events.push(...run(station, made, target, 5));
 
     assert.ok(sent.slice(before).includes('hold'), sent.join(', '));
     assert.ok(
@@ -677,7 +688,7 @@ describe('perception', () => {
       return send(command);
     };
 
-    const events = run(wire, station, made, target, 0.5);
+    const events = run(station, made, target, 0.5);
 
     assert.ok(sent.includes('load'), sent.join(', '));
 
@@ -688,8 +699,8 @@ describe('perception', () => {
     };
     const before = sent.length;
 
-    station.obstacles([far], true);
-    events.push(...run(wire, station, made, target));
+    obstruct(station, [{ ...far, shape: 'block' }], true);
+    events.push(...run(station, made, target));
 
     assert.deepEqual(
       sent.slice(before).filter((type) => {
@@ -710,9 +721,9 @@ describe('perception', () => {
   });
 
   test('takes back a pallet it just put back, for a case clicked after, without waiting out its period', () => {
-    const { wire, station, board: made, target } = setup(['1rf']);
+    const { station, board: made, target } = setup(['1rf']);
 
-    run(wire, station, made, target);
+    run(station, made, target);
     assert.equal(
       target.claimed,
       null,
@@ -722,13 +733,304 @@ describe('perception', () => {
     target.queue = ['1lf'];
     target.version += 1;
 
-    const events = run(wire, station, made, target, 30);
+    const events = run(station, made, target, 30);
 
     assert.ok(
       events.some((event) => {
         return texts([event]).includes('picked 1lf');
       }),
       'the second case is picked well inside the 60 seconds'
+    );
+  });
+});
+
+/** Runs the arm and the station for `seconds` with `belt` in its world too, as the hub has it, and what the station said meanwhile. */
+const settle = (
+  station: ReturnType<typeof create>,
+  made: Board,
+  seconds: number,
+  belt?: Box
+) => {
+  const events: ReturnType<typeof station.drain> = [];
+  const steps = 8;
+  const frame = steps * TICK;
+
+  for (let at = 0; at < seconds; at += frame) {
+    round(station, belt ? [belt] : []);
+    station.step(steps);
+    station.tick(frame, made, []);
+
+    const moved = station.moved();
+
+    station.land(moved);
+    station.rest(moved);
+    events.push(...station.drain());
+  }
+
+  return events;
+};
+
+/** Stands between a station and its arm and, once told, reports a case where a knock left it, level on whatever is at `at` in the arm's frame, as the arm's world would. */
+const knocking = () => {
+  let knocked: Placement | null = null;
+
+  return {
+    wrap: (wire: ReturnType<typeof local>): Link => {
+      return {
+        ...wire,
+        moved: () => {
+          const moved = wire.moved();
+          const one = knocked;
+
+          knocked = null;
+
+          return one
+            ? [
+                ...moved.filter(({ id }) => {
+                  return id !== one.id;
+                }),
+                one,
+              ]
+            : moved;
+        },
+      };
+    },
+    /** Run the station a moment first: its world reports a case as it builds it. */
+    knock: ({ id, size }: Case, at: Point) => {
+      knocked = {
+        id,
+        size,
+        at: { ...at, y: at.y + size[1] / 2 },
+        quaternion: { x: 0, y: 0, z: 0, w: 1 },
+      };
+    },
+  };
+};
+
+/** The case on top of the pile on slot 3. */
+const top = (target: ReturnType<typeof setup>['target']) => {
+  return target.cases.find(({ id }) => {
+    return id === '1rf';
+  })!;
+};
+
+describe('loose cases (D178)', () => {
+  test('takes a case knocked off its pallet in its own cell to its buffer', () => {
+    const hit = knocking();
+    const { station, board: made, target } = setup([], undefined, hit.wrap);
+
+    settle(station, made, 0.2);
+    hit.knock(top(target), { x: -1.31, y: 0, z: 0.1 });
+
+    const events = settle(station, made, 40);
+    const notes = texts(events);
+    const own = station.snapshot().cases['1rf'];
+    const [bx, , bz] = station.picture().layout.buffer!;
+    const cell = events.findLast((event) => {
+      return event.type === 'cell';
+    });
+
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'loose' && event.target === '1rf';
+      }),
+      'the hub was never told the case is off its pallet'
+    );
+    assert.ok(notes.includes('set_down_buffer 1rf'), notes.join('\n'));
+    assert.ok(
+      Math.hypot(own.at.x - bx, own.at.z - bz) < 0.6,
+      `on the buffer: ${JSON.stringify(own.at)}`
+    );
+    assert.ok(
+      cell?.type === 'cell' && cell.aside.includes('1rf'),
+      "not on the buffer's queue"
+    );
+  });
+
+  test('lets a case knocked onto a belt ride it, bound where its pallet sends cases', () => {
+    const hit = knocking();
+    const { station, board: made, target } = setup([], undefined, hit.wrap);
+    const belt = station.picture().layout.belts[0];
+    const middle = onBelt(belt, 0);
+
+    settle(station, made, 0.2);
+    hit.knock(top(target), { ...onBelt(belt, 1), y: belt.height });
+
+    const events = settle(station, made, 3, {
+      id: belt.id,
+      min: { x: middle.x - 2, y: 0, z: middle.z - belt.width / 2 },
+      max: { x: middle.x + 2, y: belt.height, z: middle.z + belt.width / 2 },
+      yaw: -belt.heading,
+    });
+    const placed = events.find((event) => {
+      return event.type === 'placed' && event.rider.id === '1rf';
+    });
+
+    assert.ok(placed?.type === 'placed', 'the case never rode the belt');
+    assert.equal(placed.rider.belt, belt.id);
+    assert.deepEqual(placed.rider.to, target.to);
+    assert.ok(
+      Math.abs(placed.rider.distance - 1) < 0.05,
+      `${placed.rider.distance}`
+    );
+    assert.equal(station.snapshot().cases['1rf'], undefined);
+  });
+
+  test("hands the hub a case knocked into another cell, in the floor's frame, bound where its pallet sends cases", () => {
+    const hit = knocking();
+    const { station, board: made, target } = setup([], undefined, hit.wrap);
+
+    settle(station, made, 0.2);
+    hit.knock(top(target), { x: -3, y: 0, z: -1.9 });
+
+    const events = settle(station, made, 3);
+    const handed = events.find((event) => {
+      return event.type === 'hand' && event.own.id === '1rf';
+    });
+
+    assert.ok(handed?.type === 'hand', 'the case was never handed on');
+    assert.ok(
+      Math.hypot(handed.own.at.x + 3, handed.own.at.z + 1.9) < 0.05,
+      JSON.stringify(handed.own.at)
+    );
+    assert.deepEqual(handed.to, target.to);
+    assert.equal(station.snapshot().cases['1rf'], undefined);
+  });
+  test('leaves a case propped on an edge where it is, and says so once', () => {
+    const half = (20 * Math.PI) / 180 / 2;
+    let tipped = false;
+    // Its world reports it once tipped 20° onto an edge, and nothing after, as if it stayed there.
+    const {
+      station,
+      board: made,
+      target,
+    } = setup([], undefined, (wire) => {
+      return {
+        ...wire,
+        moved: () => {
+          return wire.moved().flatMap((one) => {
+            if (one.id !== '1rf') {
+              return [one];
+            }
+
+            if (tipped) {
+              return [];
+            }
+
+            tipped = true;
+
+            return [
+              {
+                ...one,
+                quaternion: {
+                  x: Math.sin(half),
+                  y: 0,
+                  z: 0,
+                  w: Math.cos(half),
+                },
+              },
+            ];
+          });
+        },
+      };
+    });
+
+    const before = settle(station, made, 0.2);
+
+    target.queue = ['1rf'];
+
+    const notes = texts([...before, ...settle(station, made, 20)]);
+
+    assert.equal(
+      notes.filter((text) => {
+        return text === 'propped 1rf';
+      }).length,
+      1,
+      notes.join('\n')
+    );
+    assert.ok(!notes.includes('picked 1rf'), notes.join('\n'));
+    assert.ok(station.snapshot().cases['1rf'].propped, 'recorded level');
+  });
+});
+
+/** Stands between a station and its arm, building case `id` `extra` metres taller in the arm's world than the station has it, and reporting it at the station's sizes, its underside where it is, as a case bigger than its label says. */
+const taller = (id: string, extra: number) => {
+  return (wire: ReturnType<typeof local>): Link => {
+    return {
+      ...wire,
+      solids: (solids) => {
+        wire.solids({
+          ...solids,
+          cases: solids.cases.map((one) => {
+            return one.id === id
+              ? { ...one, max: { ...one.max, y: one.max.y + extra } }
+              : one;
+          }),
+        });
+      },
+      moved: () => {
+        return wire.moved().map((one) => {
+          return one.id === id
+            ? {
+                ...one,
+                at: { ...one.at, y: one.at.y - extra / 2 },
+                size: [one.size[0], one.size[1] - extra, one.size[2]],
+              }
+            : one;
+        });
+      },
+    };
+  };
+};
+
+describe('a move the arm cannot finish (D179)', () => {
+  test('grips a case where the pad stopped on it, and lets it go where it stopped once a trial holds', () => {
+    const { station, board: made } = setup(
+      ['0rf'],
+      undefined,
+      taller('1rf', 0.015)
+    );
+    const notes = texts(settle(station, made, 60));
+
+    assert.ok(notes.includes('set_down_buffer 1rf'), notes.join('\n'));
+    assert.ok(notes.includes('set_down_belt 0rf'), notes.join('\n'));
+    assert.ok(!notes.includes('stuck'), notes.join('\n'));
+  });
+
+  test('stops with the alarm on after a stall it has no answer for', () => {
+    let report: Parameters<Link['listen']>[0] = () => {};
+    const { station, board: made } = setup(['1rf'], undefined, (wire) => {
+      return {
+        ...wire,
+        listen: (handler) => {
+          report = handler;
+
+          return wire.listen(handler);
+        },
+      };
+    });
+    const events = settle(station, made, 0.2);
+
+    for (
+      let at = 0;
+      at < 30 && !texts(events).includes('picked 1rf');
+      at += 0.2
+    ) {
+      events.push(...settle(station, made, 0.2));
+    }
+
+    // As the controller says it when the joints stand still short of a move's end on the way out.
+    report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['stall'] });
+    events.push(...settle(station, made, 1));
+
+    const notes = texts(events);
+
+    assert.ok(notes.includes('stuck'), notes.join('\n'));
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'alarm';
+      }),
+      'no alarm'
     );
   });
 });

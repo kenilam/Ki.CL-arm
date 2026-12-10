@@ -1,27 +1,24 @@
 import type { Point } from 'arm/protocol';
-import { type Carried, collides, grazes } from 'arm/model/body';
 import { solve } from 'arm/model/kinematics';
+import * as physics from 'arm/physics';
 
+import { meeting } from './meeting';
 import { turning } from './turning';
-import type { Surroundings } from './types';
+import type { Carried, Surroundings } from './types';
 
 /**
  * Whether the arm can follow `points`, turning its heading from `facing[0]`
- * to `facing[1]` on the way, clear of what's around.
- *
- * In `contact`, going straight into or out of a stack, the gripper and its
- * case pass through their own column, which is clear by the time the move
- * is planned; only obstacles count for them, and the links reaching over
- * the stack keep off the cases. Otherwise everything keeps clear of
- * everything.
+ * to `facing[1]` on the way, clear of what's around, as `meeting` has it.
  */
 const follows = (
   points: Point[],
   facing: [number, number],
   carried: Carried | undefined,
-  { cases, obstacles }: Surroundings,
+  surroundings: Surroundings,
   contact: boolean
 ) => {
+  physics.arrange({ world: surroundings.scratch, cases: surroundings.cases });
+
   return points.every((point, index) => {
     const share = points.length > 1 ? index / (points.length - 1) : 1;
     const heading = turning(facing, share);
@@ -31,9 +28,14 @@ const follows = (
       return false;
     }
 
-    return contact
-      ? !collides(joints, carried, obstacles) && !grazes(joints, cases).length
-      : !collides(joints, carried, [...obstacles, ...cases]);
+    const { blocked, obstacles } = meeting({
+      joints,
+      carried,
+      surroundings,
+      contact,
+    });
+
+    return !blocked && !obstacles.length;
   });
 };
 

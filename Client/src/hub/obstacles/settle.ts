@@ -1,11 +1,11 @@
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 import * as place from 'arm/hub/room';
 import type { Hub } from 'arm/hub/state';
 
 import { room } from './room';
 
 /** The obstacles as they may stand: one moved where it can't go stays where it was (D69). */
-const settle = (hub: Hub, boxes: Box[]) => {
+const settle = (hub: Hub, boxes: Obstacle[]) => {
   const floor = room(hub);
 
   return boxes.map((box) => {

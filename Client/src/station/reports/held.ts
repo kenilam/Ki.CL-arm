@@ -1,10 +1,16 @@
 import type { Report } from 'arm/protocol';
-import { replan } from 'arm/station/jobs';
+import { replan, stuck } from 'arm/station/jobs';
 import { note, type Station } from 'arm/station/state';
 
 /** The arm stopped: by its sensors, what they saw goes into the picture and the job is planned again with it. */
 const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
   if (report.cause !== 'sensor') {
+    return;
+  }
+
+  if (report.seen.includes('stall')) {
+    stuck(station);
+
     return;
   }
 

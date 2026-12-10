@@ -2,12 +2,16 @@ import { solve } from 'arm/model/kinematics';
 import { advance, ahead, begin, finished, pose } from 'arm/controller/motion';
 import { servo, settled } from 'arm/controller/servo';
 import type { Arm } from 'arm/controller/state';
-import { PASSING, SCAN } from 'arm/controller/constants';
+import * as world from 'arm/controller/world';
+import * as physics from 'arm/physics';
+import { PASSING, STALL } from 'arm/controller/constants';
 
 import { complete } from './complete';
-import { watch } from './watch';
+import { stall } from './stall';
 
-/** One running tick: the instruction under way moves the joints a step, then the sensors are read. */
+const GRIP = { pick: physics.grip, place: physics.release };
+
+/** One running tick: the instruction under way moves the motors' path a step. */
 const run = (arm: Arm, dt: number) => {
   const instruction = arm.plan?.instructions[arm.step];
 
@@ -35,12 +39,30 @@ const run = (arm: Arm, dt: number) => {
         next?.do === 'move' &&
         next.ease === 'swing';
 
-      if (
+      const sent =
         finished(arm.segment) &&
-        settled(arm.drive.joints, arm.goal, passing ? PASSING : undefined)
+        settled(arm.drive.joints, arm.goal, passing ? PASSING : undefined);
+
+      // A waypoint passed through is the path's alone; where a move ends, the joints in the world have to be there too, and still.
+      if (
+        sent &&
+        (passing ||
+          (settled(
+            physics.joints({ world: arm.world, grip: arm.drive.joints.grip }),
+            arm.goal
+          ) &&
+            world.still(arm.world)))
       ) {
         arm.swept = passing ? arm.segment.before + arm.segment.length : 0;
         complete(arm);
+
+        break;
+      }
+
+      arm.stalled = sent && world.still(arm.world) ? arm.stalled + dt : 0;
+
+      if (arm.stalled >= STALL) {
+        stall(arm, next);
       }
 
       break;
@@ -51,6 +73,8 @@ const run = (arm: Arm, dt: number) => {
 
       if (settled(arm.drive.joints, arm.goal)) {
         arm.holding = instruction.do === 'pick' ? instruction.case : null;
+        arm.handled = instruction.case;
+        GRIP[instruction.do]({ world: arm.world, id: instruction.case });
         complete(arm);
       }
 
@@ -70,13 +94,6 @@ const run = (arm: Arm, dt: number) => {
       if (arm.opened.has(instruction.id)) {
         complete(arm);
       }
-  }
-
-  arm.scanned += dt;
-
-  if (arm.scanned >= SCAN) {
-    arm.scanned = 0;
-    watch(arm);
   }
 };
 

@@ -58,5 +58,12 @@
       "position": [0.5, 0, 0],
       "direction": [1, 0, 0]
     }
-  ]
+  ],
+  "actuators": {
+    "yaw": { "kp": 170000, "kv": 13500 },
+    "shoulder": { "kp": 170000, "kv": 13500 },
+    "elbow": { "kp": 27000, "kv": 2150 },
+    "wrist": { "kp": 2500, "kv": 200 },
+    "roll": { "kp": 100, "kv": 8 }
+  }
 }

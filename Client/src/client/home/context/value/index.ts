@@ -5,6 +5,7 @@ import { useEditsContext } from './edits-context';
 import { useHoldContext } from './hold-context';
 import { useLayoutContext } from './layout-context';
 import { useLogContext } from './log-context';
+import { useLooseContext } from './loose-context';
 import { useObstaclesContext } from './obstacles-context';
 import { usePalletsContext } from './pallets-context';
 import { usePanelContext } from './panel-context';
@@ -52,6 +53,7 @@ const useValue = () => {
     ...pallets,
     ...cells,
     ...useRidersContext(hub),
+    ...useLooseContext(hub),
     ...telemetry,
     ...obstacles,
     ...edits,

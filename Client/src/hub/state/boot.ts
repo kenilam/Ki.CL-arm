@@ -11,10 +11,10 @@ const boot = ({
   cells,
   lines: given,
   connect,
-  feed = () => {},
   obstacles = [],
-}: Pick<Hub, 'cells' | 'lines' | 'connect'> &
-  Partial<Pick<Hub, 'feed'>> & { obstacles?: Hub['blocks'] }) => {
+}: Pick<Hub, 'cells' | 'lines' | 'connect'> & {
+  obstacles?: Hub['blocks'];
+}) => {
   const found = new Map<string, Target>();
   const hub: Hub = {
     cells,
@@ -22,10 +22,11 @@ const boot = ({
     leaving: { cells: new Set(), lines: new Set() },
     laid: 0,
     connect,
-    feed,
     floor: [],
     bounds: { min: { x: 0, z: 0 }, max: { x: 0, z: 0 } },
     stations: new Map(),
+    told: new WeakMap(),
+    shown: new WeakMap(),
     targets: found,
     riders: new Map<string, Riding[]>(),
     running: new Map(),
@@ -34,6 +35,8 @@ const boot = ({
     blocks: [],
     events: [],
     unreached: new Set(),
+    loose: new Map(),
+    stranded: new Set(),
     board: targets.board(found),
   };
 

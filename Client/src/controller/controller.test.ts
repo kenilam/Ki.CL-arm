@@ -9,7 +9,12 @@ import { create } from './controller';
 
 // Constants
 import { REST } from 'arm/model/kinematics';
-import { ACCEL, SPEED, TICK } from './constants';
+import { TICK } from 'arm/physics/constants';
+
+import { ACCEL, SPEED } from './constants';
+import * as physics from 'arm/physics';
+
+await physics.load();
 
 const ARM = 'arm-1';
 
@@ -45,7 +50,7 @@ const run = (
   const reports: Report[] = [];
 
   for (let at = 0; at < seconds; at += TICK) {
-    controller.tick(TICK);
+    controller.tick();
     between(at);
     reports.push(...controller.drain());
 
@@ -215,7 +220,12 @@ describe('the sensors', () => {
       max: { x: 0.2, y: 1.5, z: 2.1 },
     };
 
-    controller.feed([beam]);
+    controller.solids({
+      obstacles: [{ ...beam, shape: 'block' }],
+      pallets: [],
+      belts: [],
+      cases: [],
+    });
     controller.command({
       type: 'load',
       arm: ARM,
@@ -250,7 +260,12 @@ describe('the sensors', () => {
       max: { x: 0.2, y: 1.5, z: 2.1 },
     };
 
-    controller.feed([beam]);
+    controller.solids({
+      obstacles: [{ ...beam, shape: 'block' }],
+      pallets: [],
+      belts: [],
+      cases: [],
+    });
     controller.command({
       type: 'load',
       arm: ARM,
@@ -259,8 +274,8 @@ describe('the sensors', () => {
     run(controller);
     assert.equal(controller.telemetry().state, 'held');
 
-    controller.feed([]);
-    controller.tick(TICK);
+    controller.solids({ obstacles: [], pallets: [], belts: [], cases: [] });
+    controller.tick();
 
     assert.deepEqual(kinds(controller.drain()), ['resumed']);
     assert.equal(controller.telemetry().state, 'running');
@@ -302,9 +317,16 @@ describe('the stop', () => {
 });
 
 describe('the motors', () => {
-  test('never turn faster than their caps or change speed faster than they may', () => {
+  test('are never sent faster than their caps or made to change speed faster than they may', () => {
     const controller = create({ arm: ARM });
-    let previous = controller.telemetry().joints;
+    const sent = () => {
+      const { target } = controller.telemetry();
+
+      assert.ok(target);
+
+      return target;
+    };
+    let previous = sent();
     let before = previous;
 
     controller.command({
@@ -314,7 +336,7 @@ describe('the motors', () => {
     });
 
     run(controller, 10, () => {
-      const { joints } = controller.telemetry();
+      const joints = sent();
 
       for (const name of ['shoulder', 'elbow', 'wrist', 'yaw'] as const) {
         const speed = name === 'yaw' ? SPEED.yaw : SPEED.joint;

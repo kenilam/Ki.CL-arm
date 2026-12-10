@@ -1,4 +1,4 @@
-import { receive } from './receive';
+import { flush } from './flush';
 import type { Inbound, Outbound, Session } from './types';
 
 const scope = self as unknown as {
@@ -11,22 +11,25 @@ const session: Session = {
     return scope.postMessage(message);
   },
   hub: null,
-  wire: null,
   last: 0,
+  owed: 0,
+  ticking: false,
   shown: '',
   laid: 0,
   edit: 0,
   answered: 0,
   loop: null,
   rode: new Map(),
-  feeds: new Map(),
+  loose: '',
   blocks: null,
   drawn: null,
   list: 0,
+  inbox: [],
 };
 
 scope.onmessage = ({ data }) => {
-  return receive(session, data);
+  session.inbox.push(data);
+  flush(session);
 };
 
 export type { Inbound, Outbound };

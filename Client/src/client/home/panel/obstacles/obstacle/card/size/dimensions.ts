@@ -1,4 +1,4 @@
-import { shapeOf } from 'arm/client/home/shapes';
+import type { Obstacle } from 'arm/protocol';
 
 const DIMENSIONS = {
   cone: ['radius', 'height'],
@@ -6,8 +6,8 @@ const DIMENSIONS = {
 } as const;
 
 // An obstacle's sizes, in the order its card shows them.
-const dimensionsOf = ({ id }: { id: string }) => {
-  return DIMENSIONS[shapeOf({ id }) === 'cone' ? 'cone' : 'other'];
+const dimensionsOf = ({ shape }: Pick<Obstacle, 'shape'>) => {
+  return DIMENSIONS[shape === 'cone' ? 'cone' : 'other'];
 };
 
 export { dimensionsOf };

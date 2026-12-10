@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import type { Shape } from 'arm/protocol';
 import { Fiber } from 'arm/three';
 
 import * as shapes from 'arm/client/home/shapes';
@@ -55,7 +56,7 @@ const useDropped = () => {
 
       const { shape, size } = JSON.parse(
         event.dataTransfer!.getData(shapes.DROP_TYPE)
-      ) as { shape: shapes.Shape; size: shapes.Size };
+      ) as { shape: Shape; size: shapes.Size };
 
       add({ at, box: shapes.sized({ obstacles, shape, size }), reveal: true });
     };

@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { childIndex } from 'arm/grid/child';
+import { DECK } from 'arm/station/constants';
+import { supported } from 'arm/station/stability';
 import type { Case } from 'arm/station/spec';
+import { extent, LEVEL } from 'arm/station/world';
 
-import { capacity, locked, pallet, recount } from '.';
+import { build, capacity, locked, pallet, recount } from '.';
 
 const laid = (cases: Case[]) => {
   return cases.map(({ id: _, ...rest }) => {
@@ -52,8 +55,35 @@ describe('a pile', () => {
     const to = { q: 1, r: 0 };
     const most = capacity({ id: childIndex(at) });
 
-    assert.ok(most >= 12);
+    assert.ok(most >= 10);
     assert.equal(pallet({ at, to, count: most + 5 }).cases.length, most);
+  });
+
+  test('lays each case with three quarters of its base on the cases under it, even across the gap between two', () => {
+    const cases = build({
+      id: childIndex({ parent: { q: 0, r: 0 }, slot: 3 }),
+      count: Infinity,
+    });
+    const boxes = cases.map(extent);
+    const across = cases.filter((one) => {
+      const bottom = one.at.y - one.size[1] / 2;
+
+      return (
+        bottom > DECK + LEVEL &&
+        !cases.some((under) => {
+          return (
+            Math.abs(under.at.y + under.size[1] / 2 - bottom) < LEVEL &&
+            Math.abs(under.at.x - one.at.x) <= under.size[0] / 2 &&
+            Math.abs(under.at.z - one.at.z) <= under.size[2] / 2
+          );
+        })
+      );
+    });
+
+    boxes.forEach((box, index) => {
+      assert.ok(supported(box, boxes.toSpliced(index, 1)));
+    });
+    assert.ok(across.length > 0);
   });
 
   test('is locked while an arm holds it, a case on it is queued or it is leaving, not when its destination changes or a case has left it', () => {

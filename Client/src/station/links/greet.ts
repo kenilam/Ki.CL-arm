@@ -6,7 +6,6 @@ const greet = (station: state.Station) => {
   station.link.send({ type: 'stop', arm: station.id });
   station.link.send({ type: 'reset', arm: station.id });
   station.homing = true;
-  state.say(station, { type: 'linked', where: station.link.where });
 };
 
 export { greet };

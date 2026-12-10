@@ -1,4 +1,4 @@
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 
 import { AXES, SCALE } from './constants';
 import type { Dimension, Reach } from './types';
@@ -11,7 +11,7 @@ const limits = ({
   dimension,
   reach,
 }: {
-  box: Box;
+  box: Obstacle;
   dimension: Dimension;
   reach: Reach;
 }) => {

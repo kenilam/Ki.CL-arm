@@ -26,7 +26,11 @@ const swing = (station: state.Station, belt: layout.Belt) => {
     { x: point.x, y, z: point.z },
     [pad.facing, 0],
     undefined,
-    { cases: others, obstacles: state.known(station) },
+    {
+      scratch: station.scratch,
+      cases: world.cases(state.world(station)),
+      obstacles: state.known(station),
+    },
     Math.max(
       0,
       ...others.map(({ max }) => {

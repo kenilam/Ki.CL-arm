@@ -1,10 +1,11 @@
+import * as physics from 'arm/physics';
 import type { Station } from 'arm/station/state';
 
 const close = (station: Station) => {
   station.unlisten();
   station.link.close();
-  station.dialling?.stop();
-  station.dialling?.link.close();
+  physics.free(station.scratch);
+  physics.free(station.trial);
 };
 
 export { close };

@@ -1,5 +1,5 @@
 import * as place from 'arm/hub/room';
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 
 // `reveal` opens the panel on the new obstacle, which a full-screen panel on a small screen leaves shut.
 const useAdd = ({
@@ -7,7 +7,7 @@ const useAdd = ({
   room,
   select,
 }: {
-  place: (box: Box) => void;
+  place: (box: Obstacle) => void;
   room: () => place.Room;
   select: (id: string, options: { reveal: 'obstacles' | null }) => void;
 }) => {
@@ -18,7 +18,7 @@ const useAdd = ({
       reveal,
     }: {
       at: { x: number; z: number };
-      box: Box;
+      box: Obstacle;
       reveal: boolean;
     }) => {
       const spot = place.nearest(room(), box, at);

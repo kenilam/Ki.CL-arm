@@ -5,7 +5,6 @@ import type { consoles } from 'arm/hub';
 import { handlers } from './handlers';
 import { useStore } from './use-store';
 
-// What each arm is in trouble with, as the floor shows it (D142): its states while they last, and its moments until it's clicked. A new floor starts clean.
 const useTroublesContext = (hub: consoles.Console) => {
   const store = useStore();
 

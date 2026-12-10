@@ -1,10 +1,13 @@
 // Protocol
-import type { Box, Ease, Point } from 'arm/protocol';
+import type { Box, Ease, Placement, Point } from 'arm/protocol';
+import type * as physics from 'arm/physics';
 
 /**
  * A case as the station knows it. `size` is its extent along x, up and
  * along z as it stands, already turned for a quarter turn; `yaw` is any
- * other turn, as a case comes off a belt. `at` is its centre.
+ * other turn, as a case comes off a belt. `at` is its centre. A case
+ * propped on an edge is the box round it, with its own sizes and turn in
+ * `propped`, which the arm can't pick (D178).
  */
 type Case = {
   id: string;
@@ -12,6 +15,7 @@ type Case = {
   size: [number, number, number];
   at: Point;
   yaw: number;
+  propped?: Pick<Placement, 'size' | 'quaternion'>;
 };
 
 /**
@@ -22,6 +26,10 @@ type Case = {
 type World = {
   cases: Record<string, Case>;
   obstacles: Box[];
+  /** The cell in MuJoCo, every case and solid the station has, which the planner tries the arm's poses in. */
+  scratch: physics.World;
+  /** The same cell in MuJoCo with the arm left out, where a set-down spot is tried by letting its pallet's cases stand. */
+  trial: physics.World;
   /** How much higher than the stacks a swing has to go here, in metres: an arm with a body runs lower than its model. */
   headroom?: number;
 };
@@ -62,10 +70,13 @@ type Refusal = {
 const BUFFER = 'buffer';
 const HERE = 'pallet';
 
+/** What asks for a loose case: the arm takes it to its buffer, or to a pallet of its own when it has none (D178). */
+const LOOSE = 'loose';
+
 /** Whether a move sets its case down in this cell rather than on a belt. */
 const stays = (to: string) => {
   return to === BUFFER || to === HERE;
 };
 
-export { BUFFER, HERE, stays };
+export { BUFFER, HERE, LOOSE, stays };
 export type { Case, Extent, Move, Refusal, Spot, Waypoint, World };

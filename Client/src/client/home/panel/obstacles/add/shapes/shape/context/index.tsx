@@ -1,6 +1,6 @@
 import React, { type PropsWithChildren, useContext } from 'react';
 
-import type { Shape } from 'arm/client/home/shapes';
+import type { Shape } from 'arm/protocol';
 
 import { Context } from './context';
 import { useShape } from './use-shape';

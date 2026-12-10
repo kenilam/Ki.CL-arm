@@ -1,44 +1,28 @@
-import type { Box } from 'arm/protocol';
-import { connect } from 'arm/controller/link';
+import type { Obstacle } from 'arm/protocol';
+import { connect } from 'arm/station';
 import { type Cell, create, type Line } from 'arm/hub/hub';
 
 import type { Session } from './types';
 import { wake } from './wake';
 import { WAKE } from './constants';
-import { wireTo } from './wire-to';
 
-/** A new hub from `cells` and `lines`, its arms in workers here or on the bridge at `link`. */
+/** A new hub from `cells` and `lines`, each arm's station in a worker of its own with its controller and world. */
 const build = (
   session: Session,
   cells: Cell[],
   lines: Line[],
-  link?: string,
-  obstacles?: Box[]
+  obstacles?: Obstacle[]
 ) => {
   session.hub?.close();
 
-  const bridge = link ? wireTo(session, link) : null;
-  // Each arm's controller runs in a worker of its own, as its own box would, unless a bridge has them.
-  const hub = create({
-    cells,
-    lines,
-    obstacles,
-    connect: (arm) => {
-      const found = bridge ? bridge.link(arm) : connect(arm);
-
-      session.feeds.set(arm, found.feed);
-
-      return found;
-    },
-    feed: (arm, boxes, cases, pallets, belts) => {
-      return session.feeds.get(arm)?.(boxes, cases, pallets, belts);
-    },
-  });
+  const hub = create({ cells, lines, obstacles, connect });
 
   session.hub = hub;
   session.last = performance.now();
+  session.owed = 0;
   session.shown = '';
   session.rode.clear();
+  session.loose = '';
   session.blocks = null;
   session.drawn = null;
   session.loop ??= setInterval(() => {

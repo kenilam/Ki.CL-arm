@@ -20,7 +20,7 @@ const PRESETS = [
       { hex: B, arm: 'arm-b' },
     ],
     belts: [{ id: 'belt-1', cells: [A, B] }],
-    pallets: [{ at: { parent: A, slot: 3 }, to: B, count: 12 }],
+    pallets: [{ at: { parent: A, slot: 3 }, to: B, count: 10 }],
     obstacles: [],
   },
   {
@@ -31,9 +31,9 @@ const PRESETS = [
     ],
     belts: [{ id: 'belt-1', cells: [A, B] }],
     pallets: [
-      { at: { parent: A, slot: 0 }, to: B, count: 8 },
-      { at: { parent: A, slot: 3 }, to: B, count: 12 },
-      { at: { parent: A, slot: 4 }, to: B, count: 6 },
+      { at: { parent: A, slot: 0 }, to: B, count: 2 },
+      { at: { parent: A, slot: 3 }, to: B, count: 10 },
+      { at: { parent: A, slot: 4 }, to: B, count: 2 },
     ],
     obstacles: [],
   },
@@ -46,7 +46,7 @@ const PRESETS = [
     ],
     belts: [{ id: 'belt-1', cells: [A, B, C] }],
     pallets: [
-      { at: { parent: A, slot: 3 }, to: C, count: 12 },
+      { at: { parent: A, slot: 3 }, to: C, count: 10 },
       { at: { parent: ACROSS, slot: 2 }, to: C, count: 4 },
     ],
     obstacles: [],

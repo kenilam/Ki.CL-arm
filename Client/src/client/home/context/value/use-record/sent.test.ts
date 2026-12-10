@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import type { Obstacle } from 'arm/protocol';
+
 import { sent } from './sent';
 
 const EMPTY: Parameters<typeof sent>[0] = {
@@ -16,8 +18,9 @@ const EMPTY: Parameters<typeof sent>[0] = {
 };
 
 test('the floor follows what the hub sends before the page draws it', () => {
-  const box = {
+  const box: Obstacle = {
     id: 'block-1',
+    shape: 'block',
     min: { x: 0, y: 0, z: 0 },
     max: { x: 1, y: 1, z: 1 },
   };

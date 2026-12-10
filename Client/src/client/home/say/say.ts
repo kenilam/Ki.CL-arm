@@ -18,7 +18,6 @@ const say = ({ language, t }: { language: string; t: TFunction }) => {
       arm: names.arm && t(names.arm.key, { number: names.arm.number }),
       values: {
         count: values.count,
-        distance: values.distance,
         obstacles: obstacles && list.format(obstacles),
         pallet:
           names.pallet &&

@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { AXIS_COLORS } from 'arm/client/home/axes';
-import { shapeOf } from 'arm/client/home/shapes';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 
@@ -34,9 +33,8 @@ const DRAWINGS: Record<
 const Icon: React.FunctionComponent<{ dimension: Dimension }> = ({
   dimension,
 }) => {
-  const { id } = useObstacleContext();
-  const { edges, outline } =
-    DRAWINGS[shapeOf({ id }) === 'cone' ? 'cone' : 'cube'];
+  const { shape } = useObstacleContext();
+  const { edges, outline } = DRAWINGS[shape === 'cone' ? 'cone' : 'cube'];
 
   return (
     <svg

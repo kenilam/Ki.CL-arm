@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { layout } from 'arm/grid/layout';
+import type { Obstacle } from 'arm/protocol';
 import { forward, HOME } from 'arm/model/kinematics';
 
 import * as hex from 'arm/grid/hex';
@@ -76,8 +77,9 @@ describe('the room', () => {
   });
 
   test('turns an obstacle 45 degrees only where its turned outline fits', () => {
-    const wall = {
+    const wall: Obstacle = {
       id: 'wall-1',
+      shape: 'wall',
       min: { x: -1, y: 0, z: -0.1 },
       max: { x: 1, y: 1, z: 0.1 },
     };

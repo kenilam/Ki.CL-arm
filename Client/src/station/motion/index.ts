@@ -5,4 +5,4 @@ export { follows } from './follows';
 export { line } from './line';
 export { reaches } from './reaches';
 export { transfer } from './transfer';
-export { type Surroundings } from './types';
+export type { Carried, Surroundings } from './types';

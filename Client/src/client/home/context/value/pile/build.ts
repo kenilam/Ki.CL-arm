@@ -29,6 +29,7 @@ const build = ({
         floor,
         room: count - cases.length,
         next,
+        under: cases,
       });
 
       return {

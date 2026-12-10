@@ -3,18 +3,23 @@ import { describe, test } from 'node:test';
 
 import type { Box } from 'arm/protocol';
 import { forward, HOME } from 'arm/model/kinematics';
-import { LAYOUT, WORLD } from 'arm/station/fixture';
-import { clears, order, plan } from 'arm/station/planner';
+import { cell, LAYOUT, WORLD } from 'arm/station/fixture';
+import { clears, finish, order, plan } from 'arm/station/planner';
 import { BUFFER, type World } from 'arm/station/spec';
 import { stable } from 'arm/station/stability';
 import { extent, place, remove } from 'arm/station/world';
+import * as physics from 'arm/physics';
+
+await physics.load();
 
 const [BELT] = LAYOUT.belts;
 const REST = forward(HOME);
 
 describe('planner', () => {
   test('a free case on top goes straight to the belt', () => {
-    const result = plan(LAYOUT, WORLD, { target: '2-1-0', belt: BELT }, REST);
+    const result = finish(
+      plan(LAYOUT, WORLD, { target: '2-1-0', belt: BELT }, REST)
+    );
 
     assert.ok('moves' in result, JSON.stringify(result));
     assert.equal(result.moves.length, 1);
@@ -23,7 +28,9 @@ describe('planner', () => {
   });
 
   test('a buried case has the cases above it moved to the buffer first, each set down stable', () => {
-    const result = plan(LAYOUT, WORLD, { target: '0-1-1', belt: BELT }, REST);
+    const result = finish(
+      plan(LAYOUT, WORLD, { target: '0-1-1', belt: BELT }, REST)
+    );
 
     assert.ok('moves' in result, JSON.stringify(result));
     assert.ok(result.moves.length > 1);
@@ -42,7 +49,9 @@ describe('planner', () => {
   });
 
   test('every move picks, then places, and ends on the case set down', () => {
-    const result = plan(LAYOUT, WORLD, { target: '0-1-1', belt: BELT }, REST);
+    const result = finish(
+      plan(LAYOUT, WORLD, { target: '0-1-1', belt: BELT }, REST)
+    );
 
     assert.ok('moves' in result, JSON.stringify(result));
     result.moves.forEach(({ waypoints }) => {
@@ -62,15 +71,48 @@ describe('planner', () => {
       min: { x: box.min.x - 0.3, y: box.max.y + 0.02, z: box.min.z },
       max: { x: box.max.x + 0.3, y: box.max.y + 0.17, z: box.max.z },
     };
-    const result = plan(
-      LAYOUT,
-      { ...WORLD, obstacles: [beam] },
-      { target: '2-1-0', belt: BELT },
-      REST
+    const result = finish(
+      plan(
+        LAYOUT,
+        cell({ ...WORLD, obstacles: [beam] }),
+        { target: '2-1-0', belt: BELT },
+        REST
+      )
     );
 
     assert.ok('refused' in result, JSON.stringify(result));
     assert.deepEqual(result.refused.across, ['beam']);
+  });
+
+  test('a buffer whose pile would fall takes nothing set aside, though its spots pass the rules', () => {
+    const [x, , z] = LAYOUT.buffer ?? [0, 0, 0];
+    // Most of it past the case under it: the station's rules never stood it so, and physics tips it over.
+    const leaning = cell({
+      ...WORLD,
+      cases: {
+        ...WORLD.cases,
+        under: {
+          id: 'under',
+          mass: 10,
+          size: [0.4, 0.3, 0.4],
+          at: { x: x + 0.3, y: 0.294, z: z + 0.3 },
+          yaw: 0,
+        },
+        leaning: {
+          id: 'leaning',
+          mass: 10,
+          size: [0.4, 0.3, 0.4],
+          at: { x: x + 0.54, y: 0.594, z: z + 0.3 },
+          yaw: 0,
+        },
+      },
+    });
+    const result = finish(
+      plan(LAYOUT, leaning, { target: '0-1-1', belt: BELT }, REST)
+    );
+
+    assert.ok('refused' in result, JSON.stringify(result));
+    assert.equal(result.refused.reason, 'room');
   });
 
   test('a case moved out of the way never goes back in it, so every pick is clear', () => {
@@ -87,9 +129,11 @@ describe('planner', () => {
         return;
       }
 
-      const result = plan(LAYOUT, state, { target, belt: BELT }, pad, {
-        facing,
-      });
+      const result = finish(
+        plan(LAYOUT, state, { target, belt: BELT }, pad, {
+          facing,
+        })
+      );
 
       if ('refused' in result) {
         return;
@@ -130,14 +174,18 @@ describe('planner', () => {
   });
 
   test('a queued case in the way goes straight to the belt, not the buffer', () => {
-    const first = plan(LAYOUT, WORLD, { target: '0-1-1', belt: BELT }, REST);
+    const first = finish(
+      plan(LAYOUT, WORLD, { target: '0-1-1', belt: BELT }, REST)
+    );
 
     assert.ok('moves' in first, JSON.stringify(first));
 
     const [above] = first.moves;
-    const result = plan(LAYOUT, WORLD, { target: '0-1-1', belt: BELT }, REST, {
-      reserved: { [above.id]: BELT },
-    });
+    const result = finish(
+      plan(LAYOUT, WORLD, { target: '0-1-1', belt: BELT }, REST, {
+        reserved: { [above.id]: BELT },
+      })
+    );
 
     assert.ok('moves' in result, JSON.stringify(result));
     assert.equal(
@@ -149,7 +197,9 @@ describe('planner', () => {
   });
 
   test('a job clears the obstacles it was planned for, and not one moved onto its way', () => {
-    const result = plan(LAYOUT, WORLD, { target: '2-1-0', belt: BELT }, REST);
+    const result = finish(
+      plan(LAYOUT, WORLD, { target: '2-1-0', belt: BELT }, REST)
+    );
 
     assert.ok('moves' in result, JSON.stringify(result));
 
@@ -166,7 +216,8 @@ describe('planner', () => {
         REST,
         undefined,
         WORLD.cases,
-        obstacles
+        obstacles,
+        cell({ ...WORLD, obstacles }).scratch
       );
     };
 

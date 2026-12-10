@@ -1,6 +1,6 @@
 import * as layout from 'arm/grid/layout';
 import { ROOM, TALLEST } from 'arm/station/constants';
-import type { Station } from 'arm/station/state';
+import type { Picture } from 'arm/station/state';
 
 import { occupied } from './occupied';
 
@@ -10,7 +10,7 @@ import { occupied } from './occupied';
  * arm lifts it away. Once the held case is up above what rides the belt,
  * the next one may come on.
  */
-const clear = (station: Station, belt: string) => {
+const clear = (station: Picture, belt: string) => {
   const found = station.layout.belts.find((one) => {
     return one.id === belt && one.end;
   });

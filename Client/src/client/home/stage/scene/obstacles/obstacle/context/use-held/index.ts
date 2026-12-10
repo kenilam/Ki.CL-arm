@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 
 import { THREE } from 'arm/three';
 
@@ -11,7 +11,7 @@ import { centred } from 'arm/client/home/stage/scene/obstacles/centred';
 import { step } from 'arm/client/home/stage/scene/obstacles/step';
 import { useHold } from 'arm/client/home/stage/scene/use-hold';
 
-const useHeld = ({ id }: Pick<Box, 'id'>) => {
+const useHeld = ({ id }: Pick<Obstacle, 'id'>) => {
   const { obstacles, place, room } = useHomeContext();
   const { hold } = useHold();
   const box = obstacles.find((one) => {

@@ -3,15 +3,35 @@ import { describe, test } from 'node:test';
 
 import type { Box } from 'arm/protocol';
 import { forward, HOME } from 'arm/model/kinematics';
-import { WORLD } from 'arm/station/fixture';
+import { cell, WORLD } from 'arm/station/fixture';
 import { transfer } from 'arm/station/motion';
 import { extent } from 'arm/station/world';
+import * as physics from 'arm/physics';
+
+await physics.load();
 
 const REST = forward(HOME);
 
 const CASES = Object.values(WORLD.cases).map((one) => {
   return { id: one.id, ...extent(one) };
 });
+
+/** What a move is checked against: the fixture's cases but `except`, and `obstacles`, with a scratch world holding both. */
+const round = ({
+  obstacles = [],
+  except,
+}: {
+  obstacles?: Box[];
+  except?: string;
+}) => {
+  return {
+    scratch: cell({ cases: WORLD.cases, obstacles }).scratch,
+    obstacles,
+    cases: Object.values(WORLD.cases).filter(({ id }) => {
+      return id !== except;
+    }),
+  };
+};
 
 const HIGHEST = Math.max(
   ...CASES.map(({ max }) => {
@@ -32,12 +52,7 @@ describe('motion', () => {
       top,
       [0, 0],
       undefined,
-      {
-        obstacles: [],
-        cases: CASES.filter(({ id }) => {
-          return id !== '2-1-0';
-        }),
-      },
+      round({ except: '2-1-0' }),
       HIGHEST,
       { rise: false, fall: true }
     );
@@ -65,7 +80,7 @@ describe('motion', () => {
       ABOVE_PALLET,
       [0, 0],
       undefined,
-      { obstacles: walls, cases: CASES },
+      round({ obstacles: walls }),
       HIGHEST,
       ends
     );
@@ -74,7 +89,7 @@ describe('motion', () => {
       ABOVE_PALLET,
       [0, 0],
       undefined,
-      { obstacles: walls.slice(0, 1), cases: CASES },
+      round({ obstacles: walls.slice(0, 1) }),
       HIGHEST,
       ends
     );
@@ -103,7 +118,7 @@ describe('motion', () => {
       ABOVE_PALLET,
       [0, 0],
       undefined,
-      { obstacles: walls, cases: CASES },
+      round({ obstacles: walls }),
       HIGHEST,
       ends
     );
@@ -113,7 +128,7 @@ describe('motion', () => {
         ABOVE_PALLET,
         [0, 0],
         undefined,
-        { obstacles: [wall], cases: CASES },
+        round({ obstacles: [wall] }),
         HIGHEST,
         ends
       );
@@ -147,7 +162,7 @@ describe('motion', () => {
       ABOVE_PALLET,
       [0, 0],
       undefined,
-      { obstacles: walls, cases: CASES },
+      round({ obstacles: walls }),
       HIGHEST,
       { rise: false, fall: false }
     );
@@ -169,7 +184,7 @@ describe('motion', () => {
         ABOVE_BUFFER,
         [0, 0],
         undefined,
-        { obstacles, cases: CASES },
+        round({ obstacles }),
         HIGHEST,
         ends
       );

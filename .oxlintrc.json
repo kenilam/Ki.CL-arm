@@ -127,6 +127,7 @@
         "Client/src/grid/**",
         "Client/src/hub/**",
         "Client/src/model/**",
+        "Client/src/physics/**",
         "Client/src/protocol/**",
         "Client/src/station/**"
       ],
@@ -179,6 +180,8 @@
                   "!arm/hub/*",
                   "!arm/model",
                   "!arm/model/*",
+                  "!arm/physics",
+                  "!arm/physics/*",
                   "!arm/protocol",
                   "!arm/protocol/*",
                   "!arm/station",

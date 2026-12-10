@@ -1,6 +1,7 @@
 import { THREE } from 'arm/three';
 
-import type { Shape, Size } from 'arm/client/home/shapes';
+import type { Size } from 'arm/client/home/shapes';
+import type { Shape } from 'arm/protocol';
 
 import { fitted, PIXELS } from './fitted';
 

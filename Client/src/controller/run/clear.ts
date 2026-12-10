@@ -1,11 +1,10 @@
-import { sense } from 'arm/controller/sensors';
 import { type Arm, say } from 'arm/controller/state';
 
-/** Held by its sensors, the arm keeps reading them, and moves on the moment none sees anything its plan doesn't know. */
+/** Held by its sensors, the arm moves on the moment none sees anything its plan doesn't know. */
 const clear = (arm: Arm) => {
   const known = new Set(arm.plan?.known);
-  const seen = [...sense(arm.drive.joints, arm.boxes).values()].some((ids) => {
-    return ids.some((id) => {
+  const seen = arm.sight.some(({ seen }) => {
+    return seen.some((id) => {
       return !known.has(id);
     });
   });

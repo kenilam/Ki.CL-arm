@@ -1,13 +1,14 @@
-import type { Box, Link, Telemetry } from 'arm/protocol';
+import type { Box, Link, Placement, Solids, Telemetry } from 'arm/protocol';
+import type * as physics from 'arm/physics';
 import type { Hex, Side } from 'arm/grid/hex';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
-import type { Event, Rider } from 'arm/station/events';
+import type { Event, Other, Rider } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
 
 import type { Job, Order } from './job';
 
-/** A pallet this arm is working: its slot, and the plan version it last read. */
-type Claim = { side: Side; version: number };
+/** A pallet on one of this arm's slots: its slot, the plan version it last read, whether the arm is working it, and the cell it sends cases to. */
+type Claim = { side: Side; version: number; working: boolean; to: Hex };
 
 /** Everything the station keeps between ticks. */
 type Station = {
@@ -17,9 +18,7 @@ type Station = {
   link: Link;
   /** Stops listening to the link the arm is on. */
   unlisten: () => void;
-  /** A link dialled but not yet taken over: closed if another comes first. */
-  dialling: { link: Link; stop: () => void } | null;
-  /** The pallets this arm is working, by id. */
+  /** Every pallet on this arm's slots, by id, worked or not: the station keeps its pile until it leaves the slot (D178). */
   claims: Map<string, Claim>;
   /** Pallets left where they are for want of a belt, so the log says so once. */
   stuck: Set<string>;
@@ -28,15 +27,34 @@ type Station = {
   /** Whether the arm had nothing to do, as last said. */
   idled: boolean;
   telemetry: Telemetry | null;
+  /** What stands round the arm, as the hub last said. */
+  solids: Omit<Solids, 'cases'>;
+  /** What the arm's world was last told stands round it, with the cases, as a stamp. */
+  told: string;
+  /** The cases other worlds and the hub hold within reach, as the hub last said, and how many can be in reach at once (D178). */
+  others: Other[];
+  room: number;
+  /** The ones standing still, as last built into the planner's world, as a stamp. */
+  steady: string;
+  /** The cell in MuJoCo as last told to the arm's world, with the cases other worlds hold standing still, which the planner tries poses in. */
+  scratch: physics.World;
+  /** The same cell with the arm left out, which the planner tries set-down spots in. */
+  trial: physics.World;
   cases: Record<string, Case>;
   /** Every obstacle the cell may hold, whether or not the station knows of it yet. */
   catalogue: Box[];
   /** Obstacles the arm's sensors have found. The overhead camera's are worked out as needed. */
   sensed: Set<string>;
-  /** Cases perception has seen standing well away from where the station had them, so it is said once each. */
-  strayed: Set<string>;
   /** What rides the belts past here, as the hub last said, distances from this arm. */
   riders: Map<string, Rider>;
+  /** Cases set on a belt that the arm's world keeps until they come to rest there, each with when it was set down, then hands to the hub (D178). */
+  landing: Map<string, { rider: Rider; since: number }>;
+  /** Where the arm's world last said each of its cases stands. */
+  said: Map<string, Placement>;
+  /** Cases of the cell knocked loose, which the arm takes to its buffer, each with the cell it's bound for there (D178). */
+  loose: Map<string, Hex | null>;
+  /** Cases the log has said the arm can't pick or reach, so it says so once each (D178). */
+  noted: Set<string>;
   /** The belts past here that are running, as the hub last said. */
   moving: Set<string>;
   /** Orders waiting their turn. */
@@ -83,6 +101,16 @@ type Station = {
   /** When the operator last moved an obstacle, and whether refused cases have been tried since. */
   moved: number;
   unsettled: boolean;
+  /**
+   * The plan being worked out a few pauses a tick (D177): for the job, the
+   * rest of the job under way, or the refused cases tried again. `begin`
+   * starts it from the station as it stands, again whenever that changes.
+   */
+  planning: {
+    kind: 'job' | 'rest' | 'retry';
+    begin: () => Generator<void, void> | null;
+    steps: Generator<void, void>;
+  } | null;
 };
 
 export type { Claim, Station };

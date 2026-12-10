@@ -8,18 +8,20 @@ import { settle } from './settle';
 import { toward } from './toward';
 import type { Bound, Progress, Reserved } from './types';
 
-/** Each case in the way of `target`, then `target` itself, picked up and taken where it's bound; or the first that can't be. */
-const unstack = (
+/** Each case in the way of `target`, then `target` itself, picked up and taken where it's bound; or the first that can't be. It pauses after each way it looks for (D177). */
+function* unstack(
   layout: Layout,
   target: string,
   progress: Progress,
   bound: (id: string) => Bound,
   reserved: Reserved
-): Refusal | null => {
+): Generator<void, Refusal | null> {
   const chain = order(progress.cell, target);
 
   for (const [index, id] of chain.entries()) {
     const reach = pickUp(layout, progress, id);
+
+    yield;
 
     if ('blocked' in reach) {
       return {
@@ -30,7 +32,7 @@ const unstack = (
       };
     }
 
-    const refused = settle(
+    const refused = yield* settle(
       layout,
       target,
       progress,
@@ -46,6 +48,6 @@ const unstack = (
   }
 
   return null;
-};
+}
 
 export { unstack };

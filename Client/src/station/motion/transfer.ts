@@ -1,11 +1,10 @@
 import type { Point } from 'arm/protocol';
-import type { Carried } from 'arm/model/body';
 import type { Waypoint } from 'arm/station/spec';
 
 import { attempt } from './attempt';
 import { blame } from './blame';
 import { shortWay } from './short-way';
-import type { Asked, Surroundings } from './types';
+import type { Asked, Carried, Surroundings } from './types';
 import { waypoints } from './waypoints';
 
 /**

@@ -201,6 +201,9 @@ export default defineConfig(({ command, mode }) => {
       ],
     },
     server: serve ? server() : {},
+    // Each arm's world loads MuJoCo with a top-level await, and finds its WebAssembly beside its own module.
+    worker: { format: 'es' },
+    optimizeDeps: { exclude: ['@mujoco/mujoco'] },
     build: {
       modulePreload: false,
       outDir: 'dist',

@@ -1,7 +1,5 @@
 import React from 'react';
 
-import { shapeOf } from 'arm/client/home/shapes';
-
 import { useBodyContext } from 'arm/client/home/stage/scene/obstacles/obstacle/body/context';
 
 import { Box } from './box';
@@ -24,7 +22,7 @@ const Body: React.FunctionComponent = () => {
     return null;
   }
 
-  const Geometry = GEOMETRIES[shapeOf(box)];
+  const Geometry = GEOMETRIES[box.shape];
 
   return (
     <mesh

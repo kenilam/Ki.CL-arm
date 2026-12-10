@@ -1,16 +1,16 @@
-import type { Box } from 'arm/protocol';
+import type { Obstacle, Shape } from 'arm/protocol';
 
-import type { Shape, Size } from './constants';
+import type { Size } from './constants';
 
 const sized = ({
   obstacles,
   shape,
   size: [w, h, d],
 }: {
-  obstacles: Pick<Box, 'id'>[];
+  obstacles: Pick<Obstacle, 'id'>[];
   shape: Shape;
   size: Size;
-}): Box => {
+}): Obstacle => {
   let count = 1;
 
   while (
@@ -23,6 +23,7 @@ const sized = ({
 
   return {
     id: `${shape}-${count}`,
+    shape,
     min: { x: -w / 2, y: 0, z: -d / 2 },
     max: { x: w / 2, y: h, z: d / 2 },
   };

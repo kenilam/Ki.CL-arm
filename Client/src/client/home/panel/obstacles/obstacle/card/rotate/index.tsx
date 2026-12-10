@@ -9,8 +9,6 @@ import { useTranslation } from 'design/hooks';
 
 import { CLASS_NAME } from 'arm/constants';
 
-import { shapeOf } from 'arm/client/home/shapes';
-
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 
 import { useRotate } from './use-rotate';
@@ -18,12 +16,12 @@ import { useRotate } from './use-rotate';
 import './styles.scss';
 
 const Rotate: React.FunctionComponent = () => {
-  const { id } = useObstacleContext();
+  const { shape } = useObstacleContext();
   const { t } = useTranslation('arm');
   const rotation = useRotate();
 
   // A cone is round, so turning it changes nothing.
-  if (!rotation || shapeOf({ id }) === 'cone') {
+  if (!rotation || shape === 'cone') {
     return null;
   }
 

@@ -14,6 +14,7 @@ type Pose = { at: { x: number; y: number; z: number }; yaw: number };
 const useCase = ({
   highlight,
   pose,
+  propped,
   ...spec
 }: Case & { highlight: keyof typeof HIGHLIGHT; pose: () => Pose | null }) => {
   const group = useRef<THREE.Group>(null);
@@ -40,10 +41,20 @@ const useCase = ({
     }
 
     group.current.position.set(now.at.x, now.at.y, now.at.z);
+
+    // A case propped on an edge is drawn at its own turn and sizes inside the box its record has (D178).
+    if (propped) {
+      const { x, y, z, w } = propped.quaternion;
+
+      group.current.quaternion.set(x, y, z, w);
+
+      return;
+    }
+
     group.current.rotation.set(0, now.yaw, 0);
   });
 
-  return { ...spec, cardboard, group };
+  return { ...spec, size: propped?.size ?? spec.size, cardboard, group };
 };
 
 export { useCase };

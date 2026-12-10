@@ -3,18 +3,21 @@ import * as layout from 'arm/grid/layout';
 import type { Board } from 'arm/hub/board';
 import * as state from 'arm/station/state';
 
-import { attach } from './attach';
+import { drop } from './drop';
 import { follow } from './follow';
 import { here } from './here';
+import { hold } from './hold';
 import { route } from './route';
 import { slotOf } from './slot-of';
 import { stuck } from './stuck';
+import { work } from './work';
 
-/** Reads the board: picks up every pallet on its slots with cases queued, so the next case goes the moment the last is down (D131), follows plans that changed, puts back what is done. */
+/** Reads the board: holds the pile of every pallet on its slots until the pallet leaves (D178), and once the arm has said where it is, works every one with cases queued, so the next case goes the moment the last is down (D131), follows plans that changed, and stops working what is done. */
 const pick = (station: state.Station, board: Board) => {
+  const targets = board.targets();
+
   station.taken = new Set(
-    board
-      .targets()
+    targets
       .map((target) => {
         return slotOf(station, target);
       })
@@ -23,37 +26,59 @@ const pick = (station: state.Station, board: Board) => {
       })
   );
 
-  for (const target of board.targets()) {
-    const claim = station.claims.get(target.id);
+  [...station.claims.keys()]
+    .filter((id) => {
+      return !targets.some((target) => {
+        return target.id === id;
+      });
+    })
+    .forEach((id) => {
+      drop(station, id);
+    });
 
-    if (claim) {
-      follow(station, target, claim, board);
-
-      continue;
-    }
-
-    if (station.leaving || target.claimed || !target.queue.length) {
-      continue;
-    }
-
+  for (const target of targets) {
     const side = slotOf(station, target);
 
     if (side === undefined) {
       continue;
     }
 
-    // Its belt runs over the slot, so the arm can't work the pallet there: a floor can be sent with one (D160).
+    // Its belt runs over the slot, so the pallet can't stand there in the arm's world and the arm can't work it: a floor can be sent with one (D160).
     if (
       station.layout.belts.some((belt) => {
         return layout.under(belt, side);
       })
     ) {
-      stuck(station, 'under_belt', target.id);
+      if (!station.leaving && target.queue.length) {
+        stuck(station, 'under_belt', target.id);
+      }
 
       continue;
     }
 
-    if (!layout.free(station.layout, side)) {
+    const held = station.claims.get(target.id);
+
+    // A slot the cell's own buffer or pallet stands on holds nothing else.
+    if (!held && !layout.free(station.layout, side)) {
+      continue;
+    }
+
+    const claim = held ?? hold(station, target, side);
+
+    claim.to = target.to;
+
+    if (claim.working) {
+      follow(station, target, claim, board);
+
+      continue;
+    }
+
+    if (
+      !station.telemetry ||
+      station.leaving ||
+      target.leaving ||
+      !target.queue.length
+    ) {
       continue;
     }
 
@@ -64,7 +89,7 @@ const pick = (station: state.Station, board: Board) => {
       continue;
     }
 
-    // Bound here with nowhere to start a pallet of its own: it waits on the board till a slot frees, as one does when a belt taken off goes.
+    // Bound here with nowhere to start a pallet of its own: it waits till a slot frees, as one does when a belt taken off goes.
     if (
       here(station, target) &&
       !station.outbound.length &&
@@ -73,10 +98,8 @@ const pick = (station: state.Station, board: Board) => {
       continue;
     }
 
-    const got = board.claim(target.id, station.id);
-
-    if (got) {
-      attach(station, got, side);
+    if (board.claim(target.id, station.id)) {
+      work(station, target, claim);
     }
   }
 };

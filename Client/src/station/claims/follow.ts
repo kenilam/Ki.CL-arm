@@ -1,10 +1,10 @@
 import type { Board, Target } from 'arm/hub/board';
 import type { Claim, Station } from 'arm/station/state';
 
-import { detach } from './detach';
+import { finish } from './finish';
 import { requeue } from './requeue';
 
-/** A pallet this arm works: its plan is read again when it changed, and it goes back once nothing of it is left to do. A case with no way yet keeps it, so it isn't put back and taken again every tick. */
+/** A pallet this arm works: its plan is read again when it changed, and the arm stops working it once nothing of it is left to do. A case with no way yet keeps it worked, so it isn't let go and taken again every tick. */
 const follow = (
   station: Station,
   target: Target,
@@ -23,7 +23,7 @@ const follow = (
   if (target.version !== claim.version) {
     requeue(station, target, claim);
   } else if (!busy) {
-    detach(station, target, board);
+    finish(station, target, board);
   }
 };
 

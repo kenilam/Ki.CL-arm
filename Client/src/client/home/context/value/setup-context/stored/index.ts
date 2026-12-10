@@ -1,7 +1,7 @@
 const KEYS = { draft: 'kicl--arm--draft', saved: 'kicl--arm--saved' };
 
 // Raised whenever the floor's shape changes, so what an older page stored is dropped rather than read wrong.
-const VERSION = 1;
+const VERSION = 2;
 
 // Reading never removes: strict mode reads twice, and the second read would miss what the first removed.
 const read = <Value>(

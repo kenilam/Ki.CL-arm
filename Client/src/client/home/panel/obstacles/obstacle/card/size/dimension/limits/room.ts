@@ -1,4 +1,4 @@
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 import * as place from 'arm/hub/room';
 
 import type { Reach } from './types';
@@ -6,7 +6,7 @@ import { centre } from './centre';
 
 type Props = {
   axis: 'x' | 'y' | 'z';
-  box: Box;
+  box: Obstacle;
   reach: Reach;
   round: boolean;
 };

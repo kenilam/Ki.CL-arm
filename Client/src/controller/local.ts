@@ -1,41 +1,44 @@
 // Protocol
-import type { Feed, Link, Report } from 'arm/protocol';
+import type { Link, Report } from 'arm/protocol';
 
 // Partials
 import { create } from './controller';
 
-// Constants
-import { REPORT, TICK } from './constants';
-
 /**
- * An arm's controller on this thread, as the hub sees it: the same `Link`
- * a worker or a socket gives, for tests and for hosts without workers.
- * `tick` runs the servo loop for `dt` seconds and delivers its reports.
+ * An arm's controller on this thread, as its station sees it: the station's
+ * worker runs it beside the station, and the tests run it on theirs.
+ * A tick runs at once, its reports delivered before it returns.
  */
-const local = (
-  arm: string
-): Link & { feed: Feed; tick: (dt: number) => void } => {
+const local = (arm: string): Link => {
   const controller = create({ arm });
   const handlers = new Set<(report: Report) => void>();
-  let owed = 0;
-  let since = 0;
-
-  const deliver = (reports: Report[]) => {
-    return reports.forEach((report) => {
-      return handlers.forEach((handler) => {
-        return handler(report);
-      });
-    });
-  };
 
   return {
     arm,
-    where: 'worker',
     send: (command) => {
       return controller.command(command);
     },
-    feed: (boxes) => {
-      return controller.feed(boxes);
+    tick: (steps) => {
+      for (let step = 0; step < steps; step += 1) {
+        controller.tick();
+      }
+
+      [...controller.drain(), controller.telemetry()].forEach((report) => {
+        return handlers.forEach((handler) => {
+          return handler(report);
+        });
+      });
+
+      return Promise.resolve();
+    },
+    solids: (solids) => {
+      return controller.solids(solids);
+    },
+    others: (cases, room) => {
+      return controller.others(cases, room);
+    },
+    moved: () => {
+      return controller.moved();
     },
     listen: (handler) => {
       handlers.add(handler);
@@ -45,25 +48,8 @@ const local = (
       };
     },
     close: () => {
-      return handlers.clear();
-    },
-    tick: (dt) => {
-      owed += dt;
-
-      while (owed >= TICK) {
-        controller.tick(TICK);
-        owed -= TICK;
-        since += TICK;
-      }
-
-      const reports = controller.drain();
-
-      if (since >= REPORT) {
-        since = 0;
-        reports.push(controller.telemetry());
-      }
-
-      deliver(reports);
+      handlers.clear();
+      controller.close();
     },
   };
 };

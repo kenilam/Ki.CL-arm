@@ -1,4 +1,4 @@
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 
 import type { useEditsContext } from './edits-context';
 import type { useObstaclesContext } from './obstacles-context';
@@ -13,13 +13,13 @@ const useChanges = ({
 }: ReturnType<typeof useObstaclesContext> &
   ReturnType<typeof useEditsContext> &
   Pick<ReturnType<typeof useSetupContext>, 'edit'>) => {
-  const update = (boxes: Box[]) => {
+  const update = (boxes: Obstacle[]) => {
     block(boxes);
     edit();
   };
 
   return {
-    place: (box: Box) => {
+    place: (box: Obstacle) => {
       const known = obstacles.some(({ id }) => {
         return id === box.id;
       });
@@ -32,7 +32,7 @@ const useChanges = ({
           : [...obstacles, box]
       );
     },
-    remove: ({ id }: Pick<Box, 'id'>) => {
+    remove: ({ id }: Pick<Obstacle, 'id'>) => {
       update(
         obstacles.filter((one) => {
           return one.id !== id;

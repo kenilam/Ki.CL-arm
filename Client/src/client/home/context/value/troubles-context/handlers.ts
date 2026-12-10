@@ -1,12 +1,15 @@
+import { linger } from './linger';
 import type { Events, Handlers, Trouble } from './types';
 import type { useStore } from './use-store';
 
-// A state lasts from the hub's event that opens it, worded by the note that follows it, to the event that closes it; a belt's stop is its own two notes. Any other warning or error is a moment (D142).
+// A state lasts from the hub's event that opens it, worded by the note that follows it, to the event that closes it; a belt's stop is its own two notes. Any other warning or error is a moment (D142), and an arm's moments leave together once it has said none for a while (D180).
 const handlers = ({
   change,
   opening,
-}: Pick<ReturnType<typeof useStore>, 'change' | 'opening'>) => {
+  settle,
+}: Pick<ReturnType<typeof useStore>, 'change' | 'opening' | 'settle'>) => {
   let written = 0;
+  const restart = linger(settle);
 
   const state = (arm: string, id: string, trouble?: Trouble) => {
     change(arm, ({ moments, states }) => {
@@ -56,6 +59,7 @@ const handlers = ({
       }
 
       if (note.level === 'error' || note.level === 'warning') {
+        restart(arm);
         change(arm, ({ moments, states }) => {
           return { moments: [...moments, trouble], states };
         });

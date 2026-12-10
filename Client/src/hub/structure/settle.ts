@@ -5,12 +5,18 @@ import type { Hub } from 'arm/hub/state';
 import { abandon } from './abandon';
 import { relay } from './relay';
 
+/**
+ * Takes off what was left to go once it's done: a belt once nothing rides
+ * it, no arm sends a case onto it, and no case lies in an end arm's pick
+ * zone on it, since it stands on the belt until it's lifted away; and an
+ * arm once it's emptied and no belt that stays ends at it.
+ */
 const settle = (hub: Hub) => {
   const empty = [...hub.leaving.lines].filter((id) => {
     return (
       !hub.riders.get(id)?.length &&
-      ![...hub.stations.values()].some((one) => {
-        return one.bound(id);
+      [...hub.stations.values()].every((one) => {
+        return !one.bound(id) && one.clear(id);
       })
     );
   });

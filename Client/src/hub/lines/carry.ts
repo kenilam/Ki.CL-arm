@@ -32,6 +32,7 @@ const carry = (hub: Hub, found: Geometry, dt: number) => {
 
   // One belt: it stands still while a case waits in any pick zone, or while a rider is held by
   // one; otherwise every case on it moves the same way, keeping its room behind the one ahead.
+  // A case that came to rest closer than that, or past where it may go, waits where it is.
   const free =
     zones.every(({ station: one }) => {
       return one.clear(found.id);
@@ -51,10 +52,13 @@ const carry = (hub: Hub, found: Geometry, dt: number) => {
   riding.forEach((rider, order) => {
     const ahead = riding[order - 1];
 
-    rider.at = Math.min(
-      bound(found, zones, rider),
-      ahead ? ahead.at - ROOM : Infinity,
-      rider.at + step
+    rider.at = Math.max(
+      rider.at,
+      Math.min(
+        bound(found, zones, rider),
+        ahead ? ahead.at - ROOM : Infinity,
+        rider.at + step
+      )
     );
   });
 };

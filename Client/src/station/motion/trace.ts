@@ -1,9 +1,10 @@
 import type { Point } from 'arm/protocol';
-import { type Carried, collides, grazes, hitting } from 'arm/model/body';
 import { solve } from 'arm/model/kinematics';
+import * as physics from 'arm/physics';
 
+import { meeting } from './meeting';
 import { turning } from './turning';
-import type { Surroundings } from './types';
+import type { Carried, Surroundings } from './types';
 
 /**
  * The obstacles the arm meets following `points` as `follows` does, added to
@@ -14,28 +15,36 @@ const trace = (
   points: Point[],
   facing: [number, number],
   carried: Carried | undefined,
-  { cases, obstacles }: Surroundings,
+  surroundings: Surroundings,
   contact: boolean,
   seed: Set<string>,
   enough: number
 ) => {
   const found = new Set(seed);
 
+  physics.arrange({ world: surroundings.scratch, cases: surroundings.cases });
+
   for (const [index, point] of points.entries()) {
     const share = points.length > 1 ? index / (points.length - 1) : 1;
     const heading = turning(facing, share);
     const joints = solve(point, carried ? 1 : 0, heading);
 
-    if (
-      !joints ||
-      (contact
-        ? grazes(joints, cases).length
-        : collides(joints, carried, cases))
-    ) {
+    if (!joints) {
       return null;
     }
 
-    hitting(joints, carried, obstacles).forEach(({ id }) => {
+    const { blocked, obstacles } = meeting({
+      joints,
+      carried,
+      surroundings,
+      contact,
+    });
+
+    if (blocked) {
+      return null;
+    }
+
+    obstacles.forEach((id) => {
       return found.add(id);
     });
 

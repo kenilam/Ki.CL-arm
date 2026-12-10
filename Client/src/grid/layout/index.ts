@@ -1,4 +1,5 @@
 export { above } from './above';
+export { acrossBelt } from './across-belt';
 export { alongBelt } from './along-belt';
 export { apart } from './apart';
 export { beside } from './beside';

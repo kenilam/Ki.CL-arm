@@ -1,11 +1,11 @@
-import type { Box } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 
 import type { Reach } from './types';
 import { centre } from './centre';
 
 type Props = {
   axes: ReadonlyArray<'x' | 'y' | 'z'>;
-  box: Box;
+  box: Obstacle;
   size: number;
   reach: Reach;
   round: boolean;

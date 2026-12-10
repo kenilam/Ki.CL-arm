@@ -1,6 +1,11 @@
-import type { Belt, Layout } from 'arm/grid/layout';
+import { PALLET, type Belt, type Layout } from 'arm/grid/layout';
+import * as physics from 'arm/physics';
+import { scratch, trial } from 'arm/station/state';
 
+import { DECK } from './constants';
 import type { World } from './spec';
+
+await physics.load();
 
 const BELT: Belt = {
   id: 'a>b',
@@ -24,7 +29,47 @@ const LAYOUT: Layout = {
   shared: [],
 };
 
-const WORLD: World = {
+/** `picture` with the planner's two worlds: its cases and its obstacles, on the boards of the pallet and the buffer. */
+const cell = (picture: Omit<World, 'scratch' | 'trial'>): World => {
+  const boards = [
+    ...LAYOUT.pallets.map(({ at }) => {
+      return at;
+    }),
+    ...(LAYOUT.buffer ? [LAYOUT.buffer] : []),
+  ].map(([x, , z], index) => {
+    return {
+      id: `boards-${index}`,
+      min: { x: x - PALLET.size[0] / 2, y: 0, z: z - PALLET.size[2] / 2 },
+      max: { x: x + PALLET.size[0] / 2, y: DECK, z: z + PALLET.size[2] / 2 },
+    };
+  });
+  const solids = {
+    obstacles: picture.obstacles.map((box) => {
+      return { ...box, shape: 'block' as const };
+    }),
+    pallets: boards,
+    belts: [],
+    cases: Object.values(picture.cases).map(
+      ({ id, mass, at, size: [x, y, z], yaw }) => {
+        return {
+          id,
+          mass,
+          min: { x: at.x - x / 2, y: at.y - y / 2, z: at.z - z / 2 },
+          max: { x: at.x + x / 2, y: at.y + y / 2, z: at.z + z / 2 },
+          yaw,
+        };
+      }
+    ),
+  };
+
+  return {
+    ...picture,
+    scratch: scratch({ solids, from: null }),
+    trial: trial({ solids, from: null }),
+  };
+};
+
+const WORLD: World = cell({
   cases: {
     '0-0-0': {
       id: '0-0-0',
@@ -98,6 +143,6 @@ const WORLD: World = {
     },
   },
   obstacles: [],
-};
+});
 
-export { LAYOUT, WORLD };
+export { cell, LAYOUT, WORLD };

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
-import type { Shape, Size } from 'arm/client/home/shapes';
+import type { Size } from 'arm/client/home/shapes';
+import type { Shape } from 'arm/protocol';
 
 import { picture } from './picture';
 

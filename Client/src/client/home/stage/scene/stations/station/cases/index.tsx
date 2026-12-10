@@ -6,14 +6,29 @@ import { useStationContext } from 'arm/client/home/stage/scene/stations/station/
 
 import { Case } from './case';
 
-// The cases the arm's cell has: on its pallets, its buffer and what it sets out. A pallet no arm has taken draws its own (D161).
+// The cases the arm's cell has: on its pallets, its buffer and what it sets out. A pallet no arm works draws its own, though the arm holds its pile (D161, D178).
 const Cases: React.FunctionComponent = () => {
-  const { cells } = useHomeContext();
+  const { cells, targets } = useHomeContext();
   const { station } = useStationContext();
+  const drawn = new Set(
+    targets
+      .filter(({ claimed }) => {
+        return claimed === null;
+      })
+      .flatMap(({ cases }) => {
+        return cases.map(({ id }) => {
+          return id;
+        });
+      })
+  );
 
-  return (cells.current.get(station.arm)?.cases ?? []).map(({ id }) => {
-    return <Case id={id} key={id} />;
-  });
+  return (cells.current.get(station.arm)?.cases ?? [])
+    .filter(({ id }) => {
+      return !drawn.has(id);
+    })
+    .map(({ id }) => {
+      return <Case id={id} key={id} />;
+    });
 };
 
 export { Cases };

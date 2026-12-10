@@ -24,6 +24,7 @@ const putBack = (
     top(held),
     [facing, held.yaw],
     {
+      id: held.id,
       size: held.size,
       yaw: 0,
       offset: { x: 0, y: -held.size[1] / 2, z: 0 },

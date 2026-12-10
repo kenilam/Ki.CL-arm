@@ -1,43 +1,81 @@
-import { parse } from 'arm/grid/hex';
+import { TICK } from 'arm/physics/constants';
+import { index, parse } from 'arm/grid/hex';
 import * as lines from 'arm/hub/lines';
 import type { Hub } from 'arm/hub/state';
 import * as structure from 'arm/hub/structure';
+import * as worlds from 'arm/hub/worlds';
 
 import { absorb } from './absorb';
+import { hand } from './hand';
 import { unreached } from './unreached';
 
 /**
- * Runs the lines, then every station with what rides past it, and takes
- * what the arms set down. An alarm on any arm holds the whole floor till
- * it's off again, as the visitor does while they drag a change (D163).
+ * One tick of `steps` steps of `TICK` seconds. The belts run, then every
+ * station and its arm's world as far, each given the pallets on its slots,
+ * what rides past it and whether the floor is held: an alarm on any arm
+ * holds it, as the visitor does while they drag a change (D163). Each world
+ * is sent the cases other worlds and the hub hold within its reach, where
+ * they stood after the last tick, and the loose cases the hub holds in its
+ * cell (D178). Once every
+ * station has answered, the hub takes what each said, and what was leaving
+ * goes. It settles then, at once for stations on this thread.
  */
-const tick = (hub: Hub, dt: number) => {
-  // While any arm is between links, the whole floor waits: belts and arms alike, so nothing moves on
-  // without the arm that was working it, and the switch is one pause rather than a scramble.
-  if (
-    [...hub.stations.values()].some((one) => {
-      return one.switching();
-    })
-  ) {
-    return;
-  }
-
+const tick = (hub: Hub, steps: number) => {
+  worlds.send(hub);
   hub.floor.forEach((found) => {
-    return lines.carry(hub, found, dt);
+    return lines.carry(hub, found, steps * TICK);
   });
 
-  hub.stations.forEach((one, key) => {
-    const hex = parse(key);
+  const paused = hub.alarms.size > 0 || hub.held;
+  const floor = worlds.everything(hub);
+  const running = [...hub.stations];
 
-    one.tick(dt, hub.board, lines.view(hub, hex), lines.moving(hub, hex));
-    absorb(hub, one, key);
-  });
-  unreached(hub);
+  hand(hub);
+  const settle = () => {
+    running.forEach(([key, one]) => {
+      return absorb(hub, one, key);
+    });
+    unreached(hub);
+    structure.settle(hub);
+  };
 
-  hub.stations.forEach((one) => {
-    return one.pause(hub.alarms.size > 0 || hub.held);
+  return new Promise<void>((done) => {
+    let left = running.length;
+
+    if (!left) {
+      settle();
+      done();
+
+      return;
+    }
+
+    running.forEach(([key, one]) => {
+      const hex = parse(key);
+
+      one.tick(
+        {
+          steps,
+          paused,
+          targets: hub.board.targets().filter(({ at }) => {
+            return index(at.parent) === key;
+          }),
+          riders: lines.view(hub, hex),
+          moving: lines.moving(hub, hex),
+          others: worlds.others(hub, one, floor),
+        },
+        () => {
+          left -= 1;
+
+          if (left) {
+            return;
+          }
+
+          settle();
+          done();
+        }
+      );
+    });
   });
-  structure.settle(hub);
 };
 
 export { tick };

@@ -1,10 +1,11 @@
-import type { Box, Feed, Link } from 'arm/protocol';
+import type { Obstacle } from 'arm/protocol';
 import type { Hex } from 'arm/grid/hex';
 import type { Line as Geometry } from 'arm/grid/layout';
 import type { Board, Target } from 'arm/hub/board';
 import type { Bounds } from 'arm/hub/room';
 import type { Event, Rider } from 'arm/station/events';
-import type { Station } from 'arm/station/station';
+import type { Spec, Station } from 'arm/station';
+import type { Case } from 'arm/station/spec';
 
 /** One arm in one cell of the grid. */
 type Cell = { hex: Hex; arm: string };
@@ -26,14 +27,17 @@ type Hub = {
   lines: Line[];
   leaving: { cells: Set<string>; lines: Set<string> };
   laid: number;
-  connect: (arm: string) => Link;
-  /** Hands an arm's sensors the boxes round it, in its own frame: the simulation's side door. */
-  feed: (arm: string, ...scene: Parameters<Feed>) => void;
+  /** Starts the station for an arm, wherever it runs. */
+  connect: (spec: Spec) => Station;
   /** Each line as laid on the floor. */
   floor: Geometry[];
   bounds: Bounds;
   /** Each station, by its cell's index. */
   stations: Map<string, Station>;
+  /** What each station's arm was last told stands round it, as its stamp. */
+  told: WeakMap<Station, string>;
+  /** The cases other worlds hold within each station's reach, as last sent it, as a stamp (D178). */
+  shown: WeakMap<Station, string>;
   targets: Map<string, Target>;
   riders: Map<string, Riding[]>;
   /** Whether each line's belt is running, as of the last tick. */
@@ -43,10 +47,14 @@ type Hub = {
   /** Whether the visitor holds the floor while they drag a change to its stations: every belt stands and every arm holds, as for an alarm (D163). */
   held: boolean;
   /** The obstacles on the floor, in its frame. Every station gets them in its own. */
-  blocks: Box[];
+  blocks: Obstacle[];
   events: Tagged[];
   /** The pallets the floor has said no arm reaches, each said once (D160). */
   unreached: Set<string>;
+  /** Cases knocked loose into a cell with no arm, or outside every cell, in the floor's frame, each with where it's bound; an arm in its cell takes it (D178). */
+  loose: Map<string, { own: Case; to: Hex | null }>;
+  /** The loose cases the floor has said no arm reaches, each said once. */
+  stranded: Set<string>;
   /** What the arms read and write. */
   board: Board;
 };
