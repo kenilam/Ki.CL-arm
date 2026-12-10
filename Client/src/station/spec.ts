@@ -25,6 +25,8 @@ type World = {
   obstacles: Box[];
   /** The cell in MuJoCo, every case and solid the station has, which the planner tries the arm's poses in. */
   scratch: physics.World;
+  /** The same cell in MuJoCo with the arm left out, where a set-down spot is tried by letting its pallet's cases stand. */
+  trial: physics.World;
   /** How much higher than the stacks a swing has to go here, in metres: an arm with a body runs lower than its model. */
   headroom?: number;
 };

@@ -28,6 +28,9 @@ import * as tick from './tick';
  * own, one on each free slot in turn; with the last one full it stops,
  * alarm on, and the hub holds the whole floor.
  */
+/** What stands round an arm before the hub has said. */
+const NOTHING = { obstacles: [], pallets: [], belts: [], cases: [] };
+
 const create = ({
   id,
   hex,
@@ -38,10 +41,8 @@ const create = ({
     ...state.boot({ id, hex, layout }),
     link,
     unlisten: () => {},
-    scratch: state.scratch({
-      solids: { obstacles: [], pallets: [], belts: [], cases: [] },
-      from: null,
-    }),
+    scratch: state.scratch({ solids: NOTHING, from: null }),
+    trial: state.trial({ solids: NOTHING, from: null }),
   };
 
   station.unlisten = link.listen((report) => {

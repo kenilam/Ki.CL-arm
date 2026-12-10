@@ -10,6 +10,7 @@ const world = (station: Station): World => {
     cases: station.cases,
     obstacles: known(station),
     scratch: station.scratch,
+    trial: station.trial,
     headroom: headroom(station),
   };
 };

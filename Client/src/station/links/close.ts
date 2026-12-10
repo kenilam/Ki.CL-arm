@@ -5,6 +5,7 @@ const close = (station: Station) => {
   station.unlisten();
   station.link.close();
   physics.free(station.scratch);
+  physics.free(station.trial);
 };
 
 export { close };

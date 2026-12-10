@@ -7,6 +7,7 @@ import { forward, HOME } from 'arm/model/kinematics';
 import { arrange } from './arrange';
 import { build } from './build';
 import { grip } from './grip';
+import { holds } from './holds';
 import { meets } from './meets';
 import { load, mujoco } from './mujoco';
 import { place } from './place';
@@ -14,6 +15,7 @@ import { probe } from './probe';
 import { release } from './release';
 import { touching } from './touching';
 import type { World } from './types';
+import { withdraw } from './withdraw';
 
 await load();
 
@@ -260,4 +262,31 @@ test('a probe finds what the arm and its load come near, and nothing among the c
     ].sort(),
     ['load {"case":"below"}', 'load {"case":"beside"}']
   );
+});
+
+test('a case squarely on another holds for half a second, and one mostly past its edge falls', () => {
+  // Far from the arm, which takes no part.
+  const under = kase('under', { x: 10, y: 0.2, z: 0 }, 0.2);
+  const over = kase('over', { x: 10, y: 0.6, z: 0 }, 0.2);
+  const world = build({
+    solids: { ...NOTHING, cases: [under, over] },
+    from: null,
+  });
+
+  withdraw({ world });
+
+  const standing = (shift: number) => {
+    return holds({
+      world,
+      cases: [
+        { id: 'under', at: { x: 10, y: 0.2, z: 0 }, yaw: 0 },
+        { id: 'over', at: { x: 10 + shift, y: 0.6, z: 0 }, yaw: 0 },
+      ],
+      seconds: 0.5,
+    });
+  };
+
+  assert.ok(standing(0));
+  assert.ok(!standing(0.24));
+  assert.ok(standing(0), 'each try starts afresh');
 });

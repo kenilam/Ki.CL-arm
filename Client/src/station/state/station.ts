@@ -33,6 +33,8 @@ type Station = {
   told: string;
   /** The cell in MuJoCo as last told to the arm's world, which the planner tries poses in. */
   scratch: physics.World;
+  /** The same cell with the arm left out, which the planner tries set-down spots in. */
+  trial: physics.World;
   cases: Record<string, Case>;
   /** Every obstacle the cell may hold, whether or not the station knows of it yet. */
   catalogue: Box[];

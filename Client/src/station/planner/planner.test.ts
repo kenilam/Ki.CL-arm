@@ -76,6 +76,35 @@ describe('planner', () => {
     assert.deepEqual(result.refused.across, ['beam']);
   });
 
+  test('a buffer whose pile would fall takes nothing set aside, though its spots pass the rules', () => {
+    const [x, , z] = LAYOUT.buffer ?? [0, 0, 0];
+    // Most of it past the case under it: the station's rules never stood it so, and physics tips it over.
+    const leaning = cell({
+      ...WORLD,
+      cases: {
+        ...WORLD.cases,
+        under: {
+          id: 'under',
+          mass: 10,
+          size: [0.4, 0.3, 0.4],
+          at: { x: x + 0.3, y: 0.294, z: z + 0.3 },
+          yaw: 0,
+        },
+        leaning: {
+          id: 'leaning',
+          mass: 10,
+          size: [0.4, 0.3, 0.4],
+          at: { x: x + 0.54, y: 0.594, z: z + 0.3 },
+          yaw: 0,
+        },
+      },
+    });
+    const result = plan(LAYOUT, leaning, { target: '0-1-1', belt: BELT }, REST);
+
+    assert.ok('refused' in result, JSON.stringify(result));
+    assert.equal(result.refused.reason, 'room');
+  });
+
   test('a case moved out of the way never goes back in it, so every pick is clear', () => {
     const lowest = Object.keys(WORLD.cases).sort((a, b) => {
       return WORLD.cases[a].at.y - WORLD.cases[b].at.y;

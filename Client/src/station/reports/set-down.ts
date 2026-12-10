@@ -18,6 +18,7 @@ const setDown = (
         cases: { ...station.cases, [move.id]: held },
         obstacles: [],
         scratch: station.scratch,
+        trial: station.trial,
       },
       move.id,
       move.at,
