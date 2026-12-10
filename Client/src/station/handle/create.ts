@@ -140,7 +140,11 @@ const create = ({
       placed.set(one.id, one);
     });
     [...placed.keys()].forEach((id) => {
-      if (!picture.cases[id] && picture.holding?.id !== id) {
+      if (
+        !picture.cases[id] &&
+        picture.holding?.id !== id &&
+        !picture.landing.has(id)
+      ) {
         placed.delete(id);
       }
     });

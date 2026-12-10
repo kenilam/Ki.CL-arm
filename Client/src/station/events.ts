@@ -58,12 +58,13 @@ type Values = {
   distance?: number;
 };
 
-/** A case riding a belt: which one, how far along it from this arm, its heading, and the cell it's bound for. */
+/** A case riding a belt: which one, how far along it from this arm, how far right of its middle, its heading, and the cell it's bound for. */
 type Rider = {
   id: string;
   own: Case;
   belt: string;
   distance: number;
+  lateral: number;
   yaw: number;
   to: Hex | null;
 };

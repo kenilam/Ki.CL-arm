@@ -1,11 +1,11 @@
-import { alongBelt } from 'arm/grid/layout';
+import { acrossBelt, alongBelt } from 'arm/grid/layout';
 import { retry } from 'arm/station/jobs';
 import { edges, onBuffer } from 'arm/station/placement';
 import { BUFFER, type Case, type Move, stays } from 'arm/station/spec';
-import { note, say, show, type Station } from 'arm/station/state';
+import { note, show, type Station } from 'arm/station/state';
 import { place } from 'arm/station/world';
 
-/** The case on the pad is down where `move` takes it: in the cell, or on a belt for the hub to carry. */
+/** The case on the pad is down where `move` takes it: in the cell, or on a belt, which the hub carries once it has come to rest there (D178). */
 const setDown = (
   station: Station,
   move: Move,
@@ -29,16 +29,17 @@ const setDown = (
       return one.id === move.to;
     });
 
-    say(station, {
-      type: 'placed',
+    station.landing.set(move.id, {
       rider: {
         id: move.id,
-        own: held,
+        own: { ...held, at: move.at, yaw: move.facing },
         belt: move.to,
         distance: belt ? alongBelt(belt, move.at) : 0,
+        lateral: belt ? acrossBelt(belt, move.at) : 0,
         yaw: move.facing,
         to,
       },
+      since: station.clock,
     });
   }
 

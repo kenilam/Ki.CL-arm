@@ -28,6 +28,8 @@ const boot = ({
     sensed: new Set(),
     strayed: new Set(),
     riders: new Map(),
+    landing: new Map(),
+    said: new Map(),
     moving: new Set(),
     queue: [],
     aside: new Map(),

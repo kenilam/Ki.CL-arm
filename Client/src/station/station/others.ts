@@ -9,9 +9,24 @@ const create = (station: Station) => {
       station.room = room;
       station.link.others(cases, room);
     },
-    /** The cases of the arm's world that moved since last asked. */
+    /** The cases of the arm's world that moved since last asked, kept as where each was last said while the station has it. */
     moved: () => {
-      return station.link.moved();
+      const moved = station.link.moved();
+
+      moved.forEach((one) => {
+        station.said.set(one.id, one);
+      });
+      [...station.said.keys()].forEach((id) => {
+        if (
+          !station.cases[id] &&
+          station.holding?.id !== id &&
+          !station.landing.has(id)
+        ) {
+          station.said.delete(id);
+        }
+      });
+
+      return moved;
     },
   };
 };

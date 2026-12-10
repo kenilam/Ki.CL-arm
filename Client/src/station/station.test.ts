@@ -6,7 +6,7 @@ import { local } from 'arm/controller/local';
 
 // Grid
 import { neighbour, type Side } from 'arm/grid/hex';
-import { layout, line, PALLET, slot, stretch } from 'arm/grid/layout';
+import { layout, line, onBelt, PALLET, slot, stretch } from 'arm/grid/layout';
 
 // Hub
 import type { Board, Target } from 'arm/hub/board';
@@ -144,6 +144,7 @@ const run = (
     round(station);
     station.step(steps);
     station.tick(frame, made, []);
+    station.land(station.moved());
     events.push(...station.drain());
   }
 
@@ -198,13 +199,14 @@ const ending = (shared: Side[]) => {
     own,
     belt: belt.id,
     distance: 0,
+    lateral: 0,
     yaw: 0,
     to: HEX,
   };
 
   station.load([]);
 
-  return { station, rider };
+  return { station, rider, belt };
 };
 
 /** Each note as one line: its key, then the ids it names. */
@@ -480,6 +482,21 @@ describe('a station', () => {
       events.some((event) => {
         return event.type === 'note' && event.key === 'unrouted';
       })
+    );
+  });
+
+  test('at the end of a line, takes a case where it rode, across the belt too (D178)', () => {
+    const { station, rider, belt } = ending([]);
+
+    assert.ok(station.receive({ ...rider, lateral: 0.05 }));
+
+    const taken = station.snapshot().cases[rider.id];
+    const rode = onBelt(belt, belt.pick, 0.05);
+
+    assert.ok(taken, 'the arm took the case');
+    assert.ok(
+      Math.hypot(taken.at.x - rode.x, taken.at.z - rode.z) < 1e-9,
+      `taken at ${JSON.stringify(taken.at)}, rode at ${JSON.stringify(rode)}`
     );
   });
 

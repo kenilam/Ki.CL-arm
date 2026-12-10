@@ -12,6 +12,7 @@ type Picture = Pick<
   | 'layout'
   | 'cases'
   | 'holding'
+  | 'landing'
   | 'telemetry'
   | 'riders'
   | 'queue'
@@ -29,6 +30,7 @@ const picture = ({
   layout,
   cases,
   holding,
+  landing,
   telemetry,
   riders,
   queue,
@@ -45,6 +47,7 @@ const picture = ({
     layout,
     cases,
     holding,
+    landing,
     telemetry,
     riders,
     queue,

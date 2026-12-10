@@ -4,11 +4,11 @@ import { restart, scratch, trial, type Station } from 'arm/station/state';
 
 /**
  * Tells the arm's world what stands round it and the cases the station has,
- * in the cell and in the grip, when that has changed since it was last told,
- * and builds the planner's two worlds to match. The world the planner tries
- * poses in also has the cases other worlds hold that stand still, each as
- * the level box round it; a rider or a case in a grip moves every tick, so
- * it would start every plan over (D178).
+ * in the cell, in the grip and landing on a belt, when that has changed
+ * since it was last told, and builds the planner's two worlds to match. The
+ * world the planner tries poses in also has the cases other worlds hold that
+ * stand still, each as the level box round it; a rider or a case in a grip
+ * moves every tick, so it would start every plan over (D178).
  */
 const solids = (station: Station) => {
   const next: Solids = {
@@ -16,6 +16,9 @@ const solids = (station: Station) => {
     cases: [
       ...Object.values(station.cases),
       ...(station.holding ? [station.holding] : []),
+      ...[...station.landing.values()].map(({ rider }) => {
+        return rider.own;
+      }),
     ].map(({ id, mass, at, size: [x, y, z], yaw }) => {
       return {
         id,

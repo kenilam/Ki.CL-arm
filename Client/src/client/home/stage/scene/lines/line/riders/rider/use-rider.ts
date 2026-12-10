@@ -29,7 +29,8 @@ const useRider = ({ id }: Pick<Spec, 'id'>) => {
     const since = Math.min(AHEAD, (performance.now() - told.at) / 1000);
     const point = layout.onLine(
       line,
-      Math.min(line.end, now.at + (told.running ? line.speed * since : 0))
+      Math.min(line.end, now.at + (told.running ? line.speed * since : 0)),
+      now.lateral
     );
 
     return {

@@ -2540,6 +2540,81 @@ describe('the hub, sending each world the cases other worlds hold within its rea
 
     assert.equal(shown('arm-b')?.resting, false, 'the arm it rides to');
   });
+
+  test('a case set on a belt rides once it has come to rest there, not in the tick it was set down, from where its world has it', () => {
+    const { hub, run } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+    let tick = 0;
+    let down = -1;
+    let rode = -1;
+
+    hub.place(one(b, a));
+    run(60, () => {
+      tick += 1;
+      hub.drain().forEach(({ event }) => {
+        if (event.type === 'note' && event.key === 'set_down_belt') {
+          down = tick;
+        }
+
+        if (event.type === 'placed') {
+          rode = tick;
+        }
+      });
+
+      return rode >= 0;
+    });
+    assert.ok(down >= 0, 'the arm never set the case on the belt');
+    assert.ok(
+      rode > down,
+      `set down in tick ${down}, riding from tick ${rode}`
+    );
+
+    const [rider] = hub.riders.get('line')!;
+
+    assert.ok(rider, 'the case is not on the belt');
+    assert.ok(
+      Math.abs(rider.lateral) < 0.02,
+      `it rides ${rider.lateral} m right of the belt's middle`
+    );
+  });
+
+  test('a rider that came to rest closer than its room behind another waits where it is, never carried back', () => {
+    const { hub } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+    const found = hub.layouts().lines[0];
+    const own = one(b, a).cases[0];
+    const rider = (id: string, at: number) => {
+      return {
+        id,
+        own: { ...own, id },
+        belt: 'line',
+        at,
+        lateral: 0,
+        yaw: 0,
+        to: b,
+      };
+    };
+    const back = rider('back', found.start + 0.7);
+
+    hub.riders.get('line')!.push(rider('front', found.start + 1), back);
+
+    for (let tick = 0; tick < 10; tick += 1) {
+      const was = back.at;
+
+      hub.tick(8);
+      assert.ok(back.at >= was, `carried back from ${was} to ${back.at}`);
+    }
+  });
 });
 
 describe('the hub, keeping obstacles clear of everything (D166)', () => {

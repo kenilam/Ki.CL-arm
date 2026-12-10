@@ -4,6 +4,7 @@ import * as state from 'arm/station/state';
 import * as buffer from './buffer';
 import * as close from './close';
 import * as drain from './drain';
+import * as land from './land';
 import * as leave from './leave';
 import * as load from './load';
 import * as obstacles from './obstacles';
@@ -60,6 +61,7 @@ const create = ({
     ...buffer.create(station),
     ...close.create(station),
     ...drain.create(station),
+    ...land.create(station),
     ...leave.create(station),
     ...load.create(station),
     ...obstacles.create(station),

@@ -36,18 +36,20 @@ const everything = (hub: Hub): (Other & { owner: Station | null })[] => {
     });
   });
   const riding = hub.floor.flatMap((line) => {
-    return hub.riders.get(line.id)!.map(({ id, own: { size }, at, yaw }) => {
-      const { x, z } = onLine(line, at);
+    return hub.riders
+      .get(line.id)!
+      .map(({ id, own: { size }, at, lateral, yaw }) => {
+        const { x, z } = onLine(line, at, lateral);
 
-      return {
-        id,
-        size,
-        at: { x, y: line.height + size[1] / 2, z },
-        quaternion: about(yaw),
-        resting: false,
-        owner: null,
-      };
-    });
+        return {
+          id,
+          size,
+          at: { x, y: line.height + size[1] / 2, z },
+          quaternion: about(yaw),
+          resting: false,
+          owner: null,
+        };
+      });
   });
   const piled = hub.board.targets().flatMap((target) => {
     const { x, z } = childCentre(target.at);

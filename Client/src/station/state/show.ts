@@ -5,7 +5,12 @@ import type { Station } from './station';
 const show = (station: Station) => {
   return say(station, {
     type: 'cell',
-    cases: Object.values(station.cases),
+    cases: [
+      ...Object.values(station.cases),
+      ...[...station.landing.values()].map(({ rider }) => {
+        return rider.own;
+      }),
+    ],
     holding: station.holding,
     riders: [...station.riders.values()],
     aside: [...station.aside.keys()],

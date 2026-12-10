@@ -1,4 +1,4 @@
-import type { Box, Link, Solids, Telemetry } from 'arm/protocol';
+import type { Box, Link, Placement, Solids, Telemetry } from 'arm/protocol';
 import type * as physics from 'arm/physics';
 import type { Hex, Side } from 'arm/grid/hex';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
@@ -49,6 +49,10 @@ type Station = {
   strayed: Set<string>;
   /** What rides the belts past here, as the hub last said, distances from this arm. */
   riders: Map<string, Rider>;
+  /** Cases set on a belt that the arm's world keeps until they come to rest there, each with when it was set down, then hands to the hub (D178). */
+  landing: Map<string, { rider: Rider; since: number }>;
+  /** Where the arm's world last said each of its cases stands. */
+  said: Map<string, Placement>;
   /** The belts past here that are running, as the hub last said. */
   moving: Set<string>;
   /** Orders waiting their turn. */
