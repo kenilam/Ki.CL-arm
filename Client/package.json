@@ -13,6 +13,7 @@
   "dependencies": {
     "@apollo/client": "4.2.8",
     "@bufbuild/protobuf": "2.15.0",
+    "@mujoco/mujoco": "4.1.0",
     "@react-three/drei": "patch:@react-three/drei@npm%3A10.7.7#~/.yarn/patches/@react-three-drei-npm-10.7.7-f8a2b1f983.patch",
     "@react-three/fiber": "9.8.2",
     "classnames": "2.5.1",

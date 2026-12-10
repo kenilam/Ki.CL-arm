@@ -9,7 +9,7 @@ import type * as visual from './visual';
 type Sidecar = Pick<
   Description,
   'tool' | 'solver' | 'reach' | 'rest' | 'sensors'
->;
+> & { actuators: Record<string, { kp: number; kv: number }> };
 
 type Robot = {
   name: string;
@@ -65,7 +65,11 @@ const read = ({
   }
 
   return {
-    ...sidecar,
+    solver: sidecar.solver,
+    tool: sidecar.tool,
+    reach: sidecar.reach,
+    rest: sidecar.rest,
+    sensors: sidecar.sensors,
     id: robot.name,
     links,
     joints: robot.joint.map(joint.read),

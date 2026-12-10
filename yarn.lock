@@ -1453,6 +1453,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@mujoco/mujoco@npm:4.1.0":
+  version: 4.1.0
+  resolution: "@mujoco/mujoco@npm:4.1.0"
+  checksum: 10c0/fb13b57f8c08b16de4942a4ffeeae90225d2ab355ed56d45c8e4f878035a4c12ecc15d9279813d7f5dcb5a502776d040b43f5aec06bed67fb97abc996e9a17a9
+  languageName: node
+  linkType: hard
+
 "@napi-rs/wasm-runtime@npm:^1.1.6":
   version: 1.2.4
   resolution: "@napi-rs/wasm-runtime@npm:1.2.4"
@@ -2814,6 +2821,7 @@ __metadata:
     "@graphql-mesh/transport-ws": "npm:^2.1.3"
     "@module-federation/runtime": "npm:^2.9.4"
     "@module-federation/vite": "npm:^1.25.2"
+    "@mujoco/mujoco": "npm:4.1.0"
     "@react-three/drei": "patch:@react-three/drei@npm%3A10.7.7#~/.yarn/patches/@react-three-drei-npm-10.7.7-f8a2b1f983.patch"
     "@react-three/fiber": "npm:9.8.2"
     "@theguild/federation-composition": "npm:^0.27.2"

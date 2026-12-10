@@ -1,0 +1,56 @@
+<mujoco model="arm">
+  <compiler angle="radian"/>
+  <option integrator="implicitfast"/>
+  <default>
+    <joint actuatorgravcomp="true"/>
+  </default>
+  <worldbody>
+    <body name="base" gravcomp="1">
+      <inertial pos="0 0 0.1" mass="400" diaginertia="20 20 20"/>
+      <geom size="0.3 0.3 0.1" pos="0 0 0.1" type="box" rgba="0.15 0.15 0.15 1"/>
+      <body name="turret" pos="0 0 0.2" gravcomp="1">
+        <inertial pos="0 0 0.26" mass="120" diaginertia="6 6 4"/>
+        <joint name="yaw" actuatorfrcrange="-20000 20000" limited="false"/>
+        <geom size="0.2 0.26" pos="0 0 0.26" type="cylinder" rgba="0.92 0.45 0.12 1"/>
+        <body name="upper" pos="0 0 0.52" gravcomp="1">
+          <inertial pos="0.625 0 0" quat="0.5 0.5 0.5 0.5" mass="60" diaginertia="8 8 0.5"/>
+          <joint name="shoulder" range="-1.6 3.2" actuatorfrcrange="-20000 20000" axis="0 -1 0"/>
+          <geom size="0.13 0.625" pos="0.625 0.17 0" quat="0.707107 0 0.707107 0" type="cylinder" rgba="0.92 0.45 0.12 1"/>
+          <body name="fore" pos="1.25 0 0" gravcomp="1">
+            <inertial pos="0.55 0 0" quat="0.5 0.5 0.5 0.5" mass="40" diaginertia="4 4 0.3"/>
+            <joint name="elbow" range="-0.2 3.3" actuatorfrcrange="-20000 20000" axis="0 1 0"/>
+            <geom size="0.15 0.150748" pos="-0.15 0 0.015" quat="0.671005 0 0.741453 0" type="cylinder" rgba="0.92 0.45 0.12 1"/>
+            <geom size="0.11 0.55" pos="0.55 0 0" quat="0.707107 0 0.707107 0" type="cylinder" rgba="0.92 0.45 0.12 1"/>
+            <body name="hand" pos="1.1 0 0" gravcomp="1">
+              <inertial pos="0 0 0" mass="5" diaginertia="0.05 0.05 0.05"/>
+              <joint name="wrist" range="-4 2" actuatorfrcrange="-20000 20000" axis="0 -1 0"/>
+              <body name="gripper" gravcomp="1">
+                <inertial pos="0.25 0 0" quat="0.5 0.5 0.5 0.5" mass="10" diaginertia="0.3 0.3 0.1"/>
+                <joint name="roll" actuatorfrcrange="-5000 5000" axis="-1 0 0" limited="false"/>
+                <geom size="0.21 0.14 0.1" pos="0.29 0 0" type="box" rgba="0.15 0.15 0.15 1"/>
+                <site name="gripper" pos="0.5 0 0" zaxis="1 0 0"/>
+              </body>
+              <site name="wrist" pos="0 0 0.09" zaxis="0 0 1"/>
+            </body>
+            <site name="fore-left" pos="0.55 0.095 0" zaxis="0 1 0"/>
+            <site name="fore-right" pos="0.55 -0.095 0" zaxis="0 -1 0"/>
+            <site name="fore-top" pos="0.33 0 0.095" zaxis="0 0 1"/>
+            <site name="fore-under" pos="0.77 0 -0.085" zaxis="0 0 -1"/>
+          </body>
+          <site name="upper-left" pos="0.6875 0.255 0" zaxis="0 1 0"/>
+          <site name="upper-right" pos="0.6875 0.085 0" zaxis="0 -1 0"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="fore" body2="gripper"/>
+  </contact>
+  <actuator>
+    <position name="yaw" joint="yaw" kp="170000" kv="13500"/>
+    <position name="shoulder" joint="shoulder" kp="170000" kv="13500" inheritrange="1"/>
+    <position name="elbow" joint="elbow" kp="27000" kv="2150" inheritrange="1"/>
+    <position name="wrist" joint="wrist" kp="2500" kv="200" inheritrange="1"/>
+    <position name="roll" joint="roll" kp="100" kv="8"/>
+  </actuator>
+</mujoco>
