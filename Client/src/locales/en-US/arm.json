@@ -24,6 +24,8 @@
   "draft_reset": "Reset",
   "draft_save": "Save",
   "experiment": "Factory Arm",
+  "floor_pause": "Pause the floor",
+  "floor_play": "Play the floor",
   "kind_add": "Add to the floor",
   "kind_arm": "Arm",
   "kind_belt": "Belt",

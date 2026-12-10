@@ -12,7 +12,7 @@ type Spec = Pick<Station, 'id' | 'hex' | 'layout'>;
 
 /**
  * What the hub gives a station with each tick: how many steps to run its
- * arm's world, whether the floor is held, the pallets on its cell's slots
+ * arm's world, whether the floor plays (D181), whether it is held, the pallets on its cell's slots
  * as the board has them, what rides the belts past it and which of them
  * run, the cases the hub offers it at a belt's end, the loose cases it
  * hands the arm, and the cases other worlds and the hub hold within its
@@ -21,6 +21,7 @@ type Spec = Pick<Station, 'id' | 'hex' | 'layout'>;
  */
 type Input = {
   steps: number;
+  playing: boolean;
   paused: boolean;
   targets: Target[];
   riders: Rider[];

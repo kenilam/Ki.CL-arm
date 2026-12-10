@@ -10,6 +10,7 @@ import { useObstaclesContext } from './obstacles-context';
 import { usePalletsContext } from './pallets-context';
 import { usePanelContext } from './panel-context';
 import { usePicturesContext } from './pictures-context';
+import { usePlayContext } from './play-context';
 import { useRefusalsContext } from './refusals-context';
 import { useRidersContext } from './riders-context';
 import { useSelectionContext } from './selection-context';
@@ -60,6 +61,7 @@ const useValue = () => {
     ...changes,
     ...useRefusalsContext(hub),
     ...useHoldContext(hub),
+    ...usePlayContext(hub),
     ...panel,
     ...log,
     ...useTroublesContext(hub),

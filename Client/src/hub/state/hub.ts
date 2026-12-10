@@ -46,6 +46,8 @@ type Hub = {
   alarms: Set<string>;
   /** Whether the visitor holds the floor while they drag a change to its stations: every belt stands and every arm holds, as for an alarm (D163). */
   held: boolean;
+  /** Whether the floor plays. The visitor pauses it and plays it again; paused, no time passes: no world steps and every belt stands, while the stations still take changes (D174, D181). */
+  playing: boolean;
   /** The obstacles on the floor, in its frame. Every station gets them in its own. */
   blocks: Obstacle[];
   events: Tagged[];

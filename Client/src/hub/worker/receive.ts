@@ -28,6 +28,9 @@ const HANDLERS: Handlers = {
   hold: ({ hub }, data) => {
     return hub?.hold(data.on);
   },
+  play: ({ hub }, data) => {
+    return hub?.play(data.on);
+  },
   load: ({ hub }, data) => {
     return hub?.load(data.hex);
   },

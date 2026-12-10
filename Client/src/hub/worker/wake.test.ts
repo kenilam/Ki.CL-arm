@@ -43,6 +43,7 @@ const start = (t: TestContext) => {
     loop: null,
     rode: new Map(),
     loose: '',
+    playing: true,
     blocks: null,
     drawn: null,
     list: 0,

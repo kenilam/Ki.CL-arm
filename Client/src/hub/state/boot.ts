@@ -32,6 +32,7 @@ const boot = ({
     running: new Map(),
     alarms: new Set(),
     held: false,
+    playing: true,
     blocks: [],
     events: [],
     unreached: new Set(),

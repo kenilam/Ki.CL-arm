@@ -23,6 +23,7 @@ type Inbound =
   | { type: 'redraw'; edit: number; id: string; line: Line; cell: Cell }
   | ({ type: 'relocate'; edit: number } & Parameters<Hub['relocate']>[0])
   | { type: 'hold'; on: boolean }
+  | { type: 'play'; on: boolean }
   | { type: 'load'; hex: Hex }
   | { type: 'block'; list: number; boxes: Obstacle[]; moved: boolean }
   | {
@@ -44,13 +45,14 @@ type Inbound =
   | { type: 'ride'; line: string; riders: Riding[] };
 
 /**
- * What the hub sends back: that a new floor was built, each station's layout
+ * What the hub sends back: that a new floor was built, whether it plays, each station's layout
  * and the lines on the floor once built, the board as it changes, what rides
  * each line, the loose cases the hub holds, in the floor's frame (D178), and
  * every station's events.
  */
 type Outbound =
   | { type: 'built' }
+  | { type: 'playing'; on: boolean }
   | {
       type: 'layouts';
       stations: { arm: string; hex: Hex; layout: Layout }[];
@@ -86,6 +88,8 @@ type Session = {
   rode: Map<string, string>;
   /** The loose cases the hub holds, as the page was last told them. */
   loose: string;
+  /** Whether the floor plays, as the page was last told: a new floor plays (D174). */
+  playing: boolean;
   /** The newest obstacles the console sent since the last wake, applied once on the next (D68). */
   blocks: { boxes: Obstacle[]; moved: boolean } | null;
   /** The obstacles as the page was last told them. */

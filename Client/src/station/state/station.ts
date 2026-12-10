@@ -73,6 +73,8 @@ type Station = {
   touching: boolean;
   /** Stopped with the alarm on: holding a case with nowhere to take it, till the cell changes; or no slot left for another pallet, for good. */
   halted: boolean;
+  /** Whether the floor plays: paused, no time passes, and the station takes changes and plans nothing till play (D181). */
+  playing: boolean;
   /** Held by the hub while an arm somewhere on the floor has its alarm on. */
   paused: boolean;
   leaving: boolean;

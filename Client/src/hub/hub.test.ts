@@ -896,6 +896,69 @@ describe('the hub', () => {
     assert.ok(moved(held) > 1e-2, 'the arm goes on');
   });
 
+  test('while the floor is paused no time passes: nothing moves, each station still takes what it is sent, and all goes on at play (D181)', () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const { hub, run } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+    const station = hub.stations.get('0,0')!;
+    const joints = () => {
+      return Object.values(station.snapshot().joints ?? {});
+    };
+    const moved = (from: number[]) => {
+      return Math.max(
+        ...joints().map((value, index) => {
+          return Math.abs(value - from[index]);
+        })
+      );
+    };
+    const made = one(b, a);
+
+    hub.place({ ...made, at: { parent: a, slot: 4 } });
+    run(0.5, () => {
+      return false;
+    });
+    hub.play(false);
+    run(0.1, () => {
+      return false;
+    });
+
+    const paused = joints();
+
+    run(2, () => {
+      return false;
+    });
+    assert.equal(moved(paused), 0, 'the arm stands exactly where it was');
+    assert.equal(hub.running.get('line'), false, 'the belt stands');
+
+    hub.place({
+      ...made,
+      id: 'p2',
+      at: { parent: a, slot: 3 },
+      queue: [],
+      cases: [{ ...made.cases[0], id: 'c2' }],
+    });
+    run(0.1, () => {
+      return false;
+    });
+    assert.ok(
+      station.snapshot().cases.c2,
+      'the station holds the pile placed while paused'
+    );
+    assert.equal(moved(paused), 0, 'and the arm still stands');
+
+    hub.play(true);
+    run(0.5, () => {
+      return false;
+    });
+    assert.ok(moved(paused) > 1e-2, 'the arm goes on');
+  });
+
   test('an obstacle put through an arm sets its alarm off, red, till it is moved clear', () => {
     const a = { q: 0, r: 0 };
     const b = neighbour(a, 0);

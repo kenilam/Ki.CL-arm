@@ -12,6 +12,7 @@ import * as others from './others';
 import * as pause from './pause';
 import * as picture from './picture';
 import * as pile from './pile';
+import * as play from './play';
 import * as ready from './ready';
 import * as receive from './receive';
 import * as relayout from './relayout';
@@ -71,6 +72,7 @@ const create = ({
     ...pause.create(station),
     ...picture.create(station),
     ...pile.create(station),
+    ...play.create(station),
     ...ready.create(station),
     ...receive.create(station),
     ...relayout.create(station),
