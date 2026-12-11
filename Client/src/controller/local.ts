@@ -37,6 +37,9 @@ const local = (arm: string): Link => {
     others: (cases, room) => {
       return controller.others(cases, room);
     },
+    walkers: (walking) => {
+      return controller.walkers(walking);
+    },
     moved: () => {
       return controller.moved();
     },

@@ -1347,3 +1347,70 @@ describe('a P0 (D176)', () => {
     assert.ok(notes.includes('set_down_belt 1rf'), notes.join('\n'));
   });
 });
+
+describe('a walker in reach (D188)', () => {
+  const stands = (x: number, z: number) => {
+    return { id: 'w1', at: { x, z }, velocity: { x: 0, z: 0 } };
+  };
+  const walked = (events: ReturnType<ReturnType<typeof create>['drain']>) => {
+    return events.flatMap((event) => {
+      return event.type === 'note' && event.key === 'walker'
+        ? [`${event.values?.obstacles?.join()}${event.repeat ? ' again' : ''}`]
+        : [];
+    });
+  };
+
+  test('stops the arm, which waits till its sensors read clear for a second, then plans again from where it stands, its first move slow, counting nothing; the log names the walker once while it stays in reach', () => {
+    const { station, board: made, loads } = watched(['1rf']);
+    const events: ReturnType<typeof station.drain> = [];
+    const way = stands(-0.485, -0.973);
+
+    station.walkers([way]);
+
+    for (let at = 0; at < 20 && !walked(events).length; at += 0.1) {
+      events.push(...settle(station, made, 0.1));
+    }
+
+    assert.deepEqual(walked(events), ['w1'], 'the log names the walker');
+    assert.deepEqual(answers(events).slice(-1), ['answer walker']);
+
+    const before = loads.length;
+
+    events.push(...settle(station, made, 3));
+    assert.equal(loads.length, before, 'no plan while it stands there');
+
+    station.walkers([stands(5, 5)]);
+    events.push(...settle(station, made, 0.8));
+    assert.equal(loads.length, before, 'none till a second has passed');
+    events.push(...settle(station, made, 0.5));
+    assert.equal(loads.length, before + 1, 'then it plans again');
+    assert.equal(speeds(loads[before])[0], MANUAL, 'its first move slow');
+    assert.ok(!loads[before].known.includes('w1'), 'counting nothing');
+
+    station.walkers([way]);
+
+    for (let at = 0; at < 10 && walked(events).length < 2; at += 0.1) {
+      events.push(...settle(station, made, 0.1));
+    }
+
+    assert.deepEqual(
+      walked(events),
+      ['w1', 'w1 again'],
+      'stopped again while in reach, its badge names the walker with no new log line'
+    );
+
+    station.walkers([]);
+    events.push(...settle(station, made, 1.5));
+    station.walkers([way]);
+
+    for (let at = 0; at < 10 && walked(events).length < 3; at += 0.1) {
+      events.push(...settle(station, made, 0.1));
+    }
+
+    assert.deepEqual(
+      walked(events),
+      ['w1', 'w1 again', 'w1'],
+      'once it has left the reach, the log names it again'
+    );
+  });
+});

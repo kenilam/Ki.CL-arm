@@ -36,6 +36,8 @@ const boot = (id: string): Arm => {
     world: built,
     others: [],
     room: 0,
+    walking: [],
+    yielding: null,
     said: new Map(),
     sight: world.look(built),
     scanned: 0,

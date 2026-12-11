@@ -64,6 +64,12 @@ type Station = {
   loose: Map<string, Hex | null>;
   /** Cases the log has said the arm can't pick or reach, so it says so once each (D178). */
   noted: Set<string>;
+  /** The people walking within the arm's reach, by id, as the hub last said (D188). */
+  walkers: Set<string>;
+  /** The walkers the log has said the arm stopped for, each said once until it leaves the arm's reach (D188). */
+  met: Set<string>;
+  /** Stopped for a walker its sensors saw, until the arm says they've read clear of walkers (D188). */
+  yielding: boolean;
   /** The belts past here that are running, as the hub last said. */
   moving: Set<string>;
   /** Orders waiting their turn. */

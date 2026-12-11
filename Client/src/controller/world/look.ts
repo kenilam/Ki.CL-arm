@@ -6,7 +6,7 @@ import { GROUPS } from 'arm/physics/constants';
 import { DIRECTIONS } from './fan';
 
 const SEEN = [0, 1, 2, 3, 4, 5].map((group) => {
-  return Number(group === GROUPS.obstacles);
+  return Number(group === GROUPS.obstacles || group === GROUPS.walkers);
 });
 
 const look = ({ model, data, obstacles }: World) => {

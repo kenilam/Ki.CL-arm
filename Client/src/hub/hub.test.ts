@@ -3161,6 +3161,51 @@ describe('the hub, with people walking the floor (D188)', () => {
     );
   });
 
+  test('an arm whose sensors see a walker stops, says so once, and goes on once the walker has gone', () => {
+    const { hub, log, run } = build([{ hex: a, arm: 'arm-a' }], []);
+    const base = centre(a);
+    const pallet = childCentre({ parent: a, slot: 3 });
+    const along = { x: pallet.x - base.x, z: pallet.z - base.z };
+    const length = Math.hypot(along.x, along.z);
+    const spot = (share: number, side: number) => {
+      return {
+        x: base.x + along.x * share - (along.z / length) * side,
+        z: base.z + along.z * share + (along.x / length) * side,
+      };
+    };
+    const lines: string[] = [];
+
+    hub.place(one(a, a));
+    hub.block([person('w1', spot(0.6, 0.6))], false);
+    hub.drag('w1');
+    run(10, () => {
+      lines.push(...log());
+
+      return false;
+    });
+    assert.deepEqual(
+      lines.filter((line) => {
+        return /walker|received/.test(line);
+      }),
+      ['arm-a: walker w1'],
+      'it stops for the walker and waits'
+    );
+
+    hub.block([person('w1', spot(1.6, 1.2))], true);
+    run(30, () => {
+      lines.push(...log());
+
+      return lines.includes('arm-a: received c1');
+    });
+    assert.deepEqual(
+      lines.filter((line) => {
+        return /walker|received/.test(line);
+      }),
+      ['arm-a: walker w1', 'arm-a: received c1'],
+      'once the walker has gone, it takes the case'
+    );
+  });
+
   test('a walker walled in says so once, and walks again once it is let out', () => {
     const { hub, log, run } = build([{ hex: a, arm: 'arm-a' }], []);
     const { x, z } = centre(neighbour(a, 3));

@@ -25,6 +25,13 @@ type Shape = 'block' | 'post' | 'cone' | 'wall' | 'walker';
 
 type Obstacle = Box & { shape: Shape };
 
+/** A person walking the floor near an arm, in its frame: where they stand and how fast they walk, in metres a second along each axis (D188). */
+type Walking = {
+  id: string;
+  at: { x: number; z: number };
+  velocity: { x: number; z: number };
+};
+
 /**
  * What stands round an arm, in its own frame, for its world: the obstacles,
  * the pallets and belts in reach, and the cases its station has in the cell
@@ -50,4 +57,5 @@ export type {
   Quaternion,
   Shape,
   Solids,
+  Walking,
 };

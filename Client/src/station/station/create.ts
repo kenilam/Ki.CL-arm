@@ -24,6 +24,7 @@ import * as solids from './solids';
 import * as take from './take';
 import * as step from './step';
 import * as tick from './tick';
+import * as walkers from './walkers';
 
 /**
  * The software fitted to one arm: its picture of the cell round it, the
@@ -85,6 +86,7 @@ const create = ({
     ...take.create(station),
     ...step.create(station),
     ...tick.create(station),
+    ...walkers.create(station),
   };
 };
 

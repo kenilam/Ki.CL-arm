@@ -17,9 +17,11 @@ import { placements } from './placements';
 import { probe } from './probe';
 import { release } from './release';
 import { show } from './show';
+import { stride } from './stride';
 import { take } from './take';
 import { touches } from './touches';
 import type { World } from './types';
+import { walk } from './walk';
 import { withdraw } from './withdraw';
 
 await load();
@@ -504,6 +506,42 @@ test('cases other worlds hold stand on spares sized to each, and a spare no case
     show({ world, cases: [one, two, said('three', [0.4, 0.3, 0.3], one.at)] }),
     false,
     'two spares show no more than two cases'
+  );
+});
+
+test('people walking near the arm stand on walker bodies, carried along their velocity each step, named as obstacles while someone is on them; a body nobody is on goes back where it waits (D188)', () => {
+  const world = build({ solids: NOTHING, from: null, spares: 1, walkers: 2 });
+  const at = (index: number) => {
+    const { mocap } = world.walkers[index];
+    const [z, x, y] = world.data.mocap_pos.subarray(mocap * 3, mocap * 3 + 3);
+
+    return { x, y, z };
+  };
+  const one = { id: 'w1', at: { x: 2, z: 1 }, velocity: { x: 0.5, z: 0 } };
+  const two = { id: 'w2', at: { x: -2, z: 1 }, velocity: { x: 0, z: 0 } };
+
+  assert.ok(walk({ world, walkers: [one, two] }));
+  assert.deepEqual(at(0), { x: 2, y: 0, z: 1 });
+  assert.equal(world.obstacles.get(world.walkers[0].geom), 'w1');
+
+  for (let step = 0; step < 100; step += 1) {
+    stride(world);
+  }
+
+  assert.ok(Math.abs(at(0).x - 2.1) < 1e-9, 'a tenth of a metre in 0.2 s');
+  assert.deepEqual(at(1), { x: -2, y: 0, z: 1 }, 'standing, it stays');
+
+  assert.ok(walk({ world, walkers: [two] }));
+  assert.deepEqual(at(0), {
+    x: park(1)[1],
+    y: park(1)[2],
+    z: park(1)[0],
+  });
+  assert.equal(world.obstacles.has(world.walkers[0].geom), false);
+  assert.equal(
+    walk({ world, walkers: [one, two, { ...one, id: 'w3' }] }),
+    false,
+    'two bodies stand no more than two people'
   );
 });
 
