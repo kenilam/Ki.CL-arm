@@ -996,6 +996,82 @@ describe('the hub', () => {
     assert.equal(riding().length, 0, 'arm-b takes it once clear');
   });
 
+  test('a unit beyond the cap waits with its time stopped, takes what it is sent, and goes on from where it stopped once it runs again (D187)', () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const c = { q: -4, r: 0 };
+    const { hub, run } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+        { hex: c, arm: 'arm-c' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+    const station = hub.stations.get('0,0')!;
+    const joints = () => {
+      return Object.values(station.snapshot().joints ?? {});
+    };
+    const riding = () => {
+      return hub.riders.get('line')!;
+    };
+    const made = one(b, a);
+
+    hub.cap(2);
+    hub.view(centre(a));
+    hub.place(made);
+    run(60, () => {
+      return riding().length > 0;
+    });
+    assert.deepEqual(
+      [...hub.waiting()],
+      ['arm-c'],
+      "the belt's unit runs and the arm beyond the cap waits"
+    );
+    assert.equal(riding().length, 1, 'arm-a puts the case on the belt');
+
+    hub.view(centre(c));
+    run(0.1, () => {
+      return false;
+    });
+    assert.deepEqual(
+      [...hub.waiting()].sort(),
+      ['arm-a', 'arm-b'],
+      "the view moved: the arm by it runs and the belt's whole unit waits"
+    );
+
+    const stood = joints();
+    const was = riding()[0].at;
+
+    run(2, () => {
+      return false;
+    });
+    assert.deepEqual(joints(), stood, 'the arm stands exactly where it was');
+    assert.equal(riding()[0].at, was, 'the case on the belt stays put');
+    assert.equal(hub.running.get('line'), false, 'the belt stands');
+
+    hub.place({
+      ...made,
+      id: 'p2',
+      at: { parent: a, slot: 4 },
+      queue: [],
+      cases: [{ ...made.cases[0], id: 'c2' }],
+    });
+    run(0.1, () => {
+      return false;
+    });
+    assert.ok(
+      station.snapshot().cases.c2,
+      'the waiting station holds the pile placed meanwhile'
+    );
+
+    hub.view(centre(a));
+    run(60, () => {
+      return riding().length === 0;
+    });
+    assert.equal(riding().length, 0, 'once it runs, arm-b takes the case');
+  });
+
   test('an obstacle on a belt stops the line until it is taken off', () => {
     const a = { q: 0, r: 0 };
     const b = neighbour(a, 0);
