@@ -1,10 +1,11 @@
 import type { Instruction } from 'arm/protocol';
 import { MANUAL } from 'arm/station/constants';
 
+import { answered } from './answered';
 import { known } from './known';
 import type { Station } from './station';
 
-/** Sends the arm `steps` as the next revision, with what it holds and what the station knows; after a P0, its first move runs at `MANUAL` (D176). */
+/** Sends the arm `steps` as the next revision, with what it holds and what the station knows. After a P0 its first move runs at `MANUAL`, and a plan at full speed in place of that one ends the P0's answer (D176). */
 const send = (station: Station, steps: Instruction[]) => {
   const first = steps.findIndex((step) => {
     return step.do === 'move';
@@ -13,6 +14,10 @@ const send = (station: Station, steps: Instruction[]) => {
 
   if (first >= 0) {
     station.slow = false;
+  }
+
+  if (!slow && station.answering?.slowed) {
+    answered(station);
   }
 
   station.revision += 1;
@@ -31,6 +36,10 @@ const send = (station: Station, steps: Instruction[]) => {
       }),
     },
   });
+
+  if (slow && station.answering) {
+    station.answering.slowed = { revision: station.revision, step: first };
+  }
 
   return station.revision;
 };

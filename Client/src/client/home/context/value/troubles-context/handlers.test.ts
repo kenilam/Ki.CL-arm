@@ -23,6 +23,19 @@ const watch = () => {
         return { states, moments: [] };
       });
     },
+    state: (arm, id, trouble) => {
+      change(arm, ({ moments, states }) => {
+        const next = new Map(states);
+
+        if (trouble) {
+          next.set(id, trouble);
+        } else {
+          next.delete(id);
+        }
+
+        return { moments, states: next };
+      });
+    },
   });
 
   return {
@@ -53,6 +66,31 @@ test('a stop lasts from the alarm to the calm, worded by the note after the alar
 
   say('a', { type: 'note', key: 'found_way', level: 'confirm' });
   say('a', { type: 'calm' });
+  assert.deepEqual(shown('a'), { moments: [], states: [] });
+});
+
+test('a P0 the arm answers itself lasts until it has answered it, worded by the note after it, and the alarm takes its place (D176)', () => {
+  const { say, shown } = watch();
+
+  say('a', { type: 'answer' });
+  say('a', {
+    type: 'note',
+    key: 'held',
+    level: 'warning',
+    values: { obstacles: ['o1'] },
+  });
+  assert.deepEqual(shown('a'), { moments: [], states: ['answer held'] });
+
+  say('a', { type: 'alarm' });
+  say('a', { type: 'note', key: 'stuck', level: 'error' });
+  assert.deepEqual(shown('a').states, ['stop stuck']);
+
+  say('a', { type: 'calm' });
+  say('a', { type: 'answer' });
+  say('a', { type: 'note', key: 'held', level: 'warning' });
+  assert.deepEqual(shown('a').states, ['answer held']);
+
+  say('a', { type: 'answered' });
   assert.deepEqual(shown('a'), { moments: [], states: [] });
 });
 

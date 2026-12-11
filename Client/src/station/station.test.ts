@@ -812,6 +812,21 @@ const watched = (queue: string[]) => {
   };
 };
 
+/** The P0's warning as the page reads it, in order: `answer` with the key of the note after it, `answered`, `alarm` and `calm` (D176). */
+const answers = (events: ReturnType<ReturnType<typeof create>['drain']>) => {
+  return events.flatMap((event, index) => {
+    const next = events[index + 1];
+
+    if (event.type === 'answer') {
+      return [`answer ${next?.type === 'note' ? next.key : ''}`];
+    }
+
+    return ['answered', 'alarm', 'calm'].includes(event.type)
+      ? [event.type]
+      : [];
+  });
+};
+
 /** Each move's own top speed in `plan`, in order. */
 const speeds = (plan: Plan) => {
   return plan.instructions.flatMap((step) => {
@@ -1069,12 +1084,7 @@ describe('a move the arm cannot finish (D179)', () => {
     const again = loads.slice(before)[0];
 
     assert.ok(!notes.includes('stuck'), notes.join('\n'));
-    assert.ok(
-      !events.some((event) => {
-        return event.type === 'alarm';
-      }),
-      'no alarm'
-    );
+    assert.deepEqual(answers(events), ['answer stalled', 'answered']);
     assert.deepEqual(speeds(again), [
       MANUAL,
       ...speeds(again).slice(1).fill(undefined),
@@ -1102,12 +1112,13 @@ describe('a P0 (D176)', () => {
 
     // As the controller says it when its sensors see something on the way back.
     report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['ghost'] });
-    events.push(...settle(station, made, 3));
+    events.push(...settle(station, made, 15));
 
     const home = loads.slice(before);
     const last = home[0]?.instructions.at(-1);
 
     assert.equal(home.length, 1, 'one plan, the way home');
+    assert.deepEqual(answers(events), ['answer held', 'answered']);
     assert.deepEqual(speeds(home[0]), [
       MANUAL,
       ...speeds(home[0]).slice(1).fill(undefined),
@@ -1176,12 +1187,7 @@ describe('a P0 (D176)', () => {
     events.push(...settle(station, made, 0.5));
 
     assert.ok(texts(events).includes('stuck'), texts(events).join('\n'));
-    assert.ok(
-      events.some((event) => {
-        return event.type === 'alarm';
-      }),
-      'the alarm goes on'
-    );
+    assert.deepEqual(answers(events), ['answer contact', 'alarm']);
 
     const before = loads.length;
 
@@ -1195,12 +1201,13 @@ describe('a P0 (D176)', () => {
       });
     });
 
-    assert.ok(
-      events.some((event) => {
-        return event.type === 'calm';
-      }),
-      'the alarm goes off'
-    );
+    assert.deepEqual(answers(events), [
+      'answer contact',
+      'alarm',
+      'calm',
+      'answer contact',
+      'answered',
+    ]);
     assert.ok(again, 'it plans again');
     assert.deepEqual(speeds(again), [
       MANUAL,

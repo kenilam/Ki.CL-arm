@@ -44,6 +44,7 @@ const boot = ({
     trail: [],
     backing: null,
     slow: false,
+    answering: null,
     playing: true,
     paused: false,
     leaving: false,

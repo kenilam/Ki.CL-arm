@@ -9,7 +9,7 @@ import type {
 import type * as physics from 'arm/physics';
 import type { Hex, Side } from 'arm/grid/hex';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
-import type { Event, Other, Rider } from 'arm/station/events';
+import type { Event, Key, Other, Rider, Values } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
 
 import type { Job, Order } from './job';
@@ -86,6 +86,12 @@ type Station = {
   backing: number | null;
   /** The next plan's first move runs at `MANUAL`, after a P0 (D176). */
   slow: boolean;
+  /** The P0 the arm is answering, as it was noted, from its stop until the slow first move after it is done; `slowed` is that move's plan and step once sent (D176). */
+  answering: {
+    key: Key;
+    values?: Values;
+    slowed: { revision: number; step: number } | null;
+  } | null;
   /** Whether the floor plays: paused, no time passes, and the station takes changes and plans nothing till play (D181). */
   playing: boolean;
   /** Held by the hub while its own alarm is on (D185) or the visitor holds the floor (D163). */

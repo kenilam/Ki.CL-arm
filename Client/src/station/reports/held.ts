@@ -1,6 +1,6 @@
 import type { Report } from 'arm/protocol';
 import { recover, stuck } from 'arm/station/jobs';
-import { note, type Station } from 'arm/station/state';
+import { answer, type Station } from 'arm/station/state';
 
 /**
  * The arm stopped by itself: a P0 (D176). What its sensors saw, or the
@@ -28,7 +28,7 @@ const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
   obstacles.forEach((id) => {
     return station.sensed.add(id);
   });
-  note(station, contact ? 'contact' : 'held', 'warning', { obstacles });
+  answer(station, { key: contact ? 'contact' : 'held', values: { obstacles } });
   recover(station);
 };
 

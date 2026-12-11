@@ -1,15 +1,21 @@
 import type { Report } from 'arm/protocol';
 import { quit } from 'arm/station/jobs';
-import type { Station } from 'arm/station/state';
+import { answered, type Station } from 'arm/station/state';
 
 import { pickUp } from './pick-up';
 import { setDown } from './set-down';
 
-/** One instruction done: a pick or place moves a case in the cell. */
+/** One instruction done: past the slow move after a P0, the arm's answer ends (D176); a pick or place moves a case in the cell. */
 const progress = (
   station: Station,
   { revision, step }: Extract<Report, { type: 'progress' }>
 ) => {
+  const slowed = station.answering?.slowed;
+
+  if (slowed?.revision === revision && step >= slowed.step) {
+    answered(station);
+  }
+
   const job = station.job;
 
   if (!job || revision !== job.revision) {

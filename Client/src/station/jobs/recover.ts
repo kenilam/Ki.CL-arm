@@ -1,4 +1,4 @@
-import { say, type Station } from 'arm/station/state';
+import { answer, say, type Station } from 'arm/station/state';
 
 import { accepted } from './accepted';
 import { again } from './again';
@@ -14,7 +14,7 @@ const settle = (station: Station) => {
   station.backing = null;
 };
 
-/** The alarm goes off once the arm answers its P0 again. */
+/** The alarm goes off once the arm answers its P0 again, and the warning comes back. */
 const calm = (station: Station) => {
   if (station.halted !== 'stuck') {
     return;
@@ -22,6 +22,10 @@ const calm = (station: Station) => {
 
   station.halted = null;
   say(station, { type: 'calm' });
+
+  if (station.answering) {
+    answer(station, station.answering);
+  }
 };
 
 /**
