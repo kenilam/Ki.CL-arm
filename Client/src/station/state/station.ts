@@ -58,6 +58,8 @@ type Station = {
   landing: Map<string, { rider: Rider; since: number }>;
   /** Where the arm's world last said each of its cases stands. */
   said: Map<string, Placement>;
+  /** A case of the arm's world moved in the last step with nothing carrying it, so no plan moves on till they rest (D176). */
+  stirring: boolean;
   /** Cases of the cell knocked loose, which the arm takes to its buffer, each with the cell it's bound for there (D178). */
   loose: Map<string, Hex | null>;
   /** Cases the log has said the arm can't pick or reach, so it says so once each (D178). */

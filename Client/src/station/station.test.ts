@@ -1093,6 +1093,71 @@ describe('a move the arm cannot finish (D179)', () => {
   });
 });
 
+describe('a case moving on its own (D176)', () => {
+  test('holds every plan till it rests, and is planned from where it rested', () => {
+    const plans: Plan[] = [];
+    let stirring = 0;
+    const {
+      station,
+      board: made,
+      target,
+    } = setup([], undefined, (wire) => {
+      return {
+        ...wire,
+        send: (command) => {
+          if (command.type === 'load') {
+            plans.push(command.plan);
+          }
+
+          return wire.send(command);
+        },
+        // As the arm's world says it of a case sliding on its pile, a couple of millimetres a step.
+        moved: () => {
+          const moved = wire.moved();
+          const own = station.picture().cases['1lb'];
+
+          if (stirring <= 0 || !own) {
+            return moved;
+          }
+
+          stirring -= 1;
+
+          return [
+            ...moved,
+            {
+              id: own.id,
+              size: own.size,
+              at: { ...own.at, x: own.at.x + (stirring % 2) * 0.002 },
+              quaternion: { x: 0, y: 0, z: 0, w: 1 },
+            },
+          ];
+        },
+      };
+    });
+    const picks = () => {
+      return plans.filter(({ instructions }) => {
+        return instructions.some((step) => {
+          return step.do === 'pick';
+        });
+      });
+    };
+
+    settle(station, made, 0.2);
+    stirring = 200;
+    settle(station, made, 0.1);
+    target.queue.push('1rf');
+    settle(station, made, 1.9);
+
+    assert.ok(stirring > 0, 'the case still slides');
+    assert.deepEqual(picks(), [], 'no plan while the case slides');
+
+    const notes = texts(settle(station, made, 30));
+
+    assert.ok(picks().length, 'it plans once the case rests');
+    assert.ok(notes.includes('picked 1rf'), notes.join('\n'));
+  });
+});
+
 describe('a P0 (D176)', () => {
   test('with its case down, goes back to rest by a planned way, its first move slow', () => {
     const { station, board: made, report, loads } = watched(['1rf']);

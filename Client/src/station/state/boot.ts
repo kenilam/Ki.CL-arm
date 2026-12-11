@@ -29,6 +29,7 @@ const boot = ({
     riders: new Map(),
     landing: new Map(),
     said: new Map(),
+    stirring: false,
     loose: new Map(),
     noted: new Set(),
     moving: new Set(),

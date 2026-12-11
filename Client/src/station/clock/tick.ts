@@ -71,7 +71,12 @@ const tick = (
   }
 
   jobs.next(station);
-  jobs.advance(station);
+
+  // A plan waits while a case moves on its own, and is worked out from where it comes to rest (D176).
+  if (!station.stirring) {
+    jobs.advance(station);
+  }
+
   belts.stage(station);
   jobs.gates(station);
   idle(station);
