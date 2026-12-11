@@ -1,6 +1,8 @@
-import { type Arm, say } from 'arm/controller/state';
+import type { Arm } from 'arm/controller/state';
 
-/** Anything the sensors last saw that the plan didn't know of holds the arm. */
+import { protect } from './protect';
+
+/** Anything the sensors last saw that the plan didn't know of stops the arm. */
 const watch = (arm: Arm) => {
   const known = new Set(arm.plan?.known);
   const seen = new Set(
@@ -12,9 +14,7 @@ const watch = (arm: Arm) => {
   );
 
   if (seen.size) {
-    arm.state = 'held';
-    arm.cause = 'sensor';
-    say(arm, { type: 'held', arm: arm.id, cause: 'sensor', seen: [...seen] });
+    protect(arm, 'sensor', [...seen]);
   }
 };
 

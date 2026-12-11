@@ -44,12 +44,19 @@ const HOVER = 0.9;
 /** The tallest case that rides a belt, in metres: a held case above that is out of the way of the next. */
 const TALLEST = 0.45;
 
+/** The pad's top speed after a P0, in metres per second: the back-off and the first move after it, at ISO 10218's limit for manual mode, where a person may be beside the arm (D176). */
+const MANUAL = 0.25;
+
+/** How far apart the points of the pad's path the station keeps are, and how much of it, in metres: a back-off retraces it (D176). */
+const TRAIL = { step: 0.02, length: 2 };
+
 export {
   COMING,
   DECK,
   GRIPPING,
   HOVER,
   LOOKOUT,
+  MANUAL,
   ONSLOT,
   RESEND,
   ROOM,
@@ -57,4 +64,5 @@ export {
   SAG,
   SETTLE,
   TALLEST,
+  TRAIL,
 };

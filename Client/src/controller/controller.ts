@@ -8,9 +8,9 @@ import { bearing, forward } from 'arm/model/kinematics';
 
 // Partials
 import { command } from './commands';
-import { clear, run, touched, watch } from './run';
-import { brake } from './servo';
-import { boot, working } from './state';
+import { run, touched, watch } from './run';
+import { brake, rest } from './servo';
+import { boot, stopped, working } from './state';
 import * as world from './world';
 
 // Constants
@@ -38,6 +38,21 @@ const create = ({ arm: id }: { arm: string }) => {
       run(arm, TICK);
     } else if (arm.state !== 'stopped') {
       arm.drive = brake(arm.drive, TICK);
+
+      // A protective stop ends with the motors holding the joints where they came to rest, the next plan starting there, and says why (D176).
+      if (
+        arm.stopping &&
+        Object.values(arm.drive.velocity).every((speed) => {
+          return speed === 0;
+        })
+      ) {
+        arm.drive = rest(measured());
+        arm.setpoint = {
+          at: forward(arm.drive.joints),
+          facing: bearing(arm.drive.joints),
+        };
+        stopped(arm);
+      }
     }
 
     world.step({ world: arm.world, drive: arm.drive });
@@ -53,15 +68,26 @@ const create = ({ arm: id }: { arm: string }) => {
       watch(arm);
     }
 
-    if (
-      arm.state === 'running' &&
-      physics.touching({ world: arm.world, target: working(arm) })
-    ) {
-      touched(arm);
-    }
+    if (arm.state === 'running') {
+      const met = physics.touches({ world: arm.world, target: working(arm) });
+      const parting = met.filter(({ touched }) => {
+        return arm.parting.has(touched);
+      });
 
-    if (arm.state === 'held' && arm.cause === 'sensor') {
-      clear(arm);
+      arm.parting = new Set(
+        parting.map(({ touched }) => {
+          return touched;
+        })
+      );
+
+      if (met.length > parting.length) {
+        touched(
+          arm,
+          met.filter(({ touched }) => {
+            return !arm.parting.has(touched);
+          })
+        );
+      }
     }
   };
 

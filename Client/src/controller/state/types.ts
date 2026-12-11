@@ -15,7 +15,7 @@ type Arm = {
   id: string;
   state: State;
   /** Why the arm is held: the operator, its own sensors, something it touched, or a move it couldn't finish (D179). */
-  cause: 'command' | 'sensor' | 'contact' | 'stall';
+  cause: 'command' | 'sensor' | 'contact' | 'stall' | 'missed';
   drive: Drive;
   goal: Joints;
   /** The pad pose last sent to the joints; a move starts from here. */
@@ -32,6 +32,10 @@ type Arm = {
   waited: number;
   /** How long the joints have stood still short of where the move ends, in seconds (D179). */
   stalled: number;
+  /** What the arm touched as the plan under way began, which it may touch till it parts from it, as a back-off does; touching anything else holds it (D176). */
+  parting: Set<number>;
+  /** What a protective stop met, said as a hold once the motors' path has braked to rest, so the station answers an arm standing still (D176). */
+  stopping: string[] | null;
   holding: string | null;
   /** The case the pad last took hold of or let go of, which a plan that starts by rising rises from. */
   handled: string | null;

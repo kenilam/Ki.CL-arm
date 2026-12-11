@@ -2,6 +2,7 @@ export { above } from './above';
 export { clears } from './clears';
 export { finish } from './finish';
 export { gate } from './gate';
+export { home } from './home';
 export { instructions } from './instructions';
 export { lands } from './lands';
 export { order } from './order';

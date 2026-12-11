@@ -16,9 +16,13 @@ const speed = ({
   before,
   ease,
   length,
+  speed: cap,
   travelled,
-}: Pick<Segment, 'after' | 'before' | 'ease' | 'length' | 'travelled'>) => {
-  const top = ease === 'swing' ? LINE.swing : LINE.fast;
+}: Pick<
+  Segment,
+  'after' | 'before' | 'ease' | 'length' | 'speed' | 'travelled'
+>) => {
+  const top = Math.min(ease === 'swing' ? LINE.swing : LINE.fast, cap);
   const eased = (gap: number) => {
     const share = Math.min(1, Math.max(0, gap / LINE.near));
 

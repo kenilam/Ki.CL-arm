@@ -1,15 +1,15 @@
 import type { World } from './types';
 
 /**
- * Whether the arm, or the case it carries, touches anything it shouldn't
- * (D173). The pad may touch the case it carries and `target`, the case it
+ * What the arm, or the case it carries, touches that it shouldn't (D173):
+ * each contact by what it touches, with the obstacle that is, if any. The pad may touch the case it carries and `target`, the case it
  * takes or sets down, whether the world has it as a body of its own or
  * shows it on a spare once another world holds it (D178). With a target, the carried case may touch the pile it
  * leaves or comes down on: cases, pallets and belts, never an obstacle. Cases
  * resting on each other and on what stands round them are none of the arm's
  * business.
  */
-const touching = ({
+const touches = ({
   world: { model, data, cases, obstacles, pad, spares, shown },
   target,
 }: {
@@ -17,7 +17,7 @@ const touching = ({
   target: string | null;
 }) => {
   if (!data.ncon) {
-    return false;
+    return [];
   }
 
   const root = model.body_rootid[pad];
@@ -59,7 +59,7 @@ const touching = ({
 
   list.delete();
 
-  return contacts.some((geoms) => {
+  const forbidden = contacts.filter((geoms) => {
     const kinds = geoms.map(kind);
 
     if (
@@ -83,6 +83,15 @@ const touching = ({
       kinds.includes('pile')
     );
   });
+
+  return forbidden.map((geoms) => {
+    const touched =
+      geoms.find((geom) => {
+        return kind(geom) === 'obstacle' || kind(geom) === 'pile';
+      }) ?? geoms[1];
+
+    return { touched, obstacle: obstacles.get(touched) ?? null };
+  });
 };
 
-export { touching };
+export { touches };

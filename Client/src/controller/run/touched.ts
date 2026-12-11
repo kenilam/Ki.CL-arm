@@ -1,9 +1,18 @@
-import { type Arm, say } from 'arm/controller/state';
+import type { Arm } from 'arm/controller/state';
+import type * as physics from 'arm/physics';
 
-const touched = (arm: Arm) => {
-  arm.state = 'held';
-  arm.cause = 'contact';
-  say(arm, { type: 'held', arm: arm.id, cause: 'sensor', seen: ['contact'] });
+import { protect } from './protect';
+
+/** Stops the arm at a contact, naming the obstacles it touched. */
+const touched = (arm: Arm, met: ReturnType<typeof physics.touches>) => {
+  protect(arm, 'contact', [
+    'contact',
+    ...new Set(
+      met.flatMap(({ obstacle }) => {
+        return obstacle === null ? [] : [obstacle];
+      })
+    ),
+  ]);
 };
 
 export { touched };

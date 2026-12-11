@@ -37,6 +37,17 @@ const tick = (
     return;
   }
 
+  // Backing off, the arm only waits for the planner to take its pose (D176).
+  if (station.backing !== null) {
+    if (board) {
+      claims.pick(station, board);
+    }
+
+    jobs.backed(station);
+
+    return;
+  }
+
   if (
     station.unsettled &&
     !station.planning &&
@@ -60,7 +71,12 @@ const tick = (
   }
 
   jobs.next(station);
-  jobs.advance(station);
+
+  // A plan waits while a case moves on its own, and is worked out from where it comes to rest (D176).
+  if (!station.stirring) {
+    jobs.advance(station);
+  }
+
   belts.stage(station);
   jobs.gates(station);
   idle(station);

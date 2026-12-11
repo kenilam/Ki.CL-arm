@@ -20,14 +20,14 @@ function* plan(station: Station, job: Job) {
     resume(station);
 
     if (station.halted) {
-      station.halted = false;
+      station.halted = null;
       say(station, { type: 'calm' });
       note(station, 'found_way', 'confirm');
     }
   } else if (station.holding) {
     // Holding a case with nowhere to take it: stay held, and wait for the cell to change.
     if (!station.halted) {
-      station.halted = true;
+      station.halted = 'stopped';
       say(station, { type: 'alarm' });
       note(station, 'stopped', 'error');
     }
@@ -38,7 +38,7 @@ function* plan(station: Station, job: Job) {
 
     // A job given up leaves nothing the arm stopped for (D179).
     if (station.halted) {
-      station.halted = false;
+      station.halted = null;
       say(station, { type: 'calm' });
     }
   }

@@ -1,8 +1,10 @@
-import { REST } from 'arm/model/kinematics';
-import { above } from 'arm/station/planner';
+import { inside } from 'arm/model/kinematics';
+import * as planner from 'arm/station/planner';
 import { send, type Station, world } from 'arm/station/state';
 
-/** Sends an arm with nothing left to do straight up, clear of the piles, then back to rest. */
+import { resume } from './resume';
+
+/** Sends an arm with nothing left to do back to rest by a planned way, up clear of the piles and round what it knows of (D131, D176); with no way there, it stays where it is. */
 const rest = (station: Station) => {
   const pad = station.telemetry?.pad;
 
@@ -10,16 +12,17 @@ const rest = (station: Station) => {
     return;
   }
 
-  const clear = above(station.layout, world(station));
+  const way = planner.home(
+    station.layout,
+    world(station),
+    inside(pad.at),
+    pad.facing,
+    station.touching,
+    station.holding
+  );
 
-  send(station, [
-    {
-      do: 'move',
-      to: { ...pad, at: { ...pad.at, y: Math.max(pad.at.y, clear) } },
-      ease: 'leave',
-    },
-    { do: 'move', to: { at: REST, facing: 0 }, ease: 'swing' },
-  ]);
+  send(station, way ? planner.instructions([way]).steps : []);
+  resume(station);
 };
 
 export { rest };

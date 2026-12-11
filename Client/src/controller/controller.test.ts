@@ -8,7 +8,7 @@ import type { Instruction, Plan, Point, Report } from 'arm/protocol';
 import { create } from './controller';
 
 // Constants
-import { REST } from 'arm/model/kinematics';
+import { forward, REST } from 'arm/model/kinematics';
 import { TICK } from 'arm/physics/constants';
 
 import { ACCEL, SPEED } from './constants';
@@ -41,7 +41,7 @@ const move = (at: Point, facing = 0): Instruction => {
   };
 };
 
-/** Ticks until the arm goes idle or `seconds` pass, collecting every report. */
+/** Ticks until the arm stops running, and a held arm has said why, or `seconds` pass, collecting every report. */
 const run = (
   controller: ReturnType<typeof create>,
   seconds = 10,
@@ -54,12 +54,46 @@ const run = (
     between(at);
     reports.push(...controller.drain());
 
-    if (controller.telemetry().state !== 'running') {
+    const { state } = controller.telemetry();
+
+    if (
+      state !== 'running' &&
+      (state !== 'held' ||
+        reports.some(({ type }) => {
+          return type === 'held';
+        }))
+    ) {
       break;
     }
   }
 
   return reports;
+};
+
+/** A case standing on the floor in the arm's world, and the move that brings the pad down onto its top. */
+const onCase = (controller: ReturnType<typeof create>, id = 'c1') => {
+  const half = 0.15;
+  const at = { x: 1.2, z: 0.4 };
+
+  controller.solids({
+    obstacles: [],
+    pallets: [],
+    belts: [],
+    cases: [
+      {
+        id,
+        mass: 5,
+        min: { x: at.x - half, y: 0, z: at.z - half },
+        max: { x: at.x + half, y: 2 * half, z: at.z + half },
+      },
+    ],
+  });
+
+  return {
+    do: 'move',
+    to: { at: { ...at, y: 2 * half }, facing: 0 },
+    ease: 'arrive',
+  } satisfies Instruction;
 };
 
 const kinds = (reports: Report[]) => {
@@ -122,6 +156,24 @@ describe('a plan', () => {
     assert.equal(rejected.length, 3);
   });
 
+  test('takes no case the pad does not press on: the vacuum goes off and the arm holds (D176)', () => {
+    const controller = create({ arm: ARM });
+
+    controller.command({
+      type: 'load',
+      arm: ARM,
+      plan: planned([{ do: 'pick', case: 'c1' }]),
+    });
+
+    const held = run(controller).find((report) => {
+      return report.type === 'held';
+    });
+
+    assert.deepEqual(held && 'seen' in held ? held.seen : null, ['missed']);
+    assert.equal(controller.telemetry().holding, null);
+    assert.equal(controller.telemetry().joints.grip, 0);
+  });
+
   test('picks and places, and the arm remembers what it holds', () => {
     const controller = create({ arm: ARM });
 
@@ -129,6 +181,7 @@ describe('a plan', () => {
       type: 'load',
       arm: ARM,
       plan: planned([
+        onCase(controller),
         { do: 'pick', case: 'c1' },
         { do: 'wait', seconds: 0.1 },
       ]),
@@ -186,9 +239,25 @@ describe('a newer plan', () => {
     controller.command({
       type: 'load',
       arm: ARM,
-      plan: planned([{ do: 'pick', case: 'c1' }, move({ x: 1, y: 1.5, z: 1 })]),
+      plan: planned([
+        onCase(controller),
+        { do: 'pick', case: 'c1' },
+        {
+          do: 'move',
+          to: { at: { x: 1.2, y: 1, z: 0.4 }, facing: 0 },
+          ease: 'leave',
+        },
+      ]),
     });
-    run(controller, 0.05);
+
+    // Into the grip: the move down is done, and the pick under way.
+    for (let down = false, at = 0; at < 0.05; at += down ? TICK : 0) {
+      controller.tick();
+      down ||= controller.drain().some((report) => {
+        return report.type === 'progress';
+      });
+    }
+
     controller.command({
       type: 'load',
       arm: ARM,
@@ -252,7 +321,7 @@ describe('the sensors', () => {
 
     assert.deepEqual(kinds(run(controller)), ['loaded', 'progress', 'done']);
   });
-  test('let the arm move on the moment the box it saw is taken away', () => {
+  test('keep the arm held once the box it saw is taken away, until a new plan comes (D176)', () => {
     const controller = create({ arm: ARM });
     const beam = {
       id: 'beam',
@@ -277,8 +346,41 @@ describe('the sensors', () => {
     controller.solids({ obstacles: [], pallets: [], belts: [], cases: [] });
     controller.tick();
 
-    assert.deepEqual(kinds(controller.drain()), ['resumed']);
-    assert.equal(controller.telemetry().state, 'running');
+    assert.deepEqual(kinds(controller.drain()), []);
+    assert.equal(controller.telemetry().state, 'held');
+  });
+
+  test('let a contact the plan starts in part as it moves, and hold the arm at a new one (D176)', () => {
+    const controller = create({ arm: ARM });
+    const pad = controller.telemetry().pad.at;
+    const box = {
+      id: 'box',
+      shape: 'block' as const,
+      min: { x: pad.x - 0.1, y: pad.y - 0.1, z: pad.z - 0.1 },
+      max: { x: pad.x + 0.1, y: pad.y + 0.1, z: pad.z + 0.1 },
+    };
+
+    controller.solids({ obstacles: [box], pallets: [], belts: [], cases: [] });
+    controller.command({
+      type: 'load',
+      arm: ARM,
+      plan: planned([move({ ...pad, y: pad.y + 0.4 })], { known: ['box'] }),
+    });
+
+    assert.deepEqual(kinds(run(controller)), ['loaded', 'progress', 'done']);
+
+    controller.command({
+      type: 'load',
+      arm: ARM,
+      plan: planned([move(pad)], { revision: 2, known: ['box'] }),
+    });
+
+    const held = run(controller).find((report) => {
+      return report.type === 'held';
+    });
+
+    assert.ok(held, 'a new contact holds the arm');
+    assert.deepEqual(held.seen, ['contact', 'box']);
   });
 });
 
@@ -289,9 +391,10 @@ describe('the stop', () => {
     controller.command({
       type: 'load',
       arm: ARM,
-      plan: planned([{ do: 'pick', case: 'c1' }]),
+      plan: planned([onCase(controller), { do: 'pick', case: 'c1' }]),
     });
     run(controller);
+    controller.drain();
     controller.command({ type: 'stop', arm: ARM });
     controller.command({
       type: 'load',
@@ -356,6 +459,43 @@ describe('the motors', () => {
     });
 
     assert.equal(controller.telemetry().state, 'idle');
+  });
+
+  test("keep the pad under a move's own speed (D176)", () => {
+    // The motors' path is capped; the joints sent and the pad lag it and catch up a little over it.
+    const fastest = (speed?: number) => {
+      const controller = create({ arm: ARM });
+      const pads = () => {
+        const { pad, target } = controller.telemetry();
+
+        return [forward(target!), pad.at];
+      };
+      let previous = pads();
+      const top = [0, 0];
+
+      controller.command({
+        type: 'load',
+        arm: ARM,
+        plan: planned([
+          { ...move({ x: 1.5, y: 0.6, z: -0.5 }, 1), ...(speed && { speed }) },
+        ]),
+      });
+      run(controller, 20, () => {
+        const now = pads();
+
+        now.forEach((at, index) => {
+          top[index] = Math.max(top[index], far(at, previous[index]) / TICK);
+        });
+        previous = now;
+      });
+
+      return top;
+    };
+    const [sent, measured] = fastest(0.25);
+
+    assert.ok(fastest()[0] > 0.5, `${fastest()[0]} m/s at full speed`);
+    assert.ok(sent <= 0.25 * 1.1, `${sent} m/s sent`);
+    assert.ok(measured <= 0.25 * 1.1, `${measured} m/s at the pad`);
   });
 });
 

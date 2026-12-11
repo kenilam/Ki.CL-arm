@@ -959,84 +959,6 @@ describe('the hub', () => {
     assert.ok(moved(paused) > 1e-2, 'the arm goes on');
   });
 
-  test('an obstacle put through an arm sets its alarm off, red, till it is moved clear', () => {
-    const a = { q: 0, r: 0 };
-    const b = neighbour(a, 0);
-    const { hub, run } = build(
-      [
-        { hex: a, arm: 'arm-a' },
-        { hex: b, arm: 'arm-b' },
-      ],
-      [{ id: 'line', cells: [a, b] }]
-    );
-    const at = centre(a);
-    const events = () => {
-      return hub
-        .drain()
-        .filter(({ arm }) => {
-          return arm === 'arm-a';
-        })
-        .map(({ event }) => {
-          return event;
-        });
-    };
-
-    // The arm settles at rest, its pad about a metre out along z.
-    run(5, () => {
-      return false;
-    });
-    events();
-
-    // A partition across the forearm.
-    hub.block(
-      [
-        {
-          id: 'wall',
-          shape: 'block',
-          min: { x: at.x - 1, y: 0, z: at.z + 0.75 },
-          max: { x: at.x + 1, y: 2, z: at.z + 0.85 },
-        },
-      ],
-      true
-    );
-    // The station's word reaches the hub on the next tick.
-    run(0.1, () => {
-      return false;
-    });
-
-    const struck = events();
-
-    assert.ok(
-      struck.some((event) => {
-        return event.type === 'struck' && event.obstacles.join() === 'wall';
-      }),
-      JSON.stringify(struck)
-    );
-    assert.ok(
-      struck.some((event) => {
-        return event.type === 'alarm';
-      })
-    );
-
-    hub.block([], true);
-    run(0.1, () => {
-      return false;
-    });
-
-    const clear = events();
-
-    assert.ok(
-      clear.some((event) => {
-        return event.type === 'struck' && event.obstacles.length === 0;
-      })
-    );
-    assert.ok(
-      clear.some((event) => {
-        return event.type === 'calm';
-      })
-    );
-  });
-
   test("an arm's alarm holds that arm alone: the belt carries a case on to it, and it takes the case once clear (D185)", () => {
     const a = { q: 0, r: 0 };
     const b = neighbour(a, 0);
@@ -1047,35 +969,12 @@ describe('the hub', () => {
       ],
       [{ id: 'line', cells: [a, b] }]
     );
-    const at = centre(b);
     const riding = () => {
       return hub.riders.get('line')!;
     };
 
-    // arm-b settles at rest, its pad about a metre out along z, then a partition goes across its forearm.
-    run(5, () => {
-      return false;
-    });
-    hub.block(
-      [
-        {
-          id: 'wall',
-          shape: 'block',
-          min: { x: at.x - 1, y: 0, z: at.z + 0.75 },
-          max: { x: at.x + 1, y: 2, z: at.z + 0.85 },
-        },
-      ],
-      true
-    );
-    run(0.1, () => {
-      return false;
-    });
-    assert.ok(
-      hub.drain().some(({ arm, event }) => {
-        return arm === 'arm-b' && event.type === 'alarm';
-      }),
-      "arm-b's alarm is on"
-    );
+    // arm-b's alarm goes on, as its station's `alarm` puts it on.
+    hub.alarms.add('arm-b');
 
     hub.place(one(b, a));
     run(60, () => {
@@ -1090,7 +989,7 @@ describe('the hub', () => {
     });
     assert.ok(riding()[0].at > was, 'the belt carries it on');
 
-    hub.block([], true);
+    hub.alarms.delete('arm-b');
     run(60, () => {
       return riding().length === 0;
     });

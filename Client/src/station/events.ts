@@ -17,7 +17,6 @@ type Key =
   | 'belt_running'
   | 'belt_stopped'
   | 'claimed'
-  | 'clear'
   | 'contact'
   | 'found_way'
   | 'full'
@@ -25,6 +24,7 @@ type Key =
   | 'leaving'
   | 'lost'
   | 'meeting'
+  | 'missed'
   | 'new_pallet'
   | 'no_belt'
   | `no_path${'' | '_across'}`
@@ -40,9 +40,9 @@ type Key =
   | 'returned'
   | 'set_down_belt'
   | 'set_down_buffer'
+  | 'stalled'
   | 'stopped'
   | 'stuck'
-  | 'struck'
   | 'under_belt'
   | 'unknown'
   | 'unreachable'
@@ -85,8 +85,9 @@ type Other = Placement & { resting: boolean };
  * hand to that cell's arm with where it's bound (D178). `claim` and `release` are a pallet this arm
  * has taken up and put back, with what is left on it, for the hub's board; `pallet` is one of the cell's own set down on a
  * slot, for the cases that arrive here; `idle` says the arm has nothing
- * to do, or has again. `struck` names the obstacles standing in the arm
- * as it is posed, or none once they are moved clear.
+ * to do, or has again. `answer` and `answered` bound the time the arm
+ * answers a P0 itself, from its stop until the slow first move after it is
+ * done, worded by the note after `answer` (D176).
  */
 type Event =
   | { type: 'note'; key: Key; level: Level; values?: Values }
@@ -94,7 +95,8 @@ type Event =
   | { type: 'unpark'; target: string }
   | { type: 'alarm' }
   | { type: 'calm' }
-  | { type: 'struck'; obstacles: string[] }
+  | { type: 'answer' }
+  | { type: 'answered' }
   | { type: 'telemetry'; report: Telemetry }
   | {
       type: 'cell';

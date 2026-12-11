@@ -1,6 +1,8 @@
+import { STROKE } from './constants';
+import { mujoco } from './mujoco';
 import type { World } from './types';
 
-/** Whether the pad touches case `target`, in the world as a body of its own. */
+/** Whether the pad presses on case `target`, in the world as a body of its own: a face of the pad within the cup's `STROKE` of it (D176). */
 const pressing = ({
   world: { model, data, cases, pad },
   target,
@@ -12,30 +14,18 @@ const pressing = ({
     return id === target;
   })?.[0];
 
-  if (aimed === undefined || !data.ncon) {
+  if (aimed === undefined) {
     return false;
   }
 
-  const list = data.contact;
-  const found = Array.from({ length: data.ncon }, (_unused, index) => {
-    const contact = list.get(index)!;
-    const geoms = [contact.geom1, contact.geom2];
-
-    contact.delete();
-
-    return geoms;
-  }).some((geoms) => {
+  return Array.from({ length: model.ngeom }, (_unused, geom) => {
+    return geom;
+  }).some((geom) => {
     return (
-      geoms.includes(aimed) &&
-      geoms.some((geom) => {
-        return model.geom_bodyid[geom] === pad;
-      })
+      model.geom_bodyid[geom] === pad &&
+      mujoco.mj_geomDistance(model, data, geom, aimed, STROKE, null) <= STROKE
     );
   });
-
-  list.delete();
-
-  return found;
 };
 
 export { pressing };

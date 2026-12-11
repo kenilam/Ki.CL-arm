@@ -8,12 +8,13 @@ const begin = (
   from: Pose,
   to: Pose,
   ease: Ease,
-  { after, before }: Pick<Segment, 'after' | 'before'>
+  { after, before, speed }: Pick<Segment, 'after' | 'before' | 'speed'>
 ): Segment => {
   return {
     from,
     to,
     ease,
+    speed,
     length: distance(from.at, to.at),
     travelled: 0,
     turn: shortest(from.facing, to.facing),
