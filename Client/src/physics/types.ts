@@ -10,6 +10,8 @@ type World = {
   obstacles: Map<number, string>;
   /** Each case's geom, with the case's id, its body and the weld that holds it to the pad. */
   cases: Map<number, { id: string; body: number; weld: number }>;
+  /** The case bodies with no case on them, waiting to be woken for one that arrives (`take`, D184). */
+  parked: { geom: number; body: number; weld: number }[];
   /** The body of the link the pad is on. */
   pad: number;
   /** The bodies moved by hand that show cases other worlds hold, each by its geom and its place among the moved bodies (D178). */

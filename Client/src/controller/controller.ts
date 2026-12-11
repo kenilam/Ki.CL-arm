@@ -85,9 +85,10 @@ const create = ({ arm: id }: { arm: string }) => {
     arm.sight = world.look(arm.world);
   };
 
-  /** What stands round the arm now: an obstacle moved or turned is moved by hand, and anything else builds the world again (D184). */
+  /** What stands round the arm now: an obstacle moved or turned is moved by hand and a case that comes or goes wakes or parks a body, and anything else builds the world again (D184). */
   const solids = (next: Solids) => {
-    if (physics.shift({ world: arm.world, solids: next })) {
+    if (physics.take({ world: arm.world, solids: next })) {
+      physics.show({ world: arm.world, cases: arm.others });
       arm.sight = world.look(arm.world);
 
       return;

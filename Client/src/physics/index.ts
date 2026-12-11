@@ -13,7 +13,7 @@ export { placements } from './placements';
 export { pressing } from './pressing';
 export { probe } from './probe';
 export { release } from './release';
-export { shift } from './shift';
+export { take } from './take';
 export { show } from './show';
 export { touching } from './touching';
 export { withdraw } from './withdraw';

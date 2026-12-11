@@ -1,19 +1,29 @@
 import robot from 'arm/model/arm/robot.xml?raw';
-import type { Box, Solids } from 'arm/protocol';
+import type { Solids } from 'arm/protocol';
 import * as arm from 'arm/model/arm';
 
 import { body } from './body';
 import { box } from './box';
 import { cone } from './cone';
-import { FREE, GROUPS, TICK } from './constants';
+import { FREE, GROUPS, POOL, TICK } from './constants';
 import { free } from './free';
 import { grip } from './grip';
 import { mujoco } from './mujoco';
 import { park } from './park';
+import { shelf } from './shelf';
 import { stands } from './stands';
+import { still } from './still';
 import type { World } from './types';
 
 const SHAPES = { block: box, post: box, cone, wall: box };
+
+/** What a case body is built as before a case is put on it: a small box on its own, parked (D184). */
+const PARKED = {
+  id: '',
+  mass: 1,
+  min: { x: -0.05, y: -0.05, z: -0.05 },
+  max: { x: 0.05, y: 0.05, z: 0.05 },
+};
 
 /** The floor everything stands on, so a case knocked off lands somewhere. */
 const FLOOR = '<geom name="floor" type="plane" size="0 0 1"/>';
@@ -30,26 +40,33 @@ const address = ({ model }: World, at: number) => {
  * puts it, except one welded to the pad in `from`, which stays where it
  * hangs, welded, and the cases in `kept`, which go on from where `from` has
  * them at the same speed (D183); the arm's joints carry over from `from`
- * too. `spares` are
- * bodies moved by hand, waiting below the floor for cases other worlds hold
- * (`show`), and `fixed` are such cases standing still, as boxes that never
- * move, for the planner's world (D178). Each obstacle is a body moved by
- * hand too, standing at its box's centre, so it can be moved without
- * building the world again (`shift`, D184).
+ * too. `spares` are bodies moved by hand, waiting below the floor for
+ * cases other worlds hold (`show`, D178). Each obstacle is a body moved by
+ * hand too, standing at its box's centre, and the world keeps a pool of case
+ * bodies, at least as many as `from` kept and a power of two, the ones with
+ * no case parked, so obstacles can move and cases come and go without
+ * building it again, and the worlds an arm builds come in few sizes
+ * (`take`, D184).
  */
 const build = ({
   solids: { obstacles, pallets, belts, cases },
   from,
   kept = [],
   spares = 0,
-  fixed = [],
 }: {
   solids: Solids;
   from: World | null;
   kept?: string[];
   spares?: number;
-  fixed?: Box[];
 }): World => {
+  const room = Math.max(
+    POOL.least,
+    from ? from.cases.size + from.parked.length : 0,
+    2 ** Math.ceil(Math.log2(Math.max(1, cases.length)))
+  );
+  const pool = Array.from({ length: room }, (_unused, index) => {
+    return `case-${index}`;
+  });
   const names = obstacles.map((_obstacle, index) => {
     return `obstacle-${index}`;
   });
@@ -83,9 +100,6 @@ const build = ({
     ...belts.map((belt, index) => {
       return box({ box: belt, name: `belt-${index}`, group: GROUPS.standing });
     }),
-    ...fixed.map((one, index) => {
-      return box({ box: one, name: `fixed-${index}`, group: GROUPS.standing });
-    }),
   ];
   const waiting = Array.from({ length: spares }, (_unused, index) => {
     return `<body name="spare-${index}" mocap="true" pos="${park(index).join(' ')}"><geom name="spare-${index}" type="box" size="0.1 0.1 0.1" group="${GROUPS.standing}"/></body>`;
@@ -106,13 +120,15 @@ const build = ({
           .map(({ geom }) => {
             return geom;
           })
-          .join('')}${cases
-          .map((one, index) => {
-            return body({ box: one, name: `case-${index}` });
+          .join('')}${pool
+          .map((name, index) => {
+            return index < cases.length
+              ? body({ box: cases[index], name })
+              : body({ box: PARKED, name, parked: true });
           })
-          .join('')}${waiting.join('')}</worldbody><equality>${cases
-          .map((_one, index) => {
-            return `<weld name="case-${index}" body1="${arm.MODEL.tool.link}" body2="case-${index}" active="false"/>`;
+          .join('')}${waiting.join('')}</worldbody><equality>${pool
+          .map((name) => {
+            return `<weld name="${name}" body1="${arm.MODEL.tool.link}" body2="${name}" active="false"/>`;
           })
           .join('')}</equality>`
       )
@@ -120,6 +136,15 @@ const build = ({
   const data = new mujoco.MjData(model);
   const named = (type: { value: number }, name: string) => {
     return mujoco.mj_name2id(model, type.value, name);
+  };
+  const member = (name: string) => {
+    const at = named(mujoco.mjtObj.mjOBJ_BODY, name);
+
+    return {
+      geom: model.body_geomadr[at],
+      body: at,
+      weld: named(mujoco.mjtObj.mjOBJ_EQUALITY, name),
+    };
   };
   const world: World = {
     model,
@@ -132,18 +157,12 @@ const build = ({
     ),
     cases: new Map(
       cases.map(({ id }, index) => {
-        const at = named(mujoco.mjtObj.mjOBJ_BODY, `case-${index}`);
+        const { geom, ...rest } = member(pool[index]);
 
-        return [
-          model.body_geomadr[at],
-          {
-            id,
-            body: at,
-            weld: named(mujoco.mjtObj.mjOBJ_EQUALITY, `case-${index}`),
-          },
-        ];
+        return [geom, { id, ...rest }];
       })
     ),
+    parked: pool.slice(cases.length).map(member),
     pad: named(mujoco.mjtObj.mjOBJ_BODY, arm.MODEL.tool.link),
     spares: waiting.map((_spare, index) => {
       return {
@@ -156,6 +175,9 @@ const build = ({
   };
 
   model.opt.timestep = TICK;
+  world.parked.forEach(({ body: at }) => {
+    return still({ world, body: at, centre: shelf(at) });
+  });
 
   if (!from) {
     mujoco.mj_forward(model, data);

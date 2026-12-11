@@ -816,11 +816,12 @@ const top = (target: ReturnType<typeof setup>['target']) => {
 
 describe('loose cases (D178)', () => {
   test('takes a case knocked off its pallet in its own cell to its buffer', () => {
-    const hit = knocking();
-    const { station, board: made, target } = setup([], undefined, hit.wrap);
+    const { station, board: made, target } = setup([]);
+    const knocked = top(target);
+    const [x, , z] = slot(3);
 
-    settle(station, made, 0.2);
-    hit.knock(top(target), { x: -1.31, y: 0, z: 0.1 });
+    // On the floor beside its pallet before the station takes the pile, so its arm's world has it there, since a world leaves a case it holds where its physics has it (D184). A pile's cases stand where they do on their pallet.
+    knocked.at = { x: -1.31 - x, y: knocked.size[1] / 2, z: 0.1 - z };
 
     const events = settle(station, made, 40);
     const notes = texts(events);

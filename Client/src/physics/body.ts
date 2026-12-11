@@ -3,13 +3,15 @@ import type { Solids } from 'arm/protocol';
 import { GROUPS } from './constants';
 
 // MuJoCo is z up: the arm's x, y and z are its y, z and x.
-/** A case as a body of its own, free to fall, its frame at its centre. */
+/** A case as a body of its own, free to fall, its frame at its centre; `parked`, held up with gravity off till a case is put on it. */
 const body = ({
   box: { min, max, yaw = 0, mass, propped },
   name,
+  parked = false,
 }: {
   box: Solids['cases'][number];
   name: string;
+  parked?: boolean;
 }) => {
   const centre = [
     (min.z + max.z) / 2,
@@ -25,7 +27,7 @@ const body = ({
     ? `quat="${[propped.quaternion.w, propped.quaternion.z, propped.quaternion.x, propped.quaternion.y].join(' ')}"`
     : `euler="0 0 ${yaw}"`;
 
-  return `<body name="${name}" pos="${centre.join(' ')}" ${turn}><freejoint/><geom type="box" group="${GROUPS.standing}" size="${[z / 2, x / 2, y / 2].join(' ')}" mass="${mass}"/></body>`;
+  return `<body name="${name}" pos="${centre.join(' ')}" ${turn}${parked ? ' gravcomp="1"' : ''}><freejoint/><geom type="box" group="${GROUPS.standing}" size="${[z / 2, x / 2, y / 2].join(' ')}" mass="${mass}"/></body>`;
 };
 
 export { body };
