@@ -23,7 +23,7 @@ const mark = ({
         const cell = row * grid.columns + column;
         const at = centre({ grid, cell });
 
-        if (place.collide(footprint({ at }), box)) {
+        if (place.collide(footprint({ grid, at }), box)) {
           into[cell] = 1;
         }
       }

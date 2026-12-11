@@ -10,10 +10,6 @@ import { dimensionsOf } from './dimensions';
 const Size: React.FunctionComponent = () => {
   const dimensions = dimensionsOf(useObstacleContext());
 
-  if (!dimensions.length) {
-    return null;
-  }
-
   return (
     <ListItem>
       <List autoFlow='column' gap='narrower' justifyContent='start'>

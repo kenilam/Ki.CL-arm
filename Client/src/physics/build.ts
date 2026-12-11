@@ -111,7 +111,7 @@ const build = ({
     return `<body name="spare-${index}" mocap="true" pos="${park(index).join(' ')}"><geom name="spare-${index}" type="box" size="0.1 0.1 0.1" group="${GROUPS.standing}"/></body>`;
   });
   const people = Array.from({ length: walkers }, (_unused, index) => {
-    return `<body name="walker-${index}" mocap="true" pos="${park(spares + index).join(' ')}"><geom name="walker-${index}" type="capsule" size="${BODY.radius} ${BODY.height / 2 - BODY.radius}" pos="0 0 ${BODY.height / 2}" group="${GROUPS.walkers}"/></body>`;
+    return `<body name="walker-${index}" mocap="true" pos="${park(spares + index).join(' ')}"><geom name="walker-${index}" type="capsule" size="${BODY.radius} ${BODY.height / 2 - BODY.radius}" group="${GROUPS.walkers}"/></body>`;
   });
   const model = mujoco.MjModel.from_xml_string(
     robot
@@ -186,12 +186,12 @@ const build = ({
     }),
     shown: new Map(),
     walkers: people.map((_walker, index) => {
+      const at = named(mujoco.mjtObj.mjOBJ_BODY, `walker-${index}`);
+
       return {
         geom: named(mujoco.mjtObj.mjOBJ_GEOM, `walker-${index}`),
-        mocap:
-          model.body_mocapid[
-            named(mujoco.mjtObj.mjOBJ_BODY, `walker-${index}`)
-          ],
+        body: at,
+        mocap: model.body_mocapid[at],
       };
     }),
     walking: new Map(),

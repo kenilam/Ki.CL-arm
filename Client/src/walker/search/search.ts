@@ -49,13 +49,12 @@ const search = ({
       const z = row + STEPS.z[way];
       const next = z * columns + x;
       const outside = x < 0 || z < 0 || x >= columns || z >= rows;
+      // No corner cut: a diagonal step needs both squares beside it free. The square it starts from doesn't count, so a walker standing within its reach of something can still step out.
+      const cut =
+        STEPS.length[way] > 1 &&
+        (blocked[row * columns + x] || blocked[z * columns + column]);
 
-      if (
-        outside ||
-        blocked[next] ||
-        blocked[row * columns + x] ||
-        blocked[z * columns + column]
-      ) {
+      if (outside || blocked[next] || cut) {
         continue;
       }
 

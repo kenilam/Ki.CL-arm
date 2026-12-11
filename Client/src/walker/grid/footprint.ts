@@ -1,16 +1,21 @@
 import type { Box } from 'arm/protocol';
-import { BODY, CELL } from 'arm/walker/constants';
-import type { Point } from 'arm/walker/types';
+import { CELL } from 'arm/walker/constants';
+import { radius } from 'arm/walker/radius';
+import type { Grid, Point } from 'arm/walker/types';
 
 /** How far from a square's centre a walker anywhere in it can reach: its own size and half a square, so a square left free is free all over. */
-const HALF = BODY.radius + CELL / 2;
+const half = ({ height }: Pick<Grid, 'height'>) => {
+  return radius({ height }) + CELL / 2;
+};
 
-const footprint = ({ at }: { at: Point }): Box => {
+const footprint = ({ grid, at }: { grid: Grid; at: Point }): Box => {
+  const reach = half(grid);
+
   return {
     id: '',
-    min: { x: at.x - HALF, y: 0, z: at.z - HALF },
-    max: { x: at.x + HALF, y: BODY.height, z: at.z + HALF },
+    min: { x: at.x - reach, y: 0, z: at.z - reach },
+    max: { x: at.x + reach, y: grid.height, z: at.z + reach },
   };
 };
 
-export { footprint, HALF };
+export { footprint, half };

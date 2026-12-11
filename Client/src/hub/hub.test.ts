@@ -3206,6 +3206,57 @@ describe('the hub, with people walking the floor (D188)', () => {
     );
   });
 
+  test('a walker set taller or shorter grows where it stands now, keeping where it was put, and a height with no room there stays as it was, as for an obstacle (D188)', () => {
+    const { hub, run } = build([{ hex: a, arm: 'arm-a' }], []);
+    const { x, z } = centre(neighbour(a, 3));
+    const sized = (height: number): Obstacle => {
+      const half = (height * 0.25) / 1.75;
+
+      return {
+        id: 'w1',
+        shape: 'walker',
+        min: { x: x - half, y: 0, z: z - half },
+        max: { x: x + half, y: height, z: z + half },
+      };
+    };
+    const wall: Obstacle = {
+      id: 'wall',
+      shape: 'wall',
+      min: { x: x - 0.8, y: 0, z: z + 0.27 },
+      max: { x: x + 0.8, y: 1.2, z: z + 0.345 },
+    };
+
+    hub.play(false);
+    hub.block([sized(1.75), wall], false);
+    hub.block([sized(1.85), wall], false);
+    assert.deepEqual(hub.obstacles(), [sized(1.85), wall], 'room to grow');
+    assert.equal(hub.walkers()[0].height, 1.85);
+
+    hub.block([sized(2), wall], false);
+    assert.deepEqual(
+      hub.obstacles(),
+      [sized(1.85), wall],
+      'no room for 2 m beside the wall'
+    );
+    assert.equal(hub.walkers()[0].height, 1.85);
+
+    hub.play(true);
+    run(4, () => {
+      return false;
+    });
+
+    const at = where(hub, 'w1');
+
+    assert.ok(Math.hypot(at.x - x, at.z - z) > 1, 'it has walked away');
+    hub.block([sized(2), wall], false);
+    assert.deepEqual(
+      hub.obstacles(),
+      [sized(2), wall],
+      'away from the wall it grows, still put where it was'
+    );
+    assert.deepEqual(where(hub, 'w1'), at, 'growing moves it nowhere');
+  });
+
   test('a walker walled in says so once, and walks again once it is let out', () => {
     const { hub, log, run } = build([{ hex: a, arm: 'arm-a' }], []);
     const { x, z } = centre(neighbour(a, 3));

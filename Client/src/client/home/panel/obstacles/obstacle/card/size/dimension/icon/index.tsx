@@ -1,5 +1,7 @@
 import React from 'react';
 
+import * as Tb from 'react-icons/tb';
+
 import { AXIS_COLORS } from 'arm/client/home/axes';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
@@ -36,7 +38,10 @@ const Icon: React.FunctionComponent<{ dimension: Dimension }> = ({
   const { shape } = useObstacleContext();
   const { edges, outline } = DRAWINGS[shape === 'cone' ? 'cone' : 'cube'];
 
-  return (
+  // A walker's one size is its height, which sizes it all round (D188).
+  return shape === 'walker' ? (
+    <Tb.TbArrowAutofitHeight aria-hidden />
+  ) : (
     <svg
       aria-hidden
       fill='none'

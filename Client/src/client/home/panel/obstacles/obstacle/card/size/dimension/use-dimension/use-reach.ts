@@ -6,7 +6,7 @@ import * as place from 'arm/hub/room';
 import { useHomeContext } from 'arm/client/home/context';
 
 import {
-  AXES,
+  axesOf,
   type Dimension,
   type Reach,
 } from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/limits';
@@ -20,7 +20,7 @@ const useReach = ({ box, dimension, focused }: Props) => {
   return useMemo(() => {
     return Object.fromEntries(
       focused && box
-        ? AXES[dimension]
+        ? axesOf({ shape: box.shape, dimension })
             .filter((axis) => {
               return axis !== 'y';
             })

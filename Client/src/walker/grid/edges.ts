@@ -1,16 +1,17 @@
 import type { Grid, Point } from 'arm/walker/types';
 
 import { centre } from './centre';
-import { HALF } from './footprint';
+import { half } from './footprint';
 
 const edges = ({ grid, max }: { grid: Grid; max: Point }) => {
   grid.standing.forEach((_standing, cell) => {
     const { x, z } = centre({ grid, cell });
+    const reach = half(grid);
     const off =
-      x - HALF < grid.origin.x ||
-      z - HALF < grid.origin.z ||
-      x + HALF > max.x ||
-      z + HALF > max.z;
+      x - reach < grid.origin.x ||
+      z - reach < grid.origin.z ||
+      x + reach > max.x ||
+      z + reach > max.z;
 
     if (off) {
       grid.standing[cell] = 1;

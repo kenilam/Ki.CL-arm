@@ -63,8 +63,8 @@ type Hub = {
   walkers: Map<string, Walker>;
   /** The obstacle the visitor drags: a walker stands while it's dragged. */
   dragging: string | null;
-  /** The floor's squares the walkers find their way on, built again only once what stands changes, as its stamp says. */
-  grid: { stamp: string; built: Grid } | null;
+  /** The floor's squares the walkers find their way on, one for each height a walker has, built again only once what stands changes, as its stamp says. */
+  grid: { stamp: string; built: Map<number, Grid> } | null;
   /** The walkers the floor has said are walled in, each said once until it walks again. */
   walled: Set<string>;
   events: Tagged[];

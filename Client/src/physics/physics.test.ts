@@ -6,6 +6,7 @@ import { forward, HOME } from 'arm/model/kinematics';
 
 import { arrange } from './arrange';
 import { build } from './build';
+import { GROUPS } from './constants';
 import { grip } from './grip';
 import { holds } from './holds';
 import { level } from './level';
@@ -517,11 +518,21 @@ test('people walking near the arm stand on walker bodies, carried along their ve
 
     return { x, y, z };
   };
-  const one = { id: 'w1', at: { x: 2, z: 1 }, velocity: { x: 0.5, z: 0 } };
-  const two = { id: 'w2', at: { x: -2, z: 1 }, velocity: { x: 0, z: 0 } };
+  const one = {
+    id: 'w1',
+    at: { x: 2, z: 1 },
+    height: 1.75,
+    velocity: { x: 0.5, z: 0 },
+  };
+  const two = {
+    id: 'w2',
+    at: { x: -2, z: 1 },
+    height: 1.4,
+    velocity: { x: 0, z: 0 },
+  };
 
   assert.ok(walk({ world, walkers: [one, two] }));
-  assert.deepEqual(at(0), { x: 2, y: 0, z: 1 });
+  assert.deepEqual(at(0), { x: 2, y: 0.875, z: 1 });
   assert.equal(world.obstacles.get(world.walkers[0].geom), 'w1');
 
   for (let step = 0; step < 100; step += 1) {
@@ -529,7 +540,7 @@ test('people walking near the arm stand on walker bodies, carried along their ve
   }
 
   assert.ok(Math.abs(at(0).x - 2.1) < 1e-9, 'a tenth of a metre in 0.2 s');
-  assert.deepEqual(at(1), { x: -2, y: 0, z: 1 }, 'standing, it stays');
+  assert.deepEqual(at(1), { x: -2, y: 0.7, z: 1 }, 'standing, it stays');
 
   assert.ok(walk({ world, walkers: [two] }));
   assert.deepEqual(at(0), {
@@ -622,4 +633,45 @@ test('a case lying flat on any face is the level box of its sizes, its height th
   assert.deepEqual(extent(tipped), [0.3, 0.6, 0.4]);
   assert.equal(propped.yaw, 0);
   assert.ok(Math.abs(extent(propped)[1] - 0.9 * Math.SQRT1_2) < 1e-6);
+});
+
+test('a walker body is sized to the person on it, taller and wider with their height, and again when it changes (D188)', () => {
+  const world = build({ solids: NOTHING, from: null, spares: 0, walkers: 1 });
+  const seen = [0, 1, 2, 3, 4, 5].map((group) => {
+    return Number(group === GROUPS.walkers);
+  });
+  const geom = new mujoco.IntBuffer(1);
+  // MuJoCo is z up: a ray along the arm's x, `up` off the floor and `aside` along its z.
+  const ray = (up: number, aside: number) => {
+    mujoco.mj_forward(world.model, world.data);
+
+    return mujoco.mj_ray(
+      world.model,
+      world.data,
+      [aside, 0, up],
+      [0, 1, 0],
+      seen,
+      true,
+      -1,
+      geom,
+      null
+    );
+  };
+  const person = (height: number) => {
+    return {
+      id: 'w1',
+      at: { x: 2, z: 0 },
+      height,
+      velocity: { x: 0, z: 0 },
+    };
+  };
+
+  assert.ok(walk({ world, walkers: [person(2)] }));
+  assert.ok(ray(1.9, 0) > 0, 'a 2 m walker meets a ray at 1.9 m');
+  assert.ok(ray(0.5, 0.25) > 0, 'and one 0.25 m to the side');
+
+  assert.ok(walk({ world, walkers: [person(1.4)] }));
+  assert.equal(ray(1.6, 0), -1, 'a 1.4 m walker misses a ray at 1.6 m');
+  assert.equal(ray(0.5, 0.25), -1, 'and one 0.25 m to the side');
+  assert.ok(ray(1.3, 0) > 0, 'but meets one at 1.3 m');
 });

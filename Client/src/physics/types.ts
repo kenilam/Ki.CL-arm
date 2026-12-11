@@ -18,10 +18,10 @@ type World = {
   spares: { geom: number; mocap: number }[];
   /** Which spare shows each case, by the case's id. */
   shown: Map<string, number>;
-  /** The bodies moved by hand that people walking near the arm stand on, each by its geom and its place among the moved bodies (D188). */
-  walkers: { geom: number; mocap: number }[];
-  /** Which walker body each person walking near the arm is on, by their id, with their velocity in MuJoCo's axes. */
-  walking: Map<string, { index: number; velocity: number[] }>;
+  /** The bodies moved by hand that people walking near the arm stand on, each by its geom, its body and its place among the moved bodies (D188). */
+  walkers: { geom: number; body: number; mocap: number }[];
+  /** Which walker body each person walking near the arm is on, by their id, with their height and their velocity in MuJoCo's axes. */
+  walking: Map<string, { index: number; height: number; velocity: number[] }>;
 };
 
 export type { World };

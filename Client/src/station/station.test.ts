@@ -1350,7 +1350,7 @@ describe('a P0 (D176)', () => {
 
 describe('a walker in reach (D188)', () => {
   const stands = (x: number, z: number) => {
-    return { id: 'w1', at: { x, z }, velocity: { x: 0, z: 0 } };
+    return { id: 'w1', at: { x, z }, height: 1.75, velocity: { x: 0, z: 0 } };
   };
   const walked = (events: ReturnType<ReturnType<typeof create>['drain']>) => {
     return events.flatMap((event) => {

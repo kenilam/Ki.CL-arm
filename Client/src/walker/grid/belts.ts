@@ -52,7 +52,7 @@ const belts = ({
       for (let column = columns[0]; column <= columns[1]; column += 1) {
         const cell = row * grid.columns + column;
 
-        if (covers(line, footprint({ at: centre({ grid, cell }) }))) {
+        if (covers(line, footprint({ grid, at: centre({ grid, cell }) }))) {
           into[cell] = 1;
         }
       }

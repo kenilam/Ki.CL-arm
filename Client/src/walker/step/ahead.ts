@@ -26,7 +26,7 @@ const ahead = ({ walker, sight, grid }: Omit<Tick, 'dt'>) => {
     });
   });
   const moving = samples(corners).flatMap((at): Box[] => {
-    const own = body({ id: walker.id, at });
+    const own = body({ ...walker, at });
     const others = sight.walkers.filter((other) => {
       return place.collide(own, other);
     });

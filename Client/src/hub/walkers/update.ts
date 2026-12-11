@@ -2,11 +2,10 @@ import type { Obstacle } from 'arm/protocol';
 import type { Hub } from 'arm/hub/state';
 import * as walker from 'arm/walker';
 
-const middle = ({ min, max }: Obstacle) => {
-  return { x: (min.x + max.x) / 2, z: (min.z + max.z) / 2 };
-};
+import { middle } from './middle';
+import { moved } from './moved';
 
-/** The walkers as `placed` has them: a new one starts where it was put, one put somewhere else is set down there, and one taken off goes (D188). */
+/** The walkers as `placed` has them: a new one starts where it was put, one put somewhere else is set down there, one set taller or shorter walks on at its new height, and one taken off goes (D188). */
 const update = (hub: Hub, placed: Obstacle[]) => {
   const put = placed.filter(({ shape }) => {
     return shape === 'walker';
@@ -28,14 +27,20 @@ const update = (hub: Hub, placed: Obstacle[]) => {
     const was = hub.placed.find(({ id }) => {
       return id === box.id;
     });
+    const height = box.max.y - box.min.y;
 
     if (!one) {
-      hub.walkers.set(box.id, walker.create({ id: box.id, at: middle(box) }));
+      hub.walkers.set(
+        box.id,
+        walker.create({ id: box.id, at: middle(box), height })
+      );
 
       return;
     }
 
-    if (was && (was.min.x !== box.min.x || was.min.z !== box.min.z)) {
+    one.height = height;
+
+    if (was && moved(was, box)) {
       walker.put({ walker: one, at: middle(box) });
     }
   });

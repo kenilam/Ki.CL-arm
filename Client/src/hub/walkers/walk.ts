@@ -20,7 +20,6 @@ const walk = (hub: Hub, steps: number) => {
   }
 
   const seen = sight(hub);
-  const built = grid(hub, seen);
 
   hub.walkers.forEach((one) => {
     walker.step({
@@ -33,7 +32,7 @@ const walk = (hub: Hub, steps: number) => {
           })
           .map(walker.body),
       },
-      grid: built,
+      grid: grid(hub, seen, one.height),
       dt: one.id === hub.dragging ? 0 : dt,
     });
   });

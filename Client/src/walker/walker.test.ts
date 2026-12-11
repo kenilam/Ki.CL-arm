@@ -9,7 +9,7 @@ import type { Room } from 'arm/hub/room';
 import { HOME } from 'arm/model/kinematics';
 
 import { body } from './body';
-import { GOALS } from './constants';
+import { BODY, GOALS } from './constants';
 import { create } from './create';
 import * as goals from './goals';
 import * as grids from './grid';
@@ -84,7 +84,7 @@ const run = ({
   seconds: number;
   each?: (time: number) => void;
 }) => {
-  const grid = grids.build({ room, closed });
+  const grid = grids.build({ room, closed, height: BODY.height });
 
   for (let time = 0; time < seconds; time += DT) {
     walkers.forEach((walker) => {
@@ -101,7 +101,7 @@ const run = ({
 };
 
 const trace = (id: string) => {
-  const walker = create({ id, at: { x: 6, z: 6 } });
+  const walker = create({ id, at: { x: 6, z: 6 }, height: BODY.height });
   const seen: string[] = [];
 
   run({
@@ -124,7 +124,11 @@ describe('a walker (D188)', () => {
 
   test('never stands in anything, an arm as posed included, and keeps going from goal to goal', () => {
     const room = armed();
-    const walker = create({ id: 'walker-1', at: { x: 6, z: 6 } });
+    const walker = create({
+      id: 'walker-1',
+      at: { x: 6, z: 6 },
+      height: BODY.height,
+    });
     const goals: string[] = [];
 
     run({
@@ -150,10 +154,18 @@ describe('a walker (D188)', () => {
   });
 
   test('holds for another walker in its way, then goes round it', () => {
-    const walker = create({ id: 'walker-1', at: { x: -3, z: 0.125 } });
-    const other = body({ id: 'walker-2', at: { x: 0, z: 0.125 } });
+    const walker = create({
+      id: 'walker-1',
+      at: { x: -3, z: 0.125 },
+      height: BODY.height,
+    });
+    const other = body({
+      id: 'walker-2',
+      at: { x: 0, z: 0.125 },
+      height: BODY.height,
+    });
     const room = open();
-    const grid = grids.build({ room, closed: new Set() });
+    const grid = grids.build({ room, closed: new Set(), height: BODY.height });
     const states = new Set<string>();
 
     Object.assign(walker, { goal: { x: 3.125, z: 0.125 }, state: 'walking' });
@@ -183,8 +195,16 @@ describe('a walker (D188)', () => {
       wall('south', [-6, 6], [-1.5, -1]),
     ]);
     const walkers = [
-      create({ id: 'walker-1', at: { x: -4.875, z: 0.125 } }),
-      create({ id: 'walker-2', at: { x: 4.875, z: 0.125 } }),
+      create({
+        id: 'walker-1',
+        at: { x: -4.875, z: 0.125 },
+        height: BODY.height,
+      }),
+      create({
+        id: 'walker-2',
+        at: { x: 4.875, z: 0.125 },
+        height: BODY.height,
+      }),
     ];
 
     walkers[0].goal = { x: 4.875, z: 0.125 };
@@ -222,7 +242,11 @@ describe('a walker (D188)', () => {
       wall('east', [0.6, 1], [-1, 1]),
       wall('west', [-1, -0.6], [-1, 1]),
     ]);
-    const walker = create({ id: 'walker-1', at: { x: 0.125, z: 0.125 } });
+    const walker = create({
+      id: 'walker-1',
+      at: { x: 0.125, z: 0.125 },
+      height: BODY.height,
+    });
 
     run({ walkers: [walker], room, seconds: 10 });
 
@@ -231,10 +255,53 @@ describe('a walker (D188)', () => {
     assert.ok(walker.searches <= 5, `${walker.searches} searches in 10 s`);
   });
 
+  test('standing within its reach of a wall, where its own square is marked, it still steps out and walks on', () => {
+    const at = { x: 0.1, z: 0.1 };
+    const walker = create({
+      id: 'walker-1',
+      at: { ...at },
+      height: BODY.height,
+    });
+
+    run({
+      walkers: [walker],
+      room: open([wall('wall', [-0.7, 0.9], [0.37, 0.445])]),
+      seconds: 3,
+    });
+    assert.notEqual(walker.state, 'walled');
+    assert.ok(Math.hypot(walker.at.x - at.x, walker.at.z - at.z) > 1);
+  });
+
+  test('a taller walker is wider, so it keeps further from what stands: a gap a 1.4 m walker gets through stops a 2 m one (D188)', () => {
+    const room = open([
+      wall('left', [-10, -0.475], [-0.1, 0.1]),
+      wall('right', [0.475, 10], [-0.1, 0.1]),
+    ]);
+    const through = (height: number) => {
+      const grid = grids.build({ room, closed: new Set(), height });
+      const { cost } = search({
+        grid,
+        from: grids.cell({ grid, at: { x: 0.125, z: -3 } }),
+        blocked: grid.standing,
+      });
+
+      return Number.isFinite(
+        cost[grids.cell({ grid, at: { x: 0.125, z: 3 } })]
+      );
+    };
+
+    assert.ok(through(1.4), 'a 1.4 m walker gets through');
+    assert.ok(!through(2), 'a 2 m walker does not');
+  });
+
   test('walks out of a unit standing by and keeps out of it', () => {
     const key = hex.index({ q: 0, r: 0 });
     const closed = new Set([key]);
-    const walker = create({ id: 'walker-1', at: { x: 1.125, z: 0.125 } });
+    const walker = create({
+      id: 'walker-1',
+      at: { x: 1.125, z: 0.125 },
+      height: BODY.height,
+    });
     let out = -1;
 
     run({
@@ -257,7 +324,11 @@ describe('a walker (D188)', () => {
   });
 
   test('stands still when the tick has no time, as on a paused floor', () => {
-    const walker = create({ id: 'walker-1', at: { x: 6, z: 6 } });
+    const walker = create({
+      id: 'walker-1',
+      at: { x: 6, z: 6 },
+      height: BODY.height,
+    });
 
     run({ walkers: [walker], room: armed(), seconds: 3 });
 
@@ -267,7 +338,7 @@ describe('a walker (D188)', () => {
     step({
       walker,
       sight: { room, walkers: [], closed: new Set() },
-      grid: grids.build({ room, closed: new Set() }),
+      grid: grids.build({ room, closed: new Set(), height: BODY.height }),
       dt: 0,
     });
 
@@ -276,8 +347,12 @@ describe('a walker (D188)', () => {
 
   test("picks some goals within an arm's reach and some beyond", () => {
     const room = armed();
-    const grid = grids.build({ room, closed: new Set() });
-    const walker = create({ id: 'walker-1', at: { x: 6, z: 6 } });
+    const grid = grids.build({ room, closed: new Set(), height: BODY.height });
+    const walker = create({
+      id: 'walker-1',
+      at: { x: 6, z: 6 },
+      height: BODY.height,
+    });
     const { cost } = search({
       grid,
       from: grids.cell({ grid, at: walker.at }),

@@ -1,13 +1,19 @@
 import type { Box } from 'arm/protocol';
 
-import { BODY } from './constants';
+import { radius } from './radius';
 import type { Walker } from './types';
 
-const body = ({ id, at }: Pick<Walker, 'id' | 'at'>): Box => {
+const body = ({
+  id,
+  at,
+  height,
+}: Pick<Walker, 'id' | 'at' | 'height'>): Box => {
+  const half = radius({ height });
+
   return {
     id,
-    min: { x: at.x - BODY.radius, y: 0, z: at.z - BODY.radius },
-    max: { x: at.x + BODY.radius, y: BODY.height, z: at.z + BODY.radius },
+    min: { x: at.x - half, y: 0, z: at.z - half },
+    max: { x: at.x + half, y: height, z: at.z + half },
   };
 };
 

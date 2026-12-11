@@ -25,10 +25,11 @@ type Shape = 'block' | 'post' | 'cone' | 'wall' | 'walker';
 
 type Obstacle = Box & { shape: Shape };
 
-/** A person walking the floor near an arm, in its frame: where they stand and how fast they walk, in metres a second along each axis (D188). */
+/** A person walking the floor near an arm, in its frame: where they stand, how tall they are in metres and how fast they walk, in metres a second along each axis (D188). */
 type Walking = {
   id: string;
   at: { x: number; z: number };
+  height: number;
   velocity: { x: number; z: number };
 };
 

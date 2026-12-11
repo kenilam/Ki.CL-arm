@@ -1,12 +1,13 @@
 import type { Walking } from 'arm/protocol';
 
 import { park } from './park';
+import { person } from './person';
 import type { World } from './types';
 
 // MuJoCo is z up: the arm's x and z are its y and x.
 /**
  * Stands `walkers` on the world's walker bodies, each on the one it was on
- * before or the next free, where they are now, to be carried along their
+ * before or the next free, sized to them, where they are now, to be carried along their
  * velocity every step (`stride`); a body nobody is on goes back where it
  * waits. Each counts as an obstacle while someone is on it, so a sensor or
  * a touch names the walker. Says whether there were bodies enough (D188).
@@ -52,13 +53,18 @@ const walk = ({ world, walkers }: { world: World; walkers: Walking[] }) => {
     return false;
   }
 
-  walkers.forEach(({ id, at, velocity }) => {
-    const index = walking.get(id)?.index ?? free.shift()!;
+  walkers.forEach(({ id, at, height, velocity }) => {
+    const was = walking.get(id);
+    const index = was?.index ?? free.shift()!;
     const { geom, mocap } = world.walkers[index];
 
-    walking.set(id, { index, velocity: [velocity.z, velocity.x, 0] });
+    if (was?.height !== height) {
+      person({ world, index, height });
+    }
+
+    walking.set(id, { index, height, velocity: [velocity.z, velocity.x, 0] });
     obstacles.set(geom, id);
-    data.mocap_pos.set([at.z, at.x, 0], mocap * 3);
+    data.mocap_pos.set([at.z, at.x, height / 2], mocap * 3);
   });
 
   return true;

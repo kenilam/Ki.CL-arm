@@ -8,11 +8,16 @@ import { mark } from './mark';
 import { standby } from './standby';
 
 /** The arms' links move, so a walker meets them on its way, not here. */
-const build = ({ room, closed }: Pick<Sight, 'room' | 'closed'>): Grid => {
+const build = ({
+  room,
+  closed,
+  height,
+}: Pick<Sight, 'room' | 'closed'> & Pick<Grid, 'height'>): Grid => {
   const { min, max } = room.bounds;
   const columns = Math.max(1, Math.ceil((max.x - min.x) / CELL));
   const rows = Math.max(1, Math.ceil((max.z - min.z) / CELL));
   const grid = {
+    height,
     origin: min,
     columns,
     rows,

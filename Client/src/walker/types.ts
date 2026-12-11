@@ -8,6 +8,8 @@ type State = 'walking' | 'waiting' | 'holding' | 'walled';
 type Walker = {
   id: string;
   at: Point;
+  /** Metres. */
+  height: number;
   heading: number;
   moving: boolean;
   state: State;
@@ -28,7 +30,9 @@ type Sight = {
   closed: Set<string>;
 };
 
+/** The floor's squares for a walker of one height. */
 type Grid = {
+  height: number;
   origin: Point;
   columns: number;
   rows: number;

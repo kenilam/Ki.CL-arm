@@ -18,12 +18,13 @@ const within = (hub: Hub, hex: Hex): Walking[] => {
     .filter((one) => {
       return obstacles.near(hex, [walker.body(one)]);
     })
-    .map(({ id, at, heading, moving: walking }) => {
+    .map(({ id, at, height, heading, moving: walking }) => {
       const speed = moving && walking && id !== hub.dragging ? walker.SPEED : 0;
 
       return {
         id,
         at: { x: at.x - x, z: at.z - z },
+        height,
         velocity: {
           x: speed * Math.sin(heading),
           z: speed * Math.cos(heading),

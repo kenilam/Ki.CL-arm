@@ -2,6 +2,7 @@ import { THREE } from 'arm/three';
 
 import { figure, type Size } from 'arm/client/home/shapes';
 import type { Shape } from 'arm/protocol';
+import { BODY } from 'arm/walker';
 
 import { fitted, PIXELS } from './fitted';
 
@@ -22,6 +23,7 @@ const SOLIDS: Record<Shape, Solid> = {
   walker: ([, h], material) => {
     const { group } = figure(material);
 
+    group.scale.setScalar(h / BODY.height);
     group.position.y = -h / 2;
 
     return group;

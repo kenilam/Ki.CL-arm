@@ -3,8 +3,11 @@ import * as solver from 'arm/model/solvers/arm';
 
 const LINK = solver.lengths({ description: arm.MODEL });
 
-/** Metres: half the square round a person from above, and their height. */
+/** Metres: a walker as it's added, half the square round them from above and their height. A walker set taller or shorter keeps these proportions (D188). */
 const BODY = { radius: 0.25, height: 1.75 };
+
+/** Metres: the shortest and the tallest a walker may be set. */
+const HEIGHTS = { min: 1.4, max: 2 };
 
 /** Metres a second. */
 const SPEED = 1.2;
@@ -30,4 +33,4 @@ const GOALS = {
   leg: 2,
 };
 
-export { BODY, CELL, GOALS, LOOK, SPEED, WAITS };
+export { BODY, CELL, GOALS, HEIGHTS, LOOK, SPEED, WAITS };
