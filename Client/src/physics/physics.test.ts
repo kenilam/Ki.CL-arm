@@ -62,6 +62,16 @@ const centre = ({ data, cases }: World, id: string) => {
   return { x, y, z };
 };
 
+/** How fast case `id` moves along each axis, in metres a second. */
+const speed = ({ model, data, cases }: World, id: string) => {
+  const { body } = [...cases.values()].find((one) => {
+    return one.id === id;
+  })!;
+  const at = model.jnt_dofadr[model.body_jntadr[body]];
+
+  return [...data.qvel.subarray(at, at + 3)];
+};
+
 /** How far apart two points are, in metres. */
 const apart = (
   a: { x: number; y: number; z: number },
@@ -155,6 +165,26 @@ test('a case stands where its station puts it, and goes back there when the worl
   assert.ok(
     apart(centre(build({ solids, from: world }), 'falling'), falling) < 1e-9
   );
+});
+
+test('a case the new world keeps goes on from where the old one had it, at the same speed (D183)', () => {
+  const falling = { x: 1.5, y: 0.6, z: 0.5 };
+  const solids = { ...NOTHING, cases: [kase('falling', falling, 0.15)] };
+  const world = home(solids);
+
+  Array.from({ length: 50 }).forEach(() => {
+    mujoco.mj_step(world.model, world.data);
+  });
+  // A step leaves the bodies' places where they were before it; this brings them up to the state it ended in.
+  mujoco.mj_forward(world.model, world.data);
+
+  const at = centre(world, 'falling');
+  const moving = speed(world, 'falling');
+  const again = build({ solids, from: world, kept: ['falling'] });
+
+  assert.ok(apart(at, falling) > 0.01, 'it has fallen a little');
+  assert.ok(apart(centre(again, 'falling'), at) < 1e-9);
+  assert.deepEqual(speed(again, 'falling'), moving);
 });
 
 test('a gripped case hangs from the pad, through a rebuild, until it is let go', () => {

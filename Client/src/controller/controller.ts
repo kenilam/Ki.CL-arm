@@ -65,10 +65,23 @@ const create = ({ arm: id }: { arm: string }) => {
     }
   };
 
-  /** Builds the world again from `next`, with a spare for each case that can be in reach at once, and shows the others on them. */
+  /** Builds the world again from `next`, with a spare for each case that can be in reach at once, and shows the others on them. A case whose record is as it was goes on where the old world had it; one whose record changed stands at it (D183). */
   const rebuild = (next: Solids, spares: number) => {
+    const was = new Map(
+      arm.solids.cases.map((one) => {
+        return [one.id, JSON.stringify(one)];
+      })
+    );
+    const kept = next.cases
+      .filter((one) => {
+        return was.get(one.id) === JSON.stringify(one);
+      })
+      .map(({ id }) => {
+        return id;
+      });
+
     arm.solids = next;
-    arm.world = physics.build({ solids: next, from: arm.world, spares });
+    arm.world = physics.build({ solids: next, from: arm.world, kept, spares });
     physics.show({ world: arm.world, cases: arm.others });
     arm.sight = world.look(arm.world);
   };

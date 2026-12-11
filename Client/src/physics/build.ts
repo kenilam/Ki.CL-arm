@@ -27,7 +27,9 @@ const address = ({ model }: World, at: number) => {
 /**
  * The arm's world with `solids` round it. Each case stands where `solids`
  * puts it, except one welded to the pad in `from`, which stays where it
- * hangs, welded; the arm's joints carry over from `from` too. `spares` are
+ * hangs, welded, and the cases in `kept`, which go on from where `from` has
+ * them at the same speed (D183); the arm's joints carry over from `from`
+ * too. `spares` are
  * bodies moved by hand, waiting below the floor for cases other worlds hold
  * (`show`), and `fixed` are such cases standing still, as boxes that never
  * move, for the planner's world (D178).
@@ -35,11 +37,13 @@ const address = ({ model }: World, at: number) => {
 const build = ({
   solids: { obstacles, pallets, belts, cases },
   from,
+  kept = [],
   spares = 0,
   fixed = [],
 }: {
   solids: Solids;
   from: World | null;
+  kept?: string[];
   spares?: number;
   fixed?: Box[];
 }): World => {
@@ -148,9 +152,16 @@ const build = ({
   data.qvel.set(from.data.qvel.subarray(0, from.model.nu));
   data.ctrl.set(from.data.ctrl);
 
-  const carried = [...from.cases.values()]
+  const welded = [...from.cases.values()]
     .filter(({ weld }) => {
       return from.data.eq_active[weld];
+    })
+    .map(({ id }) => {
+      return id;
+    });
+  const carried = [...from.cases.values()]
+    .filter(({ id }) => {
+      return welded.includes(id) || kept.includes(id);
     })
     .flatMap(({ id, body: was }) => {
       const now = [...world.cases.values()].find((one) => {
@@ -178,9 +189,13 @@ const build = ({
 
   free(from);
   mujoco.mj_forward(model, data);
-  carried.forEach((id) => {
-    return grip({ world, id });
-  });
+  carried
+    .filter((id) => {
+      return welded.includes(id);
+    })
+    .forEach((id) => {
+      return grip({ world, id });
+    });
 
   return world;
 };
