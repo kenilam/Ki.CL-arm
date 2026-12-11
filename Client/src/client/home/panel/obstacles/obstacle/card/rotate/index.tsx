@@ -20,8 +20,8 @@ const Rotate: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
   const rotation = useRotate();
 
-  // A cone is round, so turning it changes nothing.
-  if (!rotation || shape === 'cone') {
+  // A cone is round, and a walker turns where it walks (D188), so turning either changes nothing.
+  if (!rotation || shape === 'cone' || shape === 'walker') {
     return null;
   }
 

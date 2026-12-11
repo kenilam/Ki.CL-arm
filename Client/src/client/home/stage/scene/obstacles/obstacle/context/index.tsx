@@ -3,12 +3,19 @@ import React, { type PropsWithChildren, useContext } from 'react';
 import type { Box } from 'arm/protocol';
 
 import { Context } from './context';
+import { useHandlers } from './use-handlers';
 import { useHeld } from './use-held';
+import { useHighlight } from './use-highlight';
 
 const ObstacleProvider: React.FunctionComponent<
   PropsWithChildren<Pick<Box, 'id'>>
 > = ({ children, id }) => {
-  const value = useHeld({ id });
+  const held = useHeld({ id });
+  const value = {
+    ...held,
+    handlers: useHandlers(held),
+    material: useHighlight({ id }),
+  };
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 };

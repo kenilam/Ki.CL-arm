@@ -12,22 +12,25 @@ import { step } from 'arm/client/home/stage/scene/obstacles/step';
 import { useHold } from 'arm/client/home/stage/scene/use-hold';
 
 const useHeld = ({ id }: Pick<Obstacle, 'id'>) => {
-  const { obstacles, place, room } = useHomeContext();
+  const { drag, obstacles, place, room, standing } = useHomeContext();
   const { hold } = useHold();
   const box = obstacles.find((one) => {
     return one.id === id;
   });
   const dragRef = useRef<{ at: THREE.Vector3; held: boolean } | null>(null);
+
   return {
     box,
     dragRef,
+    // From where it stands now: a walker, where it has walked to (D188).
     grab: () => {
       if (!box) {
         return null;
       }
 
-      dragRef.current = { at: centre(box), held: true };
+      dragRef.current = { at: centre(standing(box)), held: true };
       hold(true);
+      drag(box.id);
 
       return dragRef.current.at.clone();
     },
@@ -53,6 +56,7 @@ const useHeld = ({ id }: Pick<Obstacle, 'id'>) => {
       place(centred({ box, at: dragRef.current.at }));
       dragRef.current.held = false;
       hold(false);
+      drag(null);
     },
   };
 };

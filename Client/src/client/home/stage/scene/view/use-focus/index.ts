@@ -20,10 +20,8 @@ type Props = { coverRef: ReturnType<typeof useCover> };
 
 // A new selection turns the view to it, centres it and fits it in the room the panel leaves. A move leaves the view where it is unless part of what it took has gone out of sight, and a selection the move renamed isn't a new one (D167).
 const useFocus = ({ coverRef }: Props) => {
-  const { lines, obstacles, selected, stations, structure, targets } =
-    useHomeContext();
+  const { selected, ...floor } = useHomeContext();
   const { moved, moving } = useSceneContext();
-  const floor = { lines, obstacles, stations, structure, targets };
   const goalRef = useRef<Goal | null>(null);
   const seenRef = useRef(moved);
   // What the view last turned to: what's selected moving as an arm works doesn't move the view.

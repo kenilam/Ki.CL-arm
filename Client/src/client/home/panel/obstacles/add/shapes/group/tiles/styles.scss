@@ -1,0 +1,6 @@
+// Four tiles fill the row, and a fifth scrolls in from the side, stopping on a tile.
+.kicl--arm__shapes {
+  grid-auto-columns: calc((100% - 3 * var(--kicl-layout--gap)) / 4);
+  scroll-snap-type: inline mandatory;
+  scroll-padding-inline: var(--kicl-gutter-narrower);
+}

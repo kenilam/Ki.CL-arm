@@ -34,6 +34,9 @@ const PALLET: Floor['targets'][number] = {
 };
 const FLOOR: Floor = {
   selected: '',
+  standing: (box) => {
+    return box;
+  },
   obstacles: [
     {
       id: 'wall',

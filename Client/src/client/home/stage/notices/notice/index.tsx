@@ -11,10 +11,10 @@ import { useStageContext } from 'arm/client/home/stage/context';
 import { Icon } from './icon';
 import { useTrouble } from './use-trouble';
 
-// Hidden until its cell in the scene places it, and only for the eye: clicks go through to the arm, and the log is what a screen reader reads (D142). Leaving, it keeps its words while it fades (D180).
-const Notice: React.FunctionComponent<{ arm: string }> = ({ arm }) => {
+// Hidden until the scene places it over what it's about, and only for the eye: clicks go through to the floor, and the log is what a screen reader reads (D142). Leaving, it keeps its words while it fades (D180).
+const Notice: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const { notices } = useStageContext();
-  const trouble = useTrouble(arm);
+  const trouble = useTrouble(id);
   const [last, setLast] = useState(trouble);
 
   if (trouble && trouble.line.id !== last?.line.id) {
@@ -36,11 +36,11 @@ const Notice: React.FunctionComponent<{ arm: string }> = ({ arm }) => {
         )}
         ref={(node: HTMLElement | null) => {
           if (node) {
-            notices.current.set(arm, node);
+            notices.current.set(id, node);
             return;
           }
 
-          notices.current.delete(arm);
+          notices.current.delete(id);
         }}
         size='small'
         style={{ visibility: 'hidden' }}

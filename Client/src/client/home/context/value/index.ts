@@ -26,6 +26,7 @@ import { useRecord } from './use-record';
 import { useRoom } from './use-room';
 import { useSelect } from './use-select';
 import { useViewContext } from './view-context';
+import { useWalkersContext } from './walkers-context';
 
 const useValue = () => {
   const { hub } = useConsoleContext();
@@ -36,10 +37,11 @@ const useValue = () => {
   const cells = useCellsContext(hub);
   const telemetry = useTelemetryContext(hub);
   const obstacles = useObstaclesContext(hub);
+  const walkers = useWalkersContext(hub);
   const panel = usePanelContext();
   const edits = useEditsContext(hub);
   const changes = useChanges({ ...obstacles, ...edits, ...setup });
-  const floor = { ...layout, ...board, ...obstacles };
+  const floor = { ...layout, ...board, ...obstacles, ...walkers };
   const select = useSelect({ ...floor, ...useSelectionContext(), ...panel });
   const room = useRoom({ ...cells, ...pallets, ...floor, ...telemetry });
   const log = useLogContext(hub);
@@ -50,14 +52,12 @@ const useValue = () => {
   return {
     hub,
     ...setup,
-    ...layout,
-    ...board,
+    ...floor,
     ...pallets,
     ...cells,
     ...useRidersContext(hub),
     ...useLooseContext(hub),
     ...telemetry,
-    ...obstacles,
     ...edits,
     ...changes,
     ...useRefusalsContext(hub),

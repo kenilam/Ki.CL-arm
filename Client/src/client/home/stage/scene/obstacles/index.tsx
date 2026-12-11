@@ -10,14 +10,9 @@ const Obstacles: React.FunctionComponent = () => {
 
   useKeys();
 
-  // A walker is drawn where it walks, not where it was put (D188).
-  return obstacles
-    .filter(({ shape }) => {
-      return shape !== 'walker';
-    })
-    .map(({ id }) => {
-      return <Obstacle id={id} key={id} />;
-    });
+  return obstacles.map(({ id }) => {
+    return <Obstacle id={id} key={id} />;
+  });
 };
 
 export { Obstacles };
