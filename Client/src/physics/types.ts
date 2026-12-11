@@ -1,8 +1,12 @@
 import type { MjData, MjModel } from '@mujoco/mujoco';
 
+import type { Solids } from 'arm/protocol';
+
 type World = {
   model: MjModel;
   data: MjData;
+  /** What the world was built from, its obstacles where they now stand (`shift`). */
+  solids: Solids;
   obstacles: Map<number, string>;
   /** Each case's geom, with the case's id, its body and the weld that holds it to the pad. */
   cases: Map<number, { id: string; body: number; weld: number }>;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { Box, Placement, Solids } from 'arm/protocol';
+import type { Box, Obstacle, Placement, Solids } from 'arm/protocol';
 import { forward, HOME } from 'arm/model/kinematics';
 
 import { arrange } from './arrange';
@@ -16,6 +16,7 @@ import { place } from './place';
 import { placements } from './placements';
 import { probe } from './probe';
 import { release } from './release';
+import { shift } from './shift';
 import { show } from './show';
 import { touching } from './touching';
 import type { World } from './types';
@@ -131,6 +132,47 @@ test("a cone stands round on its box's floor, as wide as the box and as high", (
   assert.ok(Math.abs(height(world, 1.31, 0.01) - 0.8) < 0.05);
   assert.ok(Math.abs(height(world, 1.45, 0.01) - 0.4) < 0.02);
   assert.equal(height(world, 1.05, -0.25), -1);
+});
+
+test('an obstacle moved or turned is moved by hand, and one added, removed or resized needs the world built again (D184)', () => {
+  const wall: Obstacle = {
+    id: 'wall',
+    shape: 'wall',
+    min: { x: 1.4, y: 0, z: -0.6 },
+    max: { x: 1.6, y: 0.5, z: 0.6 },
+  };
+  const solids = { ...NOTHING, obstacles: [wall] };
+  const world = home(solids);
+  const moved = {
+    ...wall,
+    min: { ...wall.min, x: 2.4 },
+    max: { ...wall.max, x: 2.6 },
+  };
+  const turned = { ...moved, yaw: Math.PI / 2 };
+
+  assert.ok(Math.abs(height(world, 1.5, 0.5) - 0.5) < 1e-6);
+  assert.ok(shift({ world, solids: { ...solids, obstacles: [moved] } }));
+  assert.equal(height(world, 1.5, 0.5), -1, 'gone from where it stood');
+  assert.ok(
+    Math.abs(height(world, 2.5, 0.5) - 0.5) < 1e-6,
+    'standing where it was moved'
+  );
+
+  assert.ok(shift({ world, solids: { ...solids, obstacles: [turned] } }));
+  assert.equal(height(world, 2.5, 0.5), -1, 'turned away from there');
+  assert.ok(Math.abs(height(world, 2.9, 0) - 0.5) < 1e-6, 'and across');
+
+  [
+    { obstacles: [{ ...turned, max: { ...turned.max, y: 0.8 } }] },
+    { obstacles: [] },
+    { obstacles: [turned, { ...wall, id: 'other' }] },
+    {
+      obstacles: [turned],
+      cases: [kase('new', { x: 2, y: 1, z: 1 }, 0.1)],
+    },
+  ].forEach((change) => {
+    assert.equal(shift({ world, solids: { ...solids, ...change } }), false);
+  });
 });
 
 test('the arm touches pallets and belts as it touches obstacles', () => {

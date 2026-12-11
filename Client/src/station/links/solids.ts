@@ -42,14 +42,24 @@ const solids = (station: Station) => {
     return;
   }
 
+  // An obstacle moved or turned is moved by hand in every world, so a drag builds none (D184).
   if (stamp !== station.told) {
     station.told = stamp;
     station.link.solids(next);
-    station.trial = trial({ solids: next, from: station.trial });
+
+    if (!physics.shift({ world: station.trial, solids: next })) {
+      station.trial = trial({ solids: next, from: station.trial });
+    }
+  }
+
+  if (
+    steady !== station.steady ||
+    !physics.shift({ world: station.scratch, solids: next })
+  ) {
+    station.scratch = scratch({ solids: next, fixed, from: station.scratch });
   }
 
   station.steady = steady;
-  station.scratch = scratch({ solids: next, fixed, from: station.scratch });
   // A plan being worked out was tried in the worlds just replaced.
   restart(station);
 };

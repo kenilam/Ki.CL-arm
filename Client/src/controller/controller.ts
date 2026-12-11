@@ -68,7 +68,7 @@ const create = ({ arm: id }: { arm: string }) => {
   /** Builds the world again from `next`, with a spare for each case that can be in reach at once, and shows the others on them. A case whose record is as it was goes on where the old world had it; one whose record changed stands at it (D183). */
   const rebuild = (next: Solids, spares: number) => {
     const was = new Map(
-      arm.solids.cases.map((one) => {
+      arm.world.solids.cases.map((one) => {
         return [one.id, JSON.stringify(one)];
       })
     );
@@ -80,13 +80,19 @@ const create = ({ arm: id }: { arm: string }) => {
         return id;
       });
 
-    arm.solids = next;
     arm.world = physics.build({ solids: next, from: arm.world, kept, spares });
     physics.show({ world: arm.world, cases: arm.others });
     arm.sight = world.look(arm.world);
   };
 
+  /** What stands round the arm now: an obstacle moved or turned is moved by hand, and anything else builds the world again (D184). */
   const solids = (next: Solids) => {
+    if (physics.shift({ world: arm.world, solids: next })) {
+      arm.sight = world.look(arm.world);
+
+      return;
+    }
+
     rebuild(next, Math.max(arm.room, arm.others.length));
   };
 
@@ -97,7 +103,7 @@ const create = ({ arm: id }: { arm: string }) => {
 
     if (!physics.show({ world: arm.world, cases })) {
       rebuild(
-        arm.solids,
+        arm.world.solids,
         Math.max(2 * arm.world.spares.length, cases.length, room)
       );
     }

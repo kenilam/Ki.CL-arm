@@ -32,7 +32,6 @@ const boot = (id: string): Arm => {
     handled: null,
     opened: new Set(),
     world: built,
-    solids: NOTHING,
     others: [],
     room: 0,
     said: new Map(),

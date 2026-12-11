@@ -10,6 +10,7 @@ import { free } from './free';
 import { grip } from './grip';
 import { mujoco } from './mujoco';
 import { park } from './park';
+import { stands } from './stands';
 import type { World } from './types';
 
 const SHAPES = { block: box, post: box, cone, wall: box };
@@ -32,7 +33,9 @@ const address = ({ model }: World, at: number) => {
  * too. `spares` are
  * bodies moved by hand, waiting below the floor for cases other worlds hold
  * (`show`), and `fixed` are such cases standing still, as boxes that never
- * move, for the planner's world (D178).
+ * move, for the planner's world (D178). Each obstacle is a body moved by
+ * hand too, standing at its box's centre, so it can be moved without
+ * building the world again (`shift`, D184).
  */
 const build = ({
   solids: { obstacles, pallets, belts, cases },
@@ -50,14 +53,26 @@ const build = ({
   const names = obstacles.map((_obstacle, index) => {
     return `obstacle-${index}`;
   });
+  const standing = obstacles.map((obstacle, index) => {
+    const { pos, quat } = stands(obstacle);
+    const [x, y, z] = [
+      (obstacle.max.x - obstacle.min.x) / 2,
+      (obstacle.max.y - obstacle.min.y) / 2,
+      (obstacle.max.z - obstacle.min.z) / 2,
+    ];
+    const { asset, geom } = SHAPES[obstacle.shape]({
+      box: { id: obstacle.id, min: { x: -x, y: -y, z: -z }, max: { x, y, z } },
+      name: names[index],
+      group: GROUPS.obstacles,
+    });
+
+    return {
+      asset,
+      geom: `<body name="${names[index]}" mocap="true" pos="${pos.join(' ')}" quat="${quat.join(' ')}">${geom}</body>`,
+    };
+  });
   const parts = [
-    ...obstacles.map((obstacle, index) => {
-      return SHAPES[obstacle.shape]({
-        box: obstacle,
-        name: names[index],
-        group: GROUPS.obstacles,
-      });
-    }),
+    ...standing,
     ...pallets.map((pallet, index) => {
       return box({
         box: pallet,
@@ -109,6 +124,7 @@ const build = ({
   const world: World = {
     model,
     data,
+    solids: { obstacles, pallets, belts, cases },
     obstacles: new Map(
       obstacles.map(({ id }, index) => {
         return [named(mujoco.mjtObj.mjOBJ_GEOM, names[index]), id];
