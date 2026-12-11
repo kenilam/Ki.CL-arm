@@ -8,7 +8,7 @@ import type { Session, Stats } from './types';
 const EVERY = 1000;
 const MINUTE = 60;
 
-/** What holds an arm: its own alarm (D185), the visitor's drag (D163) or the pause (D174); otherwise it works. */
+/** What holds an arm: its own alarm (D185), the visitor's drag (D163), the pause (D174) or its unit standing by beyond the cap (D187); otherwise it works. */
 const state = (hub: Hub, arm: string): Stats['arms'][number]['state'] => {
   if (hub.alarms.has(arm)) {
     return 'alarm';
@@ -18,7 +18,11 @@ const state = (hub: Hub, arm: string): Stats['arms'][number]['state'] => {
     return 'held';
   }
 
-  return hub.playing() ? 'working' : 'paused';
+  if (!hub.playing()) {
+    return 'paused';
+  }
+
+  return hub.waiting().has(arm) ? 'standby' : 'working';
 };
 
 /** How hard the floor worked since the last report, once a second, and a fresh meter for the next (D186). */

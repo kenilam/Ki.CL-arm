@@ -24,6 +24,7 @@ type Inbound =
   | ({ type: 'relocate'; edit: number } & Parameters<Hub['relocate']>[0])
   | { type: 'hold'; on: boolean }
   | { type: 'play'; on: boolean }
+  | { type: 'view'; at: Parameters<Hub['view']>[0] }
   | { type: 'load'; hex: Hex }
   | { type: 'block'; list: number; boxes: Obstacle[]; moved: boolean }
   | {
@@ -89,7 +90,7 @@ type Stats = {
     arm: string;
     took: number;
     heap: number;
-    state: 'working' | 'paused' | 'held' | 'alarm';
+    state: 'working' | 'paused' | 'held' | 'standby' | 'alarm';
   }[];
 };
 

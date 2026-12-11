@@ -1000,7 +1000,7 @@ describe('the hub', () => {
     const a = { q: 0, r: 0 };
     const b = neighbour(a, 0);
     const c = { q: -4, r: 0 };
-    const { hub, run } = build(
+    const { hub, log, run } = build(
       [
         { hex: a, arm: 'arm-a' },
         { hex: b, arm: 'arm-b' },
@@ -1045,6 +1045,15 @@ describe('the hub', () => {
       "the view moved: the arm by it runs and the belt's whole unit waits"
     );
     assert.deepEqual(hub.capacity(), { running: 1, next: 2 });
+    assert.deepEqual(
+      log()
+        .filter((line) => {
+          return /standby|resumed/.test(line);
+        })
+        .sort(),
+      ['arm-a: standby', 'arm-b: standby', 'arm-c: resumed', 'arm-c: standby'],
+      'each arm says when its unit stands by and when it runs again'
+    );
 
     const stood = joints();
     const was = riding()[0].at;
