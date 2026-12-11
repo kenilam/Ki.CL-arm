@@ -5,7 +5,9 @@ import { answer, type Station } from 'arm/station/state';
 /**
  * The arm stopped by itself: a P0 (D176). What its sensors saw, or the
  * obstacles it touched, go into the picture, so the planner counts them.
- * Anything during a back-off stops it where it is.
+ * A pick that found no case under the pad is answered the same way, once
+ * the cases have come to rest. Anything during a back-off stops it where
+ * it is.
  */
 const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
   if (report.cause !== 'sensor') {
@@ -20,15 +22,18 @@ const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
     return stuck(station);
   }
 
-  const contact = report.seen.includes('contact');
+  // A touch names what it met, a pick that found no case under the pad names nothing, and a sighting is the obstacles alone.
+  const kind = (['contact', 'missed'] as const).find((one) => {
+    return report.seen.includes(one);
+  });
   const obstacles = report.seen.filter((seen) => {
-    return seen !== 'contact';
+    return seen !== kind;
   });
 
   obstacles.forEach((id) => {
     return station.sensed.add(id);
   });
-  answer(station, { key: contact ? 'contact' : 'held', values: { obstacles } });
+  answer(station, { key: kind ?? 'held', values: { obstacles } });
   recover(station);
 };
 

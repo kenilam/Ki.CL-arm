@@ -7,6 +7,7 @@ import * as physics from 'arm/physics';
 import { PASSING, STALL } from 'arm/controller/constants';
 
 import { complete } from './complete';
+import { missed } from './missed';
 import { stall } from './stall';
 
 const GRIP = { pick: physics.grip, place: physics.release };
@@ -73,6 +74,16 @@ const run = (arm: Arm, dt: number) => {
       arm.drive = servo(arm.drive, arm.goal, dt);
 
       if (settled(arm.drive.joints, arm.goal)) {
+        // The vacuum takes only a case the pad presses on, as a cup needs a seal (D176).
+        if (
+          instruction.do === 'pick' &&
+          !physics.pressing({ world: arm.world, target: instruction.case })
+        ) {
+          missed(arm);
+
+          break;
+        }
+
         arm.holding = instruction.do === 'pick' ? instruction.case : null;
         arm.handled = instruction.case;
         GRIP[instruction.do]({ world: arm.world, id: instruction.case });

@@ -70,6 +70,32 @@ const run = (
   return reports;
 };
 
+/** A case standing on the floor in the arm's world, and the move that brings the pad down onto its top. */
+const onCase = (controller: ReturnType<typeof create>, id = 'c1') => {
+  const half = 0.15;
+  const at = { x: 1.2, z: 0.4 };
+
+  controller.solids({
+    obstacles: [],
+    pallets: [],
+    belts: [],
+    cases: [
+      {
+        id,
+        mass: 5,
+        min: { x: at.x - half, y: 0, z: at.z - half },
+        max: { x: at.x + half, y: 2 * half, z: at.z + half },
+      },
+    ],
+  });
+
+  return {
+    do: 'move',
+    to: { at: { ...at, y: 2 * half }, facing: 0 },
+    ease: 'arrive',
+  } satisfies Instruction;
+};
+
 const kinds = (reports: Report[]) => {
   return reports.map(({ type }) => {
     return type;
@@ -130,6 +156,24 @@ describe('a plan', () => {
     assert.equal(rejected.length, 3);
   });
 
+  test('takes no case the pad does not press on: the vacuum goes off and the arm holds (D176)', () => {
+    const controller = create({ arm: ARM });
+
+    controller.command({
+      type: 'load',
+      arm: ARM,
+      plan: planned([{ do: 'pick', case: 'c1' }]),
+    });
+
+    const held = run(controller).find((report) => {
+      return report.type === 'held';
+    });
+
+    assert.deepEqual(held && 'seen' in held ? held.seen : null, ['missed']);
+    assert.equal(controller.telemetry().holding, null);
+    assert.equal(controller.telemetry().joints.grip, 0);
+  });
+
   test('picks and places, and the arm remembers what it holds', () => {
     const controller = create({ arm: ARM });
 
@@ -137,6 +181,7 @@ describe('a plan', () => {
       type: 'load',
       arm: ARM,
       plan: planned([
+        onCase(controller),
         { do: 'pick', case: 'c1' },
         { do: 'wait', seconds: 0.1 },
       ]),
@@ -194,9 +239,25 @@ describe('a newer plan', () => {
     controller.command({
       type: 'load',
       arm: ARM,
-      plan: planned([{ do: 'pick', case: 'c1' }, move({ x: 1, y: 1.5, z: 1 })]),
+      plan: planned([
+        onCase(controller),
+        { do: 'pick', case: 'c1' },
+        {
+          do: 'move',
+          to: { at: { x: 1.2, y: 1, z: 0.4 }, facing: 0 },
+          ease: 'leave',
+        },
+      ]),
     });
-    run(controller, 0.05);
+
+    // Into the grip: the move down is done, and the pick under way.
+    for (let down = false, at = 0; at < 0.05; at += down ? TICK : 0) {
+      controller.tick();
+      down ||= controller.drain().some((report) => {
+        return report.type === 'progress';
+      });
+    }
+
     controller.command({
       type: 'load',
       arm: ARM,
@@ -330,9 +391,10 @@ describe('the stop', () => {
     controller.command({
       type: 'load',
       arm: ARM,
-      plan: planned([{ do: 'pick', case: 'c1' }]),
+      plan: planned([onCase(controller), { do: 'pick', case: 'c1' }]),
     });
     run(controller);
+    controller.drain();
     controller.command({ type: 'stop', arm: ARM });
     controller.command({
       type: 'load',

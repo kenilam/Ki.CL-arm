@@ -24,6 +24,7 @@ type Key =
   | 'leaving'
   | 'lost'
   | 'meeting'
+  | 'missed'
   | 'new_pallet'
   | 'no_belt'
   | `no_path${'' | '_across'}`

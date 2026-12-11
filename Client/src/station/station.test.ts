@@ -30,6 +30,7 @@ import type {
   Plan,
   Point,
   Report,
+  Solids,
 } from 'arm/protocol';
 
 // Spec
@@ -1089,6 +1090,70 @@ describe('a move the arm cannot finish (D179)', () => {
       MANUAL,
       ...speeds(again).slice(1).fill(undefined),
     ]);
+    assert.ok(notes.includes('set_down_belt 1rf'), notes.join('\n'));
+  });
+});
+
+describe('a pick with no case under the pad (D176)', () => {
+  test('is a P0 the arm answers by planning again, its first move slow', () => {
+    let hidden = true;
+    let told: Solids | null = null;
+    let before = 0;
+    const loads: Plan[] = [];
+    const { station, board: made } = setup(['1rf'], undefined, (wire) => {
+      return {
+        ...wire,
+        // The arm's world has no 1rf until the pad has come down where the picture has it.
+        solids: (next) => {
+          told = next;
+
+          return wire.solids(
+            hidden
+              ? {
+                  ...next,
+                  cases: next.cases.filter(({ id }) => {
+                    return id !== '1rf';
+                  }),
+                }
+              : next
+          );
+        },
+        listen: (handler) => {
+          return wire.listen((report) => {
+            if (
+              hidden &&
+              told &&
+              report.type === 'held' &&
+              report.seen.includes('missed')
+            ) {
+              hidden = false;
+              before = loads.length;
+              wire.solids(told);
+            }
+
+            handler(report);
+          });
+        },
+        send: (command) => {
+          if (command.type === 'load') {
+            loads.push(command.plan);
+          }
+
+          return wire.send(command);
+        },
+      };
+    });
+    const events = settle(station, made, 40);
+    const notes = texts(events);
+    const missed = notes.indexOf('missed');
+
+    assert.ok(!hidden, 'the pad came down on nothing');
+    assert.deepEqual(answers(events), ['answer missed', 'answered']);
+    assert.equal(speeds(loads[before])[0], MANUAL);
+    assert.ok(
+      missed >= 0 && notes.indexOf('picked 1rf') > missed,
+      notes.join('\n')
+    );
     assert.ok(notes.includes('set_down_belt 1rf'), notes.join('\n'));
   });
 });

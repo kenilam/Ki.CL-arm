@@ -23,4 +23,7 @@ const PARK = { depth: -100, spacing: 2, row: 20 };
  */
 const POOL = { least: 8, out: 1000, height: 1, spacing: 2 };
 
-export { DRIFT, FREE, GROUPS, PARK, POOL, SHIFT, TICK };
+/** How far a vacuum cup's bellows travel, in metres: the pad presses on a case its face is within this of, as a cup seals anywhere in its stroke (D176). */
+const STROKE = 0.01;
+
+export { DRIFT, FREE, GROUPS, PARK, POOL, SHIFT, STROKE, TICK };

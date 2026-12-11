@@ -15,7 +15,7 @@ type Arm = {
   id: string;
   state: State;
   /** Why the arm is held: the operator, its own sensors, something it touched, or a move it couldn't finish (D179). */
-  cause: 'command' | 'sensor' | 'contact' | 'stall';
+  cause: 'command' | 'sensor' | 'contact' | 'stall' | 'missed';
   drive: Drive;
   goal: Joints;
   /** The pad pose last sent to the joints; a move starts from here. */
