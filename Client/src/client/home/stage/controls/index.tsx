@@ -8,13 +8,15 @@ import { CLASS_NAME } from 'arm/constants';
 
 import { Open } from './open';
 import { Play } from './play';
+import { Stats } from './stats';
 
 import './styles.scss';
 
-// In the frame's top corner, which the panel covers while it's open; its header has the play button then (D174).
+// In the frame's top corner, which the panel covers while it's open; its header has the play button then (D174), and the performance readout's button in the pill's place (D186).
 const Controls: React.FunctionComponent = () => {
   return (
     <Menu
+      alignItems='center'
       autoFlow='column'
       className={classNames(
         `${CLASS_NAME}__controls`,
@@ -24,6 +26,7 @@ const Controls: React.FunctionComponent = () => {
       )}
       gap='narrow'
     >
+      <Stats />
       <Play />
       <Open />
     </Menu>

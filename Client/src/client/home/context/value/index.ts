@@ -15,6 +15,7 @@ import { useRefusalsContext } from './refusals-context';
 import { useRidersContext } from './riders-context';
 import { useSelectionContext } from './selection-context';
 import { useSetupContext } from './setup-context';
+import { useStatsContext } from './stats-context';
 import { useTelemetryContext } from './telemetry-context';
 import { useTroublesContext } from './troubles-context';
 import { useAdd } from './use-add';
@@ -62,6 +63,7 @@ const useValue = () => {
     ...useRefusalsContext(hub),
     ...useHoldContext(hub),
     ...usePlayContext(hub),
+    ...useStatsContext(hub),
     ...panel,
     ...log,
     ...useTroublesContext(hub),

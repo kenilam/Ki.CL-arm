@@ -17,17 +17,17 @@ const useSelect = ({
   land,
   landing,
   setFrom,
-  setLogging,
+  setPane,
   setTab,
   showPanel,
-  logging,
+  pane,
 }: Pick<ReturnType<typeof useObstaclesContext>, 'obstacles'> &
   Pick<ReturnType<typeof useLayoutContext>, 'structure'> &
   Pick<ReturnType<typeof useBoardContext>, 'targets'> &
   ReturnType<typeof useSelectionContext> &
   Pick<
     ReturnType<typeof usePanelContext>,
-    'logging' | 'setLogging' | 'setTab' | 'showPanel'
+    'pane' | 'setPane' | 'setTab' | 'showPanel'
   >) => {
   const there = [
     ...obstacles,
@@ -52,9 +52,9 @@ const useSelect = ({
     select: select({
       choose,
       land,
-      logging,
+      pane,
       setFrom,
-      setLogging,
+      setPane,
       setTab,
       showPanel,
     }),

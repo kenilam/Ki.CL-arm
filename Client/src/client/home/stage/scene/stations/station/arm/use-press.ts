@@ -9,7 +9,7 @@ import { useStationContext } from 'arm/client/home/stage/scene/stations/station/
 
 // An arm is moved by dragging it (D121). One at a belt's end is part of its belt, so a press on it picks the belt instead, though it's still an arm to the log (D151). A click on any arm clears its moments from the floor (D142), and while the log shows, also follows it there (D134).
 const usePress = () => {
-  const { follow, logging, select, settle } = useHomeContext();
+  const { follow, pane, select, settle } = useHomeContext();
   const { station } = useStationContext();
   const move = useMove({
     from: centre(station.hex),
@@ -47,7 +47,7 @@ const usePress = () => {
 
       settle(station.arm);
 
-      if (logging) {
+      if (pane === 'log') {
         follow(station.arm);
       }
     }) satisfies Fiber.ThreeElements['group']['onClick'],

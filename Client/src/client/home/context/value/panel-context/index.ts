@@ -4,17 +4,19 @@ const TABS = ['preset', 'stations', 'obstacles'] as const;
 
 type Tab = (typeof TABS)[number];
 
+type Pane = 'log' | 'stats';
+
 // It starts open by its `open` attribute and opens again as a popover from its button, so each of these reads and moves it either way.
 const usePanelContext = () => {
   const [tab, setTab] = useState<Tab>('preset');
-  // The log isn't one of the tabs: its own button shows it in the tab's place, and hiding it shows that tab again (D134).
-  const [logging, setLogging] = useState(false);
+  // The log and the performance readout aren't tabs: each has its own button in the header, which shows it in the tab's place, and hiding it shows that tab again (D134, D186).
+  const [pane, setPane] = useState<Pane | null>(null);
   const panelRef = useRef<HTMLDialogElement>(null);
 
   return {
-    logging,
+    pane,
     panelRef,
-    setLogging,
+    setPane,
     setTab,
     tab,
     isPanelOpen: () => {
@@ -49,4 +51,4 @@ const usePanelContext = () => {
 
 export { usePanelContext };
 export { TABS };
-export type { Tab };
+export type { Pane, Tab };

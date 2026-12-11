@@ -5,7 +5,7 @@ import { Button } from 'design/components';
 import { usePlay } from 'arm/client/home/use-play';
 
 const Play: React.FunctionComponent = () => {
-  return <Button {...usePlay()} variant='secondary' />;
+  return <Button {...usePlay()} block variant='secondary' />;
 };
 
 export { Play };
