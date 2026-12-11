@@ -78,8 +78,6 @@ type Station = {
   /** Held by the hub while its own alarm is on (D185) or the visitor holds the floor (D163). */
   paused: boolean;
   leaving: boolean;
-  /** Obstacles standing in the arm as it is posed: the alarm is on till they are moved clear. */
-  struck: string[];
   /** Refused cases, each with the obstacles in its way and the belt it was bound for. */
   parked: Map<
     string,

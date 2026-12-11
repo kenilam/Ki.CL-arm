@@ -41,7 +41,6 @@ const boot = ({
     holding: null,
     touching: false,
     halted: false,
-    struck: [],
     playing: true,
     paused: false,
     leaving: false,
