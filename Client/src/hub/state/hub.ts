@@ -42,9 +42,9 @@ type Hub = {
   riders: Map<string, Riding[]>;
   /** Whether each line's belt is running, as of the last tick. */
   running: Map<string, boolean>;
-  /** The arms with their alarm on: while any is, every belt stands and every arm holds. */
+  /** The arms with their alarm on, each held till its alarm is off, while the rest of the floor goes on (D185). */
   alarms: Set<string>;
-  /** Whether the visitor holds the floor while they drag a change to its stations: every belt stands and every arm holds, as for an alarm (D163). */
+  /** Whether the visitor holds the floor while they drag a change to its stations: every belt stands and every arm holds (D163). */
   held: boolean;
   /** Whether the floor plays. The visitor pauses it and plays it again; paused, no time passes: no world steps and every belt stands, while the stations still take changes (D174, D181). */
   playing: boolean;

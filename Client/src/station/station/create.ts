@@ -32,7 +32,7 @@ import * as tick from './tick';
  * belt line past it, and puts a pallet back when its queue is done. At the
  * end of a line it takes what arrives off the belt onto pallets of its
  * own, one on each free slot in turn; with the last one full it stops,
- * alarm on, and the hub holds the whole floor.
+ * alarm on, and the rest of the floor goes on (D185).
  */
 /** What stands round an arm before the hub has said. */
 const NOTHING = { obstacles: [], pallets: [], belts: [], cases: [] };

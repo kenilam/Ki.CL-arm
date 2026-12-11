@@ -75,7 +75,7 @@ type Station = {
   halted: boolean;
   /** Whether the floor plays: paused, no time passes, and the station takes changes and plans nothing till play (D181). */
   playing: boolean;
-  /** Held by the hub while an arm somewhere on the floor has its alarm on. */
+  /** Held by the hub while its own alarm is on (D185) or the visitor holds the floor (D163). */
   paused: boolean;
   leaving: boolean;
   /** Obstacles standing in the arm as it is posed: the alarm is on till they are moved clear. */
