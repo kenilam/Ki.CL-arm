@@ -1,7 +1,9 @@
 export { arrange } from './arrange';
 export { build } from './build';
+export { built } from './built';
 export { free } from './free';
 export { grip } from './grip';
+export { heap } from './heap';
 export { holds } from './holds';
 export { joints } from './joints';
 export { level } from './level';

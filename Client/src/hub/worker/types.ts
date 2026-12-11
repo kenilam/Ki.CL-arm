@@ -67,7 +67,43 @@ type Outbound =
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
   | { type: 'loose'; cases: Case[] }
   | { type: 'event'; hex: Hex; arm: string; event: Event }
-  | { type: 'note'; event: Extract<Event, { type: 'note' }> };
+  | { type: 'note'; event: Extract<Event, { type: 'note' }> }
+  | ({ type: 'stats' } & Stats);
+
+/**
+ * How hard the floor worked over the last second (D186): its pace, floor
+ * time over real time, while it plays; its load, the mean tick's share of
+ * a wake; the slowest tick and the steps a wake ran; the worlds built over
+ * the last minute; the cases in the arms' worlds; the bytes of MuJoCo's
+ * heap on every arm's thread; and each arm's last tick, heap and state.
+ */
+type Stats = {
+  pace: number | null;
+  load: number;
+  slowest: number;
+  steps: number;
+  built: number;
+  cases: number;
+  heap: number;
+  arms: {
+    arm: string;
+    took: number;
+    heap: number;
+    state: 'working' | 'paused' | 'held' | 'alarm';
+  }[];
+};
+
+/** What the worker gathers between reports of how hard the floor works: when it started, the ticks and their time, the slowest, the real time and floor time they covered, the steps they ran, and the worlds built in all at each report over the last minute (D186). */
+type Meter = {
+  since: number;
+  ticks: number;
+  took: number;
+  slowest: number;
+  wall: number;
+  ran: number;
+  steps: number;
+  built: number[];
+};
 
 /** Everything the worker keeps between messages: the hub, its clock, and what the page was last told. */
 type Session = {
@@ -98,6 +134,7 @@ type Session = {
   list: number;
   /** What the console sent that waits for the stations to answer: see `flush`. */
   inbox: Inbound[];
+  meter: Meter;
 };
 
-export type { Inbound, Outbound, Session };
+export type { Inbound, Meter, Outbound, Session, Stats };

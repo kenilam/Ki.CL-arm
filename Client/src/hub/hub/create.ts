@@ -35,6 +35,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     riders: hub.riders,
     running: hub.running,
     loose: hub.loose,
+    alarms: hub.alarms,
     ...taken.create(hub),
     ...block.create(hub),
     ...buffer.create(hub),

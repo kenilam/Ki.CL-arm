@@ -1,5 +1,6 @@
 import type { Hub } from 'arm/hub/hub';
 
+import { report } from './report';
 import { rides } from './rides';
 import { stamp } from './stamp';
 import type { Outbound, Session } from './types';
@@ -7,7 +8,7 @@ import type { Outbound, Session } from './types';
 /**
  * Tells the page what changed on the floor since it was last told: whether
  * it plays, the stations' events, the board, the layouts after an edit, what rides each
- * line, the loose cases the hub holds, and the obstacles. A station's layout is its picture's, so the
+ * line, the loose cases the hub holds, the obstacles, and once a second how hard the floor works (D186). A station's layout is its picture's, so the
  * layouts wait for every station to answer the changes sent it.
  */
 const tell = (session: Session, hub: Hub) => {
@@ -57,6 +58,12 @@ const tell = (session: Session, hub: Hub) => {
   if (boxes !== session.drawn) {
     session.drawn = boxes;
     out.push({ type: 'obstacles', list: session.list, boxes });
+  }
+
+  const stats = report(session, hub);
+
+  if (stats) {
+    out.push(stats);
   }
 
   if (out.length) {

@@ -6,6 +6,7 @@ import { create } from 'arm/hub/hub';
 import { local } from 'arm/station/local';
 
 import { flush } from './flush';
+import { meter } from './meter';
 import type { Inbound, Session } from './types';
 import * as physics from 'arm/physics';
 
@@ -39,6 +40,7 @@ const start = () => {
     drawn: null,
     list: 0,
     inbox: [],
+    meter: meter({ since: 0 }),
   };
 
   hub.load(A);

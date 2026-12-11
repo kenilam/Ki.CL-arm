@@ -6,6 +6,9 @@ const create = (hub: Hub) => {
     hold: (on: boolean) => {
       hub.held = on;
     },
+    held: () => {
+      return hub.held;
+    },
   };
 };
 

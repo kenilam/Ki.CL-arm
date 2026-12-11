@@ -4,6 +4,7 @@ import * as arm from 'arm/model/arm';
 
 import { body } from './body';
 import { box } from './box';
+import { built } from './built';
 import { cone } from './cone';
 import { FREE, GROUPS, POOL, TICK } from './constants';
 import { free } from './free';
@@ -134,6 +135,8 @@ const build = ({
       )
   );
   const data = new mujoco.MjData(model);
+
+  built.count += 1;
   const named = (type: { value: number }, name: string) => {
     return mujoco.mj_name2id(model, type.value, name);
   };
