@@ -1,40 +1,29 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 
-import { Button } from 'design/components';
+import { useResponsive } from 'design/hooks';
 
-import { useHomeContext } from 'arm/client/home/context';
-import { useStats } from 'arm/client/home/use-stats';
+// Where the frame has room, a pill of the readout's figures; on a narrow screen, the readout's icon (D186).
+const VERSIONS = {
+  true: React.lazy(async () => {
+    const { Narrow } = await import('./narrow');
 
-import { Figure } from './figure';
+    return { default: Narrow };
+  }),
+  false: React.lazy(async () => {
+    const { Default } = await import('./default');
 
-// The performance readout at a glance (D186): the simulation's pace and load, the arms' memory and the page's frame rate, once a second. A click opens the panel on the readout in depth.
+    return { default: Default };
+  }),
+};
+
 const Stats: React.FunctionComponent = () => {
-  const { setPane, showPanel } = useHomeContext();
-  const { readout, format } = useStats();
-  const { floor } = readout;
+  const { isNarrow } = useResponsive();
+  const Version = VERSIONS[String(isNarrow) as 'true' | 'false'];
 
   return (
-    <Button
-      onClick={() => {
-        setPane('stats');
-        showPanel();
-      }}
-      variant='secondary'
-    >
-      <Figure
-        figure={{
-          kind: 'sim',
-          values: [
-            format.pace(floor?.pace ?? null),
-            format.share(floor?.load ?? 0),
-          ],
-        }}
-      />
-      <Figure
-        figure={{ kind: 'mem', values: [format.memory(floor?.heap ?? 0)] }}
-      />
-      <Figure figure={{ kind: 'fps', values: [format.count(readout.rate)] }} />
-    </Button>
+    <Suspense fallback={null}>
+      <Version />
+    </Suspense>
   );
 };
 
