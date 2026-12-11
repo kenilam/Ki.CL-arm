@@ -1,0 +1,11 @@
+// A figure takes two rows of the list's grid, its name's and its value's, so every value in a row lines up under names of any length, each name just above its value.
+.kicl--arm__figure {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+
+  dt {
+    align-self: end;
+  }
+}

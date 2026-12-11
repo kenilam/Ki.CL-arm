@@ -42,6 +42,7 @@ const boot = ({
     touching: false,
     halted: false,
     struck: [],
+    playing: true,
     paused: false,
     leaving: false,
     parked: new Map(),

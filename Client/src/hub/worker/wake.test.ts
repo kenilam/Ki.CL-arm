@@ -6,6 +6,7 @@ import { TICK } from 'arm/physics/constants';
 
 import { build } from './build';
 import { FRAME } from './constants';
+import { meter } from './meter';
 import { receive } from './receive';
 import type { Outbound, Session } from './types';
 import { wake } from './wake';
@@ -43,10 +44,12 @@ const start = (t: TestContext) => {
     loop: null,
     rode: new Map(),
     loose: '',
+    playing: true,
     blocks: null,
     drawn: null,
     list: 0,
     inbox: [],
+    meter: meter({ since: 0 }),
   };
 
   build(session, [], []);
@@ -56,6 +59,7 @@ const start = (t: TestContext) => {
 
   return {
     session,
+    posted,
     reported: () => {
       return posted
         .filter((message) => {
@@ -115,4 +119,40 @@ test('a wake runs the floor for the whole steps gone by, a frame at most, and no
   wake(session);
 
   assert.equal(ticked.length, 2);
+});
+
+test('once a second the page is told how hard the floor works, its pace the floor time over the real time gone by (D186)', async (t) => {
+  const { session, posted } = start(t);
+  const latest = () => {
+    return posted.findLast((message) => {
+      return message.type === 'stats';
+    });
+  };
+
+  clearInterval(session.loop ?? undefined);
+  // A wake held up for a second runs a frame of floor time at most.
+  session.last = performance.now() - 1000;
+  session.meter.since = performance.now() - 1000;
+  wake(session);
+  await answered();
+
+  const stats = latest();
+
+  assert.ok(stats?.type === 'stats', 'no report');
+  assert.ok(
+    stats.pace !== null && Math.abs(stats.pace - FRAME) < 0.005,
+    `pace ${stats.pace}`
+  );
+  assert.equal(stats.steps, Math.floor(FRAME / TICK));
+  assert.deepEqual(stats.arms, []);
+
+  session.hub!.play(false);
+  session.meter.since = performance.now() - 1000;
+  wake(session);
+  await answered();
+
+  const paused = latest();
+
+  assert.ok(paused?.type === 'stats' && paused !== stats, 'no second report');
+  assert.equal(paused.pace, null, 'no pace while paused');
 });

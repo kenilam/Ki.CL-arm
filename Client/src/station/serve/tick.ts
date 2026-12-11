@@ -1,3 +1,4 @@
+import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 import type { Station } from 'arm/station/station';
 
@@ -9,18 +10,31 @@ import type { Answer, Input } from './types';
  * on with the pallets and belts as the hub has them, then its arm's world
  * runs as many steps, the controller's reports handled as they come, the
  * cases set on a belt that came to rest go to the hub, and the record takes
- * where the cell's own cases came to rest (D178).
+ * where the cell's own cases came to rest (D178). It says how long that
+ * took, how big the heap is and how many worlds the thread has built (D186).
  */
 const tick = (
   station: Station,
-  { steps, paused, targets, riders, moving, offered, handed, others }: Input
+  {
+    steps,
+    playing,
+    paused,
+    targets,
+    riders,
+    moving,
+    offered,
+    handed,
+    others,
+  }: Input
 ): Answer => {
+  const started = performance.now();
   const read = board(targets);
 
   if (others) {
     station.others(others.cases, others.room);
   }
 
+  station.play(playing);
   station.pause(paused);
   offered.forEach((rider) => {
     station.receive(rider);
@@ -40,6 +54,11 @@ const tick = (
     events: [...read.said, ...station.drain()],
     picture: station.picture(),
     moved,
+    stats: {
+      took: performance.now() - started,
+      heap: station.heap(),
+      built: physics.built.count,
+    },
   };
 };
 

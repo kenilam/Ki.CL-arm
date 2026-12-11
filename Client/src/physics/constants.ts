@@ -16,4 +16,11 @@ const SHIFT = { distance: 0.001, turn: (0.5 * Math.PI) / 180 };
 /** Where a spare body moved by hand waits: far below the floor and spaced apart, which costs MuJoCo less than spares piled in one place. */
 const PARK = { depth: -100, spacing: 2, row: 20 };
 
-export { DRIFT, FREE, GROUPS, PARK, SHIFT, TICK };
+/**
+ * How many case bodies a world keeps at least, and where one with no case
+ * on it waits: off past the floor's side, a metre up and spaced apart, held
+ * there with gravity off, so it meets nothing (D184).
+ */
+const POOL = { least: 8, out: 1000, height: 1, spacing: 2 };
+
+export { DRIFT, FREE, GROUPS, PARK, POOL, SHIFT, TICK };

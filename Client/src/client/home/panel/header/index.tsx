@@ -2,20 +2,28 @@ import React from 'react';
 
 import { Menu } from 'design/components';
 
-import { Switch } from './switch';
+import { TABS } from 'arm/client/home/context';
+
+import { Play } from './play';
+import { Stats } from './stats';
+import { Tab } from './tab';
 import { Toggle } from './toggle';
 
-// As on production, the log's button sits beside the tabs (D134).
+// A button for each tab, then the log's (D134) and the performance readout's (D186), and the play button last while the panel covers the frame's corner (D174), all at the start of the row.
 const Header: React.FunctionComponent = () => {
   return (
     <Menu
       alignItems='center'
       autoFlow='column'
-      frames='auto--max-content'
       gap='narrow'
+      justifyContent='start'
     >
-      <Switch />
+      {TABS.map((tab) => {
+        return <Tab key={tab} tab={tab} />;
+      })}
       <Toggle />
+      <Stats />
+      <Play />
     </Menu>
   );
 };

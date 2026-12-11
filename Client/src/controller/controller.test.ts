@@ -358,3 +358,55 @@ describe('the motors', () => {
     assert.equal(controller.telemetry().state, 'idle');
   });
 });
+
+describe('the world', () => {
+  test('built again, keeps each case where it was unless its record changed, which stands at the new record (D183)', () => {
+    const controller = create({ arm: ARM });
+    const half = 0.15;
+    const record = {
+      id: 'case-1',
+      mass: 5,
+      min: { x: 1.5 - half, y: 0.6 - half, z: 0.5 - half },
+      max: { x: 1.5 + half, y: 0.6 + half, z: 0.5 + half },
+    };
+    const solids = { obstacles: [], pallets: [], belts: [], cases: [record] };
+
+    controller.solids(solids);
+
+    for (let at = 0; at < 1; at += TICK) {
+      controller.tick();
+    }
+
+    const [landed] = controller.moved();
+
+    assert.ok(landed.at.y < 0.6 - 0.2, 'it fell to the floor');
+
+    controller.solids({
+      ...solids,
+      obstacles: [
+        {
+          id: 'block-1',
+          shape: 'block',
+          min: { x: -2, y: 0, z: -2 },
+          max: { x: -1.5, y: 0.5, z: -1.5 },
+        },
+      ],
+    });
+    assert.deepEqual(controller.moved(), [], 'it stays on the floor');
+
+    controller.solids({
+      ...solids,
+      cases: [
+        {
+          ...record,
+          min: { ...record.min, x: record.min.x + 0.5 },
+          max: { ...record.max, x: record.max.x + 0.5 },
+        },
+      ],
+    });
+
+    const [placed] = controller.moved();
+
+    assert.ok(far(placed.at, { x: 2, y: 0.6, z: 0.5 }) < 1e-6);
+  });
+});

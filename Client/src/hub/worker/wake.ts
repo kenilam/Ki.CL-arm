@@ -2,6 +2,7 @@ import { TICK } from 'arm/physics/constants';
 
 import { FRAME } from './constants';
 import { flush } from './flush';
+import { measure } from './measure';
 import { tell } from './tell';
 import type { Session } from './types';
 
@@ -11,7 +12,8 @@ import type { Session } from './types';
  * is still answering the last tick, so the slowest world sets the pace and
  * the floor runs in slow motion rather than falling apart (D173). Once
  * every arm has answered, the page is told what changed, and what the
- * console sent meanwhile is done.
+ * console sent meanwhile is done. Each tick is measured for the page's
+ * readout of how hard the floor works (D186).
  */
 const wake = (session: Session) => {
   const { hub } = session;
@@ -29,11 +31,20 @@ const wake = (session: Session) => {
     session.blocks = null;
   }
 
+  const wall = now - session.last;
+  const playing = hub.playing();
+
   session.owed = owed - steps * TICK;
   session.last = now;
   session.ticking = true;
   hub.tick(steps).then(() => {
     session.ticking = false;
+    measure(session, {
+      took: performance.now() - now,
+      wall,
+      steps,
+      playing,
+    });
     tell(session, hub);
     flush(session);
   });

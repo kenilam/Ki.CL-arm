@@ -12,7 +12,7 @@ type Spec = Pick<Station, 'id' | 'hex' | 'layout'>;
 
 /**
  * What the hub gives a station with each tick: how many steps to run its
- * arm's world, whether the floor is held, the pallets on its cell's slots
+ * arm's world, whether the floor plays (D181), whether it is held, the pallets on its cell's slots
  * as the board has them, what rides the belts past it and which of them
  * run, the cases the hub offers it at a belt's end, the loose cases it
  * hands the arm, and the cases other worlds and the hub hold within its
@@ -21,6 +21,7 @@ type Spec = Pick<Station, 'id' | 'hex' | 'layout'>;
  */
 type Input = {
   steps: number;
+  playing: boolean;
   paused: boolean;
   targets: Target[];
   riders: Rider[];
@@ -42,7 +43,15 @@ type Inbound =
   | { type: 'relocate'; to: Parameters<typeof commands.relocate>[1] }
   | { type: 'solids'; solids: Omit<Solids, 'cases'> };
 
-/** A station's answer to a tick: what it said since the last, its picture as it stands now, and the cases of its arm's world that moved (D178). */
-type Answer = { events: Event[]; picture: Picture; moved: Placement[] };
+/** How hard a station's thread works: the milliseconds its last tick took, the bytes of MuJoCo's heap on it, and how many worlds it has built (D186). */
+type Stats = { took: number; heap: number; built: number };
 
-export type { Answer, Inbound, Input, Spec };
+/** A station's answer to a tick: what it said since the last, its picture as it stands now, the cases of its arm's world that moved (D178), and how hard its thread works. */
+type Answer = {
+  events: Event[];
+  picture: Picture;
+  moved: Placement[];
+  stats: Stats;
+};
+
+export type { Answer, Inbound, Input, Spec, Stats };

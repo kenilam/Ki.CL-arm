@@ -4,7 +4,6 @@ import type {
   Plan,
   Pose,
   Report,
-  Solids,
   State,
 } from 'arm/protocol';
 import type { Segment } from 'arm/controller/motion';
@@ -39,8 +38,6 @@ type Arm = {
   /** Gates the hub has opened in the plan under way. */
   opened: Set<string>;
   world: World;
-  /** What stands round the arm, as last told, which the world is built from again when it needs more spares. */
-  solids: Solids;
   /** The cases other worlds hold that the world shows, and how many it keeps spares for (D178). */
   others: Placement[];
   room: number;

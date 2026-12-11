@@ -1,0 +1,48 @@
+// Each measure's line in a colour that stands at 3:1 against the panel in either theme, so one set serves both: green and orange a step darker than their tone, blue at its own.
+.kicl--arm__graph {
+  block-size: var(--kicl-size-3x);
+  direction: ltr;
+  inline-size: 100%;
+  overflow: visible;
+
+  &--fps {
+    --kicl--arm--graph--color: var(--kicl-color-green-600);
+  }
+
+  &--sim {
+    --kicl--arm--graph--color: var(--kicl-color-blue-500);
+  }
+
+  &--mem {
+    --kicl--arm--graph--color: var(--kicl-color-orange-600);
+  }
+
+  &__grid {
+    stroke: var(--kicl-surface-border-color);
+    stroke-width: var(--kicl-size-1px);
+  }
+
+  &__reference {
+    stroke: var(--kicl-color-neutral-64);
+    stroke-dasharray: 6 4;
+    stroke-width: 1.5px;
+  }
+
+  &__area {
+    fill: var(--kicl--arm--graph--color);
+    fill-opacity: 0.1;
+  }
+
+  &__line {
+    fill: none;
+    stroke: var(--kicl--arm--graph--color);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: var(--kicl-size-2px);
+  }
+
+  &__label {
+    fill: var(--kicl-color-neutral-64);
+    font-size: var(--kicl-font-size-smallest);
+  }
+}

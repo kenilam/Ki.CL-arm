@@ -4,6 +4,7 @@ import * as state from 'arm/station/state';
 import * as buffer from './buffer';
 import * as close from './close';
 import * as drain from './drain';
+import * as heap from './heap';
 import * as land from './land';
 import * as leave from './leave';
 import * as load from './load';
@@ -12,6 +13,7 @@ import * as others from './others';
 import * as pause from './pause';
 import * as picture from './picture';
 import * as pile from './pile';
+import * as play from './play';
 import * as ready from './ready';
 import * as receive from './receive';
 import * as relayout from './relayout';
@@ -31,7 +33,7 @@ import * as tick from './tick';
  * belt line past it, and puts a pallet back when its queue is done. At the
  * end of a line it takes what arrives off the belt onto pallets of its
  * own, one on each free slot in turn; with the last one full it stops,
- * alarm on, and the hub holds the whole floor.
+ * alarm on, and the rest of the floor goes on (D185).
  */
 /** What stands round an arm before the hub has said. */
 const NOTHING = { obstacles: [], pallets: [], belts: [], cases: [] };
@@ -63,6 +65,7 @@ const create = ({
     ...buffer.create(station),
     ...close.create(station),
     ...drain.create(station),
+    ...heap.create(station),
     ...land.create(station),
     ...leave.create(station),
     ...load.create(station),
@@ -71,6 +74,7 @@ const create = ({
     ...pause.create(station),
     ...picture.create(station),
     ...pile.create(station),
+    ...play.create(station),
     ...ready.create(station),
     ...receive.create(station),
     ...relayout.create(station),

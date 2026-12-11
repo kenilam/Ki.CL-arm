@@ -1,0 +1,30 @@
+// Each measure's colour at the step the design system sets a level's text at, so it reads at 4.5:1 in either theme: the 800 in light and the 200 in dark.
+:root,
+.kicl--theme--light {
+  --kicl--arm--measure--fps: var(--kicl-color-green-800);
+  --kicl--arm--measure--sim: var(--kicl-color-blue-800);
+  --kicl--arm--measure--mem: var(--kicl-color-orange-800);
+}
+
+.kicl--theme--dark {
+  --kicl--arm--measure--fps: var(--kicl-color-green-200);
+  --kicl--arm--measure--sim: var(--kicl-color-blue-200);
+  --kicl--arm--measure--mem: var(--kicl-color-orange-200);
+}
+
+.kicl--arm__measure {
+  color: var(--kicl--arm--measure--color);
+  text-decoration: none;
+
+  &--fps {
+    --kicl--arm--measure--color: var(--kicl--arm--measure--fps);
+  }
+
+  &--sim {
+    --kicl--arm--measure--color: var(--kicl--arm--measure--sim);
+  }
+
+  &--mem {
+    --kicl--arm--measure--color: var(--kicl--arm--measure--mem);
+  }
+}

@@ -12,6 +12,7 @@ import * as move from './move';
 import * as obstacles from './obstacles';
 import * as place from './place';
 import * as plan from './plan';
+import * as play from './play';
 import * as remove from './remove';
 import * as ride from './ride';
 import * as structure from './structure';
@@ -34,6 +35,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     riders: hub.riders,
     running: hub.running,
     loose: hub.loose,
+    alarms: hub.alarms,
     ...taken.create(hub),
     ...block.create(hub),
     ...buffer.create(hub),
@@ -47,6 +49,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     ...obstacles.create(hub),
     ...place.create(hub),
     ...plan.create(hub),
+    ...play.create(hub),
     ...remove.create(hub),
     ...ride.create(hub),
     ...structure.create(hub),

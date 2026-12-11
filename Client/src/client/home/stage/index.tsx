@@ -9,8 +9,8 @@ import { CLASS_NAME } from 'arm/constants';
 import { Canvas } from 'arm/three';
 
 import { StageProvider } from './context';
+import { Controls } from './controls';
 import { Notices } from './notices';
-import { Open } from './open';
 import { Scene } from './scene';
 import { Stays } from './stays';
 
@@ -42,7 +42,7 @@ const Stage: React.FunctionComponent = () => {
           </Canvas>
           <Notices />
           <Stays />
-          <Open />
+          <Controls />
         </figure>
       </Frame>
     </StageProvider>

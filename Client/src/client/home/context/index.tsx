@@ -21,6 +21,7 @@ const useHomeContext = () => {
 
 export { HomeProvider, useHomeContext };
 export { TABS, type Tab } from './value/panel-context';
+export { HISTORY, type Readout } from './value/stats-context';
 export { landings, LENGTHS, nearest } from './value/edits-context';
 export * as pile from './value/pile';
 export { cards, type Names, named, numbers, reachable } from './value/named';

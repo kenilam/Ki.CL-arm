@@ -28,6 +28,15 @@ const tick = (
   );
   station.moving = new Set(moving);
 
+  // Paused, the station reads the board, holding the piles on its slots and taking what was queued, and plans nothing till play (D181).
+  if (!station.playing) {
+    if (board) {
+      claims.pick(station, board);
+    }
+
+    return;
+  }
+
   if (
     station.unsettled &&
     !station.planning &&

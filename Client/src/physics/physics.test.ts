@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { Box, Placement, Solids } from 'arm/protocol';
+import type { Box, Obstacle, Placement, Solids } from 'arm/protocol';
 import { forward, HOME } from 'arm/model/kinematics';
 
 import { arrange } from './arrange';
@@ -17,6 +17,7 @@ import { placements } from './placements';
 import { probe } from './probe';
 import { release } from './release';
 import { show } from './show';
+import { take } from './take';
 import { touching } from './touching';
 import type { World } from './types';
 import { withdraw } from './withdraw';
@@ -60,6 +61,16 @@ const centre = ({ data, cases }: World, id: string) => {
   const [z, x, y] = data.xpos.subarray(body * 3, body * 3 + 3);
 
   return { x, y, z };
+};
+
+/** How fast case `id` moves along each axis, in metres a second. */
+const speed = ({ model, data, cases }: World, id: string) => {
+  const { body } = [...cases.values()].find((one) => {
+    return one.id === id;
+  })!;
+  const at = model.jnt_dofadr[model.body_jntadr[body]];
+
+  return [...data.qvel.subarray(at, at + 3)];
 };
 
 /** How far apart two points are, in metres. */
@@ -123,6 +134,47 @@ test("a cone stands round on its box's floor, as wide as the box and as high", (
   assert.equal(height(world, 1.05, -0.25), -1);
 });
 
+test('an obstacle moved or turned is moved by hand, and one added, removed or resized, or a pallet changed, needs the world built again (D184)', () => {
+  const wall: Obstacle = {
+    id: 'wall',
+    shape: 'wall',
+    min: { x: 1.4, y: 0, z: -0.6 },
+    max: { x: 1.6, y: 0.5, z: 0.6 },
+  };
+  const solids = { ...NOTHING, obstacles: [wall] };
+  const world = home(solids);
+  const moved = {
+    ...wall,
+    min: { ...wall.min, x: 2.4 },
+    max: { ...wall.max, x: 2.6 },
+  };
+  const turned = { ...moved, yaw: Math.PI / 2 };
+
+  assert.ok(Math.abs(height(world, 1.5, 0.5) - 0.5) < 1e-6);
+  assert.ok(take({ world, solids: { ...solids, obstacles: [moved] } }));
+  assert.equal(height(world, 1.5, 0.5), -1, 'gone from where it stood');
+  assert.ok(
+    Math.abs(height(world, 2.5, 0.5) - 0.5) < 1e-6,
+    'standing where it was moved'
+  );
+
+  assert.ok(take({ world, solids: { ...solids, obstacles: [turned] } }));
+  assert.equal(height(world, 2.5, 0.5), -1, 'turned away from there');
+  assert.ok(Math.abs(height(world, 2.9, 0) - 0.5) < 1e-6, 'and across');
+
+  [
+    { obstacles: [{ ...turned, max: { ...turned.max, y: 0.8 } }] },
+    { obstacles: [] },
+    { obstacles: [turned, { ...wall, id: 'other' }] },
+    {
+      obstacles: [turned],
+      pallets: [cube({ x: 1.5, y: 0.075, z: 1 }, 0.075)],
+    },
+  ].forEach((change) => {
+    assert.equal(take({ world, solids: { ...solids, ...change } }), false);
+  });
+});
+
 test('the arm touches pallets and belts as it touches obstacles', () => {
   const box = cube(forward(HOME), 0.1);
   const touches = (solids: Solids) => {
@@ -155,6 +207,96 @@ test('a case stands where its station puts it, and goes back there when the worl
   assert.ok(
     apart(centre(build({ solids, from: world }), 'falling'), falling) < 1e-9
   );
+});
+
+test('a case the new world keeps goes on from where the old one had it, at the same speed (D183)', () => {
+  const falling = { x: 1.5, y: 0.6, z: 0.5 };
+  const solids = { ...NOTHING, cases: [kase('falling', falling, 0.15)] };
+  const world = home(solids);
+
+  Array.from({ length: 50 }).forEach(() => {
+    mujoco.mj_step(world.model, world.data);
+  });
+  // A step leaves the bodies' places where they were before it; this brings them up to the state it ended in.
+  mujoco.mj_forward(world.model, world.data);
+
+  const at = centre(world, 'falling');
+  const moving = speed(world, 'falling');
+  const again = build({ solids, from: world, kept: ['falling'] });
+
+  assert.ok(apart(at, falling) > 0.01, 'it has fallen a little');
+  assert.ok(apart(centre(again, 'falling'), at) < 1e-9);
+  assert.deepEqual(speed(again, 'falling'), moving);
+});
+
+test('a case that arrives wakes a parked body that falls as a built one does, and one that leaves is parked off the floor, held up (D184)', () => {
+  const falling = kase('falling', { x: 1.5, y: 0.6, z: 0.5 }, 0.15);
+  const world = home(NOTHING);
+  const { model } = world;
+
+  assert.equal(world.parked.length, 8);
+  assert.ok(take({ world, solids: { ...NOTHING, cases: [falling] } }));
+  assert.equal(world.model, model, 'nothing built');
+
+  const built = home({ ...NOTHING, cases: [falling] });
+
+  [world, built].forEach(wait);
+  assert.ok(apart(centre(world, 'falling'), centre(built, 'falling')) < 1e-6);
+
+  assert.ok(take({ world, solids: NOTHING }));
+
+  const { body } = world.parked.at(-1)!;
+  const shelved = () => {
+    return Array.from<number>(world.data.xpos.subarray(body * 3, body * 3 + 3));
+  };
+  const before = shelved();
+
+  wait(world);
+  assert.ok(before[2] > 0.5 && Math.abs(before[0]) > 100, 'off the floor');
+  assert.deepEqual(shelved(), before, 'held there');
+});
+
+test('a world keeps a pool of case bodies, as many as it had and a power of two, built again only when it runs out (D184)', () => {
+  const cases = (count: number) => {
+    return Array.from({ length: count }, (_unused, index) => {
+      return kase(`case-${index}`, { x: 10 + index, y: 0.2, z: 0 }, 0.2);
+    });
+  };
+  const world = build({ solids: { ...NOTHING, cases: cases(3) }, from: null });
+
+  assert.equal(world.cases.size + world.parked.length, 8);
+  assert.ok(take({ world, solids: { ...NOTHING, cases: cases(8) } }));
+  assert.equal(
+    take({ world, solids: { ...NOTHING, cases: cases(9) } }),
+    false,
+    'none left'
+  );
+
+  const again = build({ solids: { ...NOTHING, cases: cases(9) }, from: world });
+
+  assert.equal(again.cases.size + again.parked.length, 16);
+  assert.equal(
+    build({ solids: NOTHING, from: again }).parked.length,
+    16,
+    'never fewer'
+  );
+});
+
+test("the planner's worlds stand a case they hold at its record, and the arm's leaves it where its physics has it (D184)", () => {
+  const resting = { x: 10, y: 0.2, z: 0 };
+  const moved = { x: 10.5, y: 0.2, z: 0 };
+  const solids = { ...NOTHING, cases: [kase('one', resting, 0.2)] };
+  const next = { ...NOTHING, cases: [kase('one', moved, 0.2)] };
+  const live = build({ solids, from: null });
+  const planner = build({ solids, from: null });
+
+  [live, planner].forEach((world) => {
+    mujoco.mj_forward(world.model, world.data);
+  });
+  assert.ok(take({ world: live, solids: next }));
+  assert.ok(take({ world: planner, solids: next, placed: true }));
+  assert.ok(apart(centre(live, 'one'), resting) < 1e-9);
+  assert.ok(apart(centre(planner, 'one'), moved) < 1e-9);
 });
 
 test('a gripped case hangs from the pad, through a rebuild, until it is let go', () => {

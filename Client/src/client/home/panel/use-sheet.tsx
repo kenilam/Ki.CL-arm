@@ -13,6 +13,7 @@ import { Obstacles } from './obstacles';
 import { Presets } from './presets';
 import { Search } from './search';
 import { Stations } from './stations';
+import { Stats } from './stats';
 import { Unsaved } from './unsaved';
 
 const CONTENTS = {
@@ -20,17 +21,23 @@ const CONTENTS = {
   stations: <Stations />,
   obstacles: <Obstacles />,
   log: <Log />,
+  stats: <Stats />,
 };
 
 const useSheet = () => {
   const { t } = useTranslation('arm');
   const { id } = useParams();
-  const { logging, panelRef, tab } = useHomeContext();
-  const footer = logging ? 'log' : id ? null : 'draft';
+  const { pane, panelRef, tab } = useHomeContext();
+  // The log's search takes the footer's place, the readout has none, and a tab has the draft's while the draft plays.
+  const footer = {
+    log: 'log' as const,
+    stats: null,
+    tab: id ? null : ('draft' as const),
+  }[pane ?? 'tab'];
 
   return {
     'aria-label': t('setup'),
-    children: CONTENTS[logging ? 'log' : tab],
+    children: CONTENTS[pane ?? tab],
     className: `${CLASS_NAME}__panel`,
     footer: footer ? (
       <SheetFooter justifyContent='stretch'>

@@ -1,4 +1,5 @@
 import { flush } from './flush';
+import { meter } from './meter';
 import type { Inbound, Outbound, Session } from './types';
 
 const scope = self as unknown as {
@@ -21,10 +22,12 @@ const session: Session = {
   loop: null,
   rode: new Map(),
   loose: '',
+  playing: true,
   blocks: null,
   drawn: null,
   list: 0,
   inbox: [],
+  meter: meter({ since: 0 }),
 };
 
 scope.onmessage = ({ data }) => {

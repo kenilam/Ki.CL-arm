@@ -1,7 +1,9 @@
 export { arrange } from './arrange';
 export { build } from './build';
+export { built } from './built';
 export { free } from './free';
 export { grip } from './grip';
+export { heap } from './heap';
 export { holds } from './holds';
 export { joints } from './joints';
 export { level } from './level';
@@ -13,6 +15,7 @@ export { placements } from './placements';
 export { pressing } from './pressing';
 export { probe } from './probe';
 export { release } from './release';
+export { take } from './take';
 export { show } from './show';
 export { touching } from './touching';
 export { withdraw } from './withdraw';

@@ -3,6 +3,7 @@ import { connect } from 'arm/station';
 import { type Cell, create, type Line } from 'arm/hub/hub';
 
 import type { Session } from './types';
+import { meter } from './meter';
 import { wake } from './wake';
 import { WAKE } from './constants';
 
@@ -19,6 +20,7 @@ const build = (
 
   session.hub = hub;
   session.last = performance.now();
+  session.meter = meter({ since: session.last });
   session.owed = 0;
   session.shown = '';
   session.rode.clear();

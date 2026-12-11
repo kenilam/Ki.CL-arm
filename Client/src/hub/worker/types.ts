@@ -23,6 +23,7 @@ type Inbound =
   | { type: 'redraw'; edit: number; id: string; line: Line; cell: Cell }
   | ({ type: 'relocate'; edit: number } & Parameters<Hub['relocate']>[0])
   | { type: 'hold'; on: boolean }
+  | { type: 'play'; on: boolean }
   | { type: 'load'; hex: Hex }
   | { type: 'block'; list: number; boxes: Obstacle[]; moved: boolean }
   | {
@@ -44,13 +45,14 @@ type Inbound =
   | { type: 'ride'; line: string; riders: Riding[] };
 
 /**
- * What the hub sends back: that a new floor was built, each station's layout
+ * What the hub sends back: that a new floor was built, whether it plays, each station's layout
  * and the lines on the floor once built, the board as it changes, what rides
  * each line, the loose cases the hub holds, in the floor's frame (D178), and
  * every station's events.
  */
 type Outbound =
   | { type: 'built' }
+  | { type: 'playing'; on: boolean }
   | {
       type: 'layouts';
       stations: { arm: string; hex: Hex; layout: Layout }[];
@@ -65,7 +67,43 @@ type Outbound =
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
   | { type: 'loose'; cases: Case[] }
   | { type: 'event'; hex: Hex; arm: string; event: Event }
-  | { type: 'note'; event: Extract<Event, { type: 'note' }> };
+  | { type: 'note'; event: Extract<Event, { type: 'note' }> }
+  | ({ type: 'stats' } & Stats);
+
+/**
+ * How hard the floor worked over the last second (D186): its pace, floor
+ * time over real time, while it plays; its load, the mean tick's share of
+ * a wake; the slowest tick and the steps a wake ran; the worlds built over
+ * the last minute; the cases in the arms' worlds; the bytes of MuJoCo's
+ * heap on every arm's thread; and each arm's last tick, heap and state.
+ */
+type Stats = {
+  pace: number | null;
+  load: number;
+  slowest: number;
+  steps: number;
+  built: number;
+  cases: number;
+  heap: number;
+  arms: {
+    arm: string;
+    took: number;
+    heap: number;
+    state: 'working' | 'paused' | 'held' | 'alarm';
+  }[];
+};
+
+/** What the worker gathers between reports of how hard the floor works: when it started, the ticks and their time, the slowest, the real time and floor time they covered, the steps they ran, and the worlds built in all at each report over the last minute (D186). */
+type Meter = {
+  since: number;
+  ticks: number;
+  took: number;
+  slowest: number;
+  wall: number;
+  ran: number;
+  steps: number;
+  built: number[];
+};
 
 /** Everything the worker keeps between messages: the hub, its clock, and what the page was last told. */
 type Session = {
@@ -86,6 +124,8 @@ type Session = {
   rode: Map<string, string>;
   /** The loose cases the hub holds, as the page was last told them. */
   loose: string;
+  /** Whether the floor plays, as the page was last told: a new floor plays (D174). */
+  playing: boolean;
   /** The newest obstacles the console sent since the last wake, applied once on the next (D68). */
   blocks: { boxes: Obstacle[]; moved: boolean } | null;
   /** The obstacles as the page was last told them. */
@@ -94,6 +134,7 @@ type Session = {
   list: number;
   /** What the console sent that waits for the stations to answer: see `flush`. */
   inbox: Inbound[];
+  meter: Meter;
 };
 
-export type { Inbound, Outbound, Session };
+export type { Inbound, Meter, Outbound, Session, Stats };

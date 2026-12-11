@@ -10,15 +10,15 @@ import type { useSelectionContext } from 'arm/client/home/context/value/selectio
 const select = ({
   choose,
   land,
-  logging,
+  pane,
   setFrom,
-  setLogging,
+  setPane,
   setTab,
   showPanel,
 }: Pick<ReturnType<typeof useSelectionContext>, 'choose' | 'land' | 'setFrom'> &
   Pick<
     ReturnType<typeof usePanelContext>,
-    'logging' | 'setLogging' | 'setTab' | 'showPanel'
+    'pane' | 'setPane' | 'setTab' | 'showPanel'
   >) => {
   return (
     id: string | null,
@@ -45,11 +45,11 @@ const select = ({
     showPanel();
 
     // With the log showing, a click on an arm keeps it (D134), and a click on anything else opens its card (D151).
-    if (logging && kind === 'arm') {
+    if (pane === 'log' && kind === 'arm') {
       return;
     }
 
-    setLogging(false);
+    setPane(null);
     setTab(reveal);
   };
 };

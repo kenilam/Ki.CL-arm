@@ -12,8 +12,11 @@ import { unreached } from './unreached';
 /**
  * One tick of `steps` steps of `TICK` seconds. The belts run, then every
  * station and its arm's world as far, each given the pallets on its slots,
- * what rides past it and whether the floor is held: an alarm on any arm
- * holds it, as the visitor does while they drag a change (D163). Each world
+ * what rides past it and whether its arm is held: by its own alarm, which
+ * stops that arm alone (D185), or by the visitor, who holds every arm while
+ * they drag a change (D163). While the
+ * floor is paused a tick has no time in it: nothing moves, and each station
+ * only takes the changes sent it (D181). Each world
  * is sent the cases other worlds and the hub hold within its reach, where
  * they stood after the last tick, and the loose cases the hub holds in its
  * cell (D178). Once every
@@ -26,7 +29,7 @@ const tick = (hub: Hub, steps: number) => {
     return lines.carry(hub, found, steps * TICK);
   });
 
-  const paused = hub.alarms.size > 0 || hub.held;
+  const { playing } = hub;
   const floor = worlds.everything(hub);
   const running = [...hub.stations];
 
@@ -54,8 +57,9 @@ const tick = (hub: Hub, steps: number) => {
 
       one.tick(
         {
-          steps,
-          paused,
+          steps: playing ? steps : 0,
+          playing,
+          paused: hub.held || hub.alarms.has(one.id),
           targets: hub.board.targets().filter(({ at }) => {
             return index(at.parent) === key;
           }),

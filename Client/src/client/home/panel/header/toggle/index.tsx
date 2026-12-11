@@ -6,22 +6,24 @@ import { Button } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { useHomeContext } from 'arm/client/home/context';
+import { autofocus } from 'arm/client/home/panel/header/autofocus';
 
 const Toggle: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { logging, setLogging } = useHomeContext();
+  const { pane, setPane } = useHomeContext();
+  const pressed = pane === 'log';
 
   return (
     <Button
       aria-label={t('log_label')}
-      aria-pressed={logging}
+      aria-pressed={pressed}
       block
-      level='confirm'
       onClick={() => {
-        setLogging(!logging);
+        setPane(pressed ? null : 'log');
       }}
+      ref={autofocus({ pressed })}
       size='small'
-      variant='secondary'
+      variant={pressed ? 'primary' : 'secondary'}
     >
       <Tb.TbFile aria-hidden />
     </Button>

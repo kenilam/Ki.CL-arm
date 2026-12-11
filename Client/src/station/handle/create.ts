@@ -4,7 +4,7 @@ import type { Layout } from 'arm/grid/layout';
 import * as belts from 'arm/station/belts';
 import type { Event, Other, Rider } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
-import type { Answer, Inbound, Input, Spec } from 'arm/station/serve';
+import type { Answer, Inbound, Input, Spec, Stats } from 'arm/station/serve';
 import type * as commands from 'arm/station/commands';
 import * as state from 'arm/station/state';
 import * as watchers from 'arm/station/watchers';
@@ -35,6 +35,7 @@ const create = ({
   const placed = new Map<string, Placement>();
   let moving = new Set<string>();
   const answers: (() => void)[] = [];
+  let stats: Stats = { took: 0, heap: 0, built: 0 };
 
   const send = (message: Inbound) => {
     changed = true;
@@ -52,6 +53,10 @@ const create = ({
     /** Whether the picture shows every change the hub has sent since. */
     get answered() {
       return !changed;
+    },
+    /** How hard the station's thread worked on its last tick (D186). */
+    get stats() {
+      return stats;
     },
     /** Runs the station and its arm's world for a tick; `answered` is called once the station has answered. */
     tick: (input: Omit<Input, 'offered' | 'handed'>, answered: () => void) => {
@@ -139,6 +144,7 @@ const create = ({
 
   const answer = (given: Answer) => {
     picture = given.picture;
+    stats = given.stats;
     changed = false;
     events.push(...given.events);
     moving = new Set(
