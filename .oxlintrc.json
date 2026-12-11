@@ -129,7 +129,8 @@
         "Client/src/model/**",
         "Client/src/physics/**",
         "Client/src/protocol/**",
-        "Client/src/station/**"
+        "Client/src/station/**",
+        "Client/src/walker/**"
       ],
       "rules": {
         "no-restricted-imports": [
