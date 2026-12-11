@@ -37,6 +37,17 @@ const tick = (
     return;
   }
 
+  // Backing off, the arm only waits for the planner to take its pose (D176).
+  if (station.backing !== null) {
+    if (board) {
+      claims.pick(station, board);
+    }
+
+    jobs.backed(station);
+
+    return;
+  }
+
   if (
     station.unsettled &&
     !station.planning &&

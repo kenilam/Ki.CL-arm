@@ -1,6 +1,7 @@
 export { abandon } from './abandon';
 export { advance } from './advance';
 export { at } from './at';
+export { backed } from './backed';
 export { cancel } from './cancel';
 export { current } from './current';
 export { dispatch } from './dispatch';
@@ -9,6 +10,7 @@ export { inWay } from './in-way';
 export { next } from './next';
 export { putBack } from './put-back';
 export { quit } from './quit';
+export { recover } from './recover';
 export { replan } from './replan';
 export { rethink } from './rethink';
 export { rest } from './rest';

@@ -28,6 +28,8 @@ const boot = (id: string): Arm => {
     swept: 0,
     waited: 0,
     stalled: 0,
+    parting: new Set(),
+    stopping: null,
     holding: null,
     handled: null,
     opened: new Set(),

@@ -18,7 +18,7 @@ import { probe } from './probe';
 import { release } from './release';
 import { show } from './show';
 import { take } from './take';
-import { touching } from './touching';
+import { touches } from './touches';
 import type { World } from './types';
 import { withdraw } from './withdraw';
 
@@ -177,17 +177,17 @@ test('an obstacle moved or turned is moved by hand, and one added, removed or re
 
 test('the arm touches pallets and belts as it touches obstacles', () => {
   const box = cube(forward(HOME), 0.1);
-  const touches = (solids: Solids) => {
-    return touching({ world: home(solids), target: null });
+  const touched = (solids: Solids) => {
+    return touches({ world: home(solids), target: null }).length > 0;
   };
 
-  assert.equal(touches(NOTHING), false);
+  assert.equal(touched(NOTHING), false);
   assert.equal(
-    touches({ ...NOTHING, obstacles: [{ ...box, shape: 'block' }] }),
+    touched({ ...NOTHING, obstacles: [{ ...box, shape: 'block' }] }),
     true
   );
-  assert.equal(touches({ ...NOTHING, pallets: [box] }), true);
-  assert.equal(touches({ ...NOTHING, belts: [box] }), true);
+  assert.equal(touched({ ...NOTHING, pallets: [box] }), true);
+  assert.equal(touched({ ...NOTHING, belts: [box] }), true);
 });
 
 test('a case stands where its station puts it, and goes back there when the world is built again', () => {
@@ -335,14 +335,14 @@ test('the pad may touch the case it carries and the one it works; the carried ca
   const pad = forward(HOME);
   const taken = kase('taken', { ...pad, y: pad.y - 0.145 }, 0.15);
   const below = { ...pad, y: pad.y - 0.44 };
-  const touches = (solids: Solids, target: string | null, held: boolean) => {
+  const touched = (solids: Solids, target: string | null, held: boolean) => {
     const world = home(solids);
 
     if (held) {
       grip({ world, id: 'taken' });
     }
 
-    return touching({ world, target });
+    return touches({ world, target }).length > 0;
   };
   const pile = { ...NOTHING, cases: [taken, kase('pile', below, 0.15)] };
   const obstacle = {
@@ -351,11 +351,11 @@ test('the pad may touch the case it carries and the one it works; the carried ca
     obstacles: [{ ...cube(below, 0.15), shape: 'block' as const }],
   };
 
-  assert.equal(touches({ ...NOTHING, cases: [taken] }, 'taken', false), false);
-  assert.equal(touches({ ...NOTHING, cases: [taken] }, null, false), true);
-  assert.equal(touches(pile, 'taken', true), false);
-  assert.equal(touches(pile, null, true), true);
-  assert.equal(touches(obstacle, 'taken', true), true);
+  assert.equal(touched({ ...NOTHING, cases: [taken] }, 'taken', false), false);
+  assert.equal(touched({ ...NOTHING, cases: [taken] }, null, false), true);
+  assert.equal(touched(pile, 'taken', true), false);
+  assert.equal(touched(pile, null, true), true);
+  assert.equal(touched(obstacle, 'taken', true), true);
 });
 
 test('a probe finds what the arm and its load come near, and nothing among the cases themselves', () => {

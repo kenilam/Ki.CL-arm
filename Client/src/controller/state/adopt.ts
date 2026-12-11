@@ -1,10 +1,14 @@
 import type { Plan } from 'arm/protocol';
+import * as physics from 'arm/physics';
 
 import { say } from './say';
+import { stopped } from './stopped';
 import type { Arm } from './types';
+import { working } from './working';
 
-/** Takes `plan` as the one to run, from its first instruction. */
+/** Takes `plan` as the one to run, from its first instruction; a protective stop not said yet is said first. */
 const adopt = (arm: Arm, plan: Plan) => {
+  stopped(arm);
   arm.plan = plan;
   arm.pending = null;
   arm.revision = plan.revision;
@@ -14,6 +18,13 @@ const adopt = (arm: Arm, plan: Plan) => {
   arm.waited = 0;
   arm.stalled = 0;
   arm.opened.clear();
+  arm.parting = new Set(
+    physics
+      .touches({ world: arm.world, target: working(arm) })
+      .map(({ touched }) => {
+        return touched;
+      })
+  );
   arm.state = plan.instructions.length ? 'running' : 'idle';
   say(arm, { type: 'loaded', arm: arm.id, revision: plan.revision });
 

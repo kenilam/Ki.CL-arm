@@ -22,6 +22,7 @@ const run = (arm: Arm, dt: number) => {
   switch (instruction.do) {
     case 'move':
       arm.segment ??= begin(arm.setpoint, instruction.to, instruction.ease, {
+        speed: instruction.speed ?? Infinity,
         before: arm.swept,
         after: ahead(arm.plan?.instructions ?? [], arm.step),
       });

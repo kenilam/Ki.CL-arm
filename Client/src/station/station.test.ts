@@ -11,6 +11,9 @@ import { layout, line, onBelt, PALLET, slot, stretch } from 'arm/grid/layout';
 // Hub
 import type { Board, Target } from 'arm/hub/board';
 
+// Model
+import { REST } from 'arm/model/kinematics';
+
 // Partials
 import { create } from './station';
 
@@ -19,10 +22,18 @@ import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 
 // Protocol
-import type { Box, Link, Obstacle, Placement, Point } from 'arm/protocol';
+import type {
+  Box,
+  Link,
+  Obstacle,
+  Placement,
+  Plan,
+  Point,
+  Report,
+} from 'arm/protocol';
 
 // Spec
-import { DECK } from './constants';
+import { DECK, MANUAL } from './constants';
 import type { Case } from './spec';
 
 await physics.load();
@@ -770,6 +781,44 @@ const settle = (
   return events;
 };
 
+/** A station whose arm's reports can be added to, as the controller would send them, and every plan it sends. */
+const watched = (queue: string[]) => {
+  let report: Parameters<Link['listen']>[0] = () => {};
+  const loads: Plan[] = [];
+  const made = setup(queue, undefined, (wire) => {
+    return {
+      ...wire,
+      listen: (handler) => {
+        report = handler;
+
+        return wire.listen(handler);
+      },
+      send: (command) => {
+        if (command.type === 'load') {
+          loads.push(command.plan);
+        }
+
+        return wire.send(command);
+      },
+    };
+  });
+
+  return {
+    ...made,
+    report: (one: Report) => {
+      return report(one);
+    },
+    loads,
+  };
+};
+
+/** Each move's own top speed in `plan`, in order. */
+const speeds = (plan: Plan) => {
+  return plan.instructions.flatMap((step) => {
+    return step.do === 'move' ? [step.speed] : [];
+  });
+};
+
 /** Stands between a station and its arm and, once told, reports a case where a knock left it, level on whatever is at `at` in the arm's frame, as the arm's world would. */
 const knocking = () => {
   let knocked: Placement | null = null;
@@ -998,18 +1047,8 @@ describe('a move the arm cannot finish (D179)', () => {
     assert.ok(!notes.includes('stuck'), notes.join('\n'));
   });
 
-  test('stops with the alarm on after a stall it has no answer for', () => {
-    let report: Parameters<Link['listen']>[0] = () => {};
-    const { station, board: made } = setup(['1rf'], undefined, (wire) => {
-      return {
-        ...wire,
-        listen: (handler) => {
-          report = handler;
-
-          return wire.listen(handler);
-        },
-      };
-    });
+  test('answers a stall it has no other answer for as a P0: plans again from where it stands, its first move slow (D176)', () => {
+    const { station, board: made, report, loads } = watched(['1rf']);
     const events = settle(station, made, 0.2);
 
     for (
@@ -1020,18 +1059,154 @@ describe('a move the arm cannot finish (D179)', () => {
       events.push(...settle(station, made, 0.2));
     }
 
+    const before = loads.length;
+
     // As the controller says it when the joints stand still short of a move's end on the way out.
     report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['stall'] });
-    events.push(...settle(station, made, 1));
+    events.push(...settle(station, made, 60));
 
     const notes = texts(events);
+    const again = loads.slice(before)[0];
 
-    assert.ok(notes.includes('stuck'), notes.join('\n'));
+    assert.ok(!notes.includes('stuck'), notes.join('\n'));
     assert.ok(
-      events.some((event) => {
+      !events.some((event) => {
         return event.type === 'alarm';
       }),
       'no alarm'
     );
+    assert.deepEqual(speeds(again), [
+      MANUAL,
+      ...speeds(again).slice(1).fill(undefined),
+    ]);
+    assert.ok(notes.includes('set_down_belt 1rf'), notes.join('\n'));
+  });
+});
+
+describe('a P0 (D176)', () => {
+  test('with its case down, goes back to rest by a planned way, its first move slow', () => {
+    const { station, board: made, report, loads } = watched(['1rf']);
+    const events = settle(station, made, 0.2);
+
+    for (
+      let at = 0;
+      at < 60 && !texts(events).includes('set_down_belt 1rf');
+      at += 0.2
+    ) {
+      events.push(...settle(station, made, 0.2));
+    }
+
+    events.push(...settle(station, made, 0.3));
+
+    const before = loads.length;
+
+    // As the controller says it when its sensors see something on the way back.
+    report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['ghost'] });
+    events.push(...settle(station, made, 3));
+
+    const home = loads.slice(before);
+    const last = home[0]?.instructions.at(-1);
+
+    assert.equal(home.length, 1, 'one plan, the way home');
+    assert.deepEqual(speeds(home[0]), [
+      MANUAL,
+      ...speeds(home[0]).slice(1).fill(undefined),
+    ]);
+    assert.deepEqual(
+      last?.do === 'move' && last.to.at,
+      REST,
+      'it ends at rest'
+    );
+  });
+
+  test('backs off along the path it came till the planner takes its pose, then plans again, its first move slow; met on the way, it stops with the alarm on till a change lets it go on', () => {
+    const { station, board: made, report, loads } = watched(['1rf']);
+    const events: ReturnType<typeof station.drain> = [];
+    const near = () => {
+      const { telemetry } = station.picture();
+      const plan = loads.at(-1);
+
+      if (!telemetry || telemetry.revision !== plan?.revision) {
+        return false;
+      }
+
+      const doing = plan.instructions[telemetry.step];
+      const next = plan.instructions[telemetry.step + 1];
+      const { at } = telemetry.pad;
+
+      return (
+        doing?.do === 'move' &&
+        doing.ease === 'arrive' &&
+        next?.do === 'pick' &&
+        Math.hypot(
+          at.x - doing.to.at.x,
+          at.y - doing.to.at.y,
+          at.z - doing.to.at.z
+        ) < 0.03
+      );
+    };
+
+    for (let at = 0; at < 30 && !near(); at += 0.02) {
+      events.push(...settle(station, made, 0.02));
+    }
+
+    assert.ok(near(), 'the pad comes down to within 3 cm of the case');
+
+    const pad = station.picture().telemetry!.pad.at;
+
+    // As the controller says it when the arm touches something it shouldn't.
+    report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['contact'] });
+    events.push(...settle(station, made, 0.02));
+
+    const back = loads.at(-1)!;
+
+    assert.ok(
+      back.instructions.every((step) => {
+        return step.do === 'move' && step.speed === MANUAL;
+      }),
+      'the back-off retraces the path slowly'
+    );
+    assert.ok(
+      back.instructions[0].do === 'move' &&
+        back.instructions[0].to.at.y > pad.y,
+      'up the way it came down'
+    );
+
+    report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['contact'] });
+    events.push(...settle(station, made, 0.5));
+
+    assert.ok(texts(events).includes('stuck'), texts(events).join('\n'));
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'alarm';
+      }),
+      'the alarm goes on'
+    );
+
+    const before = loads.length;
+
+    obstruct(station, [], true);
+    events.push(...settle(station, made, 60));
+
+    const notes = texts(events);
+    const again = loads.slice(before).find((plan) => {
+      return plan.instructions.some((step) => {
+        return step.do === 'move' && step.speed === undefined;
+      });
+    });
+
+    assert.ok(
+      events.some((event) => {
+        return event.type === 'calm';
+      }),
+      'the alarm goes off'
+    );
+    assert.ok(again, 'it plans again');
+    assert.deepEqual(speeds(again), [
+      MANUAL,
+      ...speeds(again).slice(1).fill(undefined),
+    ]);
+    assert.ok(notes.includes('picked 1rf'), notes.join('\n'));
+    assert.ok(notes.includes('set_down_belt 1rf'), notes.join('\n'));
   });
 });

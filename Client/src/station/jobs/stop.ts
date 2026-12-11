@@ -6,7 +6,7 @@ const stop = (station: Station) => {
     return;
   }
 
-  station.halted = true;
+  station.halted = 'full';
   say(station, { type: 'alarm' });
   note(station, 'full', 'error');
 };

@@ -1,36 +1,35 @@
 import type { Report } from 'arm/protocol';
-import { replan, stuck } from 'arm/station/jobs';
+import { recover, stuck } from 'arm/station/jobs';
 import { note, type Station } from 'arm/station/state';
 
-/** The arm stopped: by its sensors, what they saw goes into the picture and the job is planned again with it. */
+/**
+ * The arm stopped by itself: a P0 (D176). What its sensors saw, or the
+ * obstacles it touched, go into the picture, so the planner counts them.
+ * Anything during a back-off stops it where it is.
+ */
 const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
   if (report.cause !== 'sensor') {
     return;
   }
 
+  if (station.backing !== null) {
+    return recover(station);
+  }
+
   if (report.seen.includes('stall')) {
-    stuck(station);
-
-    return;
+    return stuck(station);
   }
 
-  // A hold by contact names nothing the planner could route round: the physics stopped short of a
-  // pose. The only answer is a new plan from where the arm is, now.
-  if (report.seen.includes('contact')) {
-    note(station, 'contact', 'warning');
-    replan(station);
+  const contact = report.seen.includes('contact');
+  const obstacles = report.seen.filter((seen) => {
+    return seen !== 'contact';
+  });
 
-    return;
-  }
-
-  note(station, 'held', 'warning', { obstacles: report.seen });
-
-  // Held, the arm waits for a plan that knows what its sensors found: the one it has would trip them
-  // again, even where it still clears, so it's planned again from where the arm is.
-  report.seen.forEach((id) => {
+  obstacles.forEach((id) => {
     return station.sensed.add(id);
   });
-  replan(station);
+  note(station, contact ? 'contact' : 'held', 'warning', { obstacles });
+  recover(station);
 };
 
 export { held };

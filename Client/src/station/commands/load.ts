@@ -21,7 +21,10 @@ const load = (station: state.Station, catalogue: Box[]) => {
   station.job = null;
   station.holding = null;
   station.touching = false;
-  station.halted = false;
+  station.halted = null;
+  station.trail = [];
+  station.backing = null;
+  station.slow = false;
   station.paused = false;
   station.parked.clear();
   station.waiting.clear();

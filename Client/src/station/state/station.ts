@@ -1,4 +1,11 @@
-import type { Box, Link, Placement, Solids, Telemetry } from 'arm/protocol';
+import type {
+  Box,
+  Link,
+  Placement,
+  Pose,
+  Solids,
+  Telemetry,
+} from 'arm/protocol';
 import type * as physics from 'arm/physics';
 import type { Hex, Side } from 'arm/grid/hex';
 import type { Belt, Layout, Vector } from 'arm/grid/layout';
@@ -71,8 +78,14 @@ type Station = {
   holding: Case | null;
   /** Whether the pad is on a case, so a plan from here rises straight out. */
   touching: boolean;
-  /** Stopped with the alarm on: holding a case with nowhere to take it, till the cell changes; or no slot left for another pallet, for good. */
-  halted: boolean;
+  /** Stopped with the alarm on, and why: `stopped`, holding a case with nowhere to take it, till the cell changes; `stuck`, a P0 the arm couldn't answer itself, till a change lets it (D176); `full`, no slot left for another pallet, for good. */
+  halted: 'stopped' | 'stuck' | 'full' | null;
+  /** Where the pad has been, oldest first, a point every `TRAIL.step`, for a back-off to retrace (D176). */
+  trail: Pose[];
+  /** The revision of the back-off under way, which ends once the planner takes the arm's pose (D176). */
+  backing: number | null;
+  /** The next plan's first move runs at `MANUAL`, after a P0 (D176). */
+  slow: boolean;
   /** Whether the floor plays: paused, no time passes, and the station takes changes and plans nothing till play (D181). */
   playing: boolean;
   /** Held by the hub while its own alarm is on (D185) or the visitor holds the floor (D163). */
