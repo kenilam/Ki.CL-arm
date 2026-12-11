@@ -8,9 +8,12 @@ import * as worlds from 'arm/hub/worlds';
 import { absorb } from './absorb';
 import { hand } from './hand';
 import { unreached } from './unreached';
+import { wait } from './wait';
 
 /**
- * One tick of `steps` steps of `TICK` seconds. The belts run, then every
+ * One tick of `steps` steps of `TICK` seconds. The units that run are
+ * picked first, and a unit beyond the cap waits with its time stopped, as
+ * the whole floor does while paused (D187). The belts run, then every
  * station and its arm's world as far, each given the pallets on its slots,
  * what rides past it and whether its arm is held: by its own alarm, which
  * stops that arm alone (D185), or by the visitor, who holds every arm while
@@ -24,6 +27,7 @@ import { unreached } from './unreached';
  * goes. It settles then, at once for stations on this thread.
  */
 const tick = (hub: Hub, steps: number) => {
+  wait(hub);
   worlds.send(hub);
   hub.floor.forEach((found) => {
     return lines.carry(hub, found, steps * TICK);
@@ -54,11 +58,12 @@ const tick = (hub: Hub, steps: number) => {
 
     running.forEach(([key, one]) => {
       const hex = parse(key);
+      const runs = playing && !hub.waiting.has(one.id);
 
       one.tick(
         {
-          steps: playing ? steps : 0,
-          playing,
+          steps: runs ? steps : 0,
+          playing: runs,
           paused: hub.held || hub.alarms.has(one.id),
           targets: hub.board.targets().filter(({ at }) => {
             return index(at.parent) === key;

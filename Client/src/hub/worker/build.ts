@@ -7,7 +7,7 @@ import { meter } from './meter';
 import { wake } from './wake';
 import { WAKE } from './constants';
 
-/** A new hub from `cells` and `lines`, each arm's station in a worker of its own with its controller and world. */
+/** A new hub from `cells` and `lines`, each arm's station in a worker of its own with its controller and world, capped as the visit has learned so far (D187). */
 const build = (
   session: Session,
   cells: Cell[],
@@ -19,6 +19,8 @@ const build = (
   const hub = create({ cells, lines, obstacles, connect });
 
   session.hub = hub;
+  session.learning = { ...session.learning, over: 0, under: 0, trial: 0 };
+  hub.cap(session.learning.arms);
   session.last = performance.now();
   session.meter = meter({ since: session.last });
   session.owed = 0;

@@ -10,6 +10,7 @@ const LEVELS = {
   working: 'confirm',
   paused: 'neutral',
   held: 'info',
+  standby: 'neutral',
   alarm: 'error',
 } as const;
 

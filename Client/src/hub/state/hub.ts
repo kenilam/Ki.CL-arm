@@ -48,6 +48,12 @@ type Hub = {
   held: boolean;
   /** Whether the floor plays. The visitor pauses it and plays it again; paused, no time passes: no world steps and every belt stands, while the stations still take changes (D174, D181). */
   playing: boolean;
+  /** The most arms the visitor's machine runs at real time, as the hub's worker learns it from its load; no limit until it learns one (D187). */
+  cap: number;
+  /** Where the view's middle meets the floor, as the page last said once the view came to rest; until it says, the floor's own middle. The units nearest it run first (D187). */
+  view: { x: number; z: number } | null;
+  /** The arms of the units beyond the cap, picked each tick: their time stands still while the rest of the floor plays (D187). */
+  waiting: Set<string>;
   /** The obstacles on the floor, in its frame. Every station gets them in its own. */
   blocks: Obstacle[];
   events: Tagged[];

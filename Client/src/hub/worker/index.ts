@@ -1,4 +1,5 @@
 import { flush } from './flush';
+import { learning } from './learning';
 import { meter } from './meter';
 import type { Inbound, Outbound, Session } from './types';
 
@@ -28,6 +29,7 @@ const session: Session = {
   list: 0,
   inbox: [],
   meter: meter({ since: 0 }),
+  learning: learning(),
 };
 
 scope.onmessage = ({ data }) => {

@@ -31,6 +31,9 @@ const HANDLERS: Handlers = {
   play: ({ hub }, data) => {
     return hub?.play(data.on);
   },
+  view: ({ hub }, data) => {
+    return hub?.view(data.at);
+  },
   load: ({ hub }, data) => {
     return hub?.load(data.hex);
   },

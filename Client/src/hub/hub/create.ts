@@ -2,6 +2,7 @@ import * as state from 'arm/hub/state';
 
 import * as block from './block';
 import * as buffer from './buffer';
+import * as cap from './cap';
 import * as close from './close';
 import * as drain from './drain';
 import * as hold from './hold';
@@ -39,6 +40,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     ...taken.create(hub),
     ...block.create(hub),
     ...buffer.create(hub),
+    ...cap.create(hub),
     ...close.create(hub),
     ...drain.create(hub),
     ...hold.create(hub),

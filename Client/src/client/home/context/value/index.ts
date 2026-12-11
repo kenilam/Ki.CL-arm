@@ -72,7 +72,7 @@ const useValue = () => {
     ...useAdd({ ...obstacles, ...changes, ...room, ...select }),
     ...useAddKind({ ...edits, ...changes, ...select }),
     ...usePicturesContext(),
-    ...useViewContext(),
+    ...useViewContext(hub),
   };
 };
 

@@ -135,6 +135,16 @@ test('a belt is stopped from its stopped note to its running note', () => {
   assert.deepEqual(shown('b').states, []);
 });
 
+test('a unit beyond the cap stands by from its standby note to its resumed note (D187)', () => {
+  const { say, shown } = watch();
+
+  say('a', { type: 'note', key: 'standby', level: 'info' });
+  assert.deepEqual(shown('a').states, ['standby standby']);
+
+  say('a', { type: 'note', key: 'resumed', level: 'confirm' });
+  assert.deepEqual(shown('a'), { moments: [], states: [] });
+});
+
 test('any other warning or error is a moment, and the rest is news', (context) => {
   context.mock.timers.enable({ apis: ['setTimeout'] });
 

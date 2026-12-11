@@ -1,8 +1,9 @@
 import { linger } from './linger';
+import { NOTED } from './noted';
 import type { Events, Handlers } from './types';
 import type { useStore } from './use-store';
 
-// A state lasts from the hub's event that opens it, worded by the note that follows it, to the event that closes it; a belt's stop is its own two notes. Any other warning or error is a moment (D142), and an arm's moments leave together once it has said none for a while (D180).
+// A state lasts from the hub's event that opens it, worded by the note that follows it, to the event that closes it, or from one note to another (`NOTED`). Any other warning or error is a moment (D142), and an arm's moments leave together once it has said none for a while (D180).
 const handlers = ({
   change,
   opening,
@@ -48,12 +49,10 @@ const handlers = ({
         return state(arm, opened, trouble);
       }
 
-      if (note.key === 'belt_stopped' || note.key === 'belt_running') {
-        return state(
-          arm,
-          'belt',
-          note.key === 'belt_stopped' ? trouble : undefined
-        );
+      const noted = NOTED[note.key];
+
+      if (noted) {
+        return state(arm, noted.id, noted.open ? trouble : undefined);
       }
 
       if (note.level === 'error' || note.level === 'warning') {
