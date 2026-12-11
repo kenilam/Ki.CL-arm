@@ -4,6 +4,7 @@ import * as lines from 'arm/hub/lines';
 import * as room from 'arm/hub/room';
 import type { Hub } from 'arm/hub/state';
 import * as stations from 'arm/hub/stations';
+import * as walkers from 'arm/hub/walkers';
 
 const relay = (hub: Hub) => {
   lines.lay(hub);
@@ -21,7 +22,7 @@ const relay = (hub: Hub) => {
   });
   hub.bounds = room.bounds({
     lines: hub.floor,
-    obstacles: hub.blocks,
+    obstacles: [...hub.blocks, ...walkers.bodies(hub)],
     stations: hub.cells,
   });
   hub.laid += 1;

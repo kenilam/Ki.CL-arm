@@ -27,6 +27,7 @@ const build = (
   session.shown = '';
   session.rode.clear();
   session.loose = '';
+  session.walked = '';
   session.blocks = null;
   session.drawn = null;
   session.loop ??= setInterval(() => {

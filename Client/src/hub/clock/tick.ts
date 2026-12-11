@@ -3,6 +3,7 @@ import { index, parse } from 'arm/grid/hex';
 import * as lines from 'arm/hub/lines';
 import type { Hub } from 'arm/hub/state';
 import * as structure from 'arm/hub/structure';
+import * as walkers from 'arm/hub/walkers';
 import * as worlds from 'arm/hub/worlds';
 
 import { absorb } from './absorb';
@@ -13,7 +14,7 @@ import { wait } from './wait';
 /**
  * One tick of `steps` steps of `TICK` seconds. The units that run are
  * picked first, and a unit beyond the cap waits with its time stopped, as
- * the whole floor does while paused (D187). The belts run, then every
+ * the whole floor does while paused (D187). The walkers walk (D188), the belts run, then every
  * station and its arm's world as far, each given the pallets on its slots,
  * what rides past it and whether its arm is held: by its own alarm, which
  * stops that arm alone (D185), or by the visitor, who holds every arm while
@@ -28,6 +29,7 @@ import { wait } from './wait';
  */
 const tick = (hub: Hub, steps: number) => {
   wait(hub);
+  walkers.walk(hub, steps);
   worlds.send(hub);
   hub.floor.forEach((found) => {
     return lines.carry(hub, found, steps * TICK);

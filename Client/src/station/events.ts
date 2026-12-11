@@ -50,7 +50,8 @@ type Key =
   | 'unreachable'
   | 'unreached'
   | 'unrouted'
-  | 'waits';
+  | 'waits'
+  | 'walled';
 
 type Values = {
   case?: string;

@@ -4,12 +4,13 @@ import { learn } from './learn';
 import { report } from './report';
 import { rides } from './rides';
 import { stamp } from './stamp';
+import { walkers } from './walkers';
 import type { Outbound, Session } from './types';
 
 /**
  * Tells the page what changed on the floor since it was last told: whether
  * it plays, the stations' events, the board, the layouts after an edit, what rides each
- * line, the loose cases the hub holds, the obstacles, and once a second how hard the floor works (D186), from which the cap is learned (D187). A station's layout is its picture's, so the
+ * line, the loose cases the hub holds, the walkers where they are, the obstacles, and once a second how hard the floor works (D186), from which the cap is learned (D187). A station's layout is its picture's, so the
  * layouts wait for every station to answer the changes sent it.
  */
 const tell = (session: Session, hub: Hub) => {
@@ -53,6 +54,8 @@ const tell = (session: Session, hub: Hub) => {
     session.loose = told;
     out.push({ type: 'loose', cases: loose });
   }
+
+  walkers(session, hub, out);
 
   const boxes = hub.obstacles();
 

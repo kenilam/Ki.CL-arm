@@ -38,6 +38,9 @@ const HANDLERS: Handlers = {
     return hub?.load(data.hex);
   },
   block: coalesce,
+  drag: ({ hub }, data) => {
+    return hub?.drag(data.id);
+  },
   place,
   move,
   plan: ({ hub }, data) => {

@@ -21,7 +21,7 @@ type Placement = {
   quaternion: Quaternion;
 };
 
-type Shape = 'block' | 'post' | 'cone' | 'wall';
+type Shape = 'block' | 'post' | 'cone' | 'wall' | 'walker';
 
 type Obstacle = Box & { shape: Shape };
 

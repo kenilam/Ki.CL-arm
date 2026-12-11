@@ -186,7 +186,9 @@
                   "!arm/protocol",
                   "!arm/protocol/*",
                   "!arm/station",
-                  "!arm/station/*"
+                  "!arm/station/*",
+                  "!arm/walker",
+                  "!arm/walker/*"
                 ],
                 "message": "The engine imports only the engine, never the page."
               }

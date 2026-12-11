@@ -9,7 +9,7 @@ const settle = (hub: Hub, boxes: Obstacle[]) => {
   const floor = room(hub);
 
   return boxes.map((box) => {
-    const was = hub.blocks.find(({ id }) => {
+    const was = hub.placed.find(({ id }) => {
       return id === box.id;
     });
 
