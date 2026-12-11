@@ -2,7 +2,7 @@ import type { Hub } from 'arm/hub/hub';
 
 import { WAKE } from './constants';
 import { meter } from './meter';
-import type { Outbound, Session, Stats } from './types';
+import type { Session, Stats } from './types';
 
 /** How often the page is told how hard the floor works, in milliseconds, and how many reports the worlds built are counted over. */
 const EVERY = 1000;
@@ -22,7 +22,10 @@ const state = (hub: Hub, arm: string): Stats['arms'][number]['state'] => {
 };
 
 /** How hard the floor worked since the last report, once a second, and a fresh meter for the next (D186). */
-const report = (session: Session, hub: Hub): Outbound | null => {
+const report = (
+  session: Session,
+  hub: Hub
+): ({ type: 'stats' } & Stats) | null => {
   const now = performance.now();
   const { ticks, took, slowest, wall, ran, steps, since, built } =
     session.meter;

@@ -6,6 +6,7 @@ import { TICK } from 'arm/physics/constants';
 
 import { build } from './build';
 import { FRAME } from './constants';
+import { learning } from './learning';
 import { meter } from './meter';
 import { receive } from './receive';
 import type { Outbound, Session } from './types';
@@ -50,6 +51,7 @@ const start = (t: TestContext) => {
     list: 0,
     inbox: [],
     meter: meter({ since: 0 }),
+    learning: learning(),
   };
 
   build(session, [], []);

@@ -5,6 +5,7 @@ import { centre, type Hex } from 'arm/grid/hex';
 import * as lines from 'arm/hub/lines';
 
 import { pick } from './pick';
+import { rank } from './rank';
 import { units } from './units';
 
 const along = (q: number): Hex => {
@@ -49,9 +50,11 @@ describe('the units that run under the cap (D187)', () => {
   test('with no cap every unit runs', () => {
     assert.equal(
       pick({
-        units: [unit('near', [0, 1]), unit('far', [6])],
+        ranked: rank({
+          units: [unit('near', [0, 1]), unit('far', [6])],
+          at: centre(along(0)),
+        }),
         cap: Infinity,
-        at: centre(along(0)),
       }).size,
       0
     );
@@ -59,9 +62,11 @@ describe('the units that run under the cap (D187)', () => {
 
   test('the units nearest the view run first, whole', () => {
     const waiting = pick({
-      units: [unit('near', [0, 1]), unit('far', [6])],
+      ranked: rank({
+        units: [unit('near', [0, 1]), unit('far', [6])],
+        at: centre(along(6)),
+      }),
       cap: 2,
-      at: centre(along(6)),
     });
 
     assert.deepEqual([...waiting].sort(), ['near-0', 'near-1']);
@@ -69,9 +74,11 @@ describe('the units that run under the cap (D187)', () => {
 
   test('no unit runs past the first one that does not fit, even one that would', () => {
     const waiting = pick({
-      units: [unit('first', [0]), unit('big', [3, 4, 5]), unit('last', [9])],
+      ranked: rank({
+        units: [unit('first', [0]), unit('big', [3, 4, 5]), unit('last', [9])],
+        at: centre(along(0)),
+      }),
       cap: 3,
-      at: centre(along(0)),
     });
 
     assert.deepEqual([...waiting].sort(), [
@@ -84,9 +91,11 @@ describe('the units that run under the cap (D187)', () => {
 
   test('the nearest unit runs even when it alone is over the cap', () => {
     const waiting = pick({
-      units: [unit('big', [0, 1, 2]), unit('far', [9])],
+      ranked: rank({
+        units: [unit('big', [0, 1, 2]), unit('far', [9])],
+        at: centre(along(0)),
+      }),
       cap: 1,
-      at: centre(along(0)),
     });
 
     assert.deepEqual([...waiting], ['far-0']);

@@ -1,6 +1,12 @@
+import * as cap from 'arm/hub/cap';
 import type { Hub } from 'arm/hub/state';
 
-/** The most arms the machine runs and where the view rests, from which the hub picks the units that run each tick, and the arms of the units that wait (D187). */
+/**
+ * The most arms the machine runs and where the view rests, from which the
+ * hub picks the units that run each tick; the arms of the units that wait;
+ * and its capacity, the arms that run and the arms the nearest waiting unit
+ * would add, for the worker that learns the cap (D187).
+ */
 const create = (hub: Hub) => {
   return {
     cap: (arms: number) => {
@@ -11,6 +17,17 @@ const create = (hub: Hub) => {
     },
     waiting: () => {
       return hub.waiting;
+    },
+    capacity: () => {
+      return {
+        running: hub.cells.length - hub.waiting.size,
+        next:
+          cap.order(hub).find((unit) => {
+            return unit.some(({ arm }) => {
+              return hub.waiting.has(arm);
+            });
+          })?.length ?? null,
+      };
     },
   };
 };

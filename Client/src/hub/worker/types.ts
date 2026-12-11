@@ -105,6 +105,15 @@ type Meter = {
   built: number[];
 };
 
+/** What the worker has learned of the cap, kept for the visit: the arms it lets run, the seconds in a row the load has stayed over or under, the seconds under it waits before it tries one more unit, and the seconds left of a grown cap's trial (D187). */
+type Learning = {
+  arms: number;
+  over: number;
+  under: number;
+  wait: number;
+  trial: number;
+};
+
 /** Everything the worker keeps between messages: the hub, its clock, and what the page was last told. */
 type Session = {
   post: (message: Outbound[]) => void;
@@ -135,6 +144,8 @@ type Session = {
   /** What the console sent that waits for the stations to answer: see `flush`. */
   inbox: Inbound[];
   meter: Meter;
+  /** The cap as learned so far, carried to each floor built in the visit (D187). */
+  learning: Learning;
 };
 
-export type { Inbound, Meter, Outbound, Session, Stats };
+export type { Inbound, Learning, Meter, Outbound, Session, Stats };

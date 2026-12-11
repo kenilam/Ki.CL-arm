@@ -1028,6 +1028,11 @@ describe('the hub', () => {
       ['arm-c'],
       "the belt's unit runs and the arm beyond the cap waits"
     );
+    assert.deepEqual(
+      hub.capacity(),
+      { running: 2, next: 1 },
+      'two arms run and the waiting unit would add one'
+    );
     assert.equal(riding().length, 1, 'arm-a puts the case on the belt');
 
     hub.view(centre(c));
@@ -1039,6 +1044,7 @@ describe('the hub', () => {
       ['arm-a', 'arm-b'],
       "the view moved: the arm by it runs and the belt's whole unit waits"
     );
+    assert.deepEqual(hub.capacity(), { running: 1, next: 2 });
 
     const stood = joints();
     const was = riding()[0].at;
