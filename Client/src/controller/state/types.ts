@@ -5,6 +5,7 @@ import type {
   Pose,
   Report,
   State,
+  Walking,
 } from 'arm/protocol';
 import type { Segment } from 'arm/controller/motion';
 import type { Drive } from 'arm/controller/servo';
@@ -45,6 +46,10 @@ type Arm = {
   /** The cases other worlds hold that the world shows, and how many it keeps spares for (D178). */
   others: Placement[];
   room: number;
+  /** The people walking near the arm, as the station last said, which the world stands on its walker bodies (D188). */
+  walking: Walking[];
+  /** How long the sensors have read clear of walkers since the arm stopped for one, in seconds; null while it isn't waiting for one (D188). */
+  yielding: number | null;
   /** Where the world last said each of its cases stands. */
   said: Map<string, Placement>;
   sight: { distance: number; seen: string[] }[];

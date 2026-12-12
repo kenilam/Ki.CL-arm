@@ -6,7 +6,7 @@ import { stopped } from './stopped';
 import type { Arm } from './types';
 import { working } from './working';
 
-/** Takes `plan` as the one to run, from its first instruction; a protective stop not said yet is said first. */
+/** Takes `plan` as the one to run, from its first instruction; a protective stop not said yet is said first, and a wait for a walker ends with it (D188). */
 const adopt = (arm: Arm, plan: Plan) => {
   stopped(arm);
   arm.plan = plan;
@@ -17,6 +17,7 @@ const adopt = (arm: Arm, plan: Plan) => {
   arm.swept = 0;
   arm.waited = 0;
   arm.stalled = 0;
+  arm.yielding = null;
   arm.opened.clear();
   arm.parting = new Set(
     physics

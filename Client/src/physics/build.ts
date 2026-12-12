@@ -1,6 +1,7 @@
 import robot from 'arm/model/arm/robot.xml?raw';
 import type { Solids } from 'arm/protocol';
 import * as arm from 'arm/model/arm';
+import { BODY } from 'arm/walker/constants';
 
 import { body } from './body';
 import { box } from './box';
@@ -42,7 +43,9 @@ const address = ({ model }: World, at: number) => {
  * hangs, welded, and the cases in `kept`, which go on from where `from` has
  * them at the same speed (D183); the arm's joints carry over from `from`
  * too. `spares` are bodies moved by hand, waiting below the floor for
- * cases other worlds hold (`show`, D178). Each obstacle is a body moved by
+ * cases other worlds hold (`show`, D178), and `walkers` bodies moved by hand
+ * wait there too for people walking near the arm (`walk`, D188), each a
+ * capsule a person's size in a group of its own. Each obstacle is a body moved by
  * hand too, standing at its box's centre, and the world keeps a pool of case
  * bodies, at least as many as `from` kept and a power of two, the ones with
  * no case parked, so obstacles can move and cases come and go without
@@ -54,11 +57,13 @@ const build = ({
   from,
   kept = [],
   spares = 0,
+  walkers = 0,
 }: {
   solids: Solids;
   from: World | null;
   kept?: string[];
   spares?: number;
+  walkers?: number;
 }): World => {
   const room = Math.max(
     POOL.least,
@@ -105,6 +110,9 @@ const build = ({
   const waiting = Array.from({ length: spares }, (_unused, index) => {
     return `<body name="spare-${index}" mocap="true" pos="${park(index).join(' ')}"><geom name="spare-${index}" type="box" size="0.1 0.1 0.1" group="${GROUPS.standing}"/></body>`;
   });
+  const people = Array.from({ length: walkers }, (_unused, index) => {
+    return `<body name="walker-${index}" mocap="true" pos="${park(spares + index).join(' ')}"><geom name="walker-${index}" type="capsule" size="${BODY.radius} ${BODY.height / 2 - BODY.radius}" group="${GROUPS.walkers}"/></body>`;
+  });
   const model = mujoco.MjModel.from_xml_string(
     robot
       .replace(
@@ -127,7 +135,9 @@ const build = ({
               ? body({ box: cases[index], name })
               : body({ box: PARKED, name, parked: true });
           })
-          .join('')}${waiting.join('')}</worldbody><equality>${pool
+          .join(
+            ''
+          )}${waiting.join('')}${people.join('')}</worldbody><equality>${pool
           .map((name) => {
             return `<weld name="${name}" body1="${arm.MODEL.tool.link}" body2="${name}" active="false"/>`;
           })
@@ -175,6 +185,16 @@ const build = ({
       };
     }),
     shown: new Map(),
+    walkers: people.map((_walker, index) => {
+      const at = named(mujoco.mjtObj.mjOBJ_BODY, `walker-${index}`);
+
+      return {
+        geom: named(mujoco.mjtObj.mjOBJ_GEOM, `walker-${index}`),
+        body: at,
+        mocap: model.body_mocapid[at],
+      };
+    }),
+    walking: new Map(),
   };
 
   model.opt.timestep = TICK;

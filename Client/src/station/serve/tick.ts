@@ -25,6 +25,7 @@ const tick = (
     offered,
     handed,
     others,
+    walkers,
   }: Input
 ): Answer => {
   const started = performance.now();
@@ -34,6 +35,7 @@ const tick = (
     station.others(others.cases, others.room);
   }
 
+  station.walkers(walkers);
   station.play(playing);
   station.pause(paused);
   offered.forEach((rider) => {

@@ -37,6 +37,15 @@ const tick = (
     return;
   }
 
+  // Stopped for a walker, the arm only waits for its sensors to read clear (D188).
+  if (station.yielding) {
+    if (board) {
+      claims.pick(station, board);
+    }
+
+    return;
+  }
+
   // Backing off, the arm only waits for the planner to take its pose (D176).
   if (station.backing !== null) {
     if (board) {

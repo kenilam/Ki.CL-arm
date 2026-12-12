@@ -50,7 +50,9 @@ type Key =
   | 'unreachable'
   | 'unreached'
   | 'unrouted'
-  | 'waits';
+  | 'waits'
+  | 'walker'
+  | 'walled';
 
 type Values = {
   case?: string;
@@ -89,10 +91,12 @@ type Other = Placement & { resting: boolean };
  * slot, for the cases that arrive here; `idle` says the arm has nothing
  * to do, or has again. `answer` and `answered` bound the time the arm
  * answers a P0 itself, from its stop until the slow first move after it is
- * done, worded by the note after `answer` (D176).
+ * done, worded by the note after `answer` (D176). A note `repeat` words a
+ * state the log has said already, as a wait for a walker it has named
+ * (D188), and writes no line.
  */
 type Event =
-  | { type: 'note'; key: Key; level: Level; values?: Values }
+  | { type: 'note'; key: Key; level: Level; values?: Values; repeat?: boolean }
   | { type: 'refuse'; target: string; across: string[] }
   | { type: 'unpark'; target: string }
   | { type: 'alarm' }

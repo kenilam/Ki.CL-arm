@@ -6,6 +6,7 @@ export { cancel } from './cancel';
 export { current } from './current';
 export { dispatch } from './dispatch';
 export { gates } from './gates';
+export { giveWay } from './give-way';
 export { inWay } from './in-way';
 export { next } from './next';
 export { putBack } from './put-back';

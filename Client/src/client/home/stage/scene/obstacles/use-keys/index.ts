@@ -7,7 +7,8 @@ import { useHomeContext } from 'arm/client/home/context';
 import { KEYS, type Pressed } from './keys';
 
 const useKeys = () => {
-  const { obstacles, place, remove, room, select, selected } = useHomeContext();
+  const { obstacles, place, remove, room, select, selected, standing } =
+    useHomeContext();
   const get = Fiber.useThree((state) => {
     return state.get;
   });
@@ -39,6 +40,7 @@ const useKeys = () => {
         remove,
         room,
         select,
+        standing,
       });
     };
 
@@ -47,7 +49,7 @@ const useKeys = () => {
     return () => {
       window.removeEventListener('keydown', press);
     };
-  }, [get, obstacles, place, remove, room, select, selected]);
+  }, [get, obstacles, place, remove, room, select, selected, standing]);
 };
 
 export { useKeys };

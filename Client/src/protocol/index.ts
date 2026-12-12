@@ -14,6 +14,7 @@ export type {
   Quaternion,
   Shape,
   Solids,
+  Walking,
 } from './geometry';
 export type { Joints } from './joints';
 export type { Link } from './link';

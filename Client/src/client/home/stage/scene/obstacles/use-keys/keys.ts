@@ -10,7 +10,7 @@ import { step } from 'arm/client/home/stage/scene/obstacles/step';
 
 type Pressed = Pick<
   ReturnType<typeof useHomeContext>,
-  'place' | 'remove' | 'room' | 'select'
+  'place' | 'remove' | 'room' | 'select' | 'standing'
 > & {
   box: Obstacle;
   controls: { target: THREE.Vector3; update: () => void } | null;
@@ -30,8 +30,8 @@ const KEYS: Record<string, (pressed: Pressed) => void> = {
   Backspace: ({ box, remove }) => {
     remove(box);
   },
-  f: ({ box, controls }) => {
-    controls?.target.copy(centre(box));
+  f: ({ box, controls, standing }) => {
+    controls?.target.copy(centre(standing(box)));
     controls?.update();
   },
   Escape: ({ select }) => {

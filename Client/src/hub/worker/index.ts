@@ -23,6 +23,7 @@ const session: Session = {
   loop: null,
   rode: new Map(),
   loose: '',
+  walked: '',
   playing: true,
   blocks: null,
   drawn: null,

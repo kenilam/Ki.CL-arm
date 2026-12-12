@@ -1,5 +1,5 @@
 import type { Report } from 'arm/protocol';
-import { recover, stuck } from 'arm/station/jobs';
+import { giveWay, recover, stuck } from 'arm/station/jobs';
 import { answer, type Station } from 'arm/station/state';
 
 /**
@@ -7,19 +7,12 @@ import { answer, type Station } from 'arm/station/state';
  * obstacles it touched, go into the picture, so the planner counts them.
  * A pick that found no case under the pad is answered the same way, once
  * the cases have come to rest. Anything during a back-off stops it where
- * it is.
+ * it is. A stop for a walker waits for the arm's sensors to read clear
+ * (D188).
  */
 const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
   if (report.cause !== 'sensor') {
     return;
-  }
-
-  if (station.backing !== null) {
-    return recover(station);
-  }
-
-  if (report.seen.includes('stall')) {
-    return stuck(station);
   }
 
   // A touch names what it met, a pick that found no case under the pad names nothing, and a sighting is the obstacles alone.
@@ -29,6 +22,21 @@ const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
   const obstacles = report.seen.filter((seen) => {
     return seen !== kind;
   });
+  const walkers = obstacles.filter((id) => {
+    return station.walkers.has(id);
+  });
+
+  if (walkers.length) {
+    return giveWay(station, obstacles, walkers);
+  }
+
+  if (station.backing !== null) {
+    return recover(station);
+  }
+
+  if (report.seen.includes('stall')) {
+    return stuck(station);
+  }
 
   obstacles.forEach((id) => {
     return station.sensed.add(id);

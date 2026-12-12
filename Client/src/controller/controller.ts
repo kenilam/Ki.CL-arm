@@ -1,5 +1,11 @@
 // Protocol
-import type { Command, Placement, Solids, Telemetry } from 'arm/protocol';
+import type {
+  Command,
+  Placement,
+  Solids,
+  Telemetry,
+  Walking,
+} from 'arm/protocol';
 import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 
@@ -8,7 +14,7 @@ import { bearing, forward } from 'arm/model/kinematics';
 
 // Partials
 import { command } from './commands';
-import { run, touched, watch } from './run';
+import { run, touched, watch, yielded } from './run';
 import { brake, rest } from './servo';
 import { boot, stopped, working } from './state';
 import * as world from './world';
@@ -63,6 +69,8 @@ const create = ({ arm: id }: { arm: string }) => {
       arm.sight = world.look(arm.world);
     }
 
+    yielded(arm);
+
     // What the sensors last saw is checked before contacts, so a plan that sets off toward an obstacle they already see is held by them.
     if (arm.state === 'running') {
       watch(arm);
@@ -91,8 +99,12 @@ const create = ({ arm: id }: { arm: string }) => {
     }
   };
 
-  /** Builds the world again from `next`, with a spare for each case that can be in reach at once, and shows the others on them. A case whose record is as it was goes on where the old world had it; one whose record changed stands at it (D183). */
-  const rebuild = (next: Solids, spares: number) => {
+  /** Builds the world again from `next`, with a spare for each case that can be in reach at once and `walkers` bodies for the people walking near, and shows the others and the walkers on them. A case whose record is as it was goes on where the old world had it; one whose record changed stands at it (D183). */
+  const rebuild = (
+    next: Solids,
+    spares: number,
+    walkers = arm.world.walkers.length
+  ) => {
     const was = new Map(
       arm.world.solids.cases.map((one) => {
         return [one.id, JSON.stringify(one)];
@@ -106,8 +118,15 @@ const create = ({ arm: id }: { arm: string }) => {
         return id;
       });
 
-    arm.world = physics.build({ solids: next, from: arm.world, kept, spares });
+    arm.world = physics.build({
+      solids: next,
+      from: arm.world,
+      kept,
+      spares,
+      walkers,
+    });
     physics.show({ world: arm.world, cases: arm.others });
+    physics.walk({ world: arm.world, walkers: arm.walking });
     arm.sight = world.look(arm.world);
   };
 
@@ -132,6 +151,19 @@ const create = ({ arm: id }: { arm: string }) => {
       rebuild(
         arm.world.solids,
         Math.max(2 * arm.world.spares.length, cases.length, room)
+      );
+    }
+  };
+
+  /** Stands the people walking near the arm in its world; with more than it has bodies for, it's built again with twice as many (D188). */
+  const walkers = (walking: Walking[]) => {
+    arm.walking = walking;
+
+    if (!physics.walk({ world: arm.world, walkers: walking })) {
+      rebuild(
+        arm.world.solids,
+        arm.world.spares.length,
+        Math.max(2 * arm.world.walkers.length, walking.length)
       );
     }
   };
@@ -182,6 +214,7 @@ const create = ({ arm: id }: { arm: string }) => {
     solids,
     telemetry,
     tick,
+    walkers,
     close: () => {
       physics.free(arm.world);
     },

@@ -38,7 +38,8 @@ const useRecord = (props: Props) => {
 
       const found = noted(message);
 
-      if (!found) {
+      // A note said again words a state on the badge, not a line (D188).
+      if (!found || found.event.repeat) {
         return;
       }
 

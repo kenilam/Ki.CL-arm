@@ -44,6 +44,7 @@ const wake = (session: Session) => {
       wall,
       steps,
       playing,
+      stepped: hub.stepped(),
     });
     tell(session, hub);
     flush(session);

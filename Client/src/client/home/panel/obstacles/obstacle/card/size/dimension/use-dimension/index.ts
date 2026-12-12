@@ -14,7 +14,6 @@ import { dimensionsOf } from 'arm/client/home/panel/obstacles/obstacle/card/size
 import {
   type Dimension,
   limits,
-  MIN,
 } from 'arm/client/home/panel/obstacles/obstacle/card/size/dimension/limits';
 import { useApply } from './use-apply';
 import { keys } from './keys';
@@ -23,7 +22,7 @@ import { useReach } from './use-reach';
 // A typed number applies on Enter or on leaving the field, so the digits on the way to it never do. The first size's hint shows when the obstacle is selected (D145).
 const useDimension = ({ dimension }: { dimension: Dimension }) => {
   const { id, shape } = useObstacleContext();
-  const { obstacles } = useHomeContext();
+  const { obstacles, standing } = useHomeContext();
   const blocked = useFlash();
   const hint = useHint({
     id: dimensionsOf({ shape })[0] === dimension ? id : undefined,
@@ -33,14 +32,15 @@ const useDimension = ({ dimension }: { dimension: Dimension }) => {
   const box = obstacles.find((one) => {
     return one.id === id;
   });
+  const stands = box ? standing(box) : undefined;
   const applying = useApply({ box, flash: blocked.flash });
-  const reach = useReach({ box, dimension, focused });
+  const reach = useReach({ box: stands, dimension, focused });
 
-  if (!box) {
+  if (!box || !stands) {
     return null;
   }
 
-  const limit = limits({ box, dimension, reach });
+  const limit = limits({ box, standing: stands, dimension, reach });
   const size = String(Number(limit.value.toFixed(2)));
   const commit = () => {
     if (draft !== null) {
@@ -56,7 +56,7 @@ const useDimension = ({ dimension }: { dimension: Dimension }) => {
     input: {
       value: draft ?? size,
       max: limit.max,
-      min: MIN,
+      min: limit.min,
       onFocus: (() => {
         setFocused(true);
       }) satisfies InputProps['onFocus'],

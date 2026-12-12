@@ -2,22 +2,14 @@ import React from 'react';
 
 import { List } from 'design/components';
 
-import { SHAPES } from 'arm/client/home/shapes';
-import type { Shape as Name } from 'arm/protocol';
-
-import { Shape } from './shape';
+import { Group } from './group';
+import { GROUPS } from './groups';
 
 const Shapes: React.FunctionComponent = () => {
   return (
-    <List
-      alignItems='start'
-      autoFlow='column'
-      frames='1fr--1fr--1fr--1fr'
-      gap='narrow'
-      justifyItems='center'
-    >
-      {(Object.keys(SHAPES) as Name[]).map((name) => {
-        return <Shape key={name} name={name} />;
+    <List gap='normal' separated>
+      {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((name) => {
+        return <Group key={name} name={name} />;
       })}
     </List>
   );

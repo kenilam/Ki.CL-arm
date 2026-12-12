@@ -17,6 +17,8 @@ export { probe } from './probe';
 export { release } from './release';
 export { take } from './take';
 export { show } from './show';
+export { stride } from './stride';
 export { touches } from './touches';
+export { walk } from './walk';
 export { withdraw } from './withdraw';
 export type { World } from './types';

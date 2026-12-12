@@ -21,9 +21,17 @@ type Placement = {
   quaternion: Quaternion;
 };
 
-type Shape = 'block' | 'post' | 'cone' | 'wall';
+type Shape = 'block' | 'post' | 'cone' | 'wall' | 'walker';
 
 type Obstacle = Box & { shape: Shape };
+
+/** A person walking the floor near an arm, in its frame: where they stand, how tall they are in metres and how fast they walk, in metres a second along each axis (D188). */
+type Walking = {
+  id: string;
+  at: { x: number; z: number };
+  height: number;
+  velocity: { x: number; z: number };
+};
 
 /**
  * What stands round an arm, in its own frame, for its world: the obstacles,
@@ -50,4 +58,5 @@ export type {
   Quaternion,
   Shape,
   Solids,
+  Walking,
 };

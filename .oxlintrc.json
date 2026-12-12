@@ -129,7 +129,8 @@
         "Client/src/model/**",
         "Client/src/physics/**",
         "Client/src/protocol/**",
-        "Client/src/station/**"
+        "Client/src/station/**",
+        "Client/src/walker/**"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -185,7 +186,9 @@
                   "!arm/protocol",
                   "!arm/protocol/*",
                   "!arm/station",
-                  "!arm/station/*"
+                  "!arm/station/*",
+                  "!arm/walker",
+                  "!arm/walker/*"
                 ],
                 "message": "The engine imports only the engine, never the page."
               }

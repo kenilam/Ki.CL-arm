@@ -6,6 +6,7 @@ import { held } from './held';
 import { loaded } from './loaded';
 import { progress } from './progress';
 import { rejected } from './rejected';
+import { resumed } from './resumed';
 import { telemetry } from './telemetry';
 
 type Reports = { [K in Report['type']]: Extract<Report, { type: K }> };
@@ -21,6 +22,7 @@ const HANDLERS: Handlers = {
   progress,
   done,
   held,
+  resumed,
 };
 
 /** Reads what the arm reports back into the station's picture of the cell. */

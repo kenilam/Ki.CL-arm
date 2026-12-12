@@ -1,0 +1,4 @@
+// Each row's cells line up on their text's baseline, so a state's badge, whose words are smaller than the row's, reads on the same line as the name and figures.
+.kicl--arm__moving :is(th, td) {
+  vertical-align: baseline;
+}

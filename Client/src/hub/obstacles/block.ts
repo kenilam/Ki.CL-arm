@@ -2,6 +2,7 @@ import type { Obstacle } from 'arm/protocol';
 import { parse } from 'arm/grid/hex';
 import * as lines from 'arm/hub/lines';
 import type { Hub } from 'arm/hub/state';
+import * as walkers from 'arm/hub/walkers';
 
 import { changed } from './changed';
 import { near } from './near';
@@ -12,7 +13,8 @@ import { shifted } from './shifted';
 /**
  * The obstacles on the floor as they stand now; `moved` when the operator
  * moved one. The stations within reach of a change hear of them, and a line with one on its belt
- * is noted as stopped, or as running again once it's clear.
+ * is noted as stopped, or as running again once it's clear. Walkers walk
+ * from where they were put, so they don't stand among them (D188).
  */
 const block = (hub: Hub, boxes: Obstacle[], moved: boolean) => {
   const ids = (found: Hub['floor'][number]) => {
@@ -27,9 +29,14 @@ const block = (hub: Hub, boxes: Obstacle[], moved: boolean) => {
   );
 
   const placed = settle(hub, boxes);
-  const moving = changed(hub.blocks, placed);
+  const standing = placed.filter(({ shape }) => {
+    return shape !== 'walker';
+  });
+  const moving = changed(hub.blocks, standing);
 
-  hub.blocks = placed;
+  walkers.update(hub, placed);
+  hub.placed = placed;
+  hub.blocks = standing;
   hub.stations.forEach((one, key) => {
     // Only arms a change can touch check their jobs again (D68): the box's old place or its new one is within their reach.
     if (!near(parse(key), moving)) {

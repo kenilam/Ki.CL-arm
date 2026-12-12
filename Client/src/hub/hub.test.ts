@@ -8,6 +8,7 @@ import { local } from 'arm/station/local';
 // Grid
 import { childCentre, childIndex } from 'arm/grid/child';
 import { centre, type Hex, neighbour, type Side, SIDES } from 'arm/grid/hex';
+import * as hex from 'arm/grid/hex';
 
 // Grid
 import { alongBelt, on, onBelt, onLine, slot } from 'arm/grid/layout';
@@ -2996,5 +2997,343 @@ describe('the hub, with a case waiting at the end of a belt (D172)', () => {
       hub.structure([...cells, { hex: { q: 0, r: 3 }, arm: 'arm-c' }], [line]),
       null
     );
+  });
+});
+
+describe('the hub, with people walking the floor (D188)', () => {
+  const a = { q: 0, r: 0 };
+  const person = (id: string, { x, z }: { x: number; z: number }): Obstacle => {
+    return {
+      id,
+      shape: 'walker',
+      min: { x: x - 0.25, y: 0, z: z - 0.25 },
+      max: { x: x + 0.25, y: 1.75, z: z + 0.25 },
+    };
+  };
+  const where = (hub: ReturnType<typeof build>['hub'], id: string) => {
+    return hub.walkers().find((one) => {
+      return one.id === id;
+    })!.at;
+  };
+  const still = ({ run }: ReturnType<typeof build>) => {
+    run(1, () => {
+      return false;
+    });
+  };
+
+  test('a walker walks while the floor plays, and stands while it is paused, held or dragged', () => {
+    const built = build([{ hex: a, arm: 'arm-a' }], []);
+    const { hub, run } = built;
+    const put = person('w1', centre(neighbour(a, 3)));
+
+    hub.block([put], false);
+    run(2, () => {
+      return false;
+    });
+
+    const walked = where(hub, 'w1');
+
+    assert.ok(
+      Math.hypot(
+        walked.x - centre(neighbour(a, 3)).x,
+        walked.z - centre(neighbour(a, 3)).z
+      ) > 0.5,
+      'it walks off from where it was put'
+    );
+    assert.deepEqual(hub.obstacles(), [put], 'the page keeps where it was put');
+
+    const stands = (stop: () => void, go: () => void, why: string) => {
+      const was = { ...where(hub, 'w1') };
+
+      stop();
+      still(built);
+      assert.deepEqual(where(hub, 'w1'), was, why);
+      go();
+    };
+
+    stands(
+      () => {
+        hub.play(false);
+      },
+      () => {
+        hub.play(true);
+      },
+      'paused, it stands'
+    );
+    stands(
+      () => {
+        hub.hold(true);
+      },
+      () => {
+        hub.hold(false);
+      },
+      'held, it stands'
+    );
+    stands(
+      () => {
+        hub.drag('w1');
+      },
+      () => {
+        hub.drag(null);
+      },
+      'dragged, it stands'
+    );
+
+    const dropped = person('w1', centre(neighbour(a, 0)));
+
+    hub.block([dropped], true);
+    assert.deepEqual(
+      where(hub, 'w1'),
+      centre(neighbour(a, 0)),
+      'dropped, it stands where it was dropped'
+    );
+  });
+
+  test('a walker walks out of a unit that starts standing by, and keeps out of it (D187)', () => {
+    const c = { q: -4, r: 0 };
+    const built = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: c, arm: 'arm-c' },
+      ],
+      []
+    );
+    const { hub, run } = built;
+    const inside = person('w1', childCentre({ parent: a, slot: 3 }));
+    const cell = () => {
+      return hex.index(hex.at(where(hub, 'w1')));
+    };
+
+    hub.block([inside], false);
+    hub.cap(1);
+    hub.view(centre(c));
+    run(0.1, () => {
+      return false;
+    });
+    assert.deepEqual([...hub.waiting()], ['arm-a'], "arm-a's unit stands by");
+    run(3, () => {
+      return cell() !== hex.index(a);
+    });
+    assert.notEqual(cell(), hex.index(a), 'it walks out at once');
+
+    let entered = false;
+
+    run(60, () => {
+      entered ||= cell() === hex.index(a);
+
+      return false;
+    });
+    assert.equal(entered, false, 'and keeps out');
+  });
+
+  test('nothing is put or moved onto a walker, and a change that would land on one is refused as blocked (D166)', () => {
+    const { hub } = build([{ hex: a, arm: 'arm-a' }], []);
+    const slot = { parent: a, slot: 3 as const };
+    const free = centre(neighbour(a, 3));
+    const crate: Obstacle = {
+      id: 'crate',
+      shape: 'block',
+      min: { x: free.x - 0.3, y: 0, z: free.z - 0.3 },
+      max: { x: free.x + 0.3, y: 0.6, z: free.z + 0.3 },
+    };
+    const walker = person('w1', childCentre(slot));
+
+    hub.play(false);
+    hub.block([crate, walker], false);
+
+    assert.equal(
+      hub.place({ ...one(a, a), queue: [], at: slot }),
+      'blocked',
+      'no pallet onto a walker'
+    );
+
+    const onto = {
+      ...crate,
+      min: { ...crate.min, x: walker.min.x, z: walker.min.z },
+      max: { ...crate.max, x: walker.min.x + 0.6, z: walker.min.z + 0.6 },
+    };
+
+    hub.block([onto, walker], true);
+    assert.deepEqual(
+      hub.obstacles(),
+      [crate, walker],
+      'an obstacle moved onto a walker stays where it was'
+    );
+  });
+
+  test('an arm whose sensors see a walker stops, says so once, and goes on once the walker has gone', () => {
+    const { hub, log, run } = build([{ hex: a, arm: 'arm-a' }], []);
+    const base = centre(a);
+    const pallet = childCentre({ parent: a, slot: 3 });
+    const along = { x: pallet.x - base.x, z: pallet.z - base.z };
+    const length = Math.hypot(along.x, along.z);
+    const spot = (share: number, side: number) => {
+      return {
+        x: base.x + along.x * share - (along.z / length) * side,
+        z: base.z + along.z * share + (along.x / length) * side,
+      };
+    };
+    const lines: string[] = [];
+
+    hub.place(one(a, a));
+    hub.block([person('w1', spot(0.6, 0.6))], false);
+    hub.drag('w1');
+    run(10, () => {
+      lines.push(...log());
+
+      return false;
+    });
+    assert.deepEqual(
+      lines.filter((line) => {
+        return /walker|received/.test(line);
+      }),
+      ['arm-a: walker w1'],
+      'it stops for the walker and waits'
+    );
+
+    hub.block([person('w1', spot(1.6, 1.2))], true);
+    run(30, () => {
+      lines.push(...log());
+
+      return lines.includes('arm-a: received c1');
+    });
+    assert.deepEqual(
+      lines.filter((line) => {
+        return /walker|received/.test(line);
+      }),
+      ['arm-a: walker w1', 'arm-a: received c1'],
+      'once the walker has gone, it takes the case'
+    );
+  });
+
+  test('a walker set taller or shorter grows where it stands now, keeping where it was put, and a height with no room there stays as it was, as for an obstacle (D188)', () => {
+    const { hub, run } = build([{ hex: a, arm: 'arm-a' }], []);
+    const { x, z } = centre(neighbour(a, 3));
+    const sized = (height: number): Obstacle => {
+      const half = (height * 0.25) / 1.75;
+
+      return {
+        id: 'w1',
+        shape: 'walker',
+        min: { x: x - half, y: 0, z: z - half },
+        max: { x: x + half, y: height, z: z + half },
+      };
+    };
+    const wall: Obstacle = {
+      id: 'wall',
+      shape: 'wall',
+      min: { x: x - 0.8, y: 0, z: z + 0.27 },
+      max: { x: x + 0.8, y: 1.2, z: z + 0.345 },
+    };
+
+    hub.play(false);
+    hub.block([sized(1.75), wall], false);
+    hub.block([sized(1.85), wall], false);
+    assert.deepEqual(hub.obstacles(), [sized(1.85), wall], 'room to grow');
+    assert.equal(hub.walkers()[0].height, 1.85);
+
+    hub.block([sized(2), wall], false);
+    assert.deepEqual(
+      hub.obstacles(),
+      [sized(1.85), wall],
+      'no room for 2 m beside the wall'
+    );
+    assert.equal(hub.walkers()[0].height, 1.85);
+
+    hub.play(true);
+    run(4, () => {
+      return false;
+    });
+
+    const at = where(hub, 'w1');
+
+    assert.ok(Math.hypot(at.x - x, at.z - z) > 1, 'it has walked away');
+    hub.block([sized(2), wall], false);
+    assert.deepEqual(
+      hub.obstacles(),
+      [sized(2), wall],
+      'away from the wall it grows, still put where it was'
+    );
+    assert.deepEqual(where(hub, 'w1'), at, 'growing moves it nowhere');
+  });
+
+  test('a walker walled in says so once, and walks again once it is let out', () => {
+    const { hub, log, run } = build([{ hex: a, arm: 'arm-a' }], []);
+    const { x, z } = centre(neighbour(a, 3));
+    const wall = (
+      id: string,
+      dx: number,
+      dz: number,
+      along: 'x' | 'z'
+    ): Obstacle => {
+      const long = along === 'x' ? 0.8 : 0.075;
+      const wide = along === 'x' ? 0.075 : 0.8;
+
+      return {
+        id,
+        shape: 'wall',
+        min: { x: x + dx - long, y: 0, z: z + dz - wide },
+        max: { x: x + dx + long, y: 1.2, z: z + dz + wide },
+      };
+    };
+    const walls = [
+      wall('north', 0, -0.7, 'x'),
+      wall('south', 0, 0.7, 'x'),
+      wall('west', -0.7, 0, 'z'),
+      wall('east', 0.7, 0, 'z'),
+    ];
+    const walker = person('w1', { x, z });
+
+    hub.block([walker, ...walls], false);
+    run(10, () => {
+      return false;
+    });
+    assert.equal(hub.walkers()[0].state, 'walled');
+    assert.deepEqual(
+      log().filter((line) => {
+        return line.includes('walled');
+      }),
+      ['null: walled w1'],
+      'the floor says so once'
+    );
+
+    hub.block([walker], false);
+    run(5, () => {
+      return hub.walkers()[0].state === 'walking';
+    });
+    assert.equal(hub.walkers()[0].state, 'walking', 'let out, it walks');
+  });
+
+  test("each tick keeps what walking took for the readout: every walker's step and the ways it searched for, and nothing while paused", () => {
+    const built = build([{ hex: a, arm: 'arm-a' }], []);
+    const { hub, run } = built;
+    const stepped = () => {
+      return hub.stepped().walkers.get('w1');
+    };
+    let searches = 0;
+
+    hub.block([person('w1', centre(neighbour(a, 3)))], false);
+    run(2, () => {
+      searches += stepped()?.searches ?? 0;
+
+      return false;
+    });
+    searches += stepped()?.searches ?? 0;
+
+    assert.ok(searches > 0, 'it searched for a way');
+    assert.equal(
+      searches,
+      hub.walkers()[0].searches,
+      'each search is counted on the tick it was made'
+    );
+    assert.ok(
+      hub.stepped().took >= (stepped()?.took ?? Infinity),
+      'all of walking took at least as long as one walker'
+    );
+
+    hub.play(false);
+    still(built);
+    assert.equal(hub.stepped().walkers.size, 0, 'paused, no walker steps');
+    assert.equal(hub.stepped().took, 0);
   });
 });

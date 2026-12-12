@@ -18,7 +18,8 @@ const useGizmo = () => {
   }, [box]);
 
   return {
-    shown: !!box && !!matrix && selected === box.id,
+    // A walker only moves across the floor, and is dragged from where it stands (D188).
+    shown: !!box && !!matrix && selected === box.id && box.shape !== 'walker',
     matrix,
     onDrag: ((_: unknown, __: unknown, world: THREE.Matrix4) => {
       if (!fromRef.current) {

@@ -19,6 +19,7 @@ import * as ride from './ride';
 import * as structure from './structure';
 import * as taken from './taken';
 import * as tick from './tick';
+import * as walkers from './walkers';
 
 /**
  * The hub: the grid of stations, the belt lines on the floor, and the board
@@ -56,6 +57,7 @@ const create = (given: Parameters<typeof state.boot>[0]) => {
     ...ride.create(hub),
     ...structure.create(hub),
     ...tick.create(hub),
+    ...walkers.create(hub),
   };
 };
 

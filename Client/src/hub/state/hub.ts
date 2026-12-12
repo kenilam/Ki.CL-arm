@@ -6,6 +6,7 @@ import type { Bounds } from 'arm/hub/room';
 import type { Event, Rider } from 'arm/station/events';
 import type { Spec, Station } from 'arm/station';
 import type { Case } from 'arm/station/spec';
+import type { Grid, Walker } from 'arm/walker';
 
 /** One arm in one cell of the grid. */
 type Cell = { hex: Hex; arm: string };
@@ -54,8 +55,23 @@ type Hub = {
   view: { x: number; z: number } | null;
   /** The arms of the units beyond the cap, picked each tick: their time stands still while the rest of the floor plays (D187). */
   waiting: Set<string>;
-  /** The obstacles on the floor, in its frame. Every station gets them in its own. */
+  /** Every obstacle as the visitor placed it, each walker where it was put: the list the page keeps. */
+  placed: Obstacle[];
+  /** The obstacles that stand on the floor, in its frame. Every station gets them in its own. */
   blocks: Obstacle[];
+  /** The people walking the floor, by id, each where it is now (D188). */
+  walkers: Map<string, Walker>;
+  /** The obstacle the visitor drags: a walker stands while it's dragged. */
+  dragging: string | null;
+  /** The floor's squares the walkers find their way on, one for each height a walker has, built again only once what stands changes, as its stamp says. */
+  grid: { stamp: string; built: Map<number, Grid> } | null;
+  /** The walkers the floor has said are walled in, each said once until it walks again. */
+  walled: Set<string>;
+  /** What walking took on the last tick, in milliseconds: all the walkers, with what they saw and their squares, and each one's step with the ways it searched for (D188). */
+  stepped: {
+    took: number;
+    walkers: Map<string, { took: number; searches: number }>;
+  };
   events: Tagged[];
   /** The pallets the floor has said no arm reaches, each said once (D160). */
   unreached: Set<string>;

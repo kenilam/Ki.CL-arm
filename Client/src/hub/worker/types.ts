@@ -8,6 +8,7 @@ import type { Floor } from 'arm/hub/floor';
 import type { Cell, Hub, Line, Riding, Structure } from 'arm/hub/hub';
 import type { Event } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
+import type { State, Walker } from 'arm/walker';
 
 /**
  * What the console sends the hub. `floor` is the whole thing at once: the
@@ -27,6 +28,7 @@ type Inbound =
   | { type: 'view'; at: Parameters<Hub['view']>[0] }
   | { type: 'load'; hex: Hex }
   | { type: 'block'; list: number; boxes: Obstacle[]; moved: boolean }
+  | { type: 'drag'; id: string | null }
   | {
       type: 'place';
       edit: number;
@@ -48,8 +50,8 @@ type Inbound =
 /**
  * What the hub sends back: that a new floor was built, whether it plays, each station's layout
  * and the lines on the floor once built, the board as it changes, what rides
- * each line, the loose cases the hub holds, in the floor's frame (D178), and
- * every station's events.
+ * each line, the loose cases the hub holds, in the floor's frame (D178), the
+ * walkers where they are (D188), and every station's events.
  */
 type Outbound =
   | { type: 'built' }
@@ -67,6 +69,7 @@ type Outbound =
   | { type: 'obstacles'; list: number; boxes: Obstacle[] }
   | { type: 'riders'; line: string; riders: Riding[]; running: boolean }
   | { type: 'loose'; cases: Case[] }
+  | { type: 'walkers'; walkers: Walker[] }
   | { type: 'event'; hex: Hex; arm: string; event: Event }
   | { type: 'note'; event: Extract<Event, { type: 'note' }> }
   | ({ type: 'stats' } & Stats);
@@ -92,6 +95,14 @@ type Stats = {
     heap: number;
     state: 'working' | 'paused' | 'held' | 'standby' | 'alarm';
   }[];
+  /** The walkers' share of each update, as `load` is the floor's, and each walker's steps over the last second (D188). */
+  walking: number;
+  walkers: {
+    walker: string;
+    took: number;
+    searches: number;
+    state: State;
+  }[];
 };
 
 /** What the worker gathers between reports of how hard the floor works: when it started, the ticks and their time, the slowest, the real time and floor time they covered, the steps they ran, and the worlds built in all at each report over the last minute (D186). */
@@ -104,6 +115,8 @@ type Meter = {
   ran: number;
   steps: number;
   built: number[];
+  walking: number;
+  walkers: Map<string, { took: number; searches: number }>;
 };
 
 /** What the worker has learned of the cap, kept for the visit: the arms it lets run, the seconds in a row the load has stayed over or under, the seconds under it waits before it tries one more unit, and the seconds left of a grown cap's trial (D187). */
@@ -134,6 +147,8 @@ type Session = {
   rode: Map<string, string>;
   /** The loose cases the hub holds, as the page was last told them. */
   loose: string;
+  /** The walkers, as the page was last told them. */
+  walked: string;
   /** Whether the floor plays, as the page was last told: a new floor plays (D174). */
   playing: boolean;
   /** The newest obstacles the console sent since the last wake, applied once on the next (D68). */

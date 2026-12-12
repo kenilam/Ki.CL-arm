@@ -1,4 +1,5 @@
 export { bounds } from './bounds';
+export { collide } from './collide';
 export { CEILING, MARGIN, SPAN } from './constants';
 export { enclose } from './enclose';
 export { fits } from './fits';
@@ -11,4 +12,5 @@ export { overlapped } from './overlapped';
 export { pallets } from './pallets';
 export type { Floor } from './overlapped';
 export { rebuilt } from './rebuilt';
+export { solids } from './solids';
 export { turned } from './turned';
