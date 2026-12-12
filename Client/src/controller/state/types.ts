@@ -9,7 +9,7 @@ import type {
 } from 'arm/protocol';
 import type { Segment } from 'arm/controller/motion';
 import type { Drive } from 'arm/controller/servo';
-import type { World } from 'arm/physics';
+import type * as physics from 'arm/physics';
 
 /** Everything one controller box keeps between ticks. Mutated in place: it runs five hundred times a second. */
 type Arm = {
@@ -42,7 +42,7 @@ type Arm = {
   handled: string | null;
   /** Gates the hub has opened in the plan under way. */
   opened: Set<string>;
-  world: World;
+  world: physics.World;
   /** The cases other worlds hold that the world shows, and how many it keeps spares for (D178). */
   others: Placement[];
   room: number;
@@ -58,4 +58,7 @@ type Arm = {
   reports: Report[];
 };
 
-export type { Arm };
+/** A controller as `save` gives it, its world saved too (D190). */
+type Saved = Omit<Arm, 'world'> & { world: physics.Saved };
+
+export type { Arm, Saved };

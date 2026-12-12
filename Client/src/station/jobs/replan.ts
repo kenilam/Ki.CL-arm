@@ -58,8 +58,12 @@ const replan = (station: Station) => {
   }
 
   station.link.send({ type: 'hold', arm: station.id });
-  think(station, 'job', () => {
-    return station.job === job ? plan(station, job) : null;
+  think({
+    station,
+    by: 'replan',
+    begin: () => {
+      return station.job === job ? plan(station, job) : null;
+    },
   });
 };
 

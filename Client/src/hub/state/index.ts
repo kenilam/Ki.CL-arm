@@ -1,2 +1,4 @@
 export { boot } from './boot';
-export type { Cell, Hub, Line, Riding, Structure, Tagged } from './hub';
+export { restore } from './restore';
+export { save } from './save';
+export type { Cell, Hub, Line, Riding, Saved, Structure, Tagged } from './hub';

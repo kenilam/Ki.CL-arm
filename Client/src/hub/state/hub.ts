@@ -4,7 +4,7 @@ import type { Line as Geometry } from 'arm/grid/layout';
 import type { Board, Target } from 'arm/hub/board';
 import type { Bounds } from 'arm/hub/room';
 import type { Event, Rider } from 'arm/station/events';
-import type { Spec, Station } from 'arm/station';
+import type { Saved as Kept, Spec, Station } from 'arm/station';
 import type { Case } from 'arm/station/spec';
 import type { Grid, Walker } from 'arm/walker';
 
@@ -28,8 +28,8 @@ type Hub = {
   lines: Line[];
   leaving: { cells: Set<string>; lines: Set<string> };
   laid: number;
-  /** Starts the station for an arm, wherever it runs. */
-  connect: (spec: Spec) => Station;
+  /** Starts the station for an arm, wherever it runs, made again from `saved` when there is one (D190). */
+  connect: (spec: Spec & { saved?: Kept }) => Station;
   /** Each line as laid on the floor. */
   floor: Geometry[];
   bounds: Bounds;
@@ -85,4 +85,18 @@ type Hub = {
 
 type Structure = Pick<Hub, 'cells' | 'lines' | 'leaving'>;
 
-export type { Cell, Hub, Line, Riding, Structure, Tagged };
+/**
+ * A hub as `save` gives it: each station as it saved itself, and what each
+ * was last told, by its cell, in place of the stations themselves; the
+ * board and the walkers' squares are made again from the rest (D190).
+ */
+type Saved = Omit<
+  Hub,
+  'connect' | 'stations' | 'told' | 'shown' | 'grid' | 'board'
+> & {
+  stations: Map<string, Kept>;
+  told: Map<string, string>;
+  shown: Map<string, string>;
+};
+
+export type { Cell, Hub, Line, Riding, Saved, Structure, Tagged };

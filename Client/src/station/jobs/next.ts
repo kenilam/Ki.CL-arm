@@ -91,10 +91,14 @@ const next = (station: Station) => {
     return;
   }
 
-  think(station, 'job', () => {
-    return station.queue[0] === order && station.cases[order.target]
-      ? plan(station, order)
-      : null;
+  think({
+    station,
+    by: 'next',
+    begin: () => {
+      return station.queue[0] === order && station.cases[order.target]
+        ? plan(station, order)
+        : null;
+    },
   });
 };
 

@@ -70,8 +70,12 @@ const stuck = (station: Station) => {
     return stalled(station);
   }
 
-  think(station, 'job', () => {
-    return station.job === job ? letGo(station, job, telemetry.step) : null;
+  think({
+    station,
+    by: 'stuck',
+    begin: () => {
+      return station.job === job ? letGo(station, job, telemetry.step) : null;
+    },
   });
 };
 

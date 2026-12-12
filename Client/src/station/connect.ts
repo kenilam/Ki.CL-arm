@@ -1,13 +1,17 @@
 import * as handle from './handle';
-import type { Answer, Spec } from './serve';
+import type { Reply, Spec } from './serve';
 
-/** The station for `spec` in a worker of its own, with its arm's controller and world beside it (D173), as the hub sees it. */
-const connect = (spec: Spec): handle.Station => {
+/** The station for `spec` in a worker of its own, with its arm's controller and world beside it (D173), as the hub sees it; made again from `saved` when there is one (D190). */
+const connect = ({
+  saved,
+  ...spec
+}: Spec & { saved?: handle.Saved }): handle.Station => {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), {
     type: 'module',
   });
-  const { station, answer } = handle.create({
+  const { station, reply } = handle.create({
     spec,
+    saved,
     post: (message) => {
       worker.postMessage(message);
     },
@@ -16,11 +20,11 @@ const connect = (spec: Spec): handle.Station => {
     },
   });
 
-  // The worker posts only to answer a tick.
-  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
-    answer(data);
+  // The worker posts only to answer a tick or a save.
+  worker.onmessage = ({ data }: MessageEvent<Reply>) => {
+    reply(data);
   };
-  worker.postMessage({ type: 'boot', ...spec });
+  worker.postMessage({ type: 'boot', ...spec, saved: saved?.thread });
 
   return station;
 };

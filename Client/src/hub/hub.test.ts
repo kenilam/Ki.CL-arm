@@ -183,6 +183,57 @@ describe('the hub', () => {
     assert.equal(hub.board.targets()[0].claimed, null);
   });
 
+  test('a floor saved with a case riding its belt, made again on new threads, goes on and delivers it as the one it came from does (D190)', () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const { hub, run } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+
+    hub.place(one(b, a));
+    run(60, () => {
+      return Boolean(hub.riders.get('line')?.length);
+    });
+    assert.equal(hub.riders.get('line')?.length, 1, 'a case rides the belt');
+
+    let saved: Parameters<Parameters<typeof hub.save>[0]>[0] | null = null;
+
+    hub.save((floor) => {
+      saved = structuredClone(floor);
+    });
+    assert.ok(saved, 'every station answered at once');
+
+    const again = create({ saved, connect: local });
+    const steps = 8;
+
+    made.push(again);
+    assert.deepEqual(again.riders, hub.riders);
+    assert.deepEqual(again.board.targets(), hub.board.targets());
+    assert.deepEqual(
+      again.stations.get('1,0')!.snapshot(),
+      hub.stations.get('1,0')!.snapshot()
+    );
+
+    [hub, again].forEach((floor) => {
+      for (
+        let at = 0;
+        at < 60 && !floor.stations.get('1,0')!.snapshot().cases.c1;
+        at += steps * TICK
+      ) {
+        floor.tick(steps);
+      }
+
+      assert.ok(
+        floor.stations.get('1,0')!.snapshot().cases.c1,
+        'stacked on a pallet at the end of the line'
+      );
+    });
+  });
+
   test("a pallet under its arm's belt is left, and the arm says why once", () => {
     const a = { q: 0, r: 0 };
     const b = neighbour(a, 0);

@@ -1,3 +1,4 @@
+import * as jobs from 'arm/station/jobs';
 import * as reports from 'arm/station/reports';
 import * as state from 'arm/station/state';
 
@@ -19,6 +20,7 @@ import * as receive from './receive';
 import * as relayout from './relayout';
 import * as relocate from './relocate';
 import * as rest from './rest';
+import * as save from './save';
 import * as snapshot from './snapshot';
 import * as solids from './solids';
 import * as take from './take';
@@ -44,18 +46,27 @@ const create = ({
   hex,
   layout,
   link,
-}: Pick<state.Station, 'id' | 'hex' | 'layout' | 'link'>) => {
-  const station: state.Station = {
-    ...state.boot({ id, hex, layout }),
-    link,
-    unlisten: () => {},
-    scratch: state.scratch({ solids: NOTHING, from: null }),
-    trial: state.trial({ solids: NOTHING, from: null }),
-  };
+  saved,
+}: Pick<state.Station, 'id' | 'hex' | 'layout' | 'link'> & {
+  saved?: state.Saved;
+}) => {
+  const station: state.Station = saved
+    ? state.restore({ saved, link })
+    : {
+        ...state.boot({ id, hex, layout }),
+        link,
+        unlisten: () => {},
+        scratch: state.scratch({ solids: NOTHING, from: null }),
+        trial: state.trial({ solids: NOTHING, from: null }),
+      };
 
   station.unlisten = link.listen((report) => {
     return reports.handle(station, report);
   });
+
+  if (saved?.planning) {
+    jobs.rework({ station, by: saved.planning.by });
+  }
 
   return {
     id,
@@ -81,6 +92,7 @@ const create = ({
     ...relayout.create(station),
     ...relocate.create(station),
     ...rest.create(station),
+    ...save.create(station),
     ...snapshot.create(station),
     ...solids.create(station),
     ...take.create(station),

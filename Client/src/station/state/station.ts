@@ -131,13 +131,26 @@ type Station = {
   /**
    * The plan being worked out a few pauses a tick (D177): for the job, the
    * rest of the job under way, or the refused cases tried again. `begin`
-   * starts it from the station as it stands, again whenever that changes.
+   * starts it from the station as it stands, again whenever that changes;
+   * `by` is the step that started it, which a station made again from what
+   * it saved calls again to plan from where it stood (D190).
    */
   planning: {
     kind: 'job' | 'rest' | 'retry';
+    by: 'next' | 'replan' | 'stuck' | 'retry' | 'rethink';
     begin: () => Generator<void, void> | null;
     steps: Generator<void, void>;
   } | null;
 };
 
-export type { Claim, Station };
+/** A station as `save` gives it: its planner's two worlds saved too, and of the plan it was working out only the step that started it (D190). */
+type Saved = Omit<
+  Station,
+  'link' | 'unlisten' | 'scratch' | 'trial' | 'planning'
+> & {
+  scratch: physics.Saved;
+  trial: physics.Saved;
+  planning: Pick<NonNullable<Station['planning']>, 'by'> | null;
+};
+
+export type { Claim, Saved, Station };

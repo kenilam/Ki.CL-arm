@@ -63,9 +63,9 @@ const stacked = (layers: number): Case[] => {
 
 const HEX = { q: 0, r: 0 };
 
-/** A board with one pallet on this arm's slot 3, bound for the cell out through side 0. */
-const board = (queue: string[]) => {
-  const target: Target = {
+/** A board with one pallet on this arm's slot 3, bound for the cell out through side 0, or with `given`. */
+const board = (queue: string[], given?: Target) => {
+  const target: Target = given ?? {
     id: 'p1',
     at: { parent: HEX, slot: 3 },
     to: { q: 1, r: 0 },
@@ -175,7 +175,7 @@ const setup = (
     return wire;
   }
 ) => {
-  const wire = local('arm-a');
+  const wire = local({ arm: 'arm-a' });
 
   prime(wire);
 
@@ -201,7 +201,7 @@ const setup = (
 
 /** A station at the end of a line, with `shared` sides it can't set a pallet on, and a case at its pick zone. */
 const ending = (shared: Side[]) => {
-  const wire = local('arm-c');
+  const wire = local({ arm: 'arm-c' });
   const belt = stretch(line('b>c', [neighbour(HEX, 3), HEX]), HEX, {
     end: true,
     downstream: [],
@@ -1413,4 +1413,55 @@ describe('a walker in reach (D188)', () => {
       'once it has left the reach, the log names it again'
     );
   });
+});
+
+test('a station saved while it works out a plan, made again with its arm on another thread, works the plan out again and finishes the pallet as the one it came from did (D190)', () => {
+  const { wire, station, board: made, target } = setup(['1rf', '1lf']);
+  const steps = 8;
+  const frame = steps * TICK;
+  const save = () => {
+    return { station: station.save(), arm: wire.save() };
+  };
+  let saved = save();
+
+  for (let at = 0; at < 30 && !saved.station.planning; at += frame) {
+    round(station);
+    station.step(steps);
+    station.tick(frame, made, []);
+
+    const moved = station.moved();
+
+    station.land(moved);
+    station.rest(moved);
+    station.drain();
+    saved = save();
+  }
+
+  assert.ok(saved.station.planning, 'the station was working out a plan');
+
+  const copy = board([], structuredClone(target));
+  const again = create({
+    id: 'arm-a',
+    hex: HEX,
+    layout: saved.station.layout,
+    link: local({ arm: 'arm-a', saved: saved.arm }),
+    saved: saved.station,
+  });
+
+  assert.deepEqual(again.picture(), station.picture());
+
+  run(station, made, target);
+  run(again, copy.board, copy.target);
+
+  const ids = (cases: Case[]) => {
+    return cases
+      .map(({ id }) => {
+        return id;
+      })
+      .sort();
+  };
+
+  assert.deepEqual(target.queue, []);
+  assert.deepEqual(copy.target.queue, []);
+  assert.deepEqual(ids(copy.target.cases), ids(target.cases));
 });
