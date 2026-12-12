@@ -127,6 +127,7 @@ export default defineConfig(({ command, mode }) => {
       serve
         ? api({
             services: {
+              arm: read('KICL_ARM_URL'),
               identity: read('KICL_IDENTITY_URL'),
               i18n: read('KICL_I18N_URL'),
               notifications: read('KICL_NOTIFICATION_URL'),

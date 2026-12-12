@@ -22,3 +22,14 @@ const read = (...names: string[]) => {
 export const PORT = Number(read('ARM_SERVER_PORT', 'PORT'));
 
 export const KICL_CLIENT_KEY = read('KICL_CLIENT_KEY');
+
+export const MONGODB_ATLAS_URI = read('MONGODB_ATLAS_URI');
+
+export const MONGODB_DATABASE = read('MONGODB_DATABASE');
+
+// How many remote floors run at once, one a runner instance, so it's the runner's max instances.
+export const ARM_SLOTS = Number(read('ARM_SLOTS'));
+
+if (!Number.isInteger(ARM_SLOTS) || ARM_SLOTS < 1) {
+  throw new Error('ARM_SLOTS in .env is not a whole number above 0');
+}

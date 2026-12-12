@@ -8,7 +8,7 @@ Ki.CL-arm is the Factory Arm experiment, moving out of the Ki.CL host: the `arm`
 make start            # first run: copies .env.template to .env and stops for you to fill it in; then installs and runs the page
 make run              # the page on PORT, with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
 make run.server       # the service on ARM_SERVER_PORT
-make test             # node:test through tsx
+make test             # node:test through tsx, the page's tests then the service's, which start a mongod of their own
 make words            # this repo's English to Ki.CL-i18n at KICL_I18N_URL; words.prune a release later
 make typecheck        # both workspaces
 make lint             # buf lint and oxlint
@@ -19,7 +19,7 @@ make bridge.test      # the Rust side
 
 ## Environment
 
-Every value that changes between machines or deployments comes from `.env`, and `.env.template` lists the names. The dev server and the build (`Client/vite.config.ts`), the service (`Server/environment.ts`) and `scripts/words.mjs` each read what they need, and stop at startup with `<NAME> is not set in .env` when one is missing. They are the same as Ki.CL-daylight's, with `ARM_SERVER_PORT` for this service's port and `KICL_ARM_URL` for its root; see `Ki.CL-daylight/CLAUDE.md`, "Environment", for what each one is.
+Every value that changes between machines or deployments comes from `.env`, and `.env.template` lists the names. The dev server and the build (`Client/vite.config.ts`), the service (`Server/environment.ts`) and `scripts/words.mjs` each read what they need, and stop at startup with `<NAME> is not set in .env` when one is missing. They are the same as Ki.CL-daylight's, with `ARM_SERVER_PORT` for this service's port and `KICL_ARM_URL` for its root; see `Ki.CL-daylight/CLAUDE.md`, "Environment", for what each one is. The service also reads `MONGODB_ATLAS_URI` and `MONGODB_DATABASE`, for the arm's own Atlas user (`ki-cl-arm`, whose role `kicl-arm` reaches only the `arm_slots` collection, `dev` for now), and `ARM_SLOTS`, how many remote floors run at once, which is the runner's max instances.
 
 ## Client
 
@@ -42,7 +42,9 @@ Every value that changes between machines or deployments comes from `.env`, and 
 
 ## Server
 
-`Server/index.ts` is Ki.CL-daylight's service: it checks `x-client-key` against `KICL_CLIENT_KEY` first, then serves the built remote at `/client`. The arm's subgraph and the frames at `/link/<id>` (D62) come with remote mode.
+`Server/index.ts` checks `x-client-key` against `KICL_CLIENT_KEY` first, then serves the arm's subgraph at `/api`, over HTTP and graphql-ws, and the built remote at `/client`, as Ki.CL-color-swatches' service does. The page's own api (`Client/api.ts`) composes the subgraph with the others from `KICL_ARM_URL`. The service connects to Mongo before it listens, so right after `make run` the page's api fails until its next composition, 30 s later.
+
+The subgraph holds the slots for remote floors (D190, D191) in `Server/slots`. Each slot is a lease in `arm_slots`: a record numbered from 1 to `ARM_SLOTS`, with the floor's id, the visitor's `userGUID` and when it lapses, under a TTL index. `armFloorReserve` deletes the visitor's own lapsed lease, refuses one who holds a live lease (`busy`), then takes the lowest number whose lease has lapsed in one conditional upsert, moving to the next number when a live lease makes the write fail, until none are left (`full`). The unique key on `userGUID` refuses a second lease from one session even when its reservations race. A lease lapses 30 s after it's reserved unless the runner claims and renews it, which comes with the runner. `armCapacity` counts the leases that haven't lapsed, since the TTL monitor removes a lapsed one up to a minute late, and `armCapacityChanged` sends the count, then each change, from one read every 10 s per instance while anyone listens (`slots/watch`). The visitor is read from the access token the api forwards, which the api has already checked (`visitor.ts`). The tests beside each part run on a real mongod from mongodb-memory-server-core (D192), downloaded on the first run. The frames at `/link/<id>` (D62) come with the runner.
 
 ## Rust
 

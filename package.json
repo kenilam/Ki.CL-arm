@@ -23,7 +23,7 @@
     "format": "buf format -w",
     "lint": "buf lint && oxlint",
     "serve": "tsx --tsconfig Server/tsconfig.json Server/index.ts",
-    "test": "yarn workspace client run test",
+    "test": "yarn workspace client run test && yarn workspace server run test",
     "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck"
   },
   "author": "hello@ki-cl.com",

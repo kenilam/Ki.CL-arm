@@ -1,0 +1,51 @@
+directive @public on FIELD_DEFINITION
+
+"""
+The slots for remote floors, each a floor running on a machine of ours. A
+visitor holds one at most.
+"""
+type ArmCapacity {
+  """
+  Always `arm`, since there is one.
+  """
+  id: ID!
+  """
+  Slots no floor holds.
+  """
+  free: Int!
+  """
+  Every slot, free or held.
+  """
+  slots: Int!
+}
+
+"""
+A floor with a slot reserved for it.
+"""
+type ArmFloor {
+  """
+  Unguessable. The floor's socket at `/link/<id>` claims the slot with it, and
+  the slot is free again 30 seconds after it's reserved unless a runner claims it.
+  """
+  id: ID!
+}
+
+type Query {
+  armCapacity: ArmCapacity!
+}
+
+type Mutation {
+  """
+  Reserves the visitor a slot for a remote floor. Refused as TOO_MANY_REQUESTS
+  with the reason `full` when every slot is held, and `busy` when the visitor
+  already holds one.
+  """
+  armFloorReserve: ArmFloor!
+}
+
+type Subscription {
+  """
+  The capacity now, then each time it changes, read every 10 seconds.
+  """
+  armCapacityChanged: ArmCapacity!
+}
