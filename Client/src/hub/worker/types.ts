@@ -8,7 +8,7 @@ import type { Floor } from 'arm/hub/floor';
 import type { Cell, Hub, Line, Riding, Structure } from 'arm/hub/hub';
 import type { Event } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
-import type { Walker } from 'arm/walker';
+import type { State, Walker } from 'arm/walker';
 
 /**
  * What the console sends the hub. `floor` is the whole thing at once: the
@@ -95,6 +95,14 @@ type Stats = {
     heap: number;
     state: 'working' | 'paused' | 'held' | 'standby' | 'alarm';
   }[];
+  /** The walkers' share of each update, as `load` is the floor's, and each walker's steps over the last second (D188). */
+  walking: number;
+  walkers: {
+    walker: string;
+    took: number;
+    searches: number;
+    state: State;
+  }[];
 };
 
 /** What the worker gathers between reports of how hard the floor works: when it started, the ticks and their time, the slowest, the real time and floor time they covered, the steps they ran, and the worlds built in all at each report over the last minute (D186). */
@@ -107,6 +115,8 @@ type Meter = {
   ran: number;
   steps: number;
   built: number[];
+  walking: number;
+  walkers: Map<string, { took: number; searches: number }>;
 };
 
 /** What the worker has learned of the cap, kept for the visit: the arms it lets run, the seconds in a row the load has stayed over or under, the seconds under it waits before it tries one more unit, and the seconds left of a grown cap's trial (D187). */

@@ -3303,4 +3303,37 @@ describe('the hub, with people walking the floor (D188)', () => {
     });
     assert.equal(hub.walkers()[0].state, 'walking', 'let out, it walks');
   });
+
+  test("each tick keeps what walking took for the readout: every walker's step and the ways it searched for, and nothing while paused", () => {
+    const built = build([{ hex: a, arm: 'arm-a' }], []);
+    const { hub, run } = built;
+    const stepped = () => {
+      return hub.stepped().walkers.get('w1');
+    };
+    let searches = 0;
+
+    hub.block([person('w1', centre(neighbour(a, 3)))], false);
+    run(2, () => {
+      searches += stepped()?.searches ?? 0;
+
+      return false;
+    });
+    searches += stepped()?.searches ?? 0;
+
+    assert.ok(searches > 0, 'it searched for a way');
+    assert.equal(
+      searches,
+      hub.walkers()[0].searches,
+      'each search is counted on the tick it was made'
+    );
+    assert.ok(
+      hub.stepped().took >= (stepped()?.took ?? Infinity),
+      'all of walking took at least as long as one walker'
+    );
+
+    hub.play(false);
+    still(built);
+    assert.equal(hub.stepped().walkers.size, 0, 'paused, no walker steps');
+    assert.equal(hub.stepped().took, 0);
+  });
 });

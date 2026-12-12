@@ -17,6 +17,8 @@ const meter = ({
     ran: 0,
     steps: 0,
     built,
+    walking: 0,
+    walkers: new Map(),
   };
 };
 

@@ -3,6 +3,7 @@ import type { Hub } from 'arm/hub/hub';
 import { WAKE } from './constants';
 import { meter } from './meter';
 import type { Session, Stats } from './types';
+import { walking } from './walking';
 
 /** How often the page is told how hard the floor works, in milliseconds, and how many reports the worlds built are counted over. */
 const EVERY = 1000;
@@ -31,8 +32,8 @@ const report = (
   hub: Hub
 ): ({ type: 'stats' } & Stats) | null => {
   const now = performance.now();
-  const { ticks, took, slowest, wall, ran, steps, since, built } =
-    session.meter;
+  const metered = session.meter;
+  const { ticks, took, slowest, wall, ran, steps, since, built } = metered;
 
   if (now - since < EVERY || !ticks) {
     return null;
@@ -67,6 +68,7 @@ const report = (
         state: state(hub, one.id),
       };
     }),
+    ...walking({ meter: metered, walkers: hub.walkers() }),
   };
 };
 

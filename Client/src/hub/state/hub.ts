@@ -67,6 +67,11 @@ type Hub = {
   grid: { stamp: string; built: Map<number, Grid> } | null;
   /** The walkers the floor has said are walled in, each said once until it walks again. */
   walled: Set<string>;
+  /** What walking took on the last tick, in milliseconds: all the walkers, with what they saw and their squares, and each one's step with the ways it searched for (D188). */
+  stepped: {
+    took: number;
+    walkers: Map<string, { took: number; searches: number }>;
+  };
   events: Tagged[];
   /** The pallets the floor has said no arm reaches, each said once (D160). */
   unreached: Set<string>;

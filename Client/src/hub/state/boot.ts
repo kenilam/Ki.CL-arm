@@ -42,6 +42,7 @@ const boot = ({
     dragging: null,
     grid: null,
     walled: new Set(),
+    stepped: { took: 0, walkers: new Map() },
     events: [],
     unreached: new Set(),
     loose: new Map(),
