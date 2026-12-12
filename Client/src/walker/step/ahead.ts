@@ -5,6 +5,7 @@ import * as grids from 'arm/walker/grid';
 import { crossed } from 'arm/walker/search';
 import type { Tick } from 'arm/walker/types';
 
+import { away } from './away';
 import { samples } from './samples';
 import { stretch } from './stretch';
 
@@ -27,8 +28,11 @@ const ahead = ({ walker, sight, grid }: Omit<Tick, 'dt'>) => {
   });
   const moving = samples(corners).flatMap((at): Box[] => {
     const own = body({ ...walker, at });
+    // A walker it's moving away from isn't in its way, so two inside each other step apart.
     const others = sight.walkers.filter((other) => {
-      return place.collide(own, other);
+      return (
+        place.collide(own, other) && !away({ from: walker.at, to: at, other })
+      );
     });
 
     return place.posed(sight.room, own).length ? [own, ...others] : others;

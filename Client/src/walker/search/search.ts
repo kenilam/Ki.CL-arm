@@ -71,4 +71,4 @@ const search = ({
   return { cost, parent, found: -1 };
 };
 
-export { search };
+export { search, STEPS };

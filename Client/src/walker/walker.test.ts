@@ -235,6 +235,45 @@ describe('a walker (D188)', () => {
     );
   });
 
+  test('walkers put on top of each other step apart and walk on, none walled in on an open floor', () => {
+    const put: [string, number, number][] = [
+      ['walker-3', 1.854, 2.32],
+      ['walker-4', 1.865, 3.077],
+      ['walker-5', 1.299, 2.915],
+      ['walker-6', 1.657, 3.546],
+      ['walker-7', 1.596, 3.783],
+      ['walker-8', 1.057, 3.369],
+    ];
+    const walkers = put.map(([id, x, z]) => {
+      return create({ id, at: { x, z }, height: BODY.height });
+    });
+    const furthest = new Map<string, number>();
+    const walled = new Set<string>();
+
+    run({
+      walkers,
+      room: open(),
+      seconds: 20,
+      each: () => {
+        walkers.forEach((walker, index) => {
+          const [, x, z] = put[index];
+          const gone = Math.hypot(walker.at.x - x, walker.at.z - z);
+
+          furthest.set(walker.id, Math.max(furthest.get(walker.id) ?? 0, gone));
+
+          if (walker.state === 'walled') {
+            walled.add(walker.id);
+          }
+        });
+      },
+    });
+
+    assert.deepEqual([...walled], [], 'none walled in');
+    walkers.forEach(({ id }) => {
+      assert.ok(furthest.get(id)! > 1, `${id} walked ${furthest.get(id)} m`);
+    });
+  });
+
   test('walled in, it stands still and tries again only every few seconds', () => {
     const room = open([
       wall('north', [-1, 1], [0.6, 1]),

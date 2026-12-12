@@ -3,6 +3,7 @@ import * as grids from 'arm/walker/grid';
 import { route, search } from 'arm/walker/search';
 import type { Tick } from 'arm/walker/types';
 
+import { apart } from './apart';
 import { leave } from './leave';
 import { walled } from './walled';
 
@@ -37,7 +38,7 @@ const plan = (tick: Omit<Tick, 'dt'>) => {
   walker.searches += 1;
 
   if (to < 0) {
-    walled(walker);
+    apart(tick);
 
     return;
   }

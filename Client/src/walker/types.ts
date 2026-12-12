@@ -17,6 +17,7 @@ type Walker = {
   path: Point[];
   /** Seconds. */
   left: number;
+  /** On its way out of a unit standing by, or a step away from the walkers round it: once there it plans again at once. */
   leaving: boolean;
   /** Kept until its next goal. */
   avoid: Box[];
