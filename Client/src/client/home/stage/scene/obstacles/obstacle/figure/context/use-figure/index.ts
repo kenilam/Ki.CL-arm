@@ -8,6 +8,7 @@ import { figure } from 'arm/client/home/shapes';
 import { centre } from 'arm/client/home/stage/scene/centre';
 import { useObstacleContext } from 'arm/client/home/stage/scene/obstacles/obstacle/context';
 
+import { ease } from './ease';
 import { pace } from './pace';
 import { turn } from './turn';
 
@@ -23,6 +24,8 @@ const useFigure = () => {
     return figure(material);
   }, [material]);
   const stride = useRef({ phase: 0, swing: 0, placed: false });
+  // How far it was drawn walking this frame, which the view follows while it's selected: not a drag, nor where it was first placed (D188).
+  const stepRef = useRef(new THREE.Vector3());
 
   useEffect(() => {
     return () => {
@@ -43,17 +46,11 @@ const useFigure = () => {
     }
 
     const share = stride.current.placed ? Math.min(1, delta * CATCH) : 1;
-    const from = group.position.clone();
     const held = dragRef.current;
     const to =
       held?.at ??
       (one ? new THREE.Vector3(one.at.x, 0, one.at.z) : centre(box));
-
-    group.position.set(
-      from.x + (to.x - from.x) * (held ? 1 : share),
-      0,
-      from.z + (to.z - from.z) * (held ? 1 : share)
-    );
+    const step = ease({ group, share: held ? 1 : share, to });
 
     if (one && !held) {
       turn({ group, heading: one.heading, share });
@@ -64,17 +61,20 @@ const useFigure = () => {
       dragRef.current = null;
     }
 
+    stepRef.current.copy(
+      stride.current.placed && !held ? step : new THREE.Vector3()
+    );
     stride.current.placed = true;
     pace({
       limbs: drawn.limbs,
       stride: stride.current,
-      walked: from.distanceTo(group.position),
+      walked: step.length(),
       walking: !!one?.moving && !held,
       share,
     });
   });
 
-  return { drawn, place };
+  return { drawn, place, stepRef };
 };
 
 export { useFigure };
