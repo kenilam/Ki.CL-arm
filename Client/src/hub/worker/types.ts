@@ -6,6 +6,7 @@ import type { Target } from 'arm/hub/board';
 import type { Bounds } from 'arm/hub/room';
 import type { Floor } from 'arm/hub/floor';
 import type { Cell, Hub, Line, Riding, Structure } from 'arm/hub/hub';
+import type * as state from 'arm/hub/state';
 import type { Event } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
 import type { State, Walker } from 'arm/walker';
@@ -103,6 +104,24 @@ type Stats = {
     searches: number;
     state: State;
   }[];
+  /** The runner's machine beside the load, only on a remote floor (D190). */
+  machine?: Machine;
+};
+
+/**
+ * The runner's machine over the last report (D190): its CPU time as a share
+ * of every core, 1 being every core busy; its cores; the share of the time
+ * each thread was busy, the hub's and each arm's; and its memory and the
+ * most it may use, in bytes. Every core busy means too many arms, and cores
+ * free with the load still high means one arm's world is slow.
+ */
+type Machine = {
+  cpu: number;
+  cores: number;
+  hub: number;
+  arms: { arm: string; busy: number }[];
+  memory: number;
+  limit: number;
 };
 
 /** What the worker gathers between reports of how hard the floor works: when it started, the ticks and their time, the slowest, the real time and floor time they covered, the steps they ran, and the worlds built in all at each report over the last minute (D186). */
@@ -131,6 +150,8 @@ type Learning = {
 /** Everything the worker keeps between messages: the hub, its clock, and what the page was last told. */
 type Session = {
   post: (message: Outbound[]) => void;
+  /** Starts an arm's station on a thread of its own, the browser's worker or the runner's (D197). */
+  connect: state.Hub['connect'];
   hub: Hub | null;
   last: number;
   /** The time the wall clock has run that the floor hasn't yet, in seconds, never more than a frame. */
@@ -164,4 +185,4 @@ type Session = {
   learning: Learning;
 };
 
-export type { Inbound, Learning, Meter, Outbound, Session, Stats };
+export type { Inbound, Learning, Machine, Meter, Outbound, Session, Stats };

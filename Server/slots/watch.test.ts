@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { database } from './fixture.js';
+import { database } from 'arm/shared/slots/fixture.js';
+
 import { reserve } from './reserve.js';
 import { watch } from './watch.js';
 

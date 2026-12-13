@@ -10,11 +10,13 @@
   },
   "workspaces": [
     "Client",
+    "Runner",
     "Server"
   ],
   "scripts": {
     "breaking": "buf breaking --against '.git#branch=main'",
     "build": "yarn workspace client run build",
+    "build:runner": "tsx Runner/build.ts",
     "build:server": "esbuild Server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=Server/dist/index.js",
     "build:watch": "yarn workspace client run build --watch",
     "codegen": "buf generate",
@@ -22,9 +24,10 @@
     "development": "yarn workspace client run dev",
     "format": "buf format -w",
     "lint": "buf lint && oxlint",
+    "runner": "yarn run build:runner && node Runner/dist/index.js",
     "serve": "tsx --tsconfig Server/tsconfig.json Server/index.ts",
-    "test": "yarn workspace client run test && yarn workspace server run test",
-    "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck"
+    "test": "yarn workspace client run test && yarn workspace server run test && yarn workspace runner run test",
+    "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck && yarn workspace runner run typecheck"
   },
   "author": "hello@ki-cl.com",
   "license": "ISC",

@@ -10,6 +10,7 @@ RUN corepack enable
 COPY package.json yarn.lock .yarnrc.yml ./
 COPY .yarn/patches ./.yarn/patches
 COPY Client/package.json ./Client/
+COPY Runner/package.json ./Runner/
 COPY Server/package.json ./Server/
 
 RUN yarn install --immutable

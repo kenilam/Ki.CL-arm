@@ -1,5 +1,4 @@
 import type { Obstacle } from 'arm/protocol';
-import { connect } from 'arm/station';
 import { type Cell, create, type Line } from 'arm/hub/hub';
 
 import type { Session } from './types';
@@ -16,7 +15,12 @@ const build = (
 ) => {
   session.hub?.close();
 
-  const hub = create({ cells, lines, obstacles, connect });
+  const hub = create({
+    cells,
+    lines,
+    obstacles,
+    connect: session.connect,
+  });
 
   session.hub = hub;
   session.learning = { ...session.learning, over: 0, under: 0, trial: 0 };

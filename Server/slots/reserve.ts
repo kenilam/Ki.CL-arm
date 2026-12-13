@@ -4,10 +4,7 @@ import { mongo } from 'mongoose';
 
 import * as errors from '@/errors.js';
 
-import { Slots, type Slot } from './model.js';
-
-/** How long a lease lasts unless the runner renews it. */
-export const LEASE = 30_000;
+import { LEASE, Slots, type Slot } from 'arm/shared/slots/model.js';
 
 // A number another floor holds is passed over; a visitor who holds another slot is busy.
 const held = (error: unknown) => {
@@ -78,6 +75,7 @@ export async function reserve({
     lease: {
       floor: randomUUID(),
       userGUID,
+      claimed: false,
       expiresAt: new Date(now.getTime() + LEASE),
     },
   });

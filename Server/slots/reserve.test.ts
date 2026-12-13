@@ -3,10 +3,11 @@ import { describe, it } from 'node:test';
 
 import { GraphQLError } from 'graphql';
 
-import { database } from './fixture.js';
+import { database } from 'arm/shared/slots/fixture.js';
+import { LEASE, Slots } from 'arm/shared/slots/model.js';
+
 import { free } from './free.js';
-import { Slots } from './model.js';
-import { LEASE, reserve } from './reserve.js';
+import { reserve } from './reserve.js';
 
 database();
 
@@ -27,6 +28,7 @@ describe('reserve', () => {
 
     assert.equal(slot?.floor, floor);
     assert.equal(slot?.userGUID, 'a');
+    assert.equal(slot?.claimed, false);
     assert.ok(slot.expiresAt.getTime() <= Date.now() + LEASE);
     assert.ok(slot.expiresAt.getTime() > Date.now() + LEASE - 1000);
     assert.equal(await free({ slots: 2 }), 1);
@@ -53,11 +55,12 @@ describe('reserve', () => {
     assert.equal(await free({ slots: 2 }), 1);
   });
 
-  it('takes back a number whose lease has lapsed', async () => {
+  it('takes back a number whose lease has lapsed, even one a runner claimed', async () => {
     await Slots.create({
       _id: 1,
       floor: 'lapsed',
       userGUID: 'a',
+      claimed: true,
       expiresAt: lapsed(),
     });
 
@@ -66,6 +69,7 @@ describe('reserve', () => {
 
     assert.equal(slot?.userGUID, 'b');
     assert.equal(slot?.floor, floor);
+    assert.equal(slot?.claimed, false);
   });
 
   it("doesn't hold a visitor out with their own lapsed lease", async () => {
@@ -73,6 +77,7 @@ describe('reserve', () => {
       _id: 2,
       floor: 'lapsed',
       userGUID: 'a',
+      claimed: false,
       expiresAt: lapsed(),
     });
 
@@ -93,6 +98,7 @@ describe('reserve', () => {
       _id: 1,
       floor: 'lapsed',
       userGUID: 'a',
+      claimed: false,
       expiresAt: lapsed(),
     });
 
@@ -104,6 +110,7 @@ describe('reserve', () => {
       _id: 2,
       floor: 'lapsed',
       userGUID: 'z',
+      claimed: false,
       expiresAt: lapsed(),
     });
 

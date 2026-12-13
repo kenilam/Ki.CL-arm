@@ -1,5 +1,5 @@
 export * as consoles from './console';
-export type { Inbound, Outbound } from './worker';
+export type { Inbound, Machine, Outbound } from './worker';
 export type { Board, Target } from './board';
 export type { Floor } from './floor';
 export {
