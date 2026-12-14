@@ -5,10 +5,10 @@ import { Trans, useTranslation } from 'design/hooks';
 
 import { useRemote } from 'arm/client/home/remote/use-remote';
 
-// The button's name, then what's under way or how many floors are free, which describes the button; the name alone while remote mode is on, or before the count arrives.
+// The button's name, then what's under way or how many floors are free, which describes the button; the name alone while remote mode is on, or before the count arrives. While it's off, a line below says what turning it on does.
 const Hint: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { count, status } = useRemote();
+  const { count, status, wish } = useRemote();
   const description = status ? t(status) : count;
 
   return (
@@ -29,6 +29,7 @@ const Hint: React.FunctionComponent = () => {
           </span>
         )}
       </Text>
+      {wish ? null : <Text>{t('remote_about')}</Text>}
     </PopoverHint>
   );
 };

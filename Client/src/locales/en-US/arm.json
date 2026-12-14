@@ -166,6 +166,7 @@
   "refused_too_short": "A belt has to run across at least two cells.",
   "refused_unworked": "No free arm stands beside that belt to load it.",
   "refused_working": "Cases on those pallets are still moving. Try again once they've gone.",
+  "remote_about": "Runs the simulation on our server for up to an hour: physics, sensing and planning in MuJoCo, as on this device.",
   "remote_free_one": "{{free}} remote is available",
   "remote_free_other": "{{free}} remotes are available",
   "remote_hint": "<label>Remote mode</label>: {{message}}",
