@@ -13,6 +13,7 @@ import { useObstacles } from './use-obstacles';
 import { usePallets } from './use-pallets';
 import { usePanel } from './use-panel';
 import { useRecord } from './use-record';
+import { useRemoteHint } from './use-remote-hint';
 import { useRoom } from './use-room';
 import { useSelect } from './use-select';
 import { useSelection } from './use-selection';
@@ -59,6 +60,7 @@ const useValue = () => {
     ...telemetry,
     ...useAddObstacle({ ...obstacles, ...changes, ...room, ...select }),
     ...useAddStationPart({ ...edits, ...changes, ...select }),
+    ...useRemoteHint({ ...console, ...floor, ...panel }),
     ...useHub(hub),
   };
 };

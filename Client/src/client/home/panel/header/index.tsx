@@ -19,7 +19,7 @@ const Header: React.FunctionComponent = () => {
       gap='narrow'
       justifyContent='start'
     >
-      <Remote size='small' />
+      <Remote place='header' />
       {TABS.map((tab) => {
         return <Tab key={tab} tab={tab} />;
       })}

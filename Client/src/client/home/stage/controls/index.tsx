@@ -28,7 +28,7 @@ const Controls: React.FunctionComponent = () => {
       )}
       gap='narrow'
     >
-      <Remote />
+      <Remote place='corner' />
       <Stats />
       <Play />
       <Open />
