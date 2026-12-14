@@ -27,6 +27,7 @@ export function listen({
   build,
   every,
   hub,
+  signal,
 }: {
   server: Server;
   key: string;
@@ -34,6 +35,7 @@ export function listen({
   every: number;
   /** The hub's thread, built (`build.ts`). */
   hub: URL;
+  signal: AbortSignal;
 }): WebSocketServer {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: LARGEST });
 
@@ -61,6 +63,7 @@ export function listen({
         given: address.searchParams.get('build'),
         every,
         hub,
+        signal,
       });
     });
   });

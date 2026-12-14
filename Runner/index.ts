@@ -19,12 +19,23 @@ const server = createServer((_, response) => {
 async function start() {
   await database.connect();
 
-  listen({
+  const stopping = new AbortController();
+  const sockets = listen({
     server,
     key: environment.KICL_CLIENT_KEY,
     build: build({ root: path.resolve('.') }),
     every: EVERY,
     hub: new URL('./threads/hub.js', import.meta.url),
+    signal: stopping.signal,
+  });
+
+  process.once('SIGTERM', () => {
+    console.log(`Runner stopping, open floors: ${sockets.clients.size}`);
+    server.close();
+    sockets.close(() => {
+      process.exit(0);
+    });
+    stopping.abort();
   });
 
   server.listen(environment.PORT, () => {

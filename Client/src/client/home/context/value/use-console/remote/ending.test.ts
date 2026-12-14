@@ -89,6 +89,23 @@ describe('ending', () => {
     );
   });
 
+  test('takes a runner that stopped as no end, wherever the floor was (D240)', () => {
+    assert.equal(
+      ending({ was: remote, now: { on: 'local', closed: 1001 }, away: false }),
+      null,
+      'stopped while remote'
+    );
+    assert.equal(
+      ending({
+        was: starting,
+        now: { on: 'local', closed: 1001 },
+        away: false,
+      }),
+      null,
+      'stopped while starting'
+    );
+  });
+
   test('takes a drop while the floor was away as the hidden move, and no other end (D214, D221)', () => {
     assert.equal(
       ending({ was: remote, now: { on: 'local', closed: 1006 }, away: true }),

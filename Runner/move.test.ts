@@ -25,7 +25,14 @@ const stops: (() => void)[] = [];
 before(async () => {
   const server = createServer();
 
-  listen({ server, key: KEY, build: BUILD, every: 200, hub: HUB });
+  listen({
+    server,
+    key: KEY,
+    build: BUILD,
+    every: 200,
+    hub: HUB,
+    signal: new AbortController().signal,
+  });
   await new Promise<void>((done) => {
     server.listen(0, '127.0.0.1', done);
   });
