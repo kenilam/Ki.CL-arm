@@ -43,7 +43,7 @@ type Inbound =
   | { type: 'pile'; id: string; cases: Case[] }
   | { type: 'relayout'; layout: Layout }
   | { type: 'relocate'; to: Parameters<typeof commands.relocate>[1] }
-  | { type: 'save' }
+  | { type: 'save'; worlds: boolean }
   | { type: 'solids'; solids: Omit<Solids, 'cases'> };
 
 /** How hard a station's thread works: the milliseconds its last tick took, the bytes of MuJoCo's heap on it, and how many worlds it has built (D186). */

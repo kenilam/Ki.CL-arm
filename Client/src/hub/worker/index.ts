@@ -1,7 +1,7 @@
 import { connect } from 'arm/station';
 
 import { run } from './run';
-import type { Inbound, Machine, Outbound } from './types';
+import type { Inbound, Machine, Outbound, Saved } from './types';
 
 const scope = self as unknown as {
   onmessage: ((event: MessageEvent<Inbound>) => void) | null;
@@ -19,4 +19,4 @@ scope.onmessage = ({ data }) => {
   receive(data);
 };
 
-export type { Inbound, Machine, Outbound };
+export type { Inbound, Machine, Outbound, Saved };

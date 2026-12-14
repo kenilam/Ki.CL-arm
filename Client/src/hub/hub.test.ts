@@ -200,10 +200,14 @@ describe('the hub', () => {
     });
     assert.equal(hub.riders.get('line')?.length, 1, 'a case rides the belt');
 
-    let saved: Parameters<Parameters<typeof hub.save>[0]>[0] | null = null;
+    let saved: Parameters<Parameters<typeof hub.save>[0]['saved']>[0] | null =
+      null;
 
-    hub.save((floor) => {
-      saved = structuredClone(floor);
+    hub.save({
+      worlds: true,
+      saved: (floor) => {
+        saved = structuredClone(floor);
+      },
     });
     assert.ok(saved, 'every station answered at once');
 

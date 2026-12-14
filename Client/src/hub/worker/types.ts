@@ -52,7 +52,7 @@ type Inbound =
   | { type: 'ride'; line: string; riders: Riding[] };
 
 /**
- * What the hub sends back, with `ready` from the runner once it has claimed the floor's lease, before its hub has a floor (D198): that a new floor was built, the floor saved and gzipped (D201), whether it plays, each station's layout
+ * What the hub sends back, with `ready` from the runner once it has claimed the floor's lease, before its hub has a floor (D198): that a new floor was built, the floor saved and gzipped (D201), a copy of a floor on the runner once a second with how many messages its hub has heard (D202, D204), whether it plays, each station's layout
  * and the lines on the floor once built, the board as it changes, what rides
  * each line, the loose cases the hub holds, in the floor's frame (D178), the
  * walkers where they are (D188), and every station's events.
@@ -61,6 +61,7 @@ type Outbound =
   | { type: 'ready' }
   | { type: 'built' }
   | { type: 'saved'; floor: Uint8Array<ArrayBuffer> }
+  | { type: 'copy'; floor: Uint8Array<ArrayBuffer>; heard: number }
   | { type: 'playing'; on: boolean }
   | {
       type: 'layouts';
@@ -157,6 +158,9 @@ type Session = {
   post: (message: Outbound[]) => void;
   /** Starts an arm's station on a thread of its own, the browser's worker or the runner's (D197). */
   connect: state.Hub['connect'];
+  /** Whether the floor sends the page a copy of itself once a second, as only a floor on the runner does, and how many messages its thread has heard, each copy's count (D202, D205). */
+  copies: boolean;
+  heard: number;
   hub: Hub | null;
   last: number;
   /** The time the wall clock has run that the floor hasn't yet, in seconds, never more than a frame. */

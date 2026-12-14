@@ -145,10 +145,16 @@ const create = ({
     solids: (solids: Omit<Solids, 'cases'>) => {
       post({ type: 'solids', solids });
     },
-    /** Asks for everything the station and its thread keep, as data, between ticks; `saved` is called with it (D190). */
-    save: (saved: (kept: Saved) => void) => {
+    /** Asks for everything the station and its thread keep, as data, between ticks, the worlds left out of a copy (D204); `saved` is called with it (D190). */
+    save: ({
+      worlds,
+      saved,
+    }: {
+      worlds: boolean;
+      saved: (kept: Saved) => void;
+    }) => {
       saves.push(saved);
-      post({ type: 'save' });
+      post({ type: 'save', worlds });
     },
     // A tick still waiting settles, so the hub's clock never waits on a station that's gone.
     close: () => {

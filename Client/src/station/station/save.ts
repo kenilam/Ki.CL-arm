@@ -1,10 +1,10 @@
 import * as state from 'arm/station/state';
 
-/** Everything the station keeps, as data (D190). */
+/** Everything the station keeps, as data (D190), its worlds left out of a copy (D204). */
 const create = (station: state.Station) => {
   return {
-    save: () => {
-      return state.save(station);
+    save: ({ worlds }: { worlds: boolean }) => {
+      return state.save({ station, worlds });
     },
   };
 };

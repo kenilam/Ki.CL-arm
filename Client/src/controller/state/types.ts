@@ -58,7 +58,7 @@ type Arm = {
   reports: Report[];
 };
 
-/** A controller as `save` gives it, its world saved too (D190). */
-type Saved = Omit<Arm, 'world'> & { world: physics.Saved };
+/** A controller as `save` gives it, its world saved too (D190), or left out of a copy (D204). */
+type Saved = Omit<Arm, 'world'> & { world: physics.Saved | null };
 
 export type { Arm, Saved };

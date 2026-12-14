@@ -6,7 +6,8 @@ import { after, before, describe, it } from 'node:test';
 import { WebSocket } from 'ws';
 
 import type { Inbound, Outbound } from 'arm/hub';
-import { CLOSED, pack, unpack } from 'arm/hub/link';
+import { CLOSED, gunzip, pack, unpack } from 'arm/hub/link';
+import type { Saved } from 'arm/hub/worker';
 import { database } from 'arm/shared/slots/fixture.js';
 import { LEASE, Slots } from 'arm/shared/slots/model.js';
 
@@ -252,6 +253,46 @@ describe('a floor socket', () => {
     await until(async () => {
       return !(await Slots.exists({ floor: 'floor-1' }));
     }, 'the lease is deleted');
+  });
+
+  it('sends the page a copy of the floor once a second, its worlds left out, with how many messages its hub has heard (D202, D204, D205)', async () => {
+    await leased();
+
+    const { socket, received, closed } = open();
+
+    await new Promise((done) => {
+      socket.on('open', done);
+    });
+    send(socket, ONE_ARM);
+    send(socket, { type: 'hold', on: true });
+    await until(() => {
+      return received.some(({ type }) => {
+        return type === 'copy';
+      });
+    }, 'a copy comes');
+
+    const copy = received.find((message) => {
+      return message.type === 'copy';
+    });
+    const saved =
+      copy?.type === 'copy'
+        ? (unpack(await gunzip(copy.floor)) as Saved)
+        : undefined;
+    const stations = [...(saved?.hub.stations.values() ?? [])];
+
+    assert.equal(copy?.type === 'copy' && copy.heard, 2, 'both messages');
+    assert.equal(stations.length, 1, 'the arm');
+    assert.deepEqual(
+      stations.map(({ thread }) => {
+        return [thread.station.scratch, thread.station.trial, thread.arm.world];
+      }),
+      [[null, null, null]],
+      'without its worlds'
+    );
+    assert.equal(saved?.hub.held, true, 'as it stands');
+
+    socket.close();
+    await closed;
   });
 
   it('ends the floor with 4003 when its lease is lost', async () => {

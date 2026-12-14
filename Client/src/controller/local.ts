@@ -17,7 +17,7 @@ const local = ({
 }: {
   arm: string;
   saved?: Saved;
-}): Link & { save: () => Saved } => {
+}): Link & { save: (given: { worlds: boolean }) => Saved } => {
   const controller = create({ arm, saved });
   const handlers = new Set<(report: Report) => void>();
 
@@ -58,8 +58,8 @@ const local = ({
         return handlers.delete(handler);
       };
     },
-    save: () => {
-      return controller.save();
+    save: (given) => {
+      return controller.save(given);
     },
     close: () => {
       handlers.clear();

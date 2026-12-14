@@ -6,9 +6,12 @@ import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 import { local } from 'arm/station/local';
 
+import * as link from 'arm/hub/link';
+
+import { copy } from './copy';
 import { flush } from './flush';
 import * as sessions from './session';
-import type { Inbound, Outbound } from './types';
+import type { Inbound, Outbound, Saved } from './types';
 
 await physics.load();
 
@@ -154,5 +157,35 @@ test('a floor saved by one hub thread goes on in another from where it was, told
   assert.ok(
     again.stations.get('1,0')!.snapshot().cases.c1,
     'stacked on a pallet at the end of the line'
+  );
+});
+
+test("a copy leaves every world out, and the floor goes on before it's gzipped (D204)", async (t) => {
+  const { session, posted, send } = open(t);
+
+  send({
+    type: 'floor',
+    floor: { cells: [{ hex: A, arm: 'arm-a' }], lines: [], pallets: [] },
+  });
+  send({ type: 'place', edit: 2, target: pallet });
+  copy(session, session.hub!);
+  assert.equal(session.moving, false, 'ticks go on once the stations answer');
+
+  const sent = await posting(posted, 'copy');
+  const saved = sent && (link.unpack(await link.gunzip(sent.floor)) as Saved);
+  const [station] = saved ? [...saved.hub.stations.values()] : [];
+
+  assert.deepEqual(
+    [station?.thread.station.scratch, station?.thread.station.trial],
+    [null, null],
+    "the planner's worlds"
+  );
+  assert.equal(station?.thread.arm.world, null, "the arm's world");
+  assert.deepEqual(
+    saved?.inbox.map(({ type }) => {
+      return type;
+    }),
+    ['place'],
+    "with what the hub hasn't done yet"
   );
 });

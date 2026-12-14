@@ -215,9 +215,9 @@ const create = ({ arm: id, saved }: { arm: string; saved?: Saved }) => {
     telemetry,
     tick,
     walkers,
-    /** Everything the controller keeps, as data (D190). */
-    save: () => {
-      return save(arm);
+    /** Everything the controller keeps, as data (D190), its world left out of a copy (D204). */
+    save: ({ worlds }: { worlds: boolean }) => {
+      return save({ arm, worlds });
     },
     close: () => {
       physics.free(arm.world);

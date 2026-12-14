@@ -1,5 +1,4 @@
-import * as link from 'arm/hub/link';
-
+import { send } from './send';
 import type { Kept } from './types';
 
 /** What the console held, sent where the floor runs now; held on while a move is under way or nothing runs. */
@@ -13,7 +12,7 @@ const flush = (kept: Kept) => {
 
   if (on === 'remote' && socket) {
     kept.waiting.splice(0).forEach((message) => {
-      socket.send(link.pack(message));
+      send(kept, message);
     });
 
     return;

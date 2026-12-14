@@ -2,6 +2,7 @@ import * as link from 'arm/hub/link';
 
 import { flush } from './flush';
 import { heard } from './heard';
+import { keep } from './keep';
 import { start } from './start';
 import type { Kept } from './types';
 
@@ -13,6 +14,7 @@ const TOO_BIG = 1009;
  * runner's floor tells the page anything, it runs there and what waited is
  * sent on. A socket closed before then loads the save into a new thread
  * here; a save past the largest message stays here and the floor runs on.
+ * The save is the first copy, heard with the `load` (D206).
  */
 const handover = (kept: Kept, floor: Uint8Array<ArrayBuffer>) => {
   const socket = kept.socket!;
@@ -41,11 +43,16 @@ const handover = (kept: Kept, floor: Uint8Array<ArrayBuffer>) => {
       kept.socket = null;
       kept.side.set({ on: 'local', closed: code });
     };
-    heard(socket, kept.tell);
+    heard(socket, (next) => {
+      kept.tell(keep(kept, next));
+    });
     flush(kept);
-    kept.tell(batch);
+    kept.tell(keep(kept, batch));
   });
   socket.send(link.pack({ type: 'load', floor }));
+  kept.sent = 1;
+  kept.copy = { floor, heard: 1 };
+  kept.resend = [];
 };
 
 export { handover };

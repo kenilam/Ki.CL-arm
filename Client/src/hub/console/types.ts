@@ -17,7 +17,13 @@ type Platform = {
   open: (id: string) => WebSocket;
 };
 
-/** What the console keeps: where the floor runs, and what it holds while there's nowhere to send it or a move is under way (D198). */
+/**
+ * What the console keeps: where the floor runs, and what it holds while
+ * there's nowhere to send it or a move is under way (D198). For a floor on
+ * the runner, how many messages it sent on the socket, the newest copy of
+ * the floor with how many of them the runner had heard, and what it sent
+ * after that, to send again after a drop (D202, D206).
+ */
 type Kept = {
   platform: Platform;
   side: ReturnType<typeof sides.create>;
@@ -25,6 +31,9 @@ type Kept = {
   thread: Thread | null;
   socket: WebSocket | null;
   waiting: Inbound[];
+  sent: number;
+  copy: Omit<Extract<Outbound, { type: 'copy' }>, 'type'> | null;
+  resend: Inbound[];
 };
 
 export type { Kept, Platform, Side, Thread };

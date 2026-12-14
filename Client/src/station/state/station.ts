@@ -143,13 +143,13 @@ type Station = {
   } | null;
 };
 
-/** A station as `save` gives it: its planner's two worlds saved too, and of the plan it was working out only the step that started it (D190). */
+/** A station as `save` gives it: its planner's two worlds saved too, or left out of a copy (D204), and of the plan it was working out only the step that started it (D190). */
 type Saved = Omit<
   Station,
   'link' | 'unlisten' | 'scratch' | 'trial' | 'planning'
 > & {
-  scratch: physics.Saved;
-  trial: physics.Saved;
+  scratch: physics.Saved | null;
+  trial: physics.Saved | null;
   planning: Pick<NonNullable<Station['planning']>, 'by'> | null;
 };
 

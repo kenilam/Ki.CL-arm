@@ -1,7 +1,7 @@
-import * as link from 'arm/hub/link';
-
 import { flush } from './flush';
 import { heard } from './heard';
+import { keep } from './keep';
+import { send } from './send';
 import { start } from './start';
 import type { Kept } from './types';
 
@@ -39,7 +39,7 @@ const local = (kept: Kept) => {
     });
 
     if (saved?.type !== 'saved') {
-      kept.tell(batch);
+      kept.tell(keep(kept, batch));
 
       return;
     }
@@ -51,7 +51,7 @@ const local = (kept: Kept) => {
     kept.side.set({ on: 'local', closed: ASKED });
     flush(kept);
   });
-  socket.send(link.pack({ type: 'save' }));
+  send(kept, { type: 'save' });
 };
 
 export { local };

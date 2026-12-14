@@ -33,10 +33,10 @@ const HANDLERS: Handlers = {
   relocate: ({ station }, { to }) => {
     station.relocate(to);
   },
-  save: ({ station, link }) => {
+  save: ({ station, link }, { worlds }) => {
     return {
       type: 'save',
-      saved: { station: station.save(), arm: link.save() },
+      saved: { station: station.save({ worlds }), arm: link.save({ worlds }) },
     };
   },
   solids: ({ station }, { solids }) => {

@@ -12,20 +12,23 @@ const save = (session: Session) => {
   }
 
   session.moving = true;
-  hub.save((floor) => {
-    const saved: Saved = {
-      hub: floor,
-      edit: session.edit,
-      list: session.list,
-      inbox: session.inbox,
-      blocks: session.blocks,
-    };
+  hub.save({
+    worlds: true,
+    saved: (floor) => {
+      const saved: Saved = {
+        hub: floor,
+        edit: session.edit,
+        list: session.list,
+        inbox: session.inbox,
+        blocks: session.blocks,
+      };
 
-    link.gzip(link.pack(saved)).then((zipped) => {
-      session.post([{ type: 'saved', floor: zipped }]);
-      session.moving = false;
-      flush(session);
-    });
+      link.gzip(link.pack(saved)).then((zipped) => {
+        session.post([{ type: 'saved', floor: zipped }]);
+        session.moving = false;
+        flush(session);
+      });
+    },
   });
 };
 

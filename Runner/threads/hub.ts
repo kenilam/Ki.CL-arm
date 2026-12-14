@@ -9,7 +9,7 @@ import { machine } from '@/machine.js';
 const port = parentPort!;
 const measure = machine({ threads });
 
-// The machine goes beside the load in each second's report (D190).
+// The machine goes beside the load in each second's report (D190), and only a floor here sends copies (D205).
 const receive = run({
   post: (messages) => {
     port.postMessage(
@@ -21,6 +21,7 @@ const receive = run({
     );
   },
   connect,
+  copies: true,
 });
 
 port.on('message', (message: Inbound) => {

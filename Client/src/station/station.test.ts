@@ -1420,7 +1420,10 @@ test('a station saved while it works out a plan, made again with its arm on anot
   const steps = 8;
   const frame = steps * TICK;
   const save = () => {
-    return { station: station.save(), arm: wire.save() };
+    return {
+      station: station.save({ worlds: true }),
+      arm: wire.save({ worlds: true }),
+    };
   };
   let saved = save();
 

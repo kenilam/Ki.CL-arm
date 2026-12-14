@@ -30,6 +30,9 @@ const create = (platform: Platform) => {
     thread: null,
     socket: null,
     waiting: [],
+    sent: 0,
+    copy: null,
+    resend: [],
   };
 
   return {
