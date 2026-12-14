@@ -14,6 +14,7 @@ const create = ({
     last: 0,
     owed: 0,
     ticking: false,
+    moving: false,
     shown: '',
     laid: 0,
     edit: 0,

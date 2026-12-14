@@ -13,7 +13,9 @@ import type { State, Walker } from 'arm/walker';
 
 /**
  * What the console sends the hub. `floor` is the whole thing at once: the
- * hub builds from the configuration and is ready to run. The rest change a
+ * hub builds from the configuration and is ready to run. `save` asks for the
+ * floor as data between ticks, and `load` goes on from one, when the floor
+ * moves between the page and the runner (D190, D198). The rest change a
  * running floor one piece at a time; `redraw` swaps one belt and its end
  * arm for another in one step, and `relocate` moves an arm or a belt with
  * its whole unit, or either refuses (D116, D125).
@@ -27,7 +29,8 @@ type Inbound =
   | { type: 'hold'; on: boolean }
   | { type: 'play'; on: boolean }
   | { type: 'view'; at: Parameters<Hub['view']>[0] }
-  | { type: 'load'; hex: Hex }
+  | { type: 'save' }
+  | { type: 'load'; floor: Uint8Array<ArrayBuffer> }
   | { type: 'block'; list: number; boxes: Obstacle[]; moved: boolean }
   | { type: 'drag'; id: string | null }
   | {
@@ -49,13 +52,14 @@ type Inbound =
   | { type: 'ride'; line: string; riders: Riding[] };
 
 /**
- * What the hub sends back: that a new floor was built, whether it plays, each station's layout
+ * What the hub sends back: that a new floor was built, the floor saved and gzipped (D201), whether it plays, each station's layout
  * and the lines on the floor once built, the board as it changes, what rides
  * each line, the loose cases the hub holds, in the floor's frame (D178), the
  * walkers where they are (D188), and every station's events.
  */
 type Outbound =
   | { type: 'built' }
+  | { type: 'saved'; floor: Uint8Array<ArrayBuffer> }
   | { type: 'playing'; on: boolean }
   | {
       type: 'layouts';
@@ -158,6 +162,8 @@ type Session = {
   owed: number;
   /** Whether the arms are still answering the last tick: the next waits for every one. */
   ticking: boolean;
+  /** Whether the floor is being saved or loaded (D198): ticks and the console's messages wait for it. */
+  moving: boolean;
   shown: string;
   laid: number;
   /** The newest edit the hub applied, and the newest the page was told of. */
@@ -185,4 +191,19 @@ type Session = {
   learning: Learning;
 };
 
-export type { Inbound, Learning, Machine, Meter, Outbound, Session, Stats };
+/** A floor as `save` gives it: the hub, with the edit and obstacle list numbers the page counts on and what the console sent that the hub hasn't done yet. What's the machine's own, the meter and the learned cap, stays, and what the page was told is sent again (D190). */
+type Saved = { hub: state.Saved } & Pick<
+  Session,
+  'edit' | 'list' | 'inbox' | 'blocks'
+>;
+
+export type {
+  Inbound,
+  Learning,
+  Machine,
+  Meter,
+  Outbound,
+  Saved,
+  Session,
+  Stats,
+};

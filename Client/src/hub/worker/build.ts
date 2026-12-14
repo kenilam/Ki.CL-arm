@@ -1,20 +1,16 @@
 import type { Obstacle } from 'arm/protocol';
 import { type Cell, create, type Line } from 'arm/hub/hub';
 
+import { start } from './start';
 import type { Session } from './types';
-import { meter } from './meter';
-import { wake } from './wake';
-import { WAKE } from './constants';
 
-/** A new hub from `cells` and `lines`, each arm's station in a worker of its own with its controller and world, capped as the visit has learned so far (D187). */
+/** A new hub from `cells` and `lines`, each arm's station in a worker of its own with its controller and world. */
 const build = (
   session: Session,
   cells: Cell[],
   lines: Line[],
   obstacles?: Obstacle[]
 ) => {
-  session.hub?.close();
-
   const hub = create({
     cells,
     lines,
@@ -22,23 +18,7 @@ const build = (
     connect: session.connect,
   });
 
-  session.hub = hub;
-  session.learning = { ...session.learning, over: 0, under: 0, trial: 0 };
-  hub.cap(session.learning.arms);
-  session.last = performance.now();
-  session.meter = meter({ since: session.last });
-  session.owed = 0;
-  session.shown = '';
-  session.rode.clear();
-  session.loose = '';
-  session.walked = '';
-  session.blocks = null;
-  session.drawn = null;
-  session.loop ??= setInterval(() => {
-    return wake(session);
-  }, WAKE);
-  session.laid = hub.laid();
-  session.answered = session.edit;
+  start(session, hub);
   session.post([
     { type: 'built' },
     { type: 'layouts', edit: session.edit, ...hub.layouts() },

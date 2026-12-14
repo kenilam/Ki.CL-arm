@@ -1,11 +1,13 @@
 import { build } from './build';
 import { coalesce } from './coalesce';
 import { floor } from './floor';
+import { load } from './load';
 import { move } from './move';
 import { place } from './place';
 import { redraw } from './redraw';
 import { relocate } from './relocate';
 import { remove } from './remove';
+import { save } from './save';
 import { structure } from './structure';
 import type { Inbound, Session } from './types';
 
@@ -34,9 +36,8 @@ const HANDLERS: Handlers = {
   view: ({ hub }, data) => {
     return hub?.view(data.at);
   },
-  load: ({ hub }, data) => {
-    return hub?.load(data.hex);
-  },
+  save,
+  load,
   block: coalesce,
   drag: ({ hub }, data) => {
     return hub?.drag(data.id);
