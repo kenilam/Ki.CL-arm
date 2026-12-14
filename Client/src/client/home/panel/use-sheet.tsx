@@ -27,7 +27,7 @@ const CONTENTS = {
 const useSheet = () => {
   const { t } = useTranslation('arm');
   const { id } = useParams();
-  const { pane, panelRef, tab } = useHomeContext();
+  const { onPanelOpenChange, pane, panelRef, tab } = useHomeContext();
   // The log's search takes the footer's place, the readout has none, and a tab has the draft's while the draft plays.
   const footer = {
     log: 'log' as const,
@@ -52,6 +52,7 @@ const useSheet = () => {
     ) : null,
     header: <Header />,
     id: PANEL,
+    onOpenChange: onPanelOpenChange,
     ref: panelRef,
   };
 };
