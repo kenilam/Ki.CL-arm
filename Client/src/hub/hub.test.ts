@@ -183,6 +183,61 @@ describe('the hub', () => {
     assert.equal(hub.board.targets()[0].claimed, null);
   });
 
+  test('a floor saved with a case riding its belt, made again on new threads, goes on and delivers it as the one it came from does (D190)', () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const { hub, run } = build(
+      [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+      ],
+      [{ id: 'line', cells: [a, b] }]
+    );
+
+    hub.place(one(b, a));
+    run(60, () => {
+      return Boolean(hub.riders.get('line')?.length);
+    });
+    assert.equal(hub.riders.get('line')?.length, 1, 'a case rides the belt');
+
+    let saved: Parameters<Parameters<typeof hub.save>[0]['saved']>[0] | null =
+      null;
+
+    hub.save({
+      worlds: true,
+      saved: (floor) => {
+        saved = structuredClone(floor);
+      },
+    });
+    assert.ok(saved, 'every station answered at once');
+
+    const again = create({ saved, connect: local });
+    const steps = 8;
+
+    made.push(again);
+    assert.deepEqual(again.riders, hub.riders);
+    assert.deepEqual(again.board.targets(), hub.board.targets());
+    assert.deepEqual(
+      again.stations.get('1,0')!.snapshot(),
+      hub.stations.get('1,0')!.snapshot()
+    );
+
+    [hub, again].forEach((floor) => {
+      for (
+        let at = 0;
+        at < 60 && !floor.stations.get('1,0')!.snapshot().cases.c1;
+        at += steps * TICK
+      ) {
+        floor.tick(steps);
+      }
+
+      assert.ok(
+        floor.stations.get('1,0')!.snapshot().cases.c1,
+        'stacked on a pallet at the end of the line'
+      );
+    });
+  });
+
   test("a pallet under its arm's belt is left, and the arm says why once", () => {
     const a = { q: 0, r: 0 };
     const b = neighbour(a, 0);
@@ -1086,6 +1141,86 @@ describe('the hub', () => {
       return riding().length === 0;
     });
     assert.equal(riding().length, 0, 'once it runs, arm-b takes the case');
+  });
+
+  test('a unit with a station still building its worlds after a takeover stands by with nothing said of it, out of the cap, and runs once the station is built (D208)', () => {
+    const a = { q: 0, r: 0 };
+    const b = neighbour(a, 0);
+    const c = { q: -4, r: 0 };
+    const ticked = new Set<string>();
+    let building = true;
+    const hub = create({
+      cells: [
+        { hex: a, arm: 'arm-a' },
+        { hex: b, arm: 'arm-b' },
+        { hex: c, arm: 'arm-c' },
+      ],
+      lines: [{ id: 'line', cells: [a, b] }],
+      connect: (spec) => {
+        const station = local(spec);
+        const { tick } = station;
+
+        station.tick = (...given) => {
+          ticked.add(station.id);
+
+          return tick(...given);
+        };
+        Object.defineProperty(station, 'building', {
+          get: () => {
+            return station.id === 'arm-b' && building;
+          },
+        });
+
+        return station;
+      },
+    });
+    const riding = () => {
+      return hub.riders.get('line')!;
+    };
+    const run = (seconds: number, until: () => boolean) => {
+      for (let at = 0; at < seconds && !until(); at += 8 * TICK) {
+        hub.tick(8);
+      }
+    };
+    const said = () => {
+      return hub.drain().filter(({ event }) => {
+        return event.type === 'note' && /standby|resumed/.test(event.key);
+      });
+    };
+
+    made.push(hub);
+    [a, b, c].forEach((at) => {
+      return hub.load(at);
+    });
+    hub.place(one(b, a));
+    run(2, () => {
+      return false;
+    });
+    assert.deepEqual(
+      [...hub.waiting()].sort(),
+      ['arm-a', 'arm-b'],
+      "the building station's whole unit stands by"
+    );
+    assert.deepEqual(
+      [...ticked].sort(),
+      ['arm-a', 'arm-c'],
+      'the building station gets no tick'
+    );
+    assert.deepEqual(
+      hub.capacity(),
+      { running: 1, next: null },
+      'the cap has no unit to grow into'
+    );
+    assert.equal(riding().length, 0, 'arm-a waits with its case');
+    assert.deepEqual(said(), [], 'nothing is said of it');
+
+    building = false;
+    run(60, () => {
+      return riding().length > 0;
+    });
+    assert.deepEqual([...hub.waiting()], [], 'the unit runs once it is built');
+    assert.equal(riding().length, 1, 'arm-a puts the case on the belt');
+    assert.deepEqual(said(), [], 'still nothing said');
   });
 
   test('an obstacle on a belt stops the line until it is taken off', () => {

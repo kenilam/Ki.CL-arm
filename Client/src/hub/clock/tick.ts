@@ -36,7 +36,10 @@ const tick = (hub: Hub, steps: number) => {
 
   const { playing } = hub;
   const floor = worlds.everything(hub);
-  const running = [...hub.stations];
+  // A station building its worlds after a takeover can't answer a tick yet, so the floor doesn't wait for it (D208).
+  const running = [...hub.stations].filter(([, one]) => {
+    return !one.building;
+  });
 
   hand(hub);
   const settle = () => {

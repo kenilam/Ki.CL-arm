@@ -4,7 +4,7 @@ import type { Line as Geometry } from 'arm/grid/layout';
 import type { Board, Target } from 'arm/hub/board';
 import type { Bounds } from 'arm/hub/room';
 import type { Event, Rider } from 'arm/station/events';
-import type { Spec, Station } from 'arm/station';
+import type { Saved as Kept, Spec, Station } from 'arm/station';
 import type { Case } from 'arm/station/spec';
 import type { Grid, Walker } from 'arm/walker';
 
@@ -28,8 +28,8 @@ type Hub = {
   lines: Line[];
   leaving: { cells: Set<string>; lines: Set<string> };
   laid: number;
-  /** Starts the station for an arm, wherever it runs. */
-  connect: (spec: Spec) => Station;
+  /** Starts the station for an arm, wherever it runs, made again from `saved` when there is one (D190). */
+  connect: (spec: Spec & { saved?: Kept }) => Station;
   /** Each line as laid on the floor. */
   floor: Geometry[];
   bounds: Bounds;
@@ -53,8 +53,10 @@ type Hub = {
   cap: number;
   /** Where the view's middle meets the floor, as the page last said once the view came to rest; until it says, the floor's own middle. The units nearest it run first (D187). */
   view: { x: number; z: number } | null;
-  /** The arms of the units beyond the cap, picked each tick: their time stands still while the rest of the floor plays (D187). */
+  /** The arms of the units beyond the cap, picked each tick, and of the units standing by while a station in them builds its worlds after a takeover: their time stands still while the rest of the floor plays (D187, D208). */
   waiting: Set<string>;
+  /** The arms of `waiting` that wait for a station building its worlds, not for the cap (D208). */
+  standing: Set<string>;
   /** Every obstacle as the visitor placed it, each walker where it was put: the list the page keeps. */
   placed: Obstacle[];
   /** The obstacles that stand on the floor, in its frame. Every station gets them in its own. */
@@ -85,4 +87,18 @@ type Hub = {
 
 type Structure = Pick<Hub, 'cells' | 'lines' | 'leaving'>;
 
-export type { Cell, Hub, Line, Riding, Structure, Tagged };
+/**
+ * A hub as `save` gives it: each station as it saved itself, and what each
+ * was last told, by its cell, in place of the stations themselves; the
+ * board and the walkers' squares are made again from the rest (D190).
+ */
+type Saved = Omit<
+  Hub,
+  'connect' | 'stations' | 'told' | 'shown' | 'grid' | 'board'
+> & {
+  stations: Map<string, Kept>;
+  told: Map<string, string>;
+  shown: Map<string, string>;
+};
+
+export type { Cell, Hub, Line, Riding, Saved, Structure, Tagged };

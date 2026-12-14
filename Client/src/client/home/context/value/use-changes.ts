@@ -1,18 +1,18 @@
 import type { Obstacle } from 'arm/protocol';
 
-import type { useEditsContext } from './edits-context';
-import type { useObstaclesContext } from './obstacles-context';
-import type { useSetupContext } from './setup-context';
+import type { useEdits } from './use-edits';
+import type { useObstacles } from './use-obstacles';
+import type { useSetup } from './use-setup';
 
 // Any change to what's on the floor makes it the draft.
 const useChanges = ({
   obstacles,
   block,
-  change: send,
+  queue,
   edit,
-}: ReturnType<typeof useObstaclesContext> &
-  ReturnType<typeof useEditsContext> &
-  Pick<ReturnType<typeof useSetupContext>, 'edit'>) => {
+}: ReturnType<typeof useObstacles> &
+  ReturnType<typeof useEdits> &
+  Pick<ReturnType<typeof useSetup>, 'edit'>) => {
   const update = (boxes: Obstacle[]) => {
     block(boxes);
     edit();
@@ -39,10 +39,10 @@ const useChanges = ({
         })
       );
     },
-    change: (one: Parameters<typeof send>[0]) => {
+    change: (one: Parameters<typeof queue>[0]) => {
       edit();
 
-      return send(one);
+      return queue(one);
     },
   };
 };

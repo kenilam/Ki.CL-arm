@@ -10,6 +10,7 @@ import type { Session } from './types';
 const flush = (session: Session) => {
   while (
     !session.ticking &&
+    !session.moving &&
     session.inbox.length &&
     [...(session.hub?.stations.values() ?? [])].every(({ answered }) => {
       return answered;

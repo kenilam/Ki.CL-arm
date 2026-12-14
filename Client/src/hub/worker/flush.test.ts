@@ -6,9 +6,8 @@ import { create } from 'arm/hub/hub';
 import { local } from 'arm/station/local';
 
 import { flush } from './flush';
-import { learning } from './learning';
-import { meter } from './meter';
-import type { Inbound, Session } from './types';
+import * as sessions from './session';
+import type { Inbound } from './types';
 import * as physics from 'arm/physics';
 
 await physics.load();
@@ -23,27 +22,9 @@ const start = () => {
     lines: [],
     connect: local,
   });
-  const session: Session = {
-    post: () => {},
+  const session = {
+    ...sessions.create({ post: () => {}, connect: local }),
     hub,
-    last: 0,
-    owed: 0,
-    ticking: false,
-    shown: '',
-    laid: 0,
-    edit: 0,
-    answered: 0,
-    loop: null,
-    rode: new Map(),
-    loose: '',
-    walked: '',
-    playing: true,
-    blocks: null,
-    drawn: null,
-    list: 0,
-    inbox: [],
-    meter: meter({ since: 0 }),
-    learning: learning(),
   };
 
   hub.load(A);

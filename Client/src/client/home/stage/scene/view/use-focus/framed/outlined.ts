@@ -2,8 +2,8 @@ import * as hex from 'arm/grid/hex';
 
 import * as cell from 'arm/client/home/stage/scene/corners';
 import { members } from 'arm/client/home/stage/scene/members';
+import { corners } from 'arm/client/home/stage/scene/view/boxes';
 
-import { corners } from './corners';
 import { type Floor, frame } from './frame';
 
 // The corners of what a move took, as it was outlined while dragged: a pallet alone, an arm or a belt with its whole unit, each arm by its hex's own corners rather than the box round them (D167).

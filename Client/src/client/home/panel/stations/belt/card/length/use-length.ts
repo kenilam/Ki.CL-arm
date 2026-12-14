@@ -4,7 +4,7 @@ import type { InputProps } from 'design/components';
 
 import { LENGTHS, useHomeContext } from 'arm/client/home/context';
 
-import { useFlash } from 'arm/client/home/panel/use-flash';
+import { useBlocked } from 'arm/client/home/panel/use-blocked';
 import { useHint } from 'arm/client/home/panel/use-hint';
 
 import { useBeltContext } from 'arm/client/home/panel/stations/belt/context';
@@ -13,7 +13,7 @@ import { useBeltContext } from 'arm/client/home/panel/stations/belt/context';
 const useLength = () => {
   const { change, select } = useHomeContext();
   const { id, length } = useBeltContext();
-  const blocked = useFlash();
+  const blocked = useBlocked();
   const hint = useHint({ id });
   const [draft, setDraft] = useState<string | null>(null);
   const [shortest, longest] = [LENGTHS[0], LENGTHS.at(-1)!];

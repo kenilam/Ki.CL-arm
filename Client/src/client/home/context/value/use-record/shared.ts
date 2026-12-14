@@ -1,4 +1,4 @@
-import type { Subject } from 'arm/client/home/context/value/pictures-context';
+import type { Subject } from 'arm/client/home/context/value/use-pictures';
 
 // A pile that hasn't changed is the same object in every line that shows it, so a run is stored with it once (D144).
 const shared = () => {

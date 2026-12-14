@@ -3,13 +3,13 @@ import { type TestContext, test } from 'node:test';
 
 import type { Obstacle } from 'arm/protocol';
 import { TICK } from 'arm/physics/constants';
+import { local } from 'arm/station/local';
 
 import { build } from './build';
 import { FRAME } from './constants';
-import { learning } from './learning';
-import { meter } from './meter';
 import { receive } from './receive';
-import type { Outbound, Session } from './types';
+import * as sessions from './session';
+import type { Outbound } from './types';
 import { wake } from './wake';
 
 const block = (x: number): Obstacle => {
@@ -30,30 +30,12 @@ const answered = () => {
 
 const start = (t: TestContext) => {
   const posted: Outbound[] = [];
-  const session: Session = {
+  const session = sessions.create({
     post: (messages) => {
       posted.push(...messages);
     },
-    hub: null,
-    last: 0,
-    owed: 0,
-    ticking: false,
-    shown: '',
-    laid: 0,
-    edit: 0,
-    answered: 0,
-    loop: null,
-    rode: new Map(),
-    loose: '',
-    walked: '',
-    playing: true,
-    blocks: null,
-    drawn: null,
-    list: 0,
-    inbox: [],
-    meter: meter({ since: 0 }),
-    learning: learning(),
-  };
+    connect: local,
+  });
 
   build(session, [], []);
   t.after(() => {

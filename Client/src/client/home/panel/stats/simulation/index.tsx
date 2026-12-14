@@ -2,7 +2,7 @@ import React from 'react';
 
 import { useTranslation } from 'design/hooks';
 
-import { useStats } from 'arm/client/home/use-stats';
+import { useReadout } from 'arm/client/home/use-readout';
 
 import { Figures } from 'arm/client/home/panel/stats/figures';
 import * as Graph from 'arm/client/home/panel/stats/graph';
@@ -11,7 +11,7 @@ import { Section } from 'arm/client/home/panel/stats/section';
 // Whether the floor keeps up with real time, and how much of each update the arms take, with the last minute of each (D186). Pace and load are two graphs, since they don't share a scale.
 const Simulation: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { readout, format } = useStats();
+  const { readout, format } = useReadout();
   const { floor } = readout;
 
   return (

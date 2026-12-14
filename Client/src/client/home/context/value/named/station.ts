@@ -1,4 +1,4 @@
-import type { Subject } from 'arm/client/home/context/value/pictures-context';
+import type { Subject } from 'arm/client/home/context/value/use-pictures';
 
 import type { Naming } from './types';
 

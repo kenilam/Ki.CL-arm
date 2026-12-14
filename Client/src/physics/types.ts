@@ -24,4 +24,10 @@ type World = {
   walking: Map<string, { index: number; height: number; velocity: number[] }>;
 };
 
-export type { World };
+/** A world as `save` gives it: MuJoCo's model as bytes and the state its next step starts from, beside what the world keeps of its own. */
+type Saved = Omit<World, 'model' | 'data'> & {
+  model: Uint8Array;
+  state: number[];
+};
+
+export type { Saved, World };

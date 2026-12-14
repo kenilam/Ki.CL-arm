@@ -5,7 +5,8 @@ import type { Target } from 'arm/hub/board';
 import type * as commands from 'arm/station/commands';
 import type { Event, Other, Rider } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
-import type { Picture, Station } from 'arm/station/state';
+import type * as controller from 'arm/controller/state';
+import type { Picture, Saved as Kept, Station } from 'arm/station/state';
 
 /** Which arm a station runs, and where it starts. */
 type Spec = Pick<Station, 'id' | 'hex' | 'layout'>;
@@ -42,6 +43,7 @@ type Inbound =
   | { type: 'pile'; id: string; cases: Case[] }
   | { type: 'relayout'; layout: Layout }
   | { type: 'relocate'; to: Parameters<typeof commands.relocate>[1] }
+  | { type: 'save'; worlds: boolean }
   | { type: 'solids'; solids: Omit<Solids, 'cases'> };
 
 /** How hard a station's thread works: the milliseconds its last tick took, the bytes of MuJoCo's heap on it, and how many worlds it has built (D186). */
@@ -55,4 +57,13 @@ type Answer = {
   stats: Stats;
 };
 
-export type { Answer, Inbound, Input, Spec, Stats };
+/** Everything a station's thread keeps, as data: the station and its arm's controller, for the hub to move the floor to another machine (D190). */
+type Saved = { station: Kept; arm: controller.Saved };
+
+/** What a station's thread sends the hub: that it has booted, its worlds built (D208), the answer to a tick, or to a save. */
+type Reply =
+  | { type: 'built' }
+  | ({ type: 'tick' } & Answer)
+  | { type: 'save'; saved: Saved };
+
+export type { Answer, Inbound, Input, Reply, Saved, Spec, Stats };

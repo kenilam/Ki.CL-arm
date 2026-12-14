@@ -20,8 +20,9 @@ lint:
 run:
 	@scripts/free-port.sh $(call env,PORT)
 	@scripts/free-port.sh $(call env,ARM_SERVER_PORT)
+	@scripts/free-port.sh $(call env,ARM_RUNNER_PORT)
 	@echo ⌛ running development...
-	yarn run serve & yarn run build:watch & yarn run development
+	yarn run serve & yarn run runner & yarn run build:watch & yarn run development
 
 run.production:
 	@scripts/free-port.sh $(call env,PORT)
@@ -31,6 +32,11 @@ run.production:
 run.server:
 	@echo ⌛ running the server...
 	yarn run serve
+
+# The remote floors' runner on ARM_RUNNER_PORT, built first; an engine change needs it built again.
+run.runner:
+	@echo ⌛ running the runner...
+	yarn run runner
 
 start:
 	@echo ⌛ starting...

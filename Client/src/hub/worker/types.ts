@@ -6,13 +6,16 @@ import type { Target } from 'arm/hub/board';
 import type { Bounds } from 'arm/hub/room';
 import type { Floor } from 'arm/hub/floor';
 import type { Cell, Hub, Line, Riding, Structure } from 'arm/hub/hub';
+import type * as state from 'arm/hub/state';
 import type { Event } from 'arm/station/events';
 import type { Case } from 'arm/station/spec';
 import type { State, Walker } from 'arm/walker';
 
 /**
  * What the console sends the hub. `floor` is the whole thing at once: the
- * hub builds from the configuration and is ready to run. The rest change a
+ * hub builds from the configuration and is ready to run. `save` asks for the
+ * floor as data between ticks, and `load` goes on from one, when the floor
+ * moves between the page and the runner (D190, D198). The rest change a
  * running floor one piece at a time; `redraw` swaps one belt and its end
  * arm for another in one step, and `relocate` moves an arm or a belt with
  * its whole unit, or either refuses (D116, D125).
@@ -26,7 +29,12 @@ type Inbound =
   | { type: 'hold'; on: boolean }
   | { type: 'play'; on: boolean }
   | { type: 'view'; at: Parameters<Hub['view']>[0] }
-  | { type: 'load'; hex: Hex }
+  | { type: 'save' }
+  | {
+      type: 'load';
+      floor: Uint8Array<ArrayBuffer>;
+      frames?: Frame[];
+    }
   | { type: 'block'; list: number; boxes: Obstacle[]; moved: boolean }
   | { type: 'drag'; id: string | null }
   | {
@@ -48,13 +56,16 @@ type Inbound =
   | { type: 'ride'; line: string; riders: Riding[] };
 
 /**
- * What the hub sends back: that a new floor was built, whether it plays, each station's layout
+ * What the hub sends back, with `ready` from the runner once it has claimed the floor's lease, before its hub has a floor (D198): that a new floor was built, the floor saved and gzipped (D201), a copy of a floor on the runner once a second with how many messages its hub has heard (D202, D204), whether it plays, each station's layout
  * and the lines on the floor once built, the board as it changes, what rides
  * each line, the loose cases the hub holds, in the floor's frame (D178), the
  * walkers where they are (D188), and every station's events.
  */
 type Outbound =
+  | { type: 'ready' }
   | { type: 'built' }
+  | { type: 'saved'; floor: Uint8Array<ArrayBuffer> }
+  | { type: 'copy'; floor: Uint8Array<ArrayBuffer>; heard: number }
   | { type: 'playing'; on: boolean }
   | {
       type: 'layouts';
@@ -73,6 +84,12 @@ type Outbound =
   | { type: 'event'; hex: Hex; arm: string; event: Event }
   | { type: 'note'; event: Extract<Event, { type: 'note' }> }
   | ({ type: 'stats' } & Stats);
+
+/** What moves on the floor as the page last heard it, the newest of each, sent with the `load` when the page takes a dropped floor over (D207): each arm's telemetry, each line's riders, the loose cases and the walkers. */
+type Frame = Extract<
+  Outbound,
+  { type: 'event' | 'riders' | 'loose' | 'walkers' }
+>;
 
 /**
  * How hard the floor worked over the last second (D186): its pace, floor
@@ -103,6 +120,24 @@ type Stats = {
     searches: number;
     state: State;
   }[];
+  /** The runner's machine beside the load, only on a remote floor (D190). */
+  machine?: Machine;
+};
+
+/**
+ * The runner's machine over the last report (D190): its CPU time as a share
+ * of every core, 1 being every core busy; its cores; the share of the time
+ * each thread was busy, the hub's and each arm's; and its memory and the
+ * most it may use, in bytes. Every core busy means too many arms, and cores
+ * free with the load still high means one arm's world is slow.
+ */
+type Machine = {
+  cpu: number;
+  cores: number;
+  hub: number;
+  arms: { arm: string; busy: number }[];
+  memory: number;
+  limit: number;
 };
 
 /** What the worker gathers between reports of how hard the floor works: when it started, the ticks and their time, the slowest, the real time and floor time they covered, the steps they ran, and the worlds built in all at each report over the last minute (D186). */
@@ -131,12 +166,19 @@ type Learning = {
 /** Everything the worker keeps between messages: the hub, its clock, and what the page was last told. */
 type Session = {
   post: (message: Outbound[]) => void;
+  /** Starts an arm's station on a thread of its own, the browser's worker or the runner's (D197). */
+  connect: state.Hub['connect'];
+  /** Whether the floor sends the page a copy of itself once a second, as only a floor on the runner does, and how many messages its thread has heard, each copy's count (D202, D205). */
+  copies: boolean;
+  heard: number;
   hub: Hub | null;
   last: number;
   /** The time the wall clock has run that the floor hasn't yet, in seconds, never more than a frame. */
   owed: number;
   /** Whether the arms are still answering the last tick: the next waits for every one. */
   ticking: boolean;
+  /** Whether the floor is being saved or loaded (D198): ticks and the console's messages wait for it. */
+  moving: boolean;
   shown: string;
   laid: number;
   /** The newest edit the hub applied, and the newest the page was told of. */
@@ -164,4 +206,20 @@ type Session = {
   learning: Learning;
 };
 
-export type { Inbound, Learning, Meter, Outbound, Session, Stats };
+/** A floor as `save` gives it: the hub, with the edit and obstacle list numbers the page counts on and what the console sent that the hub hasn't done yet. What's the machine's own, the meter and the learned cap, stays, and what the page was told is sent again (D190). */
+type Saved = { hub: state.Saved } & Pick<
+  Session,
+  'edit' | 'list' | 'inbox' | 'blocks'
+>;
+
+export type {
+  Frame,
+  Inbound,
+  Learning,
+  Machine,
+  Meter,
+  Outbound,
+  Saved,
+  Session,
+  Stats,
+};

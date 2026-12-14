@@ -1,6 +1,6 @@
 export { bearing } from './bearing';
 export { ceiling } from './ceiling';
-export { REST } from './constants';
+export { LINK, REST } from './constants';
 export { HOME } from './home';
 export { forward } from './forward';
 export { inside } from './inside';

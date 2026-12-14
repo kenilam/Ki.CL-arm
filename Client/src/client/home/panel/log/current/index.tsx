@@ -6,11 +6,11 @@ import { Card, Heading, Layout, Text } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { Lines } from 'arm/client/home/panel/log/lines';
-import { useLog } from 'arm/client/home/panel/log/use-log';
+import { useLines } from 'arm/client/home/panel/log/use-lines';
 
 const Current: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { filtered, lines } = useLog();
+  const { filtered, lines } = useLines();
 
   return (
     <Layout gap='narrow'>

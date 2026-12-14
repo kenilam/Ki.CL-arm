@@ -9,13 +9,14 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "arm/shared/*": ["../Shared/*"]
     },
     "skipLibCheck": true,
     "strict": true,
     "target": "ESNext",
     "types": ["node"]
   },
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", "../Shared/**/*.ts"],
   "exclude": ["node_modules/**/*"]
 }

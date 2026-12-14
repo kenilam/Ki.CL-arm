@@ -1,6 +1,7 @@
 // Protocol
 import type {
   Command,
+  Joints,
   Placement,
   Solids,
   Telemetry,
@@ -16,7 +17,7 @@ import { bearing, forward } from 'arm/model/kinematics';
 import { command } from './commands';
 import { run, touched, watch, yielded } from './run';
 import { brake, rest } from './servo';
-import { boot, stopped, working } from './state';
+import { boot, restore, save, stopped, working, type Saved } from './state';
 import * as world from './world';
 
 // Constants
@@ -29,8 +30,16 @@ import { SCAN } from './constants';
  * way, and reports back. `solids` tells it what stands round the arm, and
  * `others` the cases other worlds hold within its reach.
  */
-const create = ({ arm: id }: { arm: string }) => {
-  const arm = boot(id);
+const create = ({
+  arm: id,
+  saved,
+  joints,
+}: {
+  arm: string;
+  saved?: Saved;
+  joints?: Joints;
+}) => {
+  const arm = saved ? restore({ saved, joints }) : boot(id);
 
   const measured = () => {
     return physics.joints({ world: arm.world, grip: arm.drive.joints.grip });
@@ -215,6 +224,10 @@ const create = ({ arm: id }: { arm: string }) => {
     telemetry,
     tick,
     walkers,
+    /** Everything the controller keeps, as data (D190), its world left out of a copy (D204). */
+    save: ({ worlds }: { worlds: boolean }) => {
+      return save({ arm, worlds });
+    },
     close: () => {
       physics.free(arm.world);
     },

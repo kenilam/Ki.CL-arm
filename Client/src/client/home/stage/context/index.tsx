@@ -20,4 +20,4 @@ const useStageContext = () => {
 };
 
 export { StageProvider, useStageContext };
-export type { Stays } from './stays-context';
+export type { Stays } from './use-stays';

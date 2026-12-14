@@ -1,51 +1,55 @@
-import type { Station } from 'arm/station/station';
-
+import type { Thread } from './boot';
 import { tick } from './tick';
-import type { Answer, Inbound } from './types';
+import type { Inbound, Reply } from './types';
 
 type Messages = { [K in Inbound['type']]: Extract<Inbound, { type: K }> };
 
 type Handlers = {
-  [K in keyof Messages]: (
-    station: Station,
-    data: Messages[K]
-  ) => Answer | void;
+  [K in keyof Messages]: (thread: Thread, data: Messages[K]) => Reply | void;
 };
 
 const HANDLERS: Handlers = {
-  tick,
-  buffer: (station, { queue }) => {
+  tick: ({ station }, input) => {
+    return { type: 'tick', ...tick(station, input) };
+  },
+  buffer: ({ station }, { queue }) => {
     station.buffer(queue);
   },
-  leave: (station) => {
+  leave: ({ station }) => {
     station.leave();
   },
-  load: (station, { catalogue }) => {
+  load: ({ station }, { catalogue }) => {
     station.load(catalogue);
   },
-  obstacles: (station, { catalogue, moved }) => {
+  obstacles: ({ station }, { catalogue, moved }) => {
     station.obstacles(catalogue, moved);
   },
-  pile: (station, { id, cases }) => {
+  pile: ({ station }, { id, cases }) => {
     station.pile(id, cases);
   },
-  relayout: (station, { layout }) => {
+  relayout: ({ station }, { layout }) => {
     station.relayout(layout);
   },
-  relocate: (station, { to }) => {
+  relocate: ({ station }, { to }) => {
     station.relocate(to);
   },
-  solids: (station, { solids }) => {
+  save: ({ station, link }, { worlds }) => {
+    return {
+      type: 'save',
+      saved: { station: station.save({ worlds }), arm: link.save({ worlds }) },
+    };
+  },
+  solids: ({ station }, { solids }) => {
     station.solids(solids);
   },
 };
 
-/** What the hub sent, done to the station; a tick is answered. */
+/** What the hub sent, done to the station; a tick and a save are answered. */
 const serve = <K extends keyof Messages>(
-  station: Station,
+  thread: Thread,
   data: Messages[K] & { type: K }
 ) => {
-  return HANDLERS[data.type](station, data);
+  return HANDLERS[data.type](thread, data);
 };
 
 export { serve };

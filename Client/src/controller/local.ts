@@ -1,16 +1,27 @@
 // Protocol
-import type { Link, Report } from 'arm/protocol';
+import type { Joints, Link, Report } from 'arm/protocol';
 
 // Partials
 import { create } from './controller';
+import type { Saved } from './state';
 
 /**
  * An arm's controller on this thread, as its station sees it: the station's
  * worker runs it beside the station, and the tests run it on theirs.
- * A tick runs at once, its reports delivered before it returns.
+ * A tick runs at once, its reports delivered before it returns. `saved`
+ * makes it again as `save` gave it (D190).
  */
-const local = (arm: string): Link => {
-  const controller = create({ arm });
+const local = ({
+  arm,
+  saved,
+  joints,
+}: {
+  arm: string;
+  saved?: Saved;
+  /** Where a copy's arm is taken over, from its newest telemetry (D207). */
+  joints?: Joints;
+}): Link & { save: (given: { worlds: boolean }) => Saved } => {
+  const controller = create({ arm, saved, joints });
   const handlers = new Set<(report: Report) => void>();
 
   return {
@@ -49,6 +60,9 @@ const local = (arm: string): Link => {
       return () => {
         return handlers.delete(handler);
       };
+    },
+    save: (given) => {
+      return controller.save(given);
     },
     close: () => {
       handlers.clear();

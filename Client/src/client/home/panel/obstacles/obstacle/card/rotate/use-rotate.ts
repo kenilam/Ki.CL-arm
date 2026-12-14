@@ -4,7 +4,7 @@ import * as place from 'arm/hub/room';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import { useFlash } from 'arm/client/home/panel/use-flash';
+import { useBlocked } from 'arm/client/home/panel/use-blocked';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
 
@@ -13,7 +13,7 @@ const DEGREES = 180 / Math.PI;
 const useRotate = () => {
   const { id } = useObstacleContext();
   const { obstacles, place: put, room } = useHomeContext();
-  const blocked = useFlash();
+  const blocked = useBlocked();
   const box = obstacles.find((one) => {
     return one.id === id;
   });

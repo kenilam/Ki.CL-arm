@@ -2,13 +2,13 @@ import { useCallback } from 'react';
 
 import type { Room } from 'arm/hub/room';
 
-import type { useBoardContext } from './board-context';
-import type { useCellsContext } from './cells-context';
-import type { useLayoutContext } from './layout-context';
-import type { useObstaclesContext } from './obstacles-context';
-import type { usePalletsContext } from './pallets-context';
-import type { useTelemetryContext } from './telemetry-context';
-import type { useWalkersContext } from './walkers-context';
+import type { useBoard } from './use-board';
+import type { useCells } from './use-cells';
+import type { useLayout } from './use-layout';
+import type { useObstacles } from './use-obstacles';
+import type { usePallets } from './use-pallets';
+import type { useTelemetry } from './use-telemetry';
+import type { useWalkers } from './use-walkers';
 
 // Read when asked, since the cells, joints and walkers change every frame; the function keeps its identity until what's on the floor changes, so what's worked out from it isn't redone on every render. A walker stands where it has walked to, as on the hub's floor (D188).
 const useRoom = ({
@@ -21,13 +21,13 @@ const useRoom = ({
   targets,
   telemetry,
   standing,
-}: Pick<ReturnType<typeof useCellsContext>, 'cells'> &
-  Pick<ReturnType<typeof usePalletsContext>, 'outbound'> &
-  Pick<ReturnType<typeof useLayoutContext>, 'bounds' | 'lines' | 'stations'> &
-  Pick<ReturnType<typeof useObstaclesContext>, 'obstacles'> &
-  Pick<ReturnType<typeof useBoardContext>, 'targets'> &
-  Pick<ReturnType<typeof useTelemetryContext>, 'telemetry'> &
-  Pick<ReturnType<typeof useWalkersContext>, 'standing'>) => {
+}: Pick<ReturnType<typeof useCells>, 'cells'> &
+  Pick<ReturnType<typeof usePallets>, 'outbound'> &
+  Pick<ReturnType<typeof useLayout>, 'bounds' | 'lines' | 'stations'> &
+  Pick<ReturnType<typeof useObstacles>, 'obstacles'> &
+  Pick<ReturnType<typeof useBoard>, 'targets'> &
+  Pick<ReturnType<typeof useTelemetry>, 'telemetry'> &
+  Pick<ReturnType<typeof useWalkers>, 'standing'>) => {
   const room = useCallback((): Room => {
     return {
       stations: stations.map(({ arm, hex, layout }) => {

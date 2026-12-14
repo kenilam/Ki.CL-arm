@@ -29,8 +29,12 @@ const retry = (station: Station) => {
     return;
   }
 
-  think(station, 'retry', () => {
-    return station.parked.size ? plan(station) : null;
+  think({
+    station,
+    by: 'retry',
+    begin: () => {
+      return station.parked.size ? plan(station) : null;
+    },
   });
 };
 

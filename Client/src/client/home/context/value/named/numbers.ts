@@ -1,18 +1,15 @@
 import { index } from 'arm/grid/hex';
 
-import type { useBoardContext } from 'arm/client/home/context/value/board-context';
-import type { useLayoutContext } from 'arm/client/home/context/value/layout-context';
-import type { useObstaclesContext } from 'arm/client/home/context/value/obstacles-context';
+import type { useBoard } from 'arm/client/home/context/value/use-board';
+import type { useLayout } from 'arm/client/home/context/value/use-layout';
+import type { useObstacles } from 'arm/client/home/context/value/use-obstacles';
 
 import { cards } from './cards';
 import { reachable } from './reachable';
 
-type Floor = Pick<
-  ReturnType<typeof useLayoutContext>,
-  'stations' | 'structure'
-> &
-  Pick<ReturnType<typeof useBoardContext>, 'targets'> &
-  Pick<ReturnType<typeof useObstaclesContext>, 'obstacles'>;
+type Floor = Pick<ReturnType<typeof useLayout>, 'stations' | 'structure'> &
+  Pick<ReturnType<typeof useBoard>, 'targets'> &
+  Pick<ReturnType<typeof useObstacles>, 'obstacles'>;
 
 // Each name is a place in a list, so a card and the log name a thing alike (D111, D135); it's null once the thing is gone.
 const numbers = (floor: Floor) => {

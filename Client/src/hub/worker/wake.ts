@@ -18,7 +18,7 @@ import type { Session } from './types';
 const wake = (session: Session) => {
   const { hub } = session;
 
-  if (!hub || session.ticking) {
+  if (!hub || session.ticking || session.moving) {
     return;
   }
 

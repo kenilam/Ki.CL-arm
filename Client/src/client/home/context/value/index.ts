@@ -1,78 +1,65 @@
-import { useBoardContext } from './board-context';
-import { useCellsContext } from './cells-context';
-import { useConsoleContext } from './console-context';
-import { useEditsContext } from './edits-context';
-import { useHoldContext } from './hold-context';
-import { useLayoutContext } from './layout-context';
-import { useLogContext } from './log-context';
-import { useLooseContext } from './loose-context';
-import { useObstaclesContext } from './obstacles-context';
-import { usePalletsContext } from './pallets-context';
-import { usePanelContext } from './panel-context';
-import { usePicturesContext } from './pictures-context';
-import { usePlayContext } from './play-context';
-import { useRefusalsContext } from './refusals-context';
-import { useRidersContext } from './riders-context';
-import { useSelectionContext } from './selection-context';
-import { useSetupContext } from './setup-context';
-import { useStatsContext } from './stats-context';
-import { useTelemetryContext } from './telemetry-context';
-import { useTroublesContext } from './troubles-context';
-import { useAdd } from './use-add';
-import { useAddKind } from './use-add-kind';
+import { useAddObstacle } from './use-add-obstacle';
+import { useAddStationPart } from './use-add-station-part';
+import { useBoard } from './use-board';
+import { useCells } from './use-cells';
 import { useChanges } from './use-changes';
+import { useConsole } from './use-console';
+import { useEdits } from './use-edits';
+import { useHub } from './use-hub';
+import { useLayout } from './use-layout';
+import { useLog } from './use-log';
 import { useNote } from './use-note';
+import { useObstacles } from './use-obstacles';
+import { usePallets } from './use-pallets';
+import { usePanel } from './use-panel';
 import { useRecord } from './use-record';
 import { useRoom } from './use-room';
 import { useSelect } from './use-select';
-import { useViewContext } from './view-context';
-import { useWalkersContext } from './walkers-context';
+import { useSelection } from './use-selection';
+import { useSetup } from './use-setup';
+import { useStandby } from './use-standby';
+import { useTelemetry } from './use-telemetry';
+import { useWalkers } from './use-walkers';
 
 const useValue = () => {
-  const { hub } = useConsoleContext();
-  const setup = useSetupContext(hub);
-  const layout = useLayoutContext(hub);
-  const board = useBoardContext(hub);
-  const pallets = usePalletsContext(hub);
-  const cells = useCellsContext(hub);
-  const telemetry = useTelemetryContext(hub);
-  const obstacles = useObstaclesContext(hub);
-  const walkers = useWalkersContext(hub);
-  const panel = usePanelContext();
-  const edits = useEditsContext(hub);
+  const { hub, ...console } = useConsole();
+  const setup = useSetup(hub);
+  const layout = useLayout(hub);
+  const board = useBoard(hub);
+  const pallets = usePallets(hub);
+  const cells = useCells(hub);
+  const telemetry = useTelemetry(hub);
+  const obstacles = useObstacles(hub);
+  const walkers = useWalkers(hub);
+  const panel = usePanel();
+  const edits = useEdits(hub);
   const changes = useChanges({ ...obstacles, ...edits, ...setup });
   const floor = { ...layout, ...board, ...obstacles, ...walkers };
-  const select = useSelect({ ...floor, ...useSelectionContext(), ...panel });
+  const select = useSelect({ ...floor, ...useSelection(), ...panel });
   const room = useRoom({ ...cells, ...pallets, ...floor, ...telemetry });
-  const log = useLogContext(hub);
+  const log = useLog(hub);
 
   useNote({ ...setup, ...edits, ...floor });
   useRecord({ hub, ...setup, ...floor, ...pallets, ...cells, ...log });
+  useStandby({ hub, ...console, ...floor });
 
   return {
     hub,
-    ...setup,
-    ...floor,
-    ...pallets,
     ...cells,
-    ...useRidersContext(hub),
-    ...useLooseContext(hub),
-    ...telemetry,
-    ...edits,
     ...changes,
-    ...useRefusalsContext(hub),
-    ...useHoldContext(hub),
-    ...usePlayContext(hub),
-    ...useStatsContext(hub),
-    ...panel,
+    ...console,
+    ...edits,
+    ...floor,
     ...log,
-    ...useTroublesContext(hub),
-    ...select,
+    ...pallets,
+    ...panel,
     ...room,
-    ...useAdd({ ...obstacles, ...changes, ...room, ...select }),
-    ...useAddKind({ ...edits, ...changes, ...select }),
-    ...usePicturesContext(),
-    ...useViewContext(hub),
+    ...select,
+    ...setup,
+    ...telemetry,
+    ...useAddObstacle({ ...obstacles, ...changes, ...room, ...select }),
+    ...useAddStationPart({ ...edits, ...changes, ...select }),
+    ...useHub(hub),
   };
 };
 

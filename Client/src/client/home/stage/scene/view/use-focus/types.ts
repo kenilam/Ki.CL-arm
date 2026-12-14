@@ -1,3 +1,4 @@
+import type { Box } from 'arm/protocol';
 import type { THREE } from 'arm/three';
 
 type Orbit = {
@@ -7,12 +8,10 @@ type Orbit = {
   update: () => void;
 };
 
-// Where the view goes: centred on `at`, turned to `heading`, and back far enough to fit a sphere of `radius`.
+// Where the view goes: turned to `heading`, and as near as `boxes` fit the room the panel leaves (D220).
 type Goal = {
-  at: THREE.Vector3;
+  boxes: Box[];
   heading: number;
-  radius: number;
-  zoom: number;
 };
 
 export type { Goal, Orbit };

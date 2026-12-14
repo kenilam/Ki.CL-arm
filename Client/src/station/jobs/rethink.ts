@@ -103,10 +103,14 @@ const rethink = (station: Station) => {
     return replan(station);
   }
 
-  think(station, 'rest', () => {
-    return station.job === job && at(station).move === index
-      ? again(station, job, index)
-      : null;
+  think({
+    station,
+    by: 'rethink',
+    begin: () => {
+      return station.job === job && at(station).move === index
+        ? again(station, job, index)
+        : null;
+    },
   });
 };
 

@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 
 import { childCentre } from 'arm/grid';
 import * as hex from 'arm/grid/hex';
+import { LINK } from 'arm/model/kinematics';
 
 import { framed } from '.';
 
@@ -81,19 +82,19 @@ describe('framed', () => {
     assert.deepEqual(box?.max, FLOOR.obstacles[0].max);
   });
 
-  test('frames an arm by its whole hex, up to the top of the pallets in it', () => {
+  test('frames an arm by its whole hex, as tall as the arm stands at rest', () => {
     const box = framed({ ...FLOOR, selected: 'arm' })?.box;
 
     assert.deepEqual(box?.min, { x: -hex.RADIUS, y: 0, z: -hex.RADIUS });
     assert.equal(box?.max.x, hex.RADIUS);
-    assert.ok(near(box?.max.y, 0.45));
+    assert.ok(near(box?.max.y, LINK.base + LINK.upper));
   });
 
   test("frames a pallet with its arm's hex, in front of an arm that works no belt", () => {
     const found = framed({ ...FLOOR, selected: 'pallet' });
 
     assert.deepEqual(found?.box.min, { x: -hex.RADIUS, y: 0, z: -hex.RADIUS });
-    assert.ok(near(found?.box.max.y, 0.45));
+    assert.ok(near(found?.box.max.y, LINK.base + LINK.upper));
     assert.deepEqual(found?.looking, {
       from: childCentre(PALLET.at),
       to: hex.centre(A),
@@ -127,12 +128,12 @@ describe('framed', () => {
     assert.equal(framed({ ...FLOOR, selected: 'belt' })?.looking, null);
   });
 
-  test("frames a belt by its length, on the floor's axes as it runs", () => {
+  test("frames a belt by its length, on the floor's axes as it runs, and fits its own turned box", () => {
     const found = framed({ ...FLOOR, selected: 'belt' });
     const box = found?.box;
 
     assert.equal(box?.yaw, undefined);
-    assert.ok(near(found?.radius, Math.hypot(1, 0.25, 0.4)));
+    assert.ok(near(found?.turned[0].yaw, -Math.PI / 2));
     assert.ok(near((box?.max.z ?? 0) - (box?.min.z ?? 0), 2));
     assert.ok(near((box?.max.x ?? 0) - (box?.min.x ?? 0), 0.5));
     assert.ok(near(((box?.min.z ?? 0) + (box?.max.z ?? 0)) / 2, 2));

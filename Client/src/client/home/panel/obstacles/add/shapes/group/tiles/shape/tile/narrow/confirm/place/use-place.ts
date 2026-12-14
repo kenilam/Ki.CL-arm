@@ -7,13 +7,13 @@ import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/grou
 import { useNarrowContext } from 'arm/client/home/panel/obstacles/add/shapes/group/tiles/shape/tile/narrow/context';
 
 const usePlace = () => {
-  const { add, centreRef, hidePanel, obstacles } = useHomeContext();
+  const { addObstacle, centreRef, hidePanel, obstacles } = useHomeContext();
   const { name, size } = useShapeContext();
   const { close } = useNarrowContext();
 
   const onClick: ButtonProps['onClick'] = () => {
     if (
-      add({
+      addObstacle({
         at: centreRef.current,
         box: sized({ obstacles, shape: name, size }),
         reveal: false,

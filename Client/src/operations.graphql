@@ -1,0 +1,13 @@
+mutation kicl_armFloorReserve {
+  armFloorReserve {
+    id
+  }
+}
+
+subscription kicl_armCapacityChanged {
+  armCapacityChanged {
+    id
+    free
+    slots
+  }
+}

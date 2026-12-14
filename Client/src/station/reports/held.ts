@@ -8,11 +8,18 @@ import { answer, type Station } from 'arm/station/state';
  * A pick that found no case under the pad is answered the same way, once
  * the cases have come to rest. Anything during a back-off stops it where
  * it is. A stop for a walker waits for the arm's sensors to read clear
- * (D188).
+ * (D188). A takeover after a drop met nothing, so it counts nothing, and
+ * its badge has no log line, since the floor says it once (D209).
  */
 const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
   if (report.cause !== 'sensor') {
     return;
+  }
+
+  if (report.seen.includes('takeover')) {
+    answer(station, { key: 'takeover', repeat: true });
+
+    return recover(station);
   }
 
   // A touch names what it met, a pick that found no case under the pad names nothing, and a sighting is the obstacles alone.

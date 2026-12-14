@@ -16,6 +16,7 @@ export { replan } from './replan';
 export { rethink } from './rethink';
 export { rest } from './rest';
 export { retry } from './retry';
+export { rework } from './rework';
 export { spread } from './spread';
 export { stop } from './stop';
 export { stuck } from './stuck';

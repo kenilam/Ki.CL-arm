@@ -2,12 +2,12 @@ import type { Fiber } from 'arm/three';
 
 import { useSceneContext } from 'arm/client/home/stage/scene/context';
 import { onFloor } from 'arm/client/home/stage/scene/on-floor';
-import { useHold } from 'arm/client/home/stage/scene/use-hold';
+import { useGrip } from 'arm/client/home/stage/scene/use-grip';
 
 import { useHolding } from './use-holding';
 import { useLetGo } from './use-let-go';
 import { useMover } from './use-mover';
-import { useStays } from './use-stays';
+import { useStuck } from './use-stuck';
 
 type Group = Fiber.ThreeElements['group'];
 
@@ -18,10 +18,10 @@ const useDrag = ({
   kind,
 }: Parameters<typeof useMover>[0] & { from: { x: number; z: number } }) => {
   const { drag, grab, show } = useSceneContext();
-  const view = useHold();
+  const view = useGrip();
   const letGo = useLetGo();
   const { held, press } = useMover({ id, kind });
-  const stays = useStays(id);
+  const stays = useStuck(id);
   const holding = useHolding();
 
   return {

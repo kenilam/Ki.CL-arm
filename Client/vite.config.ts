@@ -6,6 +6,9 @@ import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
+// Vite bundles its config without tsconfig's paths, so `arm/shared/` doesn't resolve here.
+import { build } from '../Shared/build';
+
 import { api } from './api';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -100,6 +103,8 @@ export default defineConfig(({ command, mode }) => {
           },
         },
         '/assets': { ...proxy, target: read('KICL_CORE_URL') },
+        // A floor's socket on the runner, which answers at its own `/link` (D190).
+        '/link': { ...proxy, target: read('KICL_ARM_RUNNER_URL') },
       },
     };
   };
@@ -108,6 +113,9 @@ export default defineConfig(({ command, mode }) => {
     // Relative, so the remote works wherever the host places it.
     base: './',
     envDir,
+    define: {
+      'import.meta.env.BUILD': JSON.stringify(build({ root: envDir })),
+    },
     css: {
       preprocessorOptions: {
         scss: {
@@ -127,6 +135,7 @@ export default defineConfig(({ command, mode }) => {
       serve
         ? api({
             services: {
+              arm: read('KICL_ARM_URL'),
               identity: read('KICL_IDENTITY_URL'),
               i18n: read('KICL_I18N_URL'),
               notifications: read('KICL_NOTIFICATION_URL'),

@@ -17,6 +17,8 @@ import { place } from './place';
 import { placements } from './placements';
 import { probe } from './probe';
 import { release } from './release';
+import { restore } from './restore';
+import { save } from './save';
 import { show } from './show';
 import { stride } from './stride';
 import { take } from './take';
@@ -674,4 +676,34 @@ test('a walker body is sized to the person on it, taller and wider with their he
   assert.equal(ray(1.6, 0), -1, 'a 1.4 m walker misses a ray at 1.6 m');
   assert.equal(ray(0.5, 0.25), -1, 'and one 0.25 m to the side');
   assert.ok(ray(1.3, 0) > 0, 'but meets one at 1.3 m');
+});
+
+test('a saved world, made again, steps on exactly as the one it came from, with the changes made to its model since it was built (D190)', () => {
+  const world = build({
+    solids: { ...NOTHING, cases: [kase('a', { x: 0.6, y: 0.8, z: 0.2 }, 0.1)] },
+    from: null,
+    walkers: 1,
+  });
+
+  walk({
+    world,
+    walkers: [
+      { id: 'w1', at: { x: 2, z: 0 }, height: 1.4, velocity: { x: 0.5, z: 0 } },
+    ],
+  });
+  world.data.ctrl.set([0.4, -0.3]);
+  Array.from({ length: 100 }).forEach(() => {
+    mujoco.mj_step(world.model, world.data);
+  });
+
+  const again = restore(structuredClone(save(world)));
+
+  wait(world);
+  wait(again);
+
+  assert.deepEqual([...again.data.qpos], [...world.data.qpos]);
+  assert.deepEqual([...again.data.qvel], [...world.data.qvel]);
+  assert.deepEqual([...again.model.geom_size], [...world.model.geom_size]);
+  assert.deepEqual([...again.walking.keys()], ['w1']);
+  assert.notEqual(again.cases, world.cases);
 });

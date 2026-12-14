@@ -4,7 +4,7 @@ import { Badge } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import type { Readout } from 'arm/client/home/context';
-import { useStats } from 'arm/client/home/use-stats';
+import { useReadout } from 'arm/client/home/use-readout';
 
 import { useNames } from 'arm/client/home/panel/names';
 
@@ -20,7 +20,7 @@ const Walker: React.FunctionComponent<{
   walker: NonNullable<Readout['floor']>['walkers'][number];
 }> = ({ walker }) => {
   const { t } = useTranslation('arm');
-  const { format } = useStats();
+  const { format } = useReadout();
   const names = useNames(t);
 
   return (

@@ -1,10 +1,7 @@
 import type { Kind } from 'arm/client/home/kinds';
 
-import type {
-  Tab,
-  usePanelContext,
-} from 'arm/client/home/context/value/panel-context';
-import type { useSelectionContext } from 'arm/client/home/context/value/selection-context';
+import type { Tab, usePanel } from 'arm/client/home/context/value/use-panel';
+import type { useSelection } from 'arm/client/home/context/value/use-selection';
 
 // `reveal` opens the panel on the tab that lists it, and `focus` has its card take the focus once it's there. `from` is the station whose card a pallet was picked in, so that card stays open for a pallet it shares with a neighbour; anything else selected clears it.
 const select = ({
@@ -15,9 +12,9 @@ const select = ({
   setPane,
   setTab,
   showPanel,
-}: Pick<ReturnType<typeof useSelectionContext>, 'choose' | 'land' | 'setFrom'> &
+}: Pick<ReturnType<typeof useSelection>, 'choose' | 'land' | 'setFrom'> &
   Pick<
-    ReturnType<typeof usePanelContext>,
+    ReturnType<typeof usePanel>,
     'pane' | 'setPane' | 'setTab' | 'showPanel'
   >) => {
   return (
