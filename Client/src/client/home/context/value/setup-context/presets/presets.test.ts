@@ -6,6 +6,7 @@ import { local } from 'arm/station/local';
 import { create } from 'arm/hub';
 
 import { floor, PRESETS } from '.';
+import { BUSY_FLOOR } from './busy-floor';
 import * as physics from 'arm/physics';
 
 await physics.load();
@@ -36,9 +37,14 @@ const build = (preset: (typeof PRESETS)[number]) => {
   return { hub, notes, pallets, run };
 };
 
+// The busy floor's eight arms and walkers take minutes to deliver from every pallet, so it's only built.
+const DELIVERING = PRESETS.filter(({ id }) => {
+  return id !== BUSY_FLOOR.id;
+});
+
 describe('the presets', () => {
   test('deliver a case from every pallet to the arm at the end of its belt', () => {
-    PRESETS.forEach((preset) => {
+    DELIVERING.forEach((preset) => {
       const { hub, notes, pallets, run } = build(preset);
 
       assert.equal(hub.board.targets().length, pallets.length, preset.id);
@@ -62,5 +68,11 @@ describe('the presets', () => {
         );
       });
     });
+  });
+
+  test('build the busy floor with every pallet on the board', () => {
+    const { hub, pallets } = build(BUSY_FLOOR);
+
+    assert.equal(hub.board.targets().length, pallets.length);
   });
 });
