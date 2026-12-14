@@ -20,7 +20,7 @@ import { useShapeContext } from 'arm/client/home/panel/obstacles/add/shapes/grou
 const Default: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
   const { fits, label, name, size } = useShapeContext();
-  const { add, centreRef, obstacles } = useHomeContext();
+  const { addObstacle, centreRef, obstacles } = useHomeContext();
   const button = (
     <Button
       aria-labelledby={label}
@@ -29,7 +29,7 @@ const Default: React.FunctionComponent = () => {
       draggable={fits}
       onClick={(event) => {
         event.preventDefault();
-        add({
+        addObstacle({
           at: centreRef.current,
           box: sized({ obstacles, shape: name, size }),
           reveal: false,

@@ -14,7 +14,7 @@ import { useCatch } from './use-catch';
 
 // An obstacle, or an arm, pallet or belt from the stations tab, dropped where the pointer lets go; a pallet or a belt only on a spot within reach of it, outlined as the drag passes (D117). The floor holds until the hub has answered a stations drop, past the end of the drag that brought it (D163).
 const useDropped = () => {
-  const { add, addKind, hold, obstacles } = useSceneContext();
+  const { addObstacle, addStationPart, hold, obstacles } = useSceneContext();
   const { camera, gl } = Fiber.useThree();
   const { catchAt, release } = useCatch();
 
@@ -47,9 +47,12 @@ const useDropped = () => {
       if (kind) {
         const release = hold();
 
-        void addKind({ at, kind, reveal: true, within: WITHIN[kind] }).finally(
-          release
-        );
+        void addStationPart({
+          at,
+          kind,
+          reveal: true,
+          within: WITHIN[kind],
+        }).finally(release);
 
         return;
       }
@@ -58,7 +61,11 @@ const useDropped = () => {
         event.dataTransfer!.getData(shapes.DROP_TYPE)
       ) as { shape: Shape; size: shapes.Size };
 
-      add({ at, box: shapes.sized({ obstacles, shape, size }), reveal: true });
+      addObstacle({
+        at,
+        box: shapes.sized({ obstacles, shape, size }),
+        reveal: true,
+      });
     };
 
     canvas.addEventListener('dragover', over);
@@ -70,7 +77,16 @@ const useDropped = () => {
       canvas.removeEventListener('dragleave', release);
       canvas.removeEventListener('drop', drop);
     };
-  }, [add, addKind, camera, catchAt, gl, hold, obstacles, release]);
+  }, [
+    addObstacle,
+    addStationPart,
+    camera,
+    catchAt,
+    gl,
+    hold,
+    obstacles,
+    release,
+  ]);
 };
 
 export { useDropped };

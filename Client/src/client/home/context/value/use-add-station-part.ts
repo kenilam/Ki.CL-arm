@@ -5,7 +5,7 @@ import { nearest, type useEdits } from './use-edits';
 import type { useSelect } from './use-select';
 
 // An arm goes to the free cell nearest the point; a pallet or a belt to the spot nearest it, no farther than `within` (D117). An arm or a belt is named here, so it's selected now and its card takes the focus once the hub has it; a pallet's name is the slot it lands on.
-const useAddKind = ({
+const useAddStationPart = ({
   change,
   select,
   spots,
@@ -13,7 +13,7 @@ const useAddKind = ({
   Pick<ReturnType<typeof useSelect>, 'select'> &
   Pick<ReturnType<typeof useEdits>, 'spots'>) => {
   return {
-    addKind: async ({
+    addStationPart: async ({
       at,
       kind,
       reveal,
@@ -68,4 +68,4 @@ const useAddKind = ({
   };
 };
 
-export { useAddKind };
+export { useAddStationPart };

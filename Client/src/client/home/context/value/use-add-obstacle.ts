@@ -2,7 +2,7 @@ import * as rooms from 'arm/hub/room';
 import type { Obstacle } from 'arm/protocol';
 
 // `reveal` opens the panel on the new obstacle, which a full-screen panel on a small screen leaves shut.
-const useAdd = ({
+const useAddObstacle = ({
   place,
   room,
   select,
@@ -12,7 +12,7 @@ const useAdd = ({
   select: (id: string, options: { reveal: 'obstacles' | null }) => void;
 }) => {
   return {
-    add: ({
+    addObstacle: ({
       at,
       box,
       reveal,
@@ -39,4 +39,4 @@ const useAdd = ({
   };
 };
 
-export { useAdd };
+export { useAddObstacle };

@@ -1,5 +1,5 @@
-import { useAdd } from './use-add';
-import { useAddKind } from './use-add-kind';
+import { useAddObstacle } from './use-add-obstacle';
+import { useAddStationPart } from './use-add-station-part';
 import { useBoard } from './use-board';
 import { useCells } from './use-cells';
 import { useChanges } from './use-changes';
@@ -57,8 +57,8 @@ const useValue = () => {
     ...select,
     ...setup,
     ...telemetry,
-    ...useAdd({ ...obstacles, ...changes, ...room, ...select }),
-    ...useAddKind({ ...edits, ...changes, ...select }),
+    ...useAddObstacle({ ...obstacles, ...changes, ...room, ...select }),
+    ...useAddStationPart({ ...edits, ...changes, ...select }),
     ...useHub(hub),
   };
 };
