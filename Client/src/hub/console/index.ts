@@ -1,5 +1,6 @@
 import type { Inbound, Outbound } from 'arm/hub/worker';
 
+import { ASKED } from './closed';
 import { flush } from './flush';
 import { local } from './local';
 import { remote } from './remote';
@@ -58,8 +59,16 @@ const create = (platform: Platform) => {
 
         if (kept.socket) {
           kept.socket.onclose = null;
-          kept.socket.close();
+          kept.socket.close(ASKED);
           kept.socket = null;
+        }
+
+        kept.copy = null;
+        kept.resend = [];
+        kept.frames.clear();
+
+        if (kept.side.get().on !== 'local') {
+          kept.side.set({ on: 'local', closed: ASKED });
         }
       };
     },

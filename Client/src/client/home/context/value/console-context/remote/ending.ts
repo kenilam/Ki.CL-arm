@@ -6,9 +6,11 @@ import { CLOSES, type Kind } from './constants';
 const ending = ({
   was,
   now,
+  away,
 }: {
   was: consoles.Side;
   now: consoles.Side;
+  away: boolean;
 }): Kind | null => {
   if (
     now.on !== 'local' ||
@@ -19,9 +21,10 @@ const ending = ({
     return null;
   }
 
-  return (
-    CLOSES[now.closed] ?? (was.on === 'remote' ? 'dropped' : 'unreachable')
-  );
+  const kind =
+    CLOSES[now.closed] ?? (was.on === 'remote' ? 'dropped' : 'unreachable');
+
+  return kind === 'dropped' && away ? null : kind;
 };
 
 export { ending };

@@ -10,6 +10,7 @@ const LEVELS = {
   large: 'WARNING',
   dropped: 'WARNING',
   lost: 'WARNING',
+  hour: 'INFO',
 } as const;
 
 type Kind = keyof typeof LEVELS;
@@ -22,5 +23,14 @@ const CLOSES: Partial<Record<number, Kind>> = {
   [consoles.TOO_BIG]: 'large',
 };
 
-export { CLOSES, LEVELS };
+/** How long a hidden tab keeps its floor on our machines (D214). */
+const HIDDEN = 5 * 60 * 1000;
+
+/** How long after the tab is shown a close still counts as the hidden move: the runner's ping period (D221). */
+const GRACE = 10 * 1000;
+
+/** Cloud Run ends a request at 60 minutes, and the floor's socket is one; the minute left covers the save (D215). */
+const HOUR = 59 * 60 * 1000;
+
+export { CLOSES, GRACE, HIDDEN, HOUR, LEVELS };
 export type { Kind };
