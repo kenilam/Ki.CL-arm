@@ -9,7 +9,8 @@ import * as lease from '@/lease.js';
 
 /**
  * One floor for one socket (D190, D194, D196). A page on another build is
- * refused, then the floor's lease is claimed, or the socket refused. The hub
+ * refused, then the floor's lease is claimed, or the socket refused; once
+ * it's claimed the page is told the runner is ready (D198). The hub
  * runs in a thread of its own, the console's messages carried both ways as
  * MessagePack, and what the page sends before it starts waits for it. Every
  * `every` ms the page is pinged and the lease renewed: a ping not answered by
@@ -145,6 +146,7 @@ export function floor({
 
       kept.claimed = true;
       start();
+      socket.send(pack([{ type: 'ready' } satisfies Outbound]));
     },
     (error: Error) => {
       console.error(`[Runner] lease not claimed: ${error.message}`);

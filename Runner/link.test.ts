@@ -208,7 +208,13 @@ describe('a floor socket', () => {
         return type === 'layouts';
       });
     }, 'the floor is laid out');
-    assert.equal(received[0]?.type, 'built', 'built first');
+    assert.deepEqual(
+      received.slice(0, 2).map(({ type }) => {
+        return type;
+      }),
+      ['ready', 'built'],
+      'ready once the lease is claimed (D198), then built'
+    );
 
     await until(() => {
       return received.some((message) => {

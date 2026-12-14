@@ -3,6 +3,8 @@ import type { Duplex } from 'node:stream';
 
 import { WebSocketServer } from 'ws';
 
+import { LARGEST } from 'arm/hub/link';
+
 import * as clientKey from '@/client-key.js';
 import { floor } from '@/floor.js';
 
@@ -33,7 +35,7 @@ export function listen({
   /** The hub's thread, built (`build.ts`). */
   hub: URL;
 }): WebSocketServer {
-  const sockets = new WebSocketServer({ noServer: true });
+  const sockets = new WebSocketServer({ noServer: true, maxPayload: LARGEST });
 
   server.on('upgrade', (request, socket, head) => {
     const address = new URL(request.url ?? '/', 'http://runner');

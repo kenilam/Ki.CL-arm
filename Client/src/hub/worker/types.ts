@@ -52,12 +52,13 @@ type Inbound =
   | { type: 'ride'; line: string; riders: Riding[] };
 
 /**
- * What the hub sends back: that a new floor was built, the floor saved and gzipped (D201), whether it plays, each station's layout
+ * What the hub sends back, with `ready` from the runner once it has claimed the floor's lease, before its hub has a floor (D198): that a new floor was built, the floor saved and gzipped (D201), whether it plays, each station's layout
  * and the lines on the floor once built, the board as it changes, what rides
  * each line, the loose cases the hub holds, in the floor's frame (D178), the
  * walkers where they are (D188), and every station's events.
  */
 type Outbound =
+  | { type: 'ready' }
   | { type: 'built' }
   | { type: 'saved'; floor: Uint8Array<ArrayBuffer> }
   | { type: 'playing'; on: boolean }
