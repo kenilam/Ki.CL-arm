@@ -1,4 +1,4 @@
-import type { Inbound, Outbound } from 'arm/hub/worker';
+import type { Frame, Inbound, Outbound } from 'arm/hub/worker';
 
 import type * as sides from './side';
 
@@ -22,7 +22,8 @@ type Platform = {
  * there's nowhere to send it or a move is under way (D198). For a floor on
  * the runner, how many messages it sent on the socket, the newest copy of
  * the floor with how many of them the runner had heard, and what it sent
- * after that, to send again after a drop (D202, D206).
+ * after that, to send again after a drop (D202, D206), with the newest
+ * frame of what moves, by what it's the newest of (D207).
  */
 type Kept = {
   platform: Platform;
@@ -34,6 +35,7 @@ type Kept = {
   sent: number;
   copy: Omit<Extract<Outbound, { type: 'copy' }>, 'type'> | null;
   resend: Inbound[];
+  frames: Map<string, Frame>;
 };
 
 export type { Kept, Platform, Side, Thread };

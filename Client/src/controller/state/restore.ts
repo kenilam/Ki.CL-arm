@@ -1,11 +1,15 @@
+import type { Joints } from 'arm/protocol';
 import * as physics from 'arm/physics';
 
+import { takeover } from './takeover';
 import type { Arm, Saved } from './types';
 
-/** The controller `save` gave, made again on this thread; a copy's, which has no world, isn't made again yet (D204). */
-const restore = ({ world, ...rest }: Saved): Arm => {
+/** The controller `save` gave, made again on this thread; a copy's, which has no world, is taken over at `joints`, or where it stood (D204, D209). */
+const restore = ({ saved, joints }: { saved: Saved; joints?: Joints }): Arm => {
+  const { world, ...rest } = saved;
+
   if (!world) {
-    throw new Error('A copy has no world to make the controller again from');
+    return takeover({ saved, joints: joints ?? saved.drive.joints });
   }
 
   return { ...rest, world: physics.restore(world) };

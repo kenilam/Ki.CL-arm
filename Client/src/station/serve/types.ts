@@ -60,7 +60,10 @@ type Answer = {
 /** Everything a station's thread keeps, as data: the station and its arm's controller, for the hub to move the floor to another machine (D190). */
 type Saved = { station: Kept; arm: controller.Saved };
 
-/** What a station's thread sends the hub: the answer to a tick, or to a save. */
-type Reply = ({ type: 'tick' } & Answer) | { type: 'save'; saved: Saved };
+/** What a station's thread sends the hub: that it has booted, its worlds built (D208), the answer to a tick, or to a save. */
+type Reply =
+  | { type: 'built' }
+  | ({ type: 'tick' } & Answer)
+  | { type: 'save'; saved: Saved };
 
 export type { Answer, Inbound, Input, Reply, Saved, Spec, Stats };

@@ -33,6 +33,7 @@ const create = (platform: Platform) => {
     sent: 0,
     copy: null,
     resend: [],
+    frames: new Map(),
   };
 
   return {

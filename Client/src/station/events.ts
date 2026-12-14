@@ -45,6 +45,7 @@ type Key =
   | 'standby'
   | 'stopped'
   | 'stuck'
+  | 'takeover'
   | 'under_belt'
   | 'unknown'
   | 'unreachable'

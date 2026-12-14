@@ -5,7 +5,7 @@ import { boot, serve, type Spec } from './serve';
  * The station for `spec` on this thread, as the hub sees it: the handle a
  * worker gives, every message cloned as `postMessage` clones it, and each
  * tick answered before it returns, made again from `saved` when there is
- * one (D190). For tests.
+ * one (D190), its worlds built before it returns (D208). For tests.
  */
 const local = ({
   saved,
@@ -26,6 +26,8 @@ const local = ({
       thread.station.close();
     },
   });
+
+  reply({ type: 'built' });
 
   return station;
 };

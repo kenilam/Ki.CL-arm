@@ -4,6 +4,7 @@ import { flush } from './flush';
 import { heard } from './heard';
 import { keep } from './keep';
 import { start } from './start';
+import { takeover } from './takeover';
 import type { Kept } from './types';
 
 /** The close code WebSocket gives a message too big to take, kept as why a save that large stayed here (D200). */
@@ -14,7 +15,8 @@ const TOO_BIG = 1009;
  * runner's floor tells the page anything, it runs there and what waited is
  * sent on. A socket closed before then loads the save into a new thread
  * here; a save past the largest message stays here and the floor runs on.
- * The save is the first copy, heard with the `load` (D206).
+ * The save is the first copy, heard with the `load` (D206). A drop once
+ * the floor runs there takes it over here (D202).
  */
 const handover = (kept: Kept, floor: Uint8Array<ArrayBuffer>) => {
   const socket = kept.socket!;
@@ -42,6 +44,7 @@ const handover = (kept: Kept, floor: Uint8Array<ArrayBuffer>) => {
     socket.onclose = ({ code }) => {
       kept.socket = null;
       kept.side.set({ on: 'local', closed: code });
+      takeover(kept);
     };
     heard(socket, (next) => {
       kept.tell(keep(kept, next));
@@ -53,6 +56,7 @@ const handover = (kept: Kept, floor: Uint8Array<ArrayBuffer>) => {
   kept.sent = 1;
   kept.copy = { floor, heard: 1 };
   kept.resend = [];
+  kept.frames.clear();
 };
 
 export { handover };

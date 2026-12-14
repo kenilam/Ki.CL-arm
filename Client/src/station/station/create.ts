@@ -1,4 +1,5 @@
 import * as jobs from 'arm/station/jobs';
+import * as links from 'arm/station/links';
 import * as reports from 'arm/station/reports';
 import * as state from 'arm/station/state';
 
@@ -64,7 +65,10 @@ const create = ({
     return reports.handle(station, report);
   });
 
-  if (saved?.planning) {
+  // A copy's worlds are built from the record at once, and its arm answers the takeover as a P0 rather than the plan it was working out (D208, D209).
+  if (saved && !saved.scratch) {
+    links.solids(station);
+  } else if (saved?.planning) {
     jobs.rework({ station, by: saved.planning.by });
   }
 

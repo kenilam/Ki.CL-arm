@@ -1,6 +1,7 @@
 // Protocol
 import type {
   Command,
+  Joints,
   Placement,
   Solids,
   Telemetry,
@@ -29,8 +30,16 @@ import { SCAN } from './constants';
  * way, and reports back. `solids` tells it what stands round the arm, and
  * `others` the cases other worlds hold within its reach.
  */
-const create = ({ arm: id, saved }: { arm: string; saved?: Saved }) => {
-  const arm = saved ? restore(saved) : boot(id);
+const create = ({
+  arm: id,
+  saved,
+  joints,
+}: {
+  arm: string;
+  saved?: Saved;
+  joints?: Joints;
+}) => {
+  const arm = saved ? restore({ saved, joints }) : boot(id);
 
   const measured = () => {
     return physics.joints({ world: arm.world, grip: arm.drive.joints.grip });

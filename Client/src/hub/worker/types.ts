@@ -30,7 +30,11 @@ type Inbound =
   | { type: 'play'; on: boolean }
   | { type: 'view'; at: Parameters<Hub['view']>[0] }
   | { type: 'save' }
-  | { type: 'load'; floor: Uint8Array<ArrayBuffer> }
+  | {
+      type: 'load';
+      floor: Uint8Array<ArrayBuffer>;
+      frames?: Frame[];
+    }
   | { type: 'block'; list: number; boxes: Obstacle[]; moved: boolean }
   | { type: 'drag'; id: string | null }
   | {
@@ -80,6 +84,12 @@ type Outbound =
   | { type: 'event'; hex: Hex; arm: string; event: Event }
   | { type: 'note'; event: Extract<Event, { type: 'note' }> }
   | ({ type: 'stats' } & Stats);
+
+/** What moves on the floor as the page last heard it, the newest of each, sent with the `load` when the page takes a dropped floor over (D207): each arm's telemetry, each line's riders, the loose cases and the walkers. */
+type Frame = Extract<
+  Outbound,
+  { type: 'event' | 'riders' | 'loose' | 'walkers' }
+>;
 
 /**
  * How hard the floor worked over the last second (D186): its pace, floor
@@ -203,6 +213,7 @@ type Saved = { hub: state.Saved } & Pick<
 >;
 
 export type {
+  Frame,
   Inbound,
   Learning,
   Machine,

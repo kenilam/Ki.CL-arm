@@ -189,3 +189,84 @@ test("a copy leaves every world out, and the floor goes on before it's gzipped (
     "with what the hub hasn't done yet"
   );
 });
+
+test('a floor taken over from its copy builds every world here, moves each body to its newest frame and says so once (D207, D208, D209)', async (t) => {
+  const old = open(t);
+
+  old.send({
+    type: 'floor',
+    floor: {
+      cells: [
+        { hex: A, arm: 'arm-a' },
+        { hex: B, arm: 'arm-b' },
+      ],
+      lines: [{ id: 'line', cells: [A, B] }],
+      pallets: [],
+    },
+  });
+  old.send({ type: 'place', edit: 2, target: pallet });
+
+  const hub = old.session.hub!;
+
+  old.run(() => {
+    return Boolean(hub.riders.get('line')?.length);
+  });
+  copy(old.session, hub);
+
+  const sent = await posting(old.posted, 'copy');
+
+  assert.ok(sent, 'the floor is copied');
+
+  const [rider] = hub.riders.get('line')!;
+  const ahead = { ...rider, at: rider.at + 0.25 };
+  const fresh = open(t);
+
+  fresh.send({
+    type: 'load',
+    floor: sent.floor,
+    frames: [{ type: 'riders', line: 'line', riders: [ahead], running: true }],
+  });
+
+  assert.ok(
+    await posting(fresh.posted, 'layouts'),
+    'the page is told the floor'
+  );
+
+  const again = fresh.session.hub!;
+
+  assert.deepEqual(
+    again.riders.get('line'),
+    [ahead],
+    'the case rides on from its newest frame'
+  );
+  assert.ok(
+    [...again.stations.values()].every(({ building }) => {
+      return !building;
+    }),
+    'every station built its worlds'
+  );
+  const said = (key: string) => {
+    return fresh.posted.filter((message) => {
+      return (
+        (message.type === 'note' || message.type === 'event') &&
+        message.event.type === 'note' &&
+        message.event.key === key
+      );
+    });
+  };
+
+  // The page is told as the hub thread wakes, so this waits for its clock.
+  for (let tries = 0; tries < 500 && said('takeover').length < 3; tries += 1) {
+    await new Promise((settled) => {
+      return setTimeout(settled, 10);
+    });
+  }
+
+  assert.deepEqual(
+    said('takeover').map(({ type }) => {
+      return type;
+    }),
+    ['note', 'event', 'event'],
+    'the floor says it once, and each arm on its badge'
+  );
+});

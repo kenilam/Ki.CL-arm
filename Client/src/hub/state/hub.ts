@@ -53,8 +53,10 @@ type Hub = {
   cap: number;
   /** Where the view's middle meets the floor, as the page last said once the view came to rest; until it says, the floor's own middle. The units nearest it run first (D187). */
   view: { x: number; z: number } | null;
-  /** The arms of the units beyond the cap, picked each tick: their time stands still while the rest of the floor plays (D187). */
+  /** The arms of the units beyond the cap, picked each tick, and of the units standing by while a station in them builds its worlds after a takeover: their time stands still while the rest of the floor plays (D187, D208). */
   waiting: Set<string>;
+  /** The arms of `waiting` that wait for a station building its worlds, not for the cap (D208). */
+  standing: Set<string>;
   /** Every obstacle as the visitor placed it, each walker where it was put: the list the page keeps. */
   placed: Obstacle[];
   /** The obstacles that stand on the floor, in its frame. Every station gets them in its own. */

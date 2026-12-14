@@ -18,7 +18,8 @@ type Message = Inbound | ({ type: 'boot'; saved?: Saved } & Spec);
  * their own on any platform (D173, D197): the browser's worker and the
  * runner's thread each pass how they answer, and hand each message to what
  * this returns. Every tick is answered, since the hub waits for every arm's
- * answer before its next, and a save is answered too (D190).
+ * answer before its next, and a save is answered too (D190), as is the boot
+ * once the worlds are built (D208).
  */
 const run = ({ post }: { post: (reply: Reply) => void }) => {
   // MuJoCo loads at once and each message waits for it, so nothing sent while it loads is dropped.
@@ -29,6 +30,7 @@ const run = ({ post }: { post: (reply: Reply) => void }) => {
     loaded.then(() => {
       if (message.type === 'boot') {
         kept.thread = boot(message);
+        post({ type: 'built' });
 
         return;
       }

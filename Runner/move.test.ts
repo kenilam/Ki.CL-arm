@@ -276,4 +276,72 @@ describe('a floor moved by the console', () => {
       'the page is told the floor again'
     );
   });
+
+  it('takes the floor over here from its newest copy when the socket drops while it runs on the runner (D202, D207, D209)', async () => {
+    await Slots.create({
+      _id: 1,
+      floor: 'floor-4',
+      userGUID: 'visitor',
+      claimed: false,
+      expiresAt: new Date(Date.now() + LEASE),
+    });
+
+    const opened: WebSocket[] = [];
+    const { hub, heard, sides } = page({
+      sent: (socket) => {
+        opened.push(socket);
+      },
+    });
+
+    hub.send(FLOOR);
+    await until(() => {
+      return heard.some(({ type }) => {
+        return type === 'layouts';
+      });
+    }, 'the floor runs here');
+
+    hub.remote({ id: 'floor-4' });
+    await until(() => {
+      return hub.side.get().on === 'remote';
+    }, 'the floor runs on the runner');
+    hub.send({ type: 'hold', on: true });
+
+    const moved = heard.length;
+
+    await until(() => {
+      const stats = reported(heard, moved);
+
+      return stats?.type === 'stats' && stats.arms[0].state === 'held';
+    }, 'the runner holds the floor');
+
+    // A drop, as a lost connection ends it, with no close frame.
+    (opened[0] as unknown as Socket).terminate();
+    await until(() => {
+      return hub.side.get().on === 'local';
+    }, 'the floor is taken over here');
+
+    assert.deepEqual(sides, ['starting', 'moving', 'remote', 'local 1006']);
+
+    const dropped = heard.length;
+
+    await until(() => {
+      return heard.slice(dropped).some((message) => {
+        return message.type === 'note' && message.event.key === 'takeover';
+      });
+    }, 'the floor says it was taken over');
+    await until(() => {
+      const stats = reported(heard, dropped);
+
+      return stats?.type === 'stats' && stats.arms[0].state === 'held';
+    }, 'the floor here goes on held, as the runner had it');
+    assert.ok(
+      heard.slice(dropped).some(({ type }) => {
+        return type === 'layouts';
+      }),
+      'the page is told the floor again'
+    );
+    await until(async () => {
+      return !(await Slots.findById(1).lean());
+    }, 'the lease is deleted');
+  });
 });

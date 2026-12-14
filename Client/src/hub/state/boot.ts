@@ -36,6 +36,7 @@ const boot = ({
     cap: Infinity,
     view: null,
     waiting: new Set(),
+    standing: new Set(),
     placed: [],
     blocks: [],
     walkers: new Map(),

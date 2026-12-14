@@ -15,8 +15,8 @@ import type * as physics from 'arm/physics';
 type Arm = {
   id: string;
   state: State;
-  /** Why the arm is held: the operator, its own sensors, something it touched, or a move it couldn't finish (D179). */
-  cause: 'command' | 'sensor' | 'contact' | 'stall' | 'missed';
+  /** Why the arm is held: the operator, its own sensors, something it touched, a move it couldn't finish (D179), or the floor taken over on this device after a drop (D209). */
+  cause: 'command' | 'sensor' | 'contact' | 'stall' | 'missed' | 'takeover';
   drive: Drive;
   goal: Joints;
   /** The pad pose last sent to the joints; a move starts from here. */

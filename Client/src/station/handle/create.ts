@@ -48,6 +48,8 @@ const create = ({
   const answers: (() => void)[] = [];
   const saves: ((saved: Saved) => void)[] = [];
   let stats: Stats = saved?.stats ?? { took: 0, heap: 0, built: 0 };
+  // A copy's station builds its worlds before it can tick (D208).
+  let building = saved ? !saved.thread.arm.world : false;
 
   const send = (message: Inbound) => {
     changed = true;
@@ -69,6 +71,10 @@ const create = ({
     /** How hard the station's thread worked on its last tick (D186). */
     get stats() {
       return stats;
+    },
+    /** Whether the station, made from a copy, is still building its worlds: the hub leaves it out of the ticks till its thread says it's done (D208). */
+    get building() {
+      return building;
     },
     /** Runs the station and its arm's world for a tick; `answered` is called once the station has answered. */
     tick: (input: Omit<Input, 'offered' | 'handed'>, answered: () => void) => {
@@ -206,6 +212,9 @@ const create = ({
   const REPLIES: {
     [K in keyof Replies]: (given: Replies[K]) => void;
   } = {
+    built: () => {
+      building = false;
+    },
     tick: answer,
     save: ({ saved: thread }) => {
       saves.shift()?.(kept(thread));
