@@ -29,7 +29,7 @@ import { useViewContext } from './view-context';
 import { useWalkersContext } from './walkers-context';
 
 const useValue = () => {
-  const { hub } = useConsoleContext();
+  const { hub, ...console } = useConsoleContext();
   const setup = useSetupContext(hub);
   const layout = useLayoutContext(hub);
   const board = useBoardContext(hub);
@@ -39,8 +39,8 @@ const useValue = () => {
   const obstacles = useObstaclesContext(hub);
   const walkers = useWalkersContext(hub);
   const panel = usePanelContext();
-  const edits = useEditsContext(hub);
-  const changes = useChanges({ ...obstacles, ...edits, ...setup });
+  const { change, ...edits } = useEditsContext(hub);
+  const changes = useChanges({ ...obstacles, ...edits, ...setup, change });
   const floor = { ...layout, ...board, ...obstacles, ...walkers };
   const select = useSelect({ ...floor, ...useSelectionContext(), ...panel });
   const room = useRoom({ ...cells, ...pallets, ...floor, ...telemetry });
@@ -51,27 +51,28 @@ const useValue = () => {
 
   return {
     hub,
-    ...setup,
-    ...floor,
-    ...pallets,
     ...cells,
-    ...useRidersContext(hub),
-    ...useLooseContext(hub),
-    ...telemetry,
-    ...edits,
     ...changes,
-    ...useRefusalsContext(hub),
-    ...useHoldContext(hub),
-    ...usePlayContext(hub),
-    ...useStatsContext(hub),
-    ...panel,
+    ...console,
+    ...edits,
+    ...floor,
     ...log,
-    ...useTroublesContext(hub),
-    ...select,
+    ...pallets,
+    ...panel,
     ...room,
+    ...select,
+    ...setup,
+    ...telemetry,
     ...useAdd({ ...obstacles, ...changes, ...room, ...select }),
     ...useAddKind({ ...edits, ...changes, ...select }),
+    ...useHoldContext(hub),
+    ...useLooseContext(hub),
     ...usePicturesContext(),
+    ...usePlayContext(hub),
+    ...useRefusalsContext(hub),
+    ...useRidersContext(hub),
+    ...useStatsContext(hub),
+    ...useTroublesContext(hub),
     ...useViewContext(hub),
   };
 };

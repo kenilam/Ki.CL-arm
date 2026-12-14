@@ -76,4 +76,6 @@ const create = (platform: Platform) => {
 type Console = ReturnType<typeof create>;
 
 export { create };
+export { ASKED, TOO_BIG } from './closed';
 export type { Console, Platform };
+export type { Side } from './types';

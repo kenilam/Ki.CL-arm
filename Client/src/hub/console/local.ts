@@ -1,12 +1,10 @@
+import { ASKED } from './closed';
 import { flush } from './flush';
 import { heard } from './heard';
 import { keep } from './keep';
 import { send } from './send';
 import { start } from './start';
 import type { Kept } from './types';
-
-/** The close code for a socket the page ends itself (D203). */
-const ASKED = 1000;
 
 /**
  * Moves the floor back to the page, make before break (D198): a thread

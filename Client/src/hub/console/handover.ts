@@ -1,14 +1,12 @@
 import * as link from 'arm/hub/link';
 
+import { TOO_BIG } from './closed';
 import { flush } from './flush';
 import { heard } from './heard';
 import { keep } from './keep';
 import { start } from './start';
 import { takeover } from './takeover';
 import type { Kept } from './types';
-
-/** The close code WebSocket gives a message too big to take, kept as why a save that large stayed here (D200). */
-const TOO_BIG = 1009;
 
 /**
  * Hands the save to the runner and closes this thread (D198). Once the
