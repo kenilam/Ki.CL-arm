@@ -1,7 +1,7 @@
 import * as consoles from 'arm/hub/console';
 import { CLOSED } from 'arm/hub/link';
 
-/** Each way remote mode ends, as its notice in the bell (D212, D217). */
+/** Each way remote mode ends, and each reason units stand by while it runs, as its notice in the bell (D212, D213, D217). */
 const LEVELS = {
   full: 'INFO',
   busy: 'INFO',
@@ -11,6 +11,8 @@ const LEVELS = {
   dropped: 'WARNING',
   lost: 'WARNING',
   hour: 'INFO',
+  cores: 'WARNING',
+  slow: 'WARNING',
 } as const;
 
 type Kind = keyof typeof LEVELS;
