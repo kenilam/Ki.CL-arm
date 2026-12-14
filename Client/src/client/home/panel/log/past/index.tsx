@@ -3,13 +3,13 @@ import React from 'react';
 import { Heading, Layout } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { useLog } from 'arm/client/home/panel/log/use-log';
+import { useLines } from 'arm/client/home/panel/log/use-lines';
 
 import { Run } from './run';
 
 const Past: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { past } = useLog();
+  const { past } = useLines();
 
   return past.length ? (
     <Layout gap='narrow'>

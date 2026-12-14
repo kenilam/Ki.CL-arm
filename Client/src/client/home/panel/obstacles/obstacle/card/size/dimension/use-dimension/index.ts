@@ -4,7 +4,7 @@ import type { InputProps } from 'design/components';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import { useFlash } from 'arm/client/home/panel/use-flash';
+import { useBlocked } from 'arm/client/home/panel/use-blocked';
 import { useHint } from 'arm/client/home/panel/use-hint';
 
 import { useObstacleContext } from 'arm/client/home/panel/obstacles/obstacle/context';
@@ -23,7 +23,7 @@ import { useReach } from './use-reach';
 const useDimension = ({ dimension }: { dimension: Dimension }) => {
   const { id, shape } = useObstacleContext();
   const { obstacles, standing } = useHomeContext();
-  const blocked = useFlash();
+  const blocked = useBlocked();
   const hint = useHint({
     id: dimensionsOf({ shape })[0] === dimension ? id : undefined,
   });

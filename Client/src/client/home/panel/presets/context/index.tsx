@@ -3,7 +3,7 @@ import React, { type PropsWithChildren, useContext } from 'react';
 import { useHomeContext } from 'arm/client/home/context';
 
 import { Context, type Props } from './context';
-import { usePlayingContext } from './playing-context';
+import { usePlaying } from './use-playing';
 
 const PresetProvider: React.FunctionComponent<PropsWithChildren<Props>> = ({
   children,
@@ -14,7 +14,7 @@ const PresetProvider: React.FunctionComponent<PropsWithChildren<Props>> = ({
     ...useHomeContext(),
     preset,
     name,
-    ...usePlayingContext(preset),
+    ...usePlaying(preset),
   };
 
   return <Context.Provider value={value}>{children}</Context.Provider>;

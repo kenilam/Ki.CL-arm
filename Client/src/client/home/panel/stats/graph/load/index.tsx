@@ -3,7 +3,7 @@ import React from 'react';
 import { useTranslation } from 'design/hooks';
 
 import { HISTORY } from 'arm/client/home/context';
-import { useStats } from 'arm/client/home/use-stats';
+import { useReadout } from 'arm/client/home/use-readout';
 
 import { Graph } from 'arm/client/home/panel/stats/graph/graph';
 import { GraphProvider } from 'arm/client/home/panel/stats/graph/context';
@@ -14,7 +14,7 @@ const MOST = 2;
 // The arms' load over the last minute, against a whole update; it rises past it when an update took longer.
 const Load: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { readout, format } = useStats();
+  const { readout, format } = useReadout();
   const { load } = readout;
 
   return (

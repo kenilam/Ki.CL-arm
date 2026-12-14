@@ -1,8 +1,8 @@
-import type { useBoardContext } from 'arm/client/home/context/value/board-context';
-import type { useLayoutContext } from 'arm/client/home/context/value/layout-context';
-import type { useObstaclesContext } from 'arm/client/home/context/value/obstacles-context';
-import type { usePanelContext } from 'arm/client/home/context/value/panel-context';
-import type { useSelectionContext } from 'arm/client/home/context/value/selection-context';
+import type { useBoard } from 'arm/client/home/context/value/use-board';
+import type { useLayout } from 'arm/client/home/context/value/use-layout';
+import type { useObstacles } from 'arm/client/home/context/value/use-obstacles';
+import type { usePanel } from 'arm/client/home/context/value/use-panel';
+import type { useSelection } from 'arm/client/home/context/value/use-selection';
 
 import { select } from './select';
 
@@ -21,12 +21,12 @@ const useSelect = ({
   setTab,
   showPanel,
   pane,
-}: Pick<ReturnType<typeof useObstaclesContext>, 'obstacles'> &
-  Pick<ReturnType<typeof useLayoutContext>, 'structure'> &
-  Pick<ReturnType<typeof useBoardContext>, 'targets'> &
-  ReturnType<typeof useSelectionContext> &
+}: Pick<ReturnType<typeof useObstacles>, 'obstacles'> &
+  Pick<ReturnType<typeof useLayout>, 'structure'> &
+  Pick<ReturnType<typeof useBoard>, 'targets'> &
+  ReturnType<typeof useSelection> &
   Pick<
-    ReturnType<typeof usePanelContext>,
+    ReturnType<typeof usePanel>,
     'pane' | 'setPane' | 'setTab' | 'showPanel'
   >) => {
   const there = [

@@ -4,7 +4,7 @@ import { Badge } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { numbers, type Readout, useHomeContext } from 'arm/client/home/context';
-import { useStats } from 'arm/client/home/use-stats';
+import { useReadout } from 'arm/client/home/use-readout';
 
 const LEVELS = {
   working: 'confirm',
@@ -19,7 +19,7 @@ const Arm: React.FunctionComponent<{
 }> = ({ arm }) => {
   const { t } = useTranslation('arm');
   const home = useHomeContext();
-  const { format } = useStats();
+  const { format } = useReadout();
   const named = numbers(home).arm(arm.arm);
 
   return (

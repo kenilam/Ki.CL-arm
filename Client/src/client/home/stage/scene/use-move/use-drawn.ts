@@ -3,7 +3,7 @@ import { useLayoutEffect } from 'react';
 import type { Kind } from 'arm/client/home/kinds';
 
 import { useSceneContext } from 'arm/client/home/stage/scene/context';
-import { useHold } from 'arm/client/home/stage/scene/use-hold';
+import { useGrip } from 'arm/client/home/stage/scene/use-grip';
 
 // Once the hub draws what was let go from somewhere else, or not at all, the drag is over: its shift went with the old drawing, so it's dropped before the new one shows. One that goes while held lets the view go.
 const useDrawn = ({
@@ -16,7 +16,7 @@ const useDrawn = ({
   kind: Kind;
 }) => {
   const { drop, show } = useSceneContext();
-  const { hold } = useHold();
+  const { hold } = useGrip();
 
   useLayoutEffect(() => {
     return () => {

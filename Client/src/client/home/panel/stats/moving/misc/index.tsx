@@ -3,7 +3,7 @@ import React from 'react';
 import { Text } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { useStats } from 'arm/client/home/use-stats';
+import { useReadout } from 'arm/client/home/use-readout';
 
 import { Figures } from 'arm/client/home/panel/stats/figures';
 import { Table } from 'arm/client/home/panel/stats/moving/table';
@@ -13,7 +13,7 @@ import { Walker } from './walker';
 // What moves on the floor besides the arms, walkers first, since more will come: their share of each update, then each walker, named as its card names it (D188).
 const Misc: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { readout, format } = useStats();
+  const { readout, format } = useReadout();
   const walkers = readout.floor?.walkers ?? [];
 
   return (

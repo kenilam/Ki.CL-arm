@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 
 import type { consoles, Outbound } from 'arm/hub';
 
-import type { useLogContext } from 'arm/client/home/context/value/log-context';
 import { named } from 'arm/client/home/context/value/named';
+import type { useLog } from 'arm/client/home/context/value/use-log';
 
 import { from } from './from';
 import { noted } from './noted';
@@ -11,7 +11,7 @@ import { sent } from './sent';
 import { shared } from './shared';
 
 type Props = { hub: consoles.Console } & Pick<
-  ReturnType<typeof useLogContext>,
+  ReturnType<typeof useLog>,
   'begin' | 'write'
 > &
   Parameters<typeof from>[0] &

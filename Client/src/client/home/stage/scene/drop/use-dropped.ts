@@ -10,13 +10,13 @@ import { useSceneContext } from 'arm/client/home/stage/scene/context';
 
 import { carried } from './carried';
 import { pointed } from './pointed';
-import { useCaught } from './use-caught';
+import { useCatch } from './use-catch';
 
 // An obstacle, or an arm, pallet or belt from the stations tab, dropped where the pointer lets go; a pallet or a belt only on a spot within reach of it, outlined as the drag passes (D117). The floor holds until the hub has answered a stations drop, past the end of the drag that brought it (D163).
 const useDropped = () => {
   const { add, addKind, hold, obstacles } = useSceneContext();
   const { camera, gl } = Fiber.useThree();
-  const { catchAt, release } = useCaught();
+  const { catchAt, release } = useCatch();
 
   useEffect(() => {
     const canvas = gl.domElement;

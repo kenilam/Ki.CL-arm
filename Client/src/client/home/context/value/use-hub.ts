@@ -1,27 +1,27 @@
 import type { consoles } from 'arm/hub';
 
-import { useHoldContext } from './hold-context';
-import { useLooseContext } from './loose-context';
-import { usePicturesContext } from './pictures-context';
-import { usePlayContext } from './play-context';
-import { useRefusalsContext } from './refusals-context';
-import { useRidersContext } from './riders-context';
-import { useStatsContext } from './stats-context';
-import { useTroublesContext } from './troubles-context';
-import { useViewContext } from './view-context';
+import { useHold } from './use-hold';
+import { useLoose } from './use-loose';
+import { usePictures } from './use-pictures';
+import { usePlay } from './use-play';
+import { useRefusals } from './use-refusals';
+import { useRiders } from './use-riders';
+import { useStats } from './use-stats';
+import { useTroubles } from './use-troubles';
+import { useView } from './use-view';
 
 // The slices that take nothing but the hub and go into the value as they are.
 const useHub = (hub: consoles.Console) => {
   return {
-    ...useHoldContext(hub),
-    ...useLooseContext(hub),
-    ...usePicturesContext(),
-    ...usePlayContext(hub),
-    ...useRefusalsContext(hub),
-    ...useRidersContext(hub),
-    ...useStatsContext(hub),
-    ...useTroublesContext(hub),
-    ...useViewContext(hub),
+    ...useHold(hub),
+    ...useLoose(hub),
+    ...usePictures(),
+    ...usePlay(hub),
+    ...useRefusals(hub),
+    ...useRiders(hub),
+    ...useStats(hub),
+    ...useTroubles(hub),
+    ...useView(hub),
   };
 };
 

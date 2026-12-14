@@ -4,11 +4,11 @@ import { useParams } from 'design/router';
 
 import { wanted } from 'arm/client/home/context/value/wanted';
 
-import type { useBoardContext } from './board-context';
-import type { useEditsContext } from './edits-context';
-import type { useLayoutContext } from './layout-context';
-import type { useObstaclesContext } from './obstacles-context';
-import type { useSetupContext } from './setup-context';
+import type { useBoard } from './use-board';
+import type { useEdits } from './use-edits';
+import type { useLayout } from './use-layout';
+import type { useObstacles } from './use-obstacles';
+import type { useSetup } from './use-setup';
 
 // The draft is the floor as it's meant to be: what's leaving isn't kept, and each pallet is kept with its progress and the count it was set to, for saving. Once the edits have settled, a draft that is a setup there already gives way to it (D119).
 const useNote = ({
@@ -20,11 +20,11 @@ const useNote = ({
   structure,
   targets,
   unanswered,
-}: Pick<ReturnType<typeof useSetupContext>, 'draft' | 'matching' | 'rejoin'> &
-  Pick<ReturnType<typeof useEditsContext>, 'settled'> &
-  Pick<ReturnType<typeof useObstaclesContext>, 'obstacles' | 'unanswered'> &
-  Pick<ReturnType<typeof useLayoutContext>, 'structure'> &
-  Pick<ReturnType<typeof useBoardContext>, 'targets'>) => {
+}: Pick<ReturnType<typeof useSetup>, 'draft' | 'matching' | 'rejoin'> &
+  Pick<ReturnType<typeof useEdits>, 'settled'> &
+  Pick<ReturnType<typeof useObstacles>, 'obstacles' | 'unanswered'> &
+  Pick<ReturnType<typeof useLayout>, 'structure'> &
+  Pick<ReturnType<typeof useBoard>, 'targets'>) => {
   const { id } = useParams();
   const unreported = useRef({ structure, targets });
 

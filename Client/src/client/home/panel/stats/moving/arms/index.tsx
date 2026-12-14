@@ -3,7 +3,7 @@ import React from 'react';
 import { Text } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { useStats } from 'arm/client/home/use-stats';
+import { useReadout } from 'arm/client/home/use-readout';
 
 import { Table } from 'arm/client/home/panel/stats/moving/table';
 
@@ -12,7 +12,7 @@ import { Arm } from './arm';
 // Each arm's last update, its physics memory and what holds it, named as its card names it (D186).
 const Arms: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { readout } = useStats();
+  const { readout } = useReadout();
   const arms = readout.floor?.arms ?? [];
 
   return arms.length ? (

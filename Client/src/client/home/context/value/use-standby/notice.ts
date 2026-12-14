@@ -1,13 +1,13 @@
 import type { Machine } from 'arm/hub';
 import * as cap from 'arm/hub/cap';
 
-import type { useLayoutContext } from 'arm/client/home/context/value/layout-context';
 import { numbers } from 'arm/client/home/context/value/named';
+import type { useLayout } from 'arm/client/home/context/value/use-layout';
 
 import { CONTEXTS } from './constants';
 import { reason } from './reason';
 
-type Floor = Pick<ReturnType<typeof useLayoutContext>, 'lines'> &
+type Floor = Pick<ReturnType<typeof useLayout>, 'lines'> &
   Parameters<typeof numbers>[0];
 
 // Why units stand by, with how many units or the slow arm's name as the floor stands now (D213, D223).

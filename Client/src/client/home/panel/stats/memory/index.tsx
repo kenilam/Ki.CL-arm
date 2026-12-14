@@ -2,7 +2,7 @@ import React from 'react';
 
 import { useTranslation } from 'design/hooks';
 
-import { useStats } from 'arm/client/home/use-stats';
+import { useReadout } from 'arm/client/home/use-readout';
 
 import { Figures } from 'arm/client/home/panel/stats/figures';
 import * as Graph from 'arm/client/home/panel/stats/graph';
@@ -11,7 +11,7 @@ import { Section } from 'arm/client/home/panel/stats/section';
 // The arms' physics memory, all of it and the largest arm's, and every 5 s since the page opened (D186).
 const Memory: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
-  const { readout, format } = useStats();
+  const { readout, format } = useReadout();
   const { floor, memory } = readout;
   const heaps = (floor?.arms ?? []).map(({ heap }) => {
     return heap;

@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react';
 
 import type { consoles } from 'arm/hub';
 
-import type { useConsoleContext } from 'arm/client/home/context/value/console-context';
+import type { useConsole } from 'arm/client/home/context/value/use-console';
 
 import { heard, none } from './heard';
 import { notice } from './notice';
 
 type Props = { hub: consoles.Console } & Pick<
-  ReturnType<typeof useConsoleContext>,
+  ReturnType<typeof useConsole>,
   'remote'
 > &
   Omit<Parameters<typeof notice>[0], 'machines' | 'standing'>;

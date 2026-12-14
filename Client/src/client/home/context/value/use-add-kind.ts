@@ -1,7 +1,7 @@
 import type { Kind } from 'arm/client/home/kinds';
 
-import { nearest, type useEditsContext } from './edits-context';
 import type { useChanges } from './use-changes';
+import { nearest, type useEdits } from './use-edits';
 import type { useSelect } from './use-select';
 
 // An arm goes to the free cell nearest the point; a pallet or a belt to the spot nearest it, no farther than `within` (D117). An arm or a belt is named here, so it's selected now and its card takes the focus once the hub has it; a pallet's name is the slot it lands on.
@@ -11,7 +11,7 @@ const useAddKind = ({
   spots,
 }: Pick<ReturnType<typeof useChanges>, 'change'> &
   Pick<ReturnType<typeof useSelect>, 'select'> &
-  Pick<ReturnType<typeof useEditsContext>, 'spots'>) => {
+  Pick<ReturnType<typeof useEdits>, 'spots'>) => {
   return {
     addKind: async ({
       at,

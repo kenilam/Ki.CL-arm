@@ -20,4 +20,4 @@ const useSceneContext = () => {
 };
 
 export { SceneProvider, useSceneContext };
-export type { Moving } from './moving-context';
+export type { Moving } from './use-moving';
