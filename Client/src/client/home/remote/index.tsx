@@ -16,7 +16,7 @@ import { useRemote } from './use-remote';
 
 const ICONS = {
   true: <Tb.TbCloudCheck aria-hidden />,
-  false: <Tb.TbCloudOff aria-hidden />,
+  false: <Tb.TbCloud aria-hidden />,
   remote_moving: <Spinner position='inline' />,
   remote_starting: <Spinner position='inline' />,
 };
