@@ -2,9 +2,7 @@ import { around } from './around';
 import { bound } from './bound';
 import { type Floor, turnedOf } from './frame';
 
-const OBSTACLE_ZOOM = 0.3;
-
-// What the view turns to and fits for what's selected (D118, D126, D127), and the spot to keep in front, if any.
+// What the view turns to and fits for what's selected (D118, D126, D127, D220): the boxes it fits, the box on the floor's axes round them, and the spot to keep in front, if any.
 const framed = ({
   moving = false,
   selected,
@@ -13,14 +11,8 @@ const framed = ({
   const { ids, looking } = around({ ...floor, moving, selected });
   const turned = turnedOf(floor, ids);
 
-  const zoom = floor.obstacles.some(({ id }) => {
-    return id === selected;
-  })
-    ? OBSTACLE_ZOOM
-    : 1;
-
   return turned.length
-    ? { ...bound({ id: selected, turned }), looking, zoom }
+    ? { box: bound({ id: selected, turned }), looking, turned }
     : null;
 };
 

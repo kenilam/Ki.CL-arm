@@ -24,7 +24,7 @@ const belt = (
     id,
     min: { x: middle.x - along, y: 0, z: middle.z - across },
     max: { x: middle.x + along, y: found.height, z: middle.z + across },
-    yaw: found.heading,
+    yaw: -found.heading,
   };
 };
 

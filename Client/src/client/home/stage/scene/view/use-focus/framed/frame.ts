@@ -1,8 +1,8 @@
 import type { useHomeContext } from 'arm/client/home/context';
 
-import { belt } from './belt';
+import { belt, station } from 'arm/client/home/stage/scene/view/boxes';
+
 import { pallet } from './pallet';
-import { station } from './station';
 
 type Floor = Pick<
   ReturnType<typeof useHomeContext>,

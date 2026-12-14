@@ -6,9 +6,9 @@ import { useHomeContext } from 'arm/client/home/context';
 
 import type { useCover } from 'arm/client/home/stage/scene/view/use-cover';
 
+import { boxesOf } from './boxes';
 import { ease } from './ease';
 import { type Goal, goalOf } from './goal';
-import { sphereOf } from './sphere';
 import { useLeave } from './use-leave';
 
 // How fast the view eases onto the floor, per second, and how much farther than that the visitor can zoom out.
@@ -21,8 +21,8 @@ type Orbit = Parameters<typeof ease>[0]['orbit'] & { maxDistance: number };
 // Each new floor turns the view to the usual angle and fits it into the room the panel leaves, and it keeps fitting as the panel opens and closes until the view is the visitor's.
 const useFit = ({ coverRef }: Props) => {
   const { built, lines, selected, stations } = useHomeContext();
-  const sphere = useMemo(() => {
-    return sphereOf({ lines, stations });
+  const boxes = useMemo(() => {
+    return boxesOf({ lines, stations });
   }, [lines, stations]);
   // A floor is new when the hub builds one, not when a change moves, adds or removes a part of it (D167).
   const builtRef = useRef<number | null>(null);
@@ -41,7 +41,7 @@ const useFit = ({ coverRef }: Props) => {
   Fiber.useFrame(({ camera, controls, size }, delta) => {
     const orbit = controls as unknown as Orbit | null;
 
-    if (!orbit || !sphere) {
+    if (!orbit || boxes.length === 0) {
       return;
     }
 
@@ -54,7 +54,7 @@ const useFit = ({ coverRef }: Props) => {
 
     if (fittedRef.current !== null && fittedRef.current !== coverRef.current) {
       const view = camera as THREE.PerspectiveCamera;
-      const goal = goalOf({ cover: coverRef.current, size, sphere, view });
+      const goal = goalOf({ boxes, cover: coverRef.current, size, view });
 
       fittedRef.current = coverRef.current;
       goalRef.current = { ...goal, jump: first };
