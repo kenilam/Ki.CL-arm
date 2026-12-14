@@ -8,7 +8,7 @@ import type { useSetupContext } from './setup-context';
 const useChanges = ({
   obstacles,
   block,
-  change: send,
+  queue,
   edit,
 }: ReturnType<typeof useObstaclesContext> &
   ReturnType<typeof useEditsContext> &
@@ -39,10 +39,10 @@ const useChanges = ({
         })
       );
     },
-    change: (one: Parameters<typeof send>[0]) => {
+    change: (one: Parameters<typeof queue>[0]) => {
       edit();
 
-      return send(one);
+      return queue(one);
     },
   };
 };

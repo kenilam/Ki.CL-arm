@@ -39,8 +39,8 @@ const useValue = () => {
   const obstacles = useObstaclesContext(hub);
   const walkers = useWalkersContext(hub);
   const panel = usePanelContext();
-  const { change, ...edits } = useEditsContext(hub);
-  const changes = useChanges({ ...obstacles, ...edits, ...setup, change });
+  const edits = useEditsContext(hub);
+  const changes = useChanges({ ...obstacles, ...edits, ...setup });
   const floor = { ...layout, ...board, ...obstacles, ...walkers };
   const select = useSelect({ ...floor, ...useSelectionContext(), ...panel });
   const room = useRoom({ ...cells, ...pallets, ...floor, ...telemetry });
