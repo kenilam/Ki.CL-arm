@@ -1,9 +1,9 @@
 import { type TFunction, useTranslation } from 'design/hooks';
 
-import { english } from 'arm/i18n';
-
 import { type Line, useHomeContext } from 'arm/client/home/context';
 import { hasStatus, say } from 'arm/client/home/say';
+
+import { english } from './english';
 
 const BADGE = /<badge\s*\/>/;
 const TAGS = /<\/?[a-z]+>/g;
