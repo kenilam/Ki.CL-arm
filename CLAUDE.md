@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Ki.CL-arm is the Factory Arm experiment, a unit of the Ki.CL host: the `arm` remote that Ki.CL places on the site, the small service that serves it and the runner that runs remote floors. Nothing here knows where it sits: the service answers at its own root (`/client`), and Ki.CL strips its own prefix before forwarding. The rules in `Ki.CL/CLAUDE.md` apply here too. The plan is in `arm/handoff.md` at the root of the workspace, and the design decisions, from D62 on, are in `.rederive/map.md` there. `README.md` still describes the repo as it was before it became a unit.
+Ki.CL-arm is the Factory Arm experiment, a unit of the Ki.CL host: the `arm` remote that Ki.CL places on the site, the small service that serves it and the runner that runs remote floors. Nothing here knows where it sits: the service answers at its own root (`/client`), and Ki.CL strips its own prefix before forwarding. The rules in `Ki.CL/CLAUDE.md` apply here too. The plan is in `arm/handoff.md` at the root of the workspace, and the design decisions, from D62 on, are in `.rederive/map.md` there.
 
 ## Commands
 
