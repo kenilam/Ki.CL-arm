@@ -64,3 +64,15 @@ test('maps, bytes, fractions and negatives come back as they were; an undefined 
   assert.deepEqual(received, kept, 'everything but the undefined field');
   assert.ok(!('missing' in received), 'the undefined field is gone');
 });
+
+test('an undefined field inside a map or a set is left out too', () => {
+  const sent = {
+    targets: new Map([['0,0/0', { id: '0,0/0', seed: undefined }]]),
+    seen: new Set([{ id: 'a', seed: undefined }]),
+  };
+
+  assert.deepEqual(unpack(pack(sent)), {
+    targets: new Map([['0,0/0', { id: '0,0/0' }]]),
+    seen: new Set([{ id: 'a' }]),
+  });
+});
