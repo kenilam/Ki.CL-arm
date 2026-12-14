@@ -1,7 +1,16 @@
 steps:
   - id: Build
     name: gcr.io/cloud-builders/docker
-    args: ['build', '--no-cache', '--build-arg', 'KICL_HOST_URL=$_HOST_URL', '-t', '$_IMAGE', '.']
+    args:
+      [
+        'build',
+        '--no-cache',
+        '--build-arg',
+        'KICL_HOST_URL=$_HOST_URL',
+        '-t',
+        '$_IMAGE',
+        '.',
+      ]
 
   - id: Push
     name: gcr.io/cloud-builders/docker
@@ -17,6 +26,22 @@ steps:
       - KICL_I18N_URL=$_I18N_URL
     secretEnv: ['KICL_CLIENT_KEY']
     args: ['scripts/words.mjs', '$_LOCALES']
+
+  # The runner before the service that serves the page, so while only one is new, an old page meeting the new
+  # runner is told, truly, that a newer version is out (D230).
+  - id: Runner
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        gcloud run services update $_RUNNER_NAME \
+          --image=$_IMAGE \
+          --command=node \
+          --args=Runner/dist/index.js \
+          --region=$_DEPLOY_REGION \
+          --labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID \
+          --quiet
 
   - id: Deploy
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
@@ -35,6 +60,7 @@ substitutions:
   _AR_REPOSITORY: cloud-run-source-deploy
   _DEPLOY_REGION: us-central1
   _SERVICE_NAME: ki-cl-arm-dev
+  _RUNNER_NAME: ki-cl-arm-runner-dev
   _I18N_URL: https://ki-cl-i18n-dev-3b7w7lzexq-uc.a.run.app
   _HOST_URL: https://dev.ki-cl.com
   _LOCALES: Client/src/locales
