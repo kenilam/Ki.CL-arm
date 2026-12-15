@@ -32,6 +32,9 @@ const SAG = 0.12;
 
 const SETTLE = 0.4;
 
+/** How long an arm waits before it plans again a case it found no way for with nothing to blame, in seconds, as a walled-in walker waits (D245). */
+const AGAIN = 3;
+
 /** How far a pallet's centre may be off a slot's and still stand on it, in metres. */
 const ONSLOT = 0.05;
 
@@ -51,6 +54,7 @@ const MANUAL = 0.25;
 const TRAIL = { step: 0.02, length: 2 };
 
 export {
+  AGAIN,
   COMING,
   DECK,
   GRIPPING,

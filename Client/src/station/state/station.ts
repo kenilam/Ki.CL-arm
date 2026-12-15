@@ -129,6 +129,8 @@ type Station = {
   /** When the operator last moved an obstacle, and whether refused cases have been tried since. */
   moved: number;
   unsettled: boolean;
+  /** When the refused cases are next tried again while one waits with nothing to blame, on the station's clock (D245). */
+  again: number;
   /**
    * The plan being worked out a few pauses a tick (D177): for the job, the
    * rest of the job under way, or the refused cases tried again. `begin`

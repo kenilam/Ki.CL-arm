@@ -64,6 +64,7 @@ const boot = ({
     clock: 0,
     moved: 0,
     unsettled: false,
+    again: 0,
     planning: null,
   };
 };
