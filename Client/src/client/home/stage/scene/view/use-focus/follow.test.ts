@@ -15,16 +15,13 @@ const orbit = () => {
 };
 
 describe('following a selected walker (D188)', () => {
-  test('moves the camera, the point it orbits and the boxes an ease fits by how far the walker walked, so the view keeps its turn and distance, then clears what it walked', () => {
+  test('moves the camera, the point it orbits and the points an ease fits by how far the walker walked, so the view keeps its turn and distance, then clears what it walked', () => {
     const camera = new THREE.PerspectiveCamera();
     const view = orbit();
     const goal = {
-      boxes: [
-        {
-          id: 'walker',
-          min: { x: 1, y: 0, z: 2 },
-          max: { x: 1.5, y: 1.8, z: 2.5 },
-        },
+      points: [
+        { x: 1, y: 0, z: 2 },
+        { x: 1.5, y: 1.8, z: 2.5 },
       ],
       heading: 0,
     };
@@ -37,8 +34,10 @@ describe('following a selected walker (D188)', () => {
     follow({ camera, goal, orbit: view, walked });
 
     assert.deepEqual(view.target.toArray(), [1.02, 0, 1.99]);
-    assert.deepEqual(goal.boxes[0].min, { x: 1.02, y: 0, z: 1.99 });
-    assert.deepEqual(goal.boxes[0].max, { x: 1.52, y: 1.8, z: 2.49 });
+    assert.deepEqual(goal.points, [
+      { x: 1.02, y: 0, z: 1.99 },
+      { x: 1.52, y: 1.8, z: 2.49 },
+    ]);
     assert.ok(
       camera.position.clone().sub(view.target).distanceTo(offset) < 1e-12
     );

@@ -8,7 +8,7 @@ import type { consoles } from 'arm/hub';
 import type { Kind } from './constants';
 import { refused } from './refused';
 
-// While remote mode is on, the floor is here and the tab is shown, a slot is reserved and the floor moved there: after the click, on the return from a hidden tab, and after a close that was the hidden move (D214, D221).
+// While remote mode is on, the floor is here and the tab is shown, a slot is reserved and the floor moved there: after the click, on the return from a hidden tab, after a close that was the hidden move (D214, D221), and after a runner stopped (D240).
 const useReserve = ({
   hub,
   wish,

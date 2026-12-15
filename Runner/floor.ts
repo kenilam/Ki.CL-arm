@@ -15,7 +15,9 @@ import * as lease from '@/lease.js';
  * MessagePack, and what the page sends before it starts waits for it. Every
  * `every` ms the page is pinged and the lease renewed: a ping not answered by
  * the next ends the floor, and so does a lease lost. However the socket
- * closes, the floor stops and a claimed lease is deleted.
+ * closes, the floor stops and a claimed lease is deleted. When the runner
+ * stops, the lease is deleted first, once a claim under way has settled, and
+ * the socket closed with 1001, so the page can reserve again at once (D240).
  */
 export function floor({
   socket,
@@ -24,6 +26,7 @@ export function floor({
   given,
   every,
   hub: thread,
+  signal,
 }: {
   socket: WebSocket;
   /** The floor's id, which names its lease. */
@@ -34,6 +37,7 @@ export function floor({
   every: number;
   /** The hub's thread, built. */
   hub: URL;
+  signal: AbortSignal;
 }): void {
   const kept = {
     hub: null as Worker | null,
@@ -41,12 +45,30 @@ export function floor({
     claimed: false,
     answered: true,
     timer: undefined as NodeJS.Timeout | undefined,
+    claiming: Promise.resolve(),
   };
 
   const release = () => {
-    lease.release({ floor: id }).catch((error: Error) => {
+    return lease.release({ floor: id }).catch((error: Error) => {
       console.error(`[Runner] lease not deleted: ${error.message}`);
     });
+  };
+
+  const stop = async () => {
+    await kept.claiming;
+
+    if (socket.readyState !== socket.OPEN) {
+      return;
+    }
+
+    clearInterval(kept.timer);
+
+    if (kept.claimed) {
+      kept.claimed = false;
+      await release();
+    }
+
+    socket.close(CLOSED.goingAway, 'runner stopping');
   };
 
   const keep = () => {
@@ -117,9 +139,10 @@ export function floor({
   socket.on('close', () => {
     clearInterval(kept.timer);
     void kept.hub?.terminate();
+    signal.removeEventListener('abort', stop);
 
     if (kept.claimed) {
-      release();
+      void release();
     }
   });
 
@@ -129,7 +152,7 @@ export function floor({
     return;
   }
 
-  lease.claim({ floor: id }).then(
+  kept.claiming = lease.claim({ floor: id }).then(
     (claimed) => {
       if (!claimed) {
         socket.close(CLOSED.refused, 'lease refused');
@@ -139,7 +162,7 @@ export function floor({
 
       // The page may have gone while the lease was claimed.
       if (socket.readyState !== socket.OPEN) {
-        release();
+        void release();
 
         return;
       }
@@ -153,4 +176,5 @@ export function floor({
       socket.close(1011, 'lease not claimed');
     }
   );
+  signal.addEventListener('abort', stop, { once: true });
 }

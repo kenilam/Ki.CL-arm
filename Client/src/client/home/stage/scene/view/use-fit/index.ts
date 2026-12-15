@@ -4,25 +4,25 @@ import { Fiber, type THREE } from 'arm/three';
 
 import { useHomeContext } from 'arm/client/home/context';
 
-import type { useCover } from 'arm/client/home/stage/scene/view/use-cover';
+import type { useInsets } from 'arm/client/home/stage/scene/view/use-insets';
 
-import { boxesOf } from './boxes';
 import { ease } from './ease';
 import { type Goal, goalOf } from './goal';
+import { pointsOf } from './points';
 import { useLeave } from './use-leave';
 
 // How fast the view eases onto the floor, per second, and how much farther than that the visitor can zoom out.
 const EASE = 4;
 const FARTHER = 1.5;
 
-type Props = { coverRef: ReturnType<typeof useCover> };
+type Props = { insetsRef: ReturnType<typeof useInsets> };
 type Orbit = Parameters<typeof ease>[0]['orbit'] & { maxDistance: number };
 
 // Each new floor turns the view to the usual angle and fits it into the room the panel leaves, and it keeps fitting as the panel opens and closes until the view is the visitor's.
-const useFit = ({ coverRef }: Props) => {
+const useFit = ({ insetsRef }: Props) => {
   const { built, lines, selected, stations } = useHomeContext();
-  const boxes = useMemo(() => {
-    return boxesOf({ lines, stations });
+  const points = useMemo(() => {
+    return pointsOf({ lines, stations });
   }, [lines, stations]);
   // A floor is new when the hub builds one, not when a change moves, adds or removes a part of it (D167).
   const builtRef = useRef<number | null>(null);
@@ -41,7 +41,7 @@ const useFit = ({ coverRef }: Props) => {
   Fiber.useFrame(({ camera, controls, size }, delta) => {
     const orbit = controls as unknown as Orbit | null;
 
-    if (!orbit || boxes.length === 0) {
+    if (!orbit || points.length === 0) {
       return;
     }
 
@@ -52,11 +52,13 @@ const useFit = ({ coverRef }: Props) => {
       fittedRef.current = undefined;
     }
 
-    if (fittedRef.current !== null && fittedRef.current !== coverRef.current) {
-      const view = camera as THREE.PerspectiveCamera;
-      const goal = goalOf({ boxes, cover: coverRef.current, size, view });
+    const insets = insetsRef.current;
 
-      fittedRef.current = coverRef.current;
+    if (fittedRef.current !== null && fittedRef.current !== insets.cover) {
+      const view = camera as THREE.PerspectiveCamera;
+      const goal = goalOf({ insets, points, size, view });
+
+      fittedRef.current = insets.cover;
       goalRef.current = { ...goal, jump: first };
       orbit.maxDistance = Math.max(
         goal.radius * FARTHER,

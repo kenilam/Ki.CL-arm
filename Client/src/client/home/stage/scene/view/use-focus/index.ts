@@ -5,7 +5,7 @@ import { Fiber } from 'arm/three';
 import { useHomeContext } from 'arm/client/home/context';
 
 import { useSceneContext } from 'arm/client/home/stage/scene/context';
-import type { useCover } from 'arm/client/home/stage/scene/view/use-cover';
+import type { useInsets } from 'arm/client/home/stage/scene/view/use-insets';
 
 import { follow } from './follow';
 import { framed } from './framed';
@@ -17,10 +17,10 @@ import type { Goal, Orbit } from './types';
 // How fast the view eases onto what's selected, per second.
 const EASE = 5;
 
-type Props = { coverRef: ReturnType<typeof useCover> };
+type Props = { insetsRef: ReturnType<typeof useInsets> };
 
 // A new selection turns the view to it, centres it and fits it in the room the panel leaves. A move leaves the view where it is unless part of what it took has gone out of sight, and a selection the move renamed isn't a new one (D167). A selected walker is followed as it walks (D188).
-const useFocus = ({ coverRef }: Props) => {
+const useFocus = ({ insetsRef }: Props) => {
   const { selected, ...floor } = useHomeContext();
   const { moved, moving, walkedRef } = useSceneContext();
   const goalRef = useRef<Goal | null>(null);
@@ -36,7 +36,7 @@ const useFocus = ({ coverRef }: Props) => {
     if (orbit && settling && !moving.current) {
       const goal = moved
         ? refit({
-            cover: coverRef.current,
+            cover: insetsRef.current.cover,
             floor,
             id: moved.id,
             orbit,
@@ -69,7 +69,7 @@ const useFocus = ({ coverRef }: Props) => {
 
     const ease = Math.min(1, delta * EASE);
 
-    if (step({ camera, cover: coverRef.current, ease, goal, orbit, size })) {
+    if (step({ camera, ease, goal, orbit, insets: insetsRef.current, size })) {
       goalRef.current = null;
     }
   });

@@ -1,6 +1,6 @@
 import type { useHomeContext } from 'arm/client/home/context';
 
-import { belt, station } from 'arm/client/home/stage/scene/view/boxes';
+import * as corners from 'arm/client/home/stage/scene/view/corners';
 
 import { pallet } from './pallet';
 
@@ -15,31 +15,31 @@ const FRAMES = [
       return one.id === id;
     });
 
-    return box ? standing(box) : null;
+    return box ? corners.box(standing(box)) : null;
   },
-  station,
+  corners.station,
   pallet,
-  belt,
+  corners.belt,
 ];
 
-// The box that stands for `id` on the floor: an obstacle where it stands now, an arm's whole hex, a pallet with its pile, or a belt.
+// The corners that stand for `id` on the floor: an obstacle where it stands now, an arm's whole hex, a pallet with its pile, or a belt.
 const frame = (floor: Floor, id: string) => {
   for (const one of FRAMES) {
-    const box = one(floor, id);
+    const points = one(floor, id);
 
-    if (box) {
-      return box;
+    if (points) {
+      return points;
     }
   }
 
   return null;
 };
 
-const turnedOf = (floor: Floor, ids: string[]) => {
+const pointsOf = (floor: Floor, ids: string[]) => {
   return ids.flatMap((id) => {
     return frame(floor, id) ?? [];
   });
 };
 
-export { frame, turnedOf };
+export { frame, pointsOf };
 export type { Floor };

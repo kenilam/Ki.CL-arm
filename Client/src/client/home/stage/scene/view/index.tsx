@@ -3,10 +3,10 @@ import React from 'react';
 import { Drei } from 'arm/three';
 
 import { useCentre } from './use-centre';
-import { useCover } from './use-cover';
 import { useFit } from './use-fit';
 import { useFocus } from './use-focus';
 import { useFov } from './use-fov';
+import { useInsets } from './use-insets';
 import { useShift } from './use-shift';
 import { useTrack } from './use-track';
 
@@ -15,11 +15,11 @@ const START: [number, number, number] = [2, 8, -13];
 const View: React.FunctionComponent = () => {
   const at = useCentre();
   const fov = useFov();
-  const coverRef = useCover();
+  const insetsRef = useInsets();
 
-  useShift({ coverRef });
-  useFit({ coverRef });
-  useFocus({ coverRef });
+  useShift({ insetsRef });
+  useFit({ insetsRef });
+  useFocus({ insetsRef });
   useTrack();
 
   return (
@@ -31,6 +31,8 @@ const View: React.FunctionComponent = () => {
         makeDefault
         maxPolarAngle={Math.PI / 2 - 0.05}
         minDistance={3}
+        screenSpacePanning={false}
+        zoomToCursor
       />
       <ambientLight intensity={0.45} />
       <hemisphereLight args={['#ffffff', '#d9d9d9', 0.6]} />

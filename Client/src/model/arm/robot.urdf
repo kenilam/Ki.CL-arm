@@ -4,10 +4,8 @@
   limits, with sidecar.json beside it for what URDF can't say. `make
   describe` reads both into description.json, and the model's test fails
   when the controller's closed-form kinematics disagree with it. The joints
-  are the controller's own, by name and by sign, so a joint target goes to
-  Isaac Sim as the controller computed it and a joint state comes back the
-  same way: yaw, shoulder, elbow, wrist, roll. The Rust controller in
-  bridge/controller still keeps its own copy of the lengths.
+  are the controller's own, by name and by sign: yaw, shoulder, elbow,
+  wrist, roll.
 
   Frames. The controller's arm frame is x across, y up, z out. URDF is z up,
   so here X is the controller's z (out), Y its x (across), Z its y (up). Each

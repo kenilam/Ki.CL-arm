@@ -1,7 +1,7 @@
-import type { Box } from 'arm/protocol';
+import type { Box, Point } from 'arm/protocol';
 
 // The eight corners of a box, turned by its yaw about its middle.
-const corners = ({ max, min, yaw = 0 }: Box) => {
+const box = ({ max, min, yaw = 0 }: Box): Point[] => {
   const middle = { x: (min.x + max.x) / 2, z: (min.z + max.z) / 2 };
   const half = { x: (max.x - min.x) / 2, z: (max.z - min.z) / 2 };
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
@@ -19,4 +19,4 @@ const corners = ({ max, min, yaw = 0 }: Box) => {
   });
 };
 
-export { corners };
+export { box };

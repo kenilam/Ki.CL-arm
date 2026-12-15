@@ -2,7 +2,6 @@ import * as hex from 'arm/grid/hex';
 
 import * as cell from 'arm/client/home/stage/scene/corners';
 import { members } from 'arm/client/home/stage/scene/members';
-import { corners } from 'arm/client/home/stage/scene/view/boxes';
 
 import { type Floor, frame } from './frame';
 
@@ -21,9 +20,7 @@ const outlined = ({ id, ...floor }: Floor & { id: string }) => {
         });
     }
 
-    const box = frame(floor, one);
-
-    return box ? corners(box) : [];
+    return frame(floor, one) ?? [];
   });
 };
 

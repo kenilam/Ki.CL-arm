@@ -1,3 +1,3 @@
 export { belt } from './belt';
-export { corners } from './corners';
+export { box } from './box';
 export { station } from './station';

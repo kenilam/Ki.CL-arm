@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { belt } from './belt';
-import { corners } from './corners';
 
 const LINE = {
   id: 'belt',
@@ -18,10 +17,13 @@ const LINE = {
 
 describe('belt', () => {
   test('lies along the way the belt runs', () => {
-    const box = belt({ lines: [LINE] } as Parameters<typeof belt>[0], 'belt');
+    const corners = belt(
+      { lines: [LINE] } as Parameters<typeof belt>[0],
+      'belt'
+    );
     const [cos, sin] = [Math.cos(LINE.heading), Math.sin(LINE.heading)];
 
-    corners(box!).forEach(({ x, z }) => {
+    corners!.forEach(({ x, z }) => {
       const along = (x - LINE.origin.x) * cos + (z - LINE.origin.z) * sin;
       const across = -(x - LINE.origin.x) * sin + (z - LINE.origin.z) * cos;
 

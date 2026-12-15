@@ -5,7 +5,7 @@ import type { consoles } from 'arm/hub';
 import type { Kind } from './constants';
 import { ending } from './ending';
 
-// Each time the floor comes back here with a code the page didn't ask for while remote mode is on, how it ended (D212), unless it was away (D221).
+// Each time the floor comes back here with a code the page didn't ask for while remote mode is on, how it ended (D212), unless it was away (D221) or the runner stopped (D240).
 const useEndings = ({
   hub,
   wished,

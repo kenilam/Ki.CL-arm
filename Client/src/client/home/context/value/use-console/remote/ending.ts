@@ -1,8 +1,9 @@
 import * as consoles from 'arm/hub/console';
+import { CLOSED } from 'arm/hub/link';
 
 import { CLOSES, type Kind } from './constants';
 
-/** How remote mode ended, when the floor came back here with a close code the page didn't ask for (D212). */
+/** How remote mode ended, when the floor came back here with a close code the page didn't ask for (D212). A runner that stopped ended nothing (D240). */
 const ending = ({
   was,
   now,
@@ -16,7 +17,8 @@ const ending = ({
     now.on !== 'local' ||
     was.on === 'local' ||
     now.closed === null ||
-    now.closed === consoles.ASKED
+    now.closed === consoles.ASKED ||
+    now.closed === CLOSED.goingAway
   ) {
     return null;
   }

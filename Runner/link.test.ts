@@ -21,7 +21,7 @@ const EVERY = 200;
 
 const runner = { server: undefined as Server | undefined, port: 0 };
 
-before(async () => {
+const serve = async ({ signal }: { signal: AbortSignal }) => {
   const server = createServer();
 
   listen({
@@ -30,12 +30,17 @@ before(async () => {
     build: BUILD,
     every: EVERY,
     hub: new URL('./dist/threads/hub.js', import.meta.url),
+    signal,
   });
   await new Promise<void>((done) => {
     server.listen(0, '127.0.0.1', done);
   });
-  runner.server = server;
-  runner.port = (server.address() as AddressInfo).port;
+
+  return { server, port: (server.address() as AddressInfo).port };
+};
+
+before(async () => {
+  Object.assign(runner, await serve({ signal: new AbortController().signal }));
 });
 
 after(() => {
@@ -62,9 +67,10 @@ const open = ({
   build = BUILD,
   key = KEY,
   autoPong = true,
+  port = runner.port,
 } = {}) => {
   const socket = new WebSocket(
-    `ws://127.0.0.1:${runner.port}/link/${id}?build=${build}`,
+    `ws://127.0.0.1:${port}/link/${id}?build=${build}`,
     { headers: { 'x-client-key': key }, autoPong }
   );
   const received: Outbound[] = [];
@@ -336,5 +342,67 @@ describe('a floor socket', () => {
     await until(async () => {
       return !(await Slots.exists({ floor: 'floor-1' }));
     }, 'the lease is deleted');
+  });
+});
+
+describe('a runner that stops (D240)', () => {
+  const stopping = new AbortController();
+  const stopped = { server: undefined as Server | undefined, port: 0 };
+
+  before(async () => {
+    Object.assign(stopped, await serve({ signal: stopping.signal }));
+  });
+
+  after(() => {
+    stopped.server?.closeAllConnections();
+    stopped.server?.close();
+  });
+
+  it('deletes each floor’s lease, then closes its socket with 1001, a claim under way included', async () => {
+    await leased();
+    await Slots.create({
+      _id: 2,
+      floor: 'floor-2',
+      userGUID: 'another visitor',
+      claimed: false,
+      expiresAt: new Date(Date.now() + LEASE),
+    });
+
+    const running = open({ port: stopped.port });
+
+    await until(() => {
+      return running.received.some(({ type }) => {
+        return type === 'ready';
+      });
+    }, 'the floor runs');
+
+    const claiming = open({ id: 'floor-2', port: stopped.port });
+
+    await new Promise((done) => {
+      claiming.socket.on('open', done);
+    });
+
+    const held = [running, claiming].map(({ socket }, index) => {
+      return new Promise<boolean>((done) => {
+        socket.on('close', () => {
+          void Slots.exists({ _id: index + 1 }).then((lease) => {
+            done(Boolean(lease));
+          });
+        });
+      });
+    });
+
+    stopping.abort();
+
+    assert.deepEqual(
+      await Promise.all([running.closed, claiming.closed]),
+      [CLOSED.goingAway, CLOSED.goingAway],
+      'both closed as going away'
+    );
+    assert.deepEqual(
+      await Promise.all(held),
+      [false, false],
+      'no lease left as the page hears the close'
+    );
   });
 });

@@ -1,7 +1,7 @@
 {
   "name": "ki-cl-arm",
   "version": "0.1.0",
-  "description": "Ki.CL arm: the factory floor where a hub drives its arms, the wire between them, and the bridge on the far end of it",
+  "description": "Ki.CL arm: the factory floor where a hub drives its arms, on this device or on our runner",
   "type": "module",
   "private": true,
   "packageManager": "yarn@4.17.1",
@@ -14,16 +14,13 @@
     "Server"
   ],
   "scripts": {
-    "breaking": "buf breaking --against '.git#branch=main'",
     "build": "yarn workspace client run build",
     "build:runner": "tsx Runner/build.ts",
     "build:server": "esbuild Server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=Server/dist/index.js",
     "build:watch": "yarn workspace client run build --watch",
-    "codegen": "buf generate",
     "describe": "yarn workspace client run describe",
     "development": "yarn workspace client run dev",
-    "format": "buf format -w",
-    "lint": "buf lint && oxlint",
+    "lint": "oxlint",
     "runner": "yarn run build:runner && node Runner/dist/index.js",
     "serve": "tsx --tsconfig Server/tsconfig.json Server/index.ts",
     "test": "yarn workspace client run test && yarn workspace server run test && yarn workspace runner run test",
@@ -36,7 +33,6 @@
     "url": "git+https://github.com/kenilam/Ki.CL-arm.git"
   },
   "devDependencies": {
-    "@bufbuild/buf": "1.66.0",
     "esbuild": "~0.28.2",
     "oxlint": "^1.76.0",
     "prettier": "3.9.9",

@@ -18,10 +18,7 @@
     "**/Types/**",
     "**/@mf-types/**",
     "**/dist/**",
-    "**/.history/**",
-    "bridge/**",
-    "sim/**",
-    "Client/src/protocol/wire/gen/**"
+    "**/.history/**"
   ],
   "env": {
     "es2024": true,

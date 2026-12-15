@@ -4,20 +4,20 @@ import { aim } from 'arm/client/home/stage/scene/view/aim';
 
 import type { Goal, Orbit } from './types';
 
-// One frame's ease toward `goal`: round to its heading, and onto where it aims and in or out to fit its boxes in the room the panel leaves now, which can change as the panel opens (D220). Whether it's there.
+// One frame's ease toward `goal`: round to its heading, and onto where it aims and in or out to fit its points in the room the panel leaves now, which can change as the panel opens (D220). Whether it's there.
 const step = ({
   camera,
-  cover,
   ease,
   goal,
   orbit,
+  insets,
   size,
 }: {
   camera: THREE.Camera;
-  cover: number;
   ease: number;
   goal: Goal;
   orbit: Orbit;
+  insets: Parameters<typeof aim>[0]['insets'];
   size: { height: number; width: number };
 }) => {
   const offset = new THREE.Spherical().setFromVector3(
@@ -28,9 +28,9 @@ const step = ({
     Math.cos(goal.heading - offset.theta)
   );
   const { at, radius } = aim({
-    boxes: goal.boxes,
-    cover,
     phi: offset.phi,
+    points: goal.points,
+    insets,
     size,
     theta: goal.heading,
     view: camera as THREE.PerspectiveCamera,
