@@ -31,6 +31,8 @@ const View: React.FunctionComponent = () => {
         makeDefault
         maxPolarAngle={Math.PI / 2 - 0.05}
         minDistance={3}
+        screenSpacePanning={false}
+        zoomToCursor
       />
       <ambientLight intensity={0.45} />
       <hemisphereLight args={['#ffffff', '#d9d9d9', 0.6]} />
