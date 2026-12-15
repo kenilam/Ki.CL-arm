@@ -1,0 +1,21 @@
+// The room the page that shows the preview keeps at its foot for its own words, and at its inline end for
+// what it draws there: the floor is fitted beside both.
+@property --kicl--arm__preview--inset-block-end {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --kicl--arm__preview--inset-inline-end {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.kicl--arm__preview__inset-block-end {
+  block-size: var(--kicl--arm__preview--inset-block-end);
+}
+
+.kicl--arm__preview__inset-inline-end {
+  inline-size: var(--kicl--arm__preview--inset-inline-end);
+}
