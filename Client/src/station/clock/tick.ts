@@ -71,6 +71,8 @@ const tick = (
     jobs.replan(station);
   }
 
+  jobs.freed(station);
+
   if (station.dirty) {
     recheck(station);
   }

@@ -30,7 +30,9 @@ const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
     return seen !== kind;
   });
   const walkers = obstacles.filter((id) => {
-    return station.walkers.has(id);
+    return station.walkers.some((one) => {
+      return one.id === id;
+    });
   });
 
   if (walkers.length) {

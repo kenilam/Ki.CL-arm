@@ -41,6 +41,7 @@ type Key =
   | 'returned'
   | 'set_down_belt'
   | 'set_down_buffer'
+  | 'slot_blocked'
   | 'stalled'
   | 'standby'
   | 'stopped'

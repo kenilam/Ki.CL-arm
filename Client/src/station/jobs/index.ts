@@ -5,6 +5,7 @@ export { backed } from './backed';
 export { cancel } from './cancel';
 export { current } from './current';
 export { dispatch } from './dispatch';
+export { freed } from './freed';
 export { gates } from './gates';
 export { giveWay } from './give-way';
 export { inWay } from './in-way';
