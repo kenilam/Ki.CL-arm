@@ -8,6 +8,7 @@ import { parseAst } from 'rolldown/parseAst';
 
 const SRC = resolve('Client/src');
 const ROOTS = [
+  'back',
   'client',
   'pile',
   'presets',

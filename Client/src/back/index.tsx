@@ -4,6 +4,10 @@ import classNames from 'classnames';
 
 import { useMatches } from 'design/router';
 
+import { CLASS_NAME } from 'arm/constants';
+
+import './styles.scss';
+
 // The host puts the back link on the route it places the page under, as React Router's breadcrumbs do, so the unit
 // knows neither its parent's address nor its words.
 type Handle = { back?: (props: { className: string }) => React.ReactNode };
@@ -21,10 +25,10 @@ const Back: React.FunctionComponent = () => {
 
   return back({
     className: classNames(
-      'kicl-position-fixed',
+      `${CLASS_NAME}__back`,
+      'kicl-position-absolute',
       'kicl-inset-block-start',
-      'kicl-inset-inline-start',
-      'kicl-z-index-floating'
+      'kicl-inset-inline-start'
     ),
   });
 };

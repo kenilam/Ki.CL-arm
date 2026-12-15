@@ -19,9 +19,12 @@
     inline-size: max-content;
     inset-block-start: anchor(start);
     inset-inline-end: anchor(start);
-    inset-inline-start: var(--kicl-inset-inline-start);
+    inset-inline-start: anchor(
+      --kicl--arm__back end,
+      calc(var(--kicl-inset-inline-start) - var(--kicl-gutter-narrow))
+    );
     justify-self: end;
-    margin-inline-end: var(--kicl-gutter-narrow);
+    margin-inline: var(--kicl-gutter-narrow);
     position-anchor: --kicl--arm__versions;
     position-try-fallbacks: --kicl--arm__versions--below;
   }

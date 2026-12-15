@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import { Frame } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
+import { Back } from 'arm/back';
 import { CLASS_NAME } from 'arm/constants';
 import { Canvas } from 'arm/three';
 
@@ -48,6 +49,7 @@ const Stage: React.FunctionComponent = () => {
           </Canvas>
           <Notices />
           <Stays />
+          <Back />
           <Controls />
         </figure>
       </Frame>
