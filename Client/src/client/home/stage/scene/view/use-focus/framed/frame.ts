@@ -1,6 +1,6 @@
 import type { useHomeContext } from 'arm/client/home/context';
 
-import * as corners from 'arm/client/home/stage/scene/view/corners';
+import { fit } from 'arm/scene';
 
 import { pallet } from './pallet';
 
@@ -15,11 +15,11 @@ const FRAMES = [
       return one.id === id;
     });
 
-    return box ? corners.box(standing(box)) : null;
+    return box ? fit.corners.box(standing(box)) : null;
   },
-  corners.station,
+  fit.corners.station,
   pallet,
-  corners.belt,
+  fit.corners.belt,
 ];
 
 // The corners that stand for `id` on the floor: an obstacle where it stands now, an arm's whole hex, a pallet with its pile, or a belt.

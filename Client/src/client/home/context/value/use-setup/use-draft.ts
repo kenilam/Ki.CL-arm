@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Target } from 'arm/hub';
 
-import type { Preset } from './presets';
+import type { Preset } from 'arm/presets';
+
 import * as stored from './stored';
 
 type Draft = { origin: string; preset: Preset; targets?: Target[] };

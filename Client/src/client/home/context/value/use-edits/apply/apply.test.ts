@@ -11,7 +11,7 @@ import * as stations from 'arm/hub/stations';
 import { forward, HOME } from 'arm/model/kinematics';
 import type { Obstacle } from 'arm/protocol';
 
-import * as pile from 'arm/client/home/context/value/pile';
+import * as pile from 'arm/pile';
 
 import { apply, belts, landings, slots } from '.';
 import { shifted } from './shifted';

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { pile } from 'arm/client/home/context';
+import * as pile from 'arm/pile';
 
 import { usePalletContext } from 'arm/client/home/panel/stations/station/card/pallets/pallet/context';
 

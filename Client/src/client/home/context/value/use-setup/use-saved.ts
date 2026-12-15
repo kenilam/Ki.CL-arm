@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 
-import type { Saved } from './presets';
+import type { Preset } from 'arm/presets';
+
 import * as stored from './stored';
+
+// `origin` is the preset it was made from.
+type Saved = Preset & { name: string; origin: string };
 
 const useSaved = () => {
   const [initial] = useState(() => {
@@ -38,3 +42,4 @@ const useSaved = () => {
 };
 
 export { useSaved };
+export type { Saved };

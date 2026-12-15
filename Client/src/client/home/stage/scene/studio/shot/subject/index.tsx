@@ -2,7 +2,8 @@ import React from 'react';
 
 import type { Subject as Spec } from 'arm/client/home/context';
 
-import { Arm } from './arm';
+import { Rest } from 'arm/scene';
+
 import { Belt } from './belt';
 import { Pallet, PileProvider } from './pallet';
 
@@ -14,7 +15,7 @@ type Variants = {
 
 const VARIANTS: Variants = {
   arm: () => {
-    return <Arm />;
+    return <Rest.Off />;
   },
   belt: ({ length }) => {
     return <Belt length={length} />;

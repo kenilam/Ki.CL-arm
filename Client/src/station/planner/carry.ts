@@ -7,6 +7,7 @@ import type { Case, Refusal, Spot, Waypoint, World } from 'arm/station/spec';
 import { envelope } from './envelope';
 import { highest } from './highest';
 import { places } from './places';
+import { stacked } from './stacked';
 import { steady } from './steady';
 import { surroundings } from './surroundings';
 import { toward } from './toward';
@@ -18,7 +19,8 @@ import type { Bound } from './types';
  * cases stay put in physics once it's down. `later` are cases
  * still to be picked up, which a buffer place shouldn't bury. It never goes
  * back in the way of `target`, on it or where the arm reaches through to it.
- * It pauses after each way it looks for (D177).
+ * A spot only the pallet's own cases stand in the way of counts as no room,
+ * as a full pallet does (D245). It pauses after each way it looks for (D177).
  */
 function* carry(
   layout: Layout,
@@ -60,7 +62,24 @@ function* carry(
     yield;
 
     if (!('waypoints' in way)) {
-      blocked.push(way.blocked);
+      const full =
+        !!onto &&
+        stacked({
+          layout,
+          lifted,
+          carried,
+          from,
+          down,
+          facing,
+          spot,
+          onto,
+        });
+
+      yield;
+
+      if (!full) {
+        blocked.push(way.blocked);
+      }
 
       continue;
     }

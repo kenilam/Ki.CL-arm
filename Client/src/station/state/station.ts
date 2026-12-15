@@ -5,6 +5,7 @@ import type {
   Pose,
   Solids,
   Telemetry,
+  Walking,
 } from 'arm/protocol';
 import type * as physics from 'arm/physics';
 import type { Hex, Side } from 'arm/grid/hex';
@@ -64,8 +65,8 @@ type Station = {
   loose: Map<string, Hex | null>;
   /** Cases the log has said the arm can't pick or reach, so it says so once each (D178). */
   noted: Set<string>;
-  /** The people walking within the arm's reach, by id, as the hub last said (D188). */
-  walkers: Set<string>;
+  /** The people walking within the arm's reach, as the hub last said (D188). */
+  walkers: Walking[];
   /** The walkers the log has said the arm stopped for, each said once until it leaves the arm's reach (D188). */
   met: Set<string>;
   /** Stopped for a walker its sensors saw, until the arm says they've read clear of walkers (D188). */
@@ -86,8 +87,8 @@ type Station = {
   holding: Case | null;
   /** Whether the pad is on a case, so a plan from here rises straight out. */
   touching: boolean;
-  /** Stopped with the alarm on, and why: `stopped`, holding a case with nowhere to take it, till the cell changes; `stuck`, a P0 the arm couldn't answer itself, till a change lets it (D176); `full`, no slot left for another pallet, for good. */
-  halted: 'stopped' | 'stuck' | 'full' | null;
+  /** Stopped, and why, with the alarm on for every reason but `crowded`: `stopped`, holding a case with nowhere to take it, till the cell changes; `stuck`, a P0 the arm couldn't answer itself, till a change lets it (D176); `full`, no slot left for another pallet, for good; `blocked`, an obstacle on every free slot, till one moves off; and `crowded`, a walker on a free slot, till it clears (D243). */
+  halted: 'stopped' | 'stuck' | 'full' | 'blocked' | 'crowded' | null;
   /** Where the pad has been, oldest first, a point every `TRAIL.step`, for a back-off to retrace (D176). */
   trail: Pose[];
   /** The revision of the back-off under way, which ends once the planner takes the arm's pose (D176). */
@@ -128,6 +129,8 @@ type Station = {
   /** When the operator last moved an obstacle, and whether refused cases have been tried since. */
   moved: number;
   unsettled: boolean;
+  /** When the refused cases are next tried again while one waits with nothing to blame, on the station's clock (D245). */
+  again: number;
   /**
    * The plan being worked out a few pauses a tick (D177): for the job, the
    * rest of the job under way, or the refused cases tried again. `begin`

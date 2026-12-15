@@ -5,8 +5,16 @@ import { describe, test } from 'node:test';
 import { local } from 'arm/controller/local';
 
 // Grid
-import { neighbour, type Side } from 'arm/grid/hex';
-import { layout, line, onBelt, PALLET, slot, stretch } from 'arm/grid/layout';
+import { neighbour, type Side, SIDES } from 'arm/grid/hex';
+import {
+  layout,
+  line,
+  onBelt,
+  own,
+  PALLET,
+  slot,
+  stretch,
+} from 'arm/grid/layout';
 
 // Hub
 import type { Board, Target } from 'arm/hub/board';
@@ -549,6 +557,106 @@ describe('a station', () => {
     );
     assert.ok(texts(events).includes('full'));
     assert.equal(station.ready(rider.belt), false);
+  });
+
+  test('at the end of a line, waits with no alarm while a walker stands on every free slot, and sets its pallet out once one clears (D243)', () => {
+    const { station, rider } = ending([]);
+    const free = SIDES.filter((side) => {
+      return own(station.layout, side);
+    });
+
+    station.walkers(
+      free.map((side, index) => {
+        const [x, , z] = slot(side);
+
+        return {
+          id: `w${index}`,
+          at: { x, z },
+          height: 1.75,
+          velocity: { x: 0, z: 0 },
+        };
+      })
+    );
+
+    assert.equal(station.receive(rider), false);
+
+    const waited = station.drain();
+
+    assert.ok(
+      !waited.some((event) => {
+        return event.type === 'alarm';
+      }),
+      'no alarm'
+    );
+    assert.ok(
+      texts(waited).some((text) => {
+        return text.startsWith('walker');
+      }),
+      'the log names the walkers'
+    );
+    assert.equal(station.ready(rider.belt), false);
+
+    station.walkers([]);
+    station.tick(0.1);
+
+    assert.ok(station.receive(rider));
+    assert.ok(
+      station.drain().some((event) => {
+        return event.type === 'pallet';
+      })
+    );
+  });
+
+  test('at the end of a line, stops with its alarm on while an obstacle stands on every free slot, and goes on once one moves off (D243)', () => {
+    const { station, rider } = ending([]);
+    const free = SIDES.filter((side) => {
+      return own(station.layout, side);
+    });
+    const blocks = free.map((side) => {
+      const [x, , z] = slot(side);
+
+      return {
+        id: `block-${side}`,
+        shape: 'block' as const,
+        min: { x: x - 0.2, y: 0, z: z - 0.2 },
+        max: { x: x + 0.2, y: 0.6, z: z + 0.2 },
+      };
+    });
+
+    obstruct(station, blocks, true);
+
+    assert.equal(station.receive(rider), false);
+
+    const stopped = station.drain();
+
+    assert.ok(
+      stopped.some((event) => {
+        return event.type === 'alarm';
+      })
+    );
+    assert.ok(
+      texts(stopped).includes(
+        [
+          'slot_blocked',
+          ...blocks.map(({ id }) => {
+            return id;
+          }),
+        ].join(' ')
+      ),
+      texts(stopped).join('\n')
+    );
+
+    obstruct(station, blocks.slice(1), true);
+    station.tick(0.1);
+
+    assert.ok(
+      station.drain().some((event) => {
+        return event.type === 'calm';
+      }),
+      'the alarm goes off'
+    );
+    assert.ok(station.receive(rider));
+    assert.equal(station.layout.pallets[0].side, free[0]);
   });
 });
 

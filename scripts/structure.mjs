@@ -7,7 +7,9 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { parseAst } from 'rolldown/parseAst';
 
 const SRC = resolve('Client/src');
-const ROOTS = [join(SRC, 'client'), join(SRC, 'preview')];
+const ROOTS = ['client', 'pile', 'presets', 'preview', 'scene'].map((root) => {
+  return join(SRC, root);
+});
 // Design-system components that read their children, so a list maps straight to them.
 const READ_CHILDREN = ['SegmentedItem', 'SelectItem', 'SelectTrigger'];
 const LIMIT = 80;

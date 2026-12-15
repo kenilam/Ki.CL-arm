@@ -1,11 +1,8 @@
 import { useId } from 'react';
 
-import {
-  LENGTHS,
-  pile,
-  type Subject,
-  useHomeContext,
-} from 'arm/client/home/context';
+import * as pile from 'arm/pile';
+
+import { LENGTHS, type Subject, useHomeContext } from 'arm/client/home/context';
 import { CASES, type Kind } from 'arm/client/home/kinds';
 
 // The picture shows what a place adds: the arm on its own, a pallet with its one case, or the shortest belt with its pickup arm.

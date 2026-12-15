@@ -1,6 +1,6 @@
 import React from 'react';
 
-import * as Case from 'arm/client/home/stage/scene/case';
+import { Case } from 'arm/scene';
 
 import { useHeld } from './use-held';
 

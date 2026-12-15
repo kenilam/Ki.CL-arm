@@ -1,6 +1,8 @@
 import { createContext } from 'react';
 
-import type { Preset, Saved, useHomeContext } from 'arm/client/home/context';
+import type { Preset } from 'arm/presets';
+
+import type { Saved, useHomeContext } from 'arm/client/home/context';
 
 import type { usePlaying } from './use-playing';
 

@@ -8,7 +8,13 @@ import { clears, finish, order, plan } from 'arm/station/planner';
 import { BUFFER, type World } from 'arm/station/spec';
 import { stable } from 'arm/station/stability';
 import { extent, place, remove } from 'arm/station/world';
+import { transfer } from 'arm/station/motion';
 import * as physics from 'arm/physics';
+
+import { envelope } from './envelope';
+import { highest } from './highest';
+import { stacked } from './stacked';
+import { surroundings } from './surroundings';
 
 await physics.load();
 
@@ -113,6 +119,60 @@ describe('planner', () => {
 
     assert.ok('refused' in result, JSON.stringify(result));
     assert.equal(result.refused.reason, 'room');
+  });
+
+  test("a way blocked only by the cases on its pallet means no room there, and one blocked by anything else doesn't (D245)", () => {
+    const own = WORLD.cases['2-1-0'];
+    const [x, , z] = LAYOUT.buffer!;
+    const carried = {
+      id: own.id,
+      size: own.size,
+      yaw: 0,
+      offset: { x: 0, y: -own.size[1] / 2, z: 0 },
+    };
+    const from = { x: own.at.x, y: own.at.y + own.size[1] / 2, z: own.at.z };
+    const spot = { at: { x, y: 0.294, z }, facing: 0, buries: [] };
+    const down = { x, y: spot.at.y + own.size[1] / 2, z };
+    const lidded = (lid: { at: number; width: number }) => {
+      return remove(
+        cell({
+          ...WORLD,
+          cases: {
+            ...WORLD.cases,
+            lid: {
+              id: 'lid',
+              mass: 5,
+              size: [lid.width, 0.6, 0.6],
+              at: { x: x + lid.at, y: 1.1, z },
+              yaw: 0,
+            },
+          },
+        }),
+        own.id
+      );
+    };
+    const blocked = (lifted: World) => {
+      return !(
+        'waypoints' in
+        transfer(
+          from,
+          down,
+          [0, 0],
+          carried,
+          surroundings(lifted, own.id),
+          Math.max(highest(lifted, own.id), envelope(LAYOUT)),
+          { rise: true, fall: true }
+        )
+      );
+    };
+    const on = lidded({ at: 0, width: 0.6 });
+    const beside = lidded({ at: 0.7, width: 1.8 });
+    const asked = { layout: LAYOUT, carried, from, down, facing: 0, spot };
+
+    assert.ok(blocked(on), 'a lid on the pallet over the spot blocks the way');
+    assert.ok(blocked(beside), 'so does one off the pallet');
+    assert.ok(stacked({ ...asked, lifted: on, onto: [LAYOUT.buffer!] }));
+    assert.ok(!stacked({ ...asked, lifted: beside, onto: [LAYOUT.buffer!] }));
   });
 
   test('a case moved out of the way never goes back in it, so every pick is clear', () => {

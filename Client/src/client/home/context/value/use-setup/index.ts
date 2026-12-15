@@ -2,9 +2,11 @@ import { useNavigate, useParams } from 'design/router';
 
 import type { consoles } from 'arm/hub';
 
-import { type Preset, PRESETS, same, type Saved } from './presets';
+import { type Preset, PRESETS } from 'arm/presets';
+
+import { same } from './same';
 import { useDraft } from './use-draft';
-import { useSaved } from './use-saved';
+import { type Saved, useSaved } from './use-saved';
 import { useSend } from './use-send';
 
 const useSetup = (hub: consoles.Console) => {

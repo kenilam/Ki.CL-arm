@@ -15,7 +15,7 @@ const EXTENT = '--kicl--arm__controls--extent';
 const useInsets = () => {
   const { cornerRef, isPanelOpen, panelRef } = useHomeContext();
   const { isNarrow } = useResponsive();
-  const insetsRef = useRef({ border: 0, cover: 0 });
+  const insetsRef = useRef({ below: 0, border: 0, cover: 0 });
   const sinceRef = useRef(READ);
 
   Fiber.useFrame(({ gl }, delta) => {

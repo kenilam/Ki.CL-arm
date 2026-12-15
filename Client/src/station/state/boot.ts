@@ -32,7 +32,7 @@ const boot = ({
     stirring: false,
     loose: new Map(),
     noted: new Set(),
-    walkers: new Set(),
+    walkers: [],
     met: new Set(),
     yielding: false,
     moving: new Set(),
@@ -64,6 +64,7 @@ const boot = ({
     clock: 0,
     moved: 0,
     unsettled: false,
+    again: 0,
     planning: null,
   };
 };

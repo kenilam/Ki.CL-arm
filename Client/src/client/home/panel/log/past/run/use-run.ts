@@ -2,12 +2,9 @@ import { useSyncExternalStore } from 'react';
 
 import { useTranslation } from 'design/hooks';
 
-import {
-  type Line,
-  PRESETS,
-  type Run,
-  useHomeContext,
-} from 'arm/client/home/context';
+import { PRESETS } from 'arm/presets';
+
+import { type Line, type Run, useHomeContext } from 'arm/client/home/context';
 
 import { useMatch } from 'arm/client/home/panel/log/use-match';
 

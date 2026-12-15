@@ -1,7 +1,7 @@
 import { type Hex, index } from 'arm/grid/hex';
 import type * as structures from 'arm/hub/structure';
 
-import { pile } from 'arm/client/home/context';
+import * as pile from 'arm/pile';
 
 import type { Stays } from 'arm/client/home/stage/context';
 

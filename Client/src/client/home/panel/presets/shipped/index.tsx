@@ -2,7 +2,7 @@ import React from 'react';
 
 import { List } from 'design/components';
 
-import { PRESETS } from 'arm/client/home/context';
+import { PRESETS } from 'arm/presets';
 
 import { Preset } from './preset';
 

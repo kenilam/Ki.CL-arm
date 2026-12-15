@@ -1,6 +1,6 @@
 import { THREE } from 'arm/three';
 
-import { aim } from 'arm/client/home/stage/scene/view/aim';
+import { fit } from 'arm/scene';
 
 import type { Goal, Orbit } from './types';
 
@@ -17,7 +17,7 @@ const step = ({
   ease: number;
   goal: Goal;
   orbit: Orbit;
-  insets: Parameters<typeof aim>[0]['insets'];
+  insets: Parameters<typeof fit.aim>[0]['insets'];
   size: { height: number; width: number };
 }) => {
   const offset = new THREE.Spherical().setFromVector3(
@@ -27,7 +27,7 @@ const step = ({
     Math.sin(goal.heading - offset.theta),
     Math.cos(goal.heading - offset.theta)
   );
-  const { at, radius } = aim({
+  const { at, radius } = fit.aim({
     phi: offset.phi,
     points: goal.points,
     insets,

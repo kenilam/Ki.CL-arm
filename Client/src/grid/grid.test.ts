@@ -173,8 +173,37 @@ describe('a station layout', () => {
       assert.ok(covered.length > 0, 'the belt covers a slot');
       assert.deepEqual(clash({ held: covered, next: made, now: made }), []);
       assert.deepEqual(
-        clash({ held: covered, next: made, now: { belts: [], buffer: null } }),
+        clash({
+          held: covered,
+          next: made,
+          now: { belts: [], buffer: null, shared: made.shared },
+        }),
         covered
+      );
+    });
+
+    test('a change that shares a held slot with an arm beside it clashes (D244)', () => {
+      const open = SIDES.filter((side) => {
+        return !covered.includes(side) && !made.shared.includes(side);
+      });
+
+      assert.ok(open.length > 0, 'a slot off the belt');
+      assert.deepEqual(
+        clash({
+          held: open,
+          next: { ...made, shared: [...made.shared, open[0]] },
+          now: made,
+        }),
+        [open[0]]
+      );
+      assert.deepEqual(
+        clash({
+          held: open,
+          next: { ...made, shared: [...made.shared, open[0]] },
+          now: { ...made, shared: [...made.shared, open[0]] },
+        }),
+        [],
+        'shared before the change'
       );
     });
   });

@@ -1,9 +1,6 @@
 import React from 'react';
 
-import {
-  Pallet as Drawn,
-  PalletProvider,
-} from 'arm/client/home/stage/scene/pallet';
+import * as Drawn from 'arm/scene';
 
 import { Case } from './case';
 import { PileProvider, usePileContext } from './context';
@@ -15,9 +12,9 @@ const Pallet: React.FunctionComponent = () => {
 
   return (
     <>
-      <PalletProvider position={ORIGIN}>
-        <Drawn />
-      </PalletProvider>
+      <Drawn.PalletProvider position={ORIGIN}>
+        <Drawn.Pallet />
+      </Drawn.PalletProvider>
       {cases.map(({ id }) => {
         return <Case id={id} key={id} />;
       })}

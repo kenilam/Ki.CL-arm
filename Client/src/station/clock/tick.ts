@@ -1,7 +1,7 @@
 import type { Board } from 'arm/hub/board';
 import * as belts from 'arm/station/belts';
 import * as claims from 'arm/station/claims';
-import { SETTLE } from 'arm/station/constants';
+import { AGAIN, SETTLE } from 'arm/station/constants';
 import type { Rider } from 'arm/station/events';
 import * as jobs from 'arm/station/jobs';
 import type { Station } from 'arm/station/state';
@@ -66,10 +66,23 @@ const tick = (
     jobs.retry(station);
   }
 
+  if (
+    !station.planning &&
+    station.clock >= station.again &&
+    [...station.parked.values()].some(({ across }) => {
+      return !across.length;
+    })
+  ) {
+    station.again = station.clock + AGAIN;
+    jobs.retry(station);
+  }
+
   if (station.resend && station.clock >= station.resendAt) {
     station.resend = false;
     jobs.replan(station);
   }
+
+  jobs.freed(station);
 
   if (station.dirty) {
     recheck(station);

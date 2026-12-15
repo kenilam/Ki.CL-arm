@@ -1,4 +1,5 @@
 import { note, type Order, say, type Station } from 'arm/station/state';
+import { AGAIN } from 'arm/station/constants';
 import { BUFFER, HERE, type Refusal } from 'arm/station/spec';
 
 /** Refuses `order`: it waits, and what was in the way is lit. */
@@ -19,6 +20,10 @@ const refuse = (
       case: id,
       receival: place === 'receival' ? station.outbound.length : undefined,
     });
+  }
+
+  if (!across.length) {
+    station.again = station.clock + AGAIN;
   }
 
   note(station, across.length ? 'no_path_across' : 'no_path', 'error', {

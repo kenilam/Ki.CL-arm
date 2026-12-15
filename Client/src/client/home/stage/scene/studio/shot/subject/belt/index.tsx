@@ -3,9 +3,7 @@ import React from 'react';
 import { centre, type Hex, neighbour } from 'arm/grid/hex';
 import * as layout from 'arm/grid/layout';
 
-import * as Drawn from 'arm/client/home/stage/scene/belt';
-
-import { Arm } from 'arm/client/home/stage/scene/studio/shot/subject/arm';
+import * as Drawn from 'arm/scene';
 
 const ACROSS = 1;
 
@@ -28,7 +26,7 @@ const Belt: React.FunctionComponent<{ length: number }> = ({ length }) => {
         <Drawn.Belt />
       </Drawn.BeltProvider>
       <group position={[at.x, 0, at.z]}>
-        <Arm />
+        <Drawn.Rest.Off />
       </group>
     </>
   );

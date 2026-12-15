@@ -864,14 +864,14 @@ describe('the hub', () => {
     const at = centre(a);
     const lines: string[] = [];
 
-    // Across the arm's swing from its pallet to the belt, beside its stand: over no pallet, so unseen from above.
+    // Across the arm's swing from its pallet to the belt, beside its stand: over no slot, so unseen from above (D243).
     hub.block(
       [
         {
           id: 'wall',
           shape: 'block',
-          min: { x: at.x - 1, y: 0, z: at.z + 0.6 },
-          max: { x: at.x + 1, y: 2, z: at.z + 0.7 },
+          min: { x: at.x - 0.5, y: 0, z: at.z + 0.6 },
+          max: { x: at.x + 0.5, y: 2, z: at.z + 0.7 },
         },
       ],
       false

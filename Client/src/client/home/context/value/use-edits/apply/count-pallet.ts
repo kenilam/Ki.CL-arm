@@ -1,4 +1,4 @@
-import * as pile from 'arm/client/home/context/value/pile';
+import * as pile from 'arm/pile';
 
 import type { Answered, Applied } from './types';
 
