@@ -2,19 +2,19 @@ import { useRef } from 'react';
 
 import { Fiber, type THREE } from 'arm/three';
 
-import type { useCover } from './use-cover';
+import type { useInsets } from './use-insets';
 
 // How fast the view eases toward its place, per second.
 const EASE = 6;
 
-type Props = { coverRef: ReturnType<typeof useCover> };
+type Props = { insetsRef: ReturnType<typeof useInsets> };
 
 // While the setup panel covers part of the floor, the view eases away from it by half the width it covers, so the floor sits in the middle of the room left beside it; it eases back once the panel closes.
-const useShift = ({ coverRef }: Props) => {
+const useShift = ({ insetsRef }: Props) => {
   const shiftRef = useRef(0);
 
   Fiber.useFrame(({ camera, size }, delta) => {
-    const target = coverRef.current / 2;
+    const target = insetsRef.current.cover / 2;
 
     if (shiftRef.current === target) {
       return;

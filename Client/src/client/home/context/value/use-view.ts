@@ -8,6 +8,7 @@ const REST = 500;
 // Written every frame from inside the canvas: the floor point at the centre of the view, where a new obstacle goes (D70). The hub hears it once the view comes to rest, and again for each floor it builds, so the units nearest it run (D187).
 const useView = (hub: consoles.Console) => {
   const centreRef = useRef({ x: 0, z: 0 });
+  const cornerRef = useRef<HTMLButtonElement>(null);
   const clockRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
@@ -30,7 +31,7 @@ const useView = (hub: consoles.Console) => {
     }, REST);
   }, [hub]);
 
-  return { centreRef, viewed };
+  return { centreRef, cornerRef, viewed };
 };
 
 export { useView };

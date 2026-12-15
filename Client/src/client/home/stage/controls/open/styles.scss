@@ -1,0 +1,13 @@
+@property --kicl--arm__controls--extent {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+// Firefox resolves the 1lh inside --kicl--components--button--block-size
+// against the parent's line height here, so the sum is spelled out.
+.kicl--arm__controls__open {
+  --kicl--arm__controls--extent: calc(
+    var(--kicl-inset-block-start) + 1lh + 2 * var(--kicl-gutter-narrow)
+  );
+}

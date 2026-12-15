@@ -14,6 +14,7 @@ const near = (a = NaN, b: number) => {
 };
 
 const A = { q: 0, r: 0 };
+const ACROSS = (hex.RADIUS * Math.sqrt(3)) / 2;
 const PALLET: Floor['targets'][number] = {
   id: 'pallet',
   at: { parent: A, slot: 0 },
@@ -82,18 +83,20 @@ describe('framed', () => {
     assert.deepEqual(box?.max, FLOOR.obstacles[0].max);
   });
 
-  test('frames an arm by its whole hex, as tall as the arm stands at rest', () => {
+  test("frames an arm by its hex's own corners, as tall as the arm stands at rest (D241)", () => {
     const box = framed({ ...FLOOR, selected: 'arm' })?.box;
 
-    assert.deepEqual(box?.min, { x: -hex.RADIUS, y: 0, z: -hex.RADIUS });
-    assert.equal(box?.max.x, hex.RADIUS);
+    assert.ok(near(box?.min.x, -hex.RADIUS) && near(box?.max.x, hex.RADIUS));
+    assert.ok(near(box?.min.z, -ACROSS) && near(box?.max.z, ACROSS));
+    assert.equal(box?.min.y, 0);
     assert.ok(near(box?.max.y, LINK.base + LINK.upper));
   });
 
   test("frames a pallet with its arm's hex, in front of an arm that works no belt", () => {
     const found = framed({ ...FLOOR, selected: 'pallet' });
 
-    assert.deepEqual(found?.box.min, { x: -hex.RADIUS, y: 0, z: -hex.RADIUS });
+    assert.ok(near(found?.box.min.x, -hex.RADIUS));
+    assert.ok(near(found?.box.min.z, -ACROSS));
     assert.ok(near(found?.box.max.y, LINK.base + LINK.upper));
     assert.deepEqual(found?.looking, {
       from: childCentre(PALLET.at),
@@ -128,12 +131,12 @@ describe('framed', () => {
     assert.equal(framed({ ...FLOOR, selected: 'belt' })?.looking, null);
   });
 
-  test("frames a belt by its length, on the floor's axes as it runs, and fits its own turned box", () => {
+  test("frames a belt by its length, on the floor's axes as it runs, and fits its turned box's corners", () => {
     const found = framed({ ...FLOOR, selected: 'belt' });
     const box = found?.box;
 
     assert.equal(box?.yaw, undefined);
-    assert.ok(near(found?.turned[0].yaw, -Math.PI / 2));
+    assert.equal(found?.points.length, 8);
     assert.ok(near((box?.max.z ?? 0) - (box?.min.z ?? 0), 2));
     assert.ok(near((box?.max.x ?? 0) - (box?.min.x ?? 0), 0.5));
     assert.ok(near(((box?.min.z ?? 0) + (box?.max.z ?? 0)) / 2, 2));

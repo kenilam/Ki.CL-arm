@@ -3,10 +3,10 @@ import React from 'react';
 import { Drei } from 'arm/three';
 
 import { useCentre } from './use-centre';
-import { useCover } from './use-cover';
 import { useFit } from './use-fit';
 import { useFocus } from './use-focus';
 import { useFov } from './use-fov';
+import { useInsets } from './use-insets';
 import { useShift } from './use-shift';
 import { useTrack } from './use-track';
 
@@ -15,11 +15,11 @@ const START: [number, number, number] = [2, 8, -13];
 const View: React.FunctionComponent = () => {
   const at = useCentre();
   const fov = useFov();
-  const coverRef = useCover();
+  const insetsRef = useInsets();
 
-  useShift({ coverRef });
-  useFit({ coverRef });
-  useFocus({ coverRef });
+  useShift({ insetsRef });
+  useFit({ insetsRef });
+  useFocus({ insetsRef });
   useTrack();
 
   return (

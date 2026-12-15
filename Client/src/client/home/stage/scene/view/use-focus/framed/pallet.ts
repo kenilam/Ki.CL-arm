@@ -4,6 +4,8 @@ import type { Box } from 'arm/protocol';
 
 import type { useHomeContext } from 'arm/client/home/context';
 
+import * as corners from 'arm/client/home/stage/scene/view/corners';
+
 type Targets = Pick<ReturnType<typeof useHomeContext>, 'targets'>;
 
 // A pallet's slot, up to the top of the cases still on it, whichever way it faces.
@@ -29,7 +31,7 @@ const pallet = ({ targets }: Targets, id: string) => {
     return one.id === id;
   });
 
-  return found ? stack(found) : null;
+  return found ? corners.box(stack(found)) : null;
 };
 
 export { pallet };

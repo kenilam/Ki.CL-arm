@@ -6,9 +6,9 @@ import { clearHeading } from './clear-heading';
 import type { framed } from './framed';
 import type { Goal, Orbit } from './types';
 
-// Where the view goes for what's framed: turned to look the way it's framed to be seen, or else to a heading nothing hides it from, to fit its boxes.
+// Where the view goes for what's framed: turned to look the way it's framed to be seen, or else to a heading nothing hides it from, to fit its points.
 const goalOf = ({
-  framing: { box, looking, turned },
+  framing: { box, looking, points },
   orbit,
   view,
 }: {
@@ -21,7 +21,7 @@ const goalOf = ({
   );
 
   return {
-    boxes: turned,
+    points,
     heading: looking
       ? Math.atan2(looking.from.x - looking.to.x, looking.from.z - looking.to.z)
       : clearHeading({ view, centre: centre(box), offset, box }),
