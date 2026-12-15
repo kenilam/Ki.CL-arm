@@ -12,7 +12,7 @@ import * as physics from 'arm/physics';
 await physics.load();
 
 const build = (preset: (typeof PRESETS)[number]) => {
-  const { cells, lines, pallets } = floor(preset);
+  const { cells, lines, pallets } = floor({ preset });
   const hub = create({ cells, lines, connect: local });
 
   cells.forEach(({ hex }) => {
@@ -43,6 +43,54 @@ const DELIVERING = PRESETS.filter(({ id }) => {
 });
 
 describe('the presets', () => {
+  test("with a pick, each pallet's queue is the cases on it the pick took, in its order, in place of any it had (D246)", () => {
+    const preset = PRESETS[1];
+    const kept = floor({ preset }).pallets.map((target) => {
+      return {
+        ...target,
+        claimed: null,
+        leaving: false,
+        version: 0,
+        queue: target.cases.map(({ id }) => {
+          return id;
+        }),
+      };
+    });
+    const [first, ...rest] = kept;
+    const last = rest.at(-1)!;
+    const taken = [first.cases[1].id, last.cases[0].id, first.cases[0].id];
+    const { pallets } = floor({
+      preset,
+      targets: kept,
+      pick: (ids) => {
+        assert.deepEqual(
+          ids,
+          kept.flatMap(({ cases }) => {
+            return cases.map(({ id }) => {
+              return id;
+            });
+          })
+        );
+
+        return taken;
+      },
+    });
+
+    assert.ok(rest.length >= 2);
+    assert.deepEqual(
+      pallets.map(({ queue }) => {
+        return queue;
+      }),
+      [
+        [first.cases[1].id, first.cases[0].id],
+        ...rest.slice(0, -1).map(() => {
+          return [];
+        }),
+        [last.cases[0].id],
+      ]
+    );
+  });
+
   test('deliver a case from every pallet to the arm at the end of its belt', () => {
     DELIVERING.forEach((preset) => {
       const { hub, notes, pallets, run } = build(preset);

@@ -3,7 +3,7 @@ import { index } from 'arm/grid/hex';
 
 import type { floor } from './floor';
 
-type Setup = Parameters<typeof floor>[0];
+type Setup = Parameters<typeof floor>[0]['preset'];
 
 const listed = (values: string[]) => {
   return values.toSorted().join(';');

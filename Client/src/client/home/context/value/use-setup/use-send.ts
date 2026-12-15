@@ -5,6 +5,7 @@ import { useLocation, useNavigate, useParams } from 'design/router';
 import type { Target, consoles } from 'arm/hub';
 
 import { floor, type Preset, PRESETS } from './presets';
+import { randomSet } from './random-set';
 
 const useSend = ({
   hub,
@@ -34,8 +35,9 @@ const useSend = ({
 
     const kept = latest();
     const built = id
-      ? preset && floor(preset)
-      : kept && floor(kept.preset, kept.targets);
+      ? preset && floor({ preset, pick: randomSet })
+      : kept &&
+        floor({ preset: kept.preset, targets: kept.targets, pick: randomSet });
 
     // Nothing was sent, so arriving back at the root works out again what it plays.
     if (!built) {
@@ -56,7 +58,12 @@ const useSend = ({
       navigate({ pathname: next ? `../${next}` : '..', search });
     },
     restart: () => {
-      return preset ? hub.send({ type: 'floor', floor: floor(preset) }) : null;
+      return preset
+        ? hub.send({
+            type: 'floor',
+            floor: floor({ preset, pick: randomSet }),
+          })
+        : null;
     },
   };
 };
