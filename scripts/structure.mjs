@@ -7,7 +7,16 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { parseAst } from 'rolldown/parseAst';
 
 const SRC = resolve('Client/src');
-const ROOTS = ['client', 'pile', 'presets', 'preview', 'scene'].map((root) => {
+const ROOTS = [
+  'back',
+  'client',
+  'pile',
+  'presets',
+  'preview',
+  'scene',
+  'trial',
+  'versions',
+].map((root) => {
   return join(SRC, root);
 });
 // Design-system components that read their children, so a list maps straight to them.
@@ -235,6 +244,23 @@ const checkFile = (file) => {
   const visit = (node, parent) => {
     if (node.type === 'ImportDeclaration') {
       checkImport(node);
+    }
+
+    if (
+      (node.type === 'ExportNamedDeclaration' ||
+        node.type === 'ExportAllDeclaration') &&
+      node.source
+    ) {
+      const spec = node.source.value;
+      const resolved = spec.startsWith('.')
+        ? resolve(dirname(file), spec)
+        : spec.startsWith('arm/')
+          ? join(SRC, spec.slice(4))
+          : null;
+
+      if (resolved) {
+        importers.set(resolved, [...(importers.get(resolved) ?? []), file]);
+      }
     }
 
     if (node.type === 'ExportDefaultDeclaration') {

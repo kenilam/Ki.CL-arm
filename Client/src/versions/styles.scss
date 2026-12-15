@@ -1,0 +1,37 @@
+@position-try --kicl--arm__versions--below {
+  inline-size: auto;
+  inset-block-start: anchor(end);
+  inset-inline-end: anchor(end);
+  inset-inline-start: anchor(start);
+  justify-self: stretch;
+  margin: var(--kicl-gutter-narrow) 0 0;
+}
+
+.kicl--arm__versions {
+  inset-block-start: calc(
+    var(--kicl-inset-block-start) + 1lh + 3 * var(--kicl-gutter-narrow)
+  );
+  inset-inline-end: var(--kicl-inset-inline-end);
+  position: absolute;
+  visibility: var(--kicl--arm__versions--visibility, visible);
+
+  @supports (anchor-name: --kicl) {
+    inline-size: max-content;
+    inset-block-start: anchor(start);
+    inset-inline-end: anchor(start);
+    inset-inline-start: anchor(
+      --kicl--arm__back end,
+      calc(var(--kicl-inset-inline-start) - var(--kicl-gutter-narrow))
+    );
+    justify-self: end;
+    margin-inline: var(--kicl-gutter-narrow);
+    position-anchor: --kicl--arm__versions;
+    position-try-fallbacks: --kicl--arm__versions--below;
+  }
+}
+
+.kicl--arm__versions__list {
+  @supports (position-area: block-end) {
+    min-inline-size: anchor-size(inline);
+  }
+}

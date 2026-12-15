@@ -1,0 +1,42 @@
+import type { Fiber } from 'arm/three';
+
+import { useEngineContext } from 'arm/trial/home/workspace/stage/scene/engine/context';
+
+import { useGlow } from './use-glow';
+import { usePlace } from './use-place';
+
+import { DRAG } from 'arm/trial/home/workspace/context';
+
+const useCase = (id: string) => {
+  const {
+    boxes,
+    conductor: { ask, state },
+  } = useEngineContext();
+  const box = boxes.find((each) => {
+    return each.id === id;
+  })!;
+  const cardboard = useGlow(box);
+  const { ref, visual } = usePlace(box);
+
+  const select = (event: Fiber.ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+
+    // A drag to turn the view that ends on a case isn't a click on it.
+    if (event.delta > DRAG) {
+      return;
+    }
+
+    ask(box.id);
+  };
+
+  const hover = (event: Fiber.ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    document.body.style.cursor = state.world.cases[box.id]
+      ? 'pointer'
+      : 'default';
+  };
+
+  return { box, cardboard, hover, ref, select, visual };
+};
+
+export { useCase };

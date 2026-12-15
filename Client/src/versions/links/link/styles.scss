@@ -1,0 +1,7 @@
+.kicl--arm__versions__link {
+  --kicl-layout--inline-size: auto;
+
+  &:not([aria-current='page']) .kicl--arm__versions__tick {
+    visibility: hidden;
+  }
+}

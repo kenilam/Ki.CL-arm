@@ -1,0 +1,71 @@
+import { useRapier } from '@react-three/rapier';
+
+import { useStageContext } from 'arm/trial/home/workspace/stage/context';
+
+import {
+  BASE,
+  CEILING,
+  collides,
+  type Solid,
+} from 'arm/trial/home/workspace/context';
+
+/** Room left round an obstacle, in metres, so one resting against something may still slide past it. */
+const SLACK = 0.002;
+
+const useRoom = () => {
+  const { joints } = useStageContext();
+  const { rapier, world } = useRapier();
+
+  const near = (solid: Solid) => {
+    return collides(joints.current, undefined, [solid]);
+  };
+
+  const clear = ({ id, min, max }: Solid) => {
+    // The arm's base isn't a physics body, and doesn't move.
+    const onBase = (['x', 'y', 'z'] as const).every((axis) => {
+      return min[axis] < BASE.max[axis] && max[axis] > BASE.min[axis];
+    });
+
+    if (min.y < 0 || max.y > CEILING || onBase) {
+      return false;
+    }
+
+    let hit = false;
+
+    world.intersectionsWithShape(
+      {
+        x: (min.x + max.x) / 2,
+        y: (min.y + max.y) / 2,
+        z: (min.z + max.z) / 2,
+      },
+      { x: 0, y: 0, z: 0, w: 1 },
+      new rapier.Cuboid(
+        (max.x - min.x) / 2 - SLACK,
+        (max.y - min.y) / 2 - SLACK,
+        (max.z - min.z) / 2 - SLACK
+      ),
+      () => {
+        hit = true;
+
+        return false;
+      },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      (collider) => {
+        return (
+          (collider.parent()?.userData as { obstacle?: string } | undefined)
+            ?.obstacle !== id
+        );
+      }
+    );
+
+    // The arm isn't a physics body; `near` checks it, as the planner sees it.
+    return !hit;
+  };
+
+  return { clear, near };
+};
+
+export { useRoom };

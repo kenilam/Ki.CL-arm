@@ -1,0 +1,34 @@
+import { useCallback, useRef } from 'react';
+
+import { Fiber, THREE } from 'arm/three';
+
+import { useStageContext } from 'arm/trial/home/workspace/stage/context';
+import { toAnchor } from 'arm/trial/home/workspace/stage/overlays';
+
+import { forward } from 'arm/trial/home/workspace/context';
+
+const useFollow = () => {
+  const { bodies, joints, skipped, stopped } = useStageContext();
+
+  const anchor = useRef<THREE.Group>(null);
+
+  // On the case itself: above it, a buried case's badge lands among the
+  // cases on top. It's drawn over the scene, so it shows through them.
+  Fiber.useFrame(() => {
+    const entry = skipped ? bodies.current.get(skipped) : undefined;
+    const at = stopped ? forward(joints.current) : entry?.body.translation();
+
+    if (anchor.current && at) {
+      anchor.current.position.set(at.x, at.y, at.z);
+    }
+  });
+
+  const place = useCallback((node: THREE.Group | null) => {
+    anchor.current = node;
+    toAnchor('notice')(node);
+  }, []);
+
+  return place;
+};
+
+export { useFollow };

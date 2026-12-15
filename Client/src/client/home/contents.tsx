@@ -1,7 +1,5 @@
 import React from 'react';
 
-import { Back } from './back';
-
 import { HomeProvider } from './context';
 import { Panel } from './panel';
 import { Stage } from './stage';
@@ -12,7 +10,6 @@ const Contents: React.FunctionComponent = () => {
     <HomeProvider>
       <Title />
       <Stage />
-      <Back />
       <Panel />
     </HomeProvider>
   );

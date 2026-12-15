@@ -9,6 +9,7 @@ const REST = 500;
 const useView = (hub: consoles.Console) => {
   const centreRef = useRef({ x: 0, z: 0 });
   const cornerRef = useRef<HTMLButtonElement>(null);
+  const versionsRef = useRef<HTMLButtonElement>(null);
   const clockRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
@@ -31,7 +32,7 @@ const useView = (hub: consoles.Console) => {
     }, REST);
   }, [hub]);
 
-  return { centreRef, cornerRef, viewed };
+  return { centreRef, cornerRef, versionsRef, viewed };
 };
 
 export { useView };

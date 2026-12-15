@@ -453,6 +453,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@dimforge/rapier3d-compat@npm:0.19.2":
+  version: 0.19.2
+  resolution: "@dimforge/rapier3d-compat@npm:0.19.2"
+  checksum: 10c0/395bacfc2a9a83fba92943b7fae9b0c3fddf99772dba1c187b11c4d7f5e55a384bb892d27704bf1453d2637c781ecd207fdf87c897c5f28ecffcc2520a306d96
+  languageName: node
+  linkType: hard
+
 "@dimforge/rapier3d-compat@npm:~0.12.0":
   version: 0.12.0
   resolution: "@dimforge/rapier3d-compat@npm:0.12.0"
@@ -2927,6 +2934,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-three/rapier@npm:2.2.0":
+  version: 2.2.0
+  resolution: "@react-three/rapier@npm:2.2.0"
+  dependencies:
+    "@dimforge/rapier3d-compat": "npm:0.19.2"
+    suspend-react: "npm:^0.1.3"
+    three-stdlib: "npm:^2.35.12"
+  peerDependencies:
+    "@react-three/fiber": ^9.0.4
+    react: ^19
+    three: ">=0.159.0"
+  checksum: 10c0/2dc2edebfa351ec512be8ab7429dc21e83d049d45ee61a5ad817f3612d888536fe6d1a00981d6dffbee7667b9f38635f627fc361c0fd1f5e9cda8acc737259c0
+  languageName: node
+  linkType: hard
+
 "@repeaterjs/repeater@npm:^3.0.4, @repeaterjs/repeater@npm:^3.0.6, @repeaterjs/repeater@npm:^3.1.0":
   version: 3.1.0
   resolution: "@repeaterjs/repeater@npm:3.1.0"
@@ -4156,6 +4178,7 @@ __metadata:
     "@mujoco/mujoco": "npm:4.1.0"
     "@react-three/drei": "patch:@react-three/drei@npm%3A10.7.7#~/.yarn/patches/@react-three-drei-npm-10.7.7-f8a2b1f983.patch"
     "@react-three/fiber": "npm:9.8.2"
+    "@react-three/rapier": "npm:2.2.0"
     "@theguild/federation-composition": "npm:^0.27.2"
     "@types/node": "npm:26"
     "@types/react": "npm:19.2.17"
@@ -7447,7 +7470,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"three-stdlib@npm:^2.35.6":
+"three-stdlib@npm:^2.35.12, three-stdlib@npm:^2.35.6":
   version: 2.36.1
   resolution: "three-stdlib@npm:2.36.1"
   dependencies:

@@ -10,8 +10,6 @@ import { CLASS_NAME } from 'arm/constants';
 import { useHomeContext } from 'arm/client/home/context';
 import { PANEL } from 'arm/client/home/constants';
 
-import './styles.scss';
-
 const Open: React.FunctionComponent = () => {
   const { t } = useTranslation('arm');
   const { cornerRef, pressSetup } = useHomeContext();

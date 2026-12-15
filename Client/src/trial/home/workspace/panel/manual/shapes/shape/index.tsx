@@ -1,0 +1,52 @@
+import React from 'react';
+
+import classNames from 'classnames';
+
+import { Button, ListItem, Text } from 'design/components';
+
+import { useTranslation } from 'design/hooks';
+
+import {
+  SHAPES,
+  SHAPE_TYPE,
+  useWorkspaceContext,
+} from 'arm/trial/home/workspace/context';
+
+import type { NAMES } from 'arm/trial/home/workspace/panel/manual/shapes/constants';
+
+type Props = { shape: (typeof NAMES)[number] };
+
+const Shape: React.FunctionComponent<Props> = ({ shape }) => {
+  const { t } = useTranslation('arm', { keyPrefix: 'trial' });
+  const { cell } = useWorkspaceContext();
+  const [width, height, depth] = SHAPES[shape].size;
+
+  return (
+    <ListItem>
+      <Button
+        className='kicl-inline-size-full'
+        draggable
+        justifyContent='space-between'
+        onClick={() => {
+          return cell.current?.ask(shape);
+        }}
+        onDragStart={(event) => {
+          event.dataTransfer.setData(SHAPE_TYPE, shape);
+          event.dataTransfer.effectAllowed = 'copy';
+        }}
+        size='small'
+        variant='secondary'
+      >
+        {t('shape', { context: shape })}
+        <Text
+          className={classNames('kicl-font-family-mono', 'kicl-color-grey')}
+          is='span'
+        >
+          {t('size', { depth, height, width })}
+        </Text>
+      </Button>
+    </ListItem>
+  );
+};
+
+export { Shape };
