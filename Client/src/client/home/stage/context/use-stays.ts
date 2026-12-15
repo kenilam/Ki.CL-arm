@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
-import type { pile } from 'arm/client/home/context';
+import type * as pile from 'arm/pile';
 
 // How long the reason shows (D164).
 const SAID = 2000;

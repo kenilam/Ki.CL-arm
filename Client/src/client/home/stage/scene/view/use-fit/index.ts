@@ -2,13 +2,13 @@ import { useCallback, useMemo, useRef } from 'react';
 
 import { Fiber, type THREE } from 'arm/three';
 
+import { fit } from 'arm/scene';
+
 import { useHomeContext } from 'arm/client/home/context';
 
 import type { useInsets } from 'arm/client/home/stage/scene/view/use-insets';
 
 import { ease } from './ease';
-import { type Goal, goalOf } from './goal';
-import { pointsOf } from './points';
 import { useLeave } from './use-leave';
 
 // How fast the view eases onto the floor, per second, and how much farther than that the visitor can zoom out.
@@ -22,13 +22,13 @@ type Orbit = Parameters<typeof ease>[0]['orbit'] & { maxDistance: number };
 const useFit = ({ insetsRef }: Props) => {
   const { built, lines, selected, stations } = useHomeContext();
   const points = useMemo(() => {
-    return pointsOf({ lines, stations });
+    return fit.pointsOf({ lines, stations });
   }, [lines, stations]);
   // A floor is new when the hub builds one, not when a change moves, adds or removes a part of it (D167).
   const builtRef = useRef<number | null>(null);
   // The cover the view was last fitted to: `undefined` before a fit, `null` once the view is the visitor's.
   const fittedRef = useRef<number | null | undefined>(undefined);
-  const goalRef = useRef<(Goal & { jump: boolean }) | null>(null);
+  const goalRef = useRef<(fit.Goal & { jump: boolean }) | null>(null);
 
   useLeave({
     onLeave: useCallback(() => {
@@ -56,7 +56,7 @@ const useFit = ({ insetsRef }: Props) => {
 
     if (fittedRef.current !== null && fittedRef.current !== insets.cover) {
       const view = camera as THREE.PerspectiveCamera;
-      const goal = goalOf({ insets, points, size, view });
+      const goal = fit.goalOf({ insets, points, size, view });
 
       fittedRef.current = insets.cover;
       goalRef.current = { ...goal, jump: first };

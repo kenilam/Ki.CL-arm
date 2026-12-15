@@ -1,6 +1,8 @@
 import { useParams } from 'design/router';
 
-import { useHomeContext, type Preset } from 'arm/client/home/context';
+import type { Preset } from 'arm/presets';
+
+import { useHomeContext } from 'arm/client/home/context';
 
 const usePlaying = ({ id: preset }: Pick<Preset, 'id'>) => {
   const { id } = useParams();

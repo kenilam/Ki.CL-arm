@@ -1,10 +1,10 @@
 import { THREE } from 'arm/three';
 
-import type { Goal } from './goal';
+import type { fit } from 'arm/scene';
 
 type Props = {
   camera: THREE.Camera;
-  goal: Goal;
+  goal: fit.Goal;
   orbit: { target: THREE.Vector3; update: () => void };
   step: number;
 };

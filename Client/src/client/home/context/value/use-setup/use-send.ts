@@ -4,7 +4,8 @@ import { useLocation, useNavigate, useParams } from 'design/router';
 
 import type { Target, consoles } from 'arm/hub';
 
-import { floor, type Preset, PRESETS } from './presets';
+import { floor, type Preset, PRESETS } from 'arm/presets';
+
 import { randomSet } from './random-set';
 
 const useSend = ({

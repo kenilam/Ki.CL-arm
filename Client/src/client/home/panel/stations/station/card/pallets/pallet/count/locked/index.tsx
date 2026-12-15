@@ -12,7 +12,7 @@ import {
 } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-import { pile } from 'arm/client/home/context';
+import * as pile from 'arm/pile';
 
 import { useHint } from 'arm/client/home/panel/use-hint';
 

@@ -1,9 +1,7 @@
 import React from 'react';
 
-import {
-  Pallet as Drawn,
-  PalletProvider,
-} from 'arm/client/home/stage/scene/pallet';
+import * as Drawn from 'arm/scene';
+
 import { useStationContext } from 'arm/client/home/stage/scene/stations/station/context';
 import { usePlaced } from 'arm/client/home/stage/scene/stations/station/pallets/use-placed';
 
@@ -16,9 +14,9 @@ const Pallet: React.FunctionComponent<{ id: string }> = ({ id }) => {
 
   return placed ? (
     <group userData={{ selection: station.arm }}>
-      <PalletProvider position={placed.position}>
-        <Drawn />
-      </PalletProvider>
+      <Drawn.PalletProvider position={placed.position}>
+        <Drawn.Pallet />
+      </Drawn.PalletProvider>
     </group>
   ) : null;
 };

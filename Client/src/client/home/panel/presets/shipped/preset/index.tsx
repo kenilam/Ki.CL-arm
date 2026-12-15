@@ -2,7 +2,7 @@ import React from 'react';
 
 import { useTranslation } from 'design/hooks';
 
-import { PRESETS, type Shipped } from 'arm/client/home/context';
+import { PRESETS, type Shipped } from 'arm/presets';
 
 import { Card } from 'arm/client/home/panel/presets/card';
 import { PresetProvider } from 'arm/client/home/panel/presets/context';

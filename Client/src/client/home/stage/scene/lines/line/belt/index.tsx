@@ -1,6 +1,6 @@
 import React from 'react';
 
-import * as Drawn from 'arm/client/home/stage/scene/belt';
+import * as Drawn from 'arm/scene';
 
 import { useLineContext } from 'arm/client/home/stage/scene/lines/line/context';
 

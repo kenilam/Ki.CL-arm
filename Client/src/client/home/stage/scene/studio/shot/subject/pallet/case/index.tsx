@@ -2,7 +2,7 @@ import React from 'react';
 
 import type { Case as Spec } from 'arm/station/spec';
 
-import * as Drawn from 'arm/client/home/stage/scene/case';
+import * as Drawn from 'arm/scene';
 
 import { usePileContext } from 'arm/client/home/stage/scene/studio/shot/subject/pallet/context';
 
@@ -13,7 +13,7 @@ const Case: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
   });
 
   return spec ? (
-    <Drawn.None
+    <Drawn.Case.None
       {...spec}
       pose={() => {
         return { at: spec.at, yaw: spec.yaw };

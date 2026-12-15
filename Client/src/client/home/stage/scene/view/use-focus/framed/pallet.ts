@@ -4,7 +4,7 @@ import type { Box } from 'arm/protocol';
 
 import type { useHomeContext } from 'arm/client/home/context';
 
-import * as corners from 'arm/client/home/stage/scene/view/corners';
+import { fit } from 'arm/scene';
 
 type Targets = Pick<ReturnType<typeof useHomeContext>, 'targets'>;
 
@@ -31,7 +31,7 @@ const pallet = ({ targets }: Targets, id: string) => {
     return one.id === id;
   });
 
-  return found ? corners.box(stack(found)) : null;
+  return found ? fit.corners.box(stack(found)) : null;
 };
 
 export { pallet };

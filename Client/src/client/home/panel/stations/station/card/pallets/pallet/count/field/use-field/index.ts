@@ -2,7 +2,9 @@ import { useState } from 'react';
 
 import type { InputProps } from 'design/components';
 
-import { pile, useHomeContext } from 'arm/client/home/context';
+import * as pile from 'arm/pile';
+
+import { useHomeContext } from 'arm/client/home/context';
 
 import { useHint } from 'arm/client/home/panel/use-hint';
 

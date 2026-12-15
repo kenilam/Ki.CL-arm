@@ -1,8 +1,9 @@
 import { centre, RADIUS } from 'arm/grid/hex';
 import * as layout from 'arm/grid/layout';
 
+import { corners } from 'arm/scene';
+
 import type { landings, useHomeContext } from 'arm/client/home/context';
-import { corners } from 'arm/client/home/stage/scene/corners';
 
 type Spots = ReturnType<typeof useHomeContext>['spots'];
 

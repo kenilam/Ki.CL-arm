@@ -1,6 +1,7 @@
 import * as hex from 'arm/grid/hex';
 
-import * as cell from 'arm/client/home/stage/scene/corners';
+import { corners } from 'arm/scene';
+
 import { members } from 'arm/client/home/stage/scene/members';
 
 import { type Floor, frame } from './frame';
@@ -13,11 +14,11 @@ const outlined = ({ id, ...floor }: Floor & { id: string }) => {
     });
 
     if (found) {
-      return cell
-        .corners({ at: hex.centre(found.hex), radius: hex.RADIUS })
-        .map(([x, y, z]) => {
+      return corners({ at: hex.centre(found.hex), radius: hex.RADIUS }).map(
+        ([x, y, z]) => {
           return { x, y, z };
-        });
+        }
+      );
     }
 
     return frame(floor, one) ?? [];
