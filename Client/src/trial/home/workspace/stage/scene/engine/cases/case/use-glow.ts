@@ -1,23 +1,15 @@
 import { useMemo, useState } from 'react';
 
-// Three
 import { Fiber, THREE } from 'arm/three';
 
-// Context
-import { useEngineContext } from 'arm/trial/home/workspace/stage/scene/engine/context';
-
-// Spec
 import type { Box } from 'arm/trial/home/workspace/context';
 
-// Helpers
+import { useEngineContext } from 'arm/trial/home/workspace/stage/scene/engine/context';
+
 import { tokenColor } from 'arm/trial/home/workspace/stage/scene/token-color';
 
 const CARDBOARD = tokenColor('orange-300');
 
-/**
- * Glows over the cardboard: green for a case asked for, yellow for one to be
- * moved out of its way, red for one refused until the cell changes.
- */
 const GLOW = {
   belt: new THREE.Color(tokenColor('green-300')),
   buffer: new THREE.Color(tokenColor('yellow-500')),
@@ -25,7 +17,6 @@ const GLOW = {
   stuck: new THREE.Color(tokenColor('red-600')),
 };
 
-/** The load blink: how long after the case appears it starts, then how many times, each `period` ms. */
 const BLINK = { count: 4, delay: 1500, period: 900 };
 
 const useGlow = (box: Box) => {
@@ -48,7 +39,6 @@ const useGlow = (box: Box) => {
   }, []);
 
   Fiber.useFrame(() => {
-    // Its glow: asked for, in the way of one asked for, or refused.
     const current = state.job;
     const asked = state.targets.includes(box.id) || current?.target === box.id;
     const moving = state.clearing.has(box.id);

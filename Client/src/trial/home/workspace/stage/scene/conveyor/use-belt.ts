@@ -1,16 +1,9 @@
-// Physics
 import { useBeforePhysicsStep } from '@react-three/rapier';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Constants
 import { CONVEYOR } from 'arm/trial/home/workspace/context';
 
-/**
- * Takes a case out of the cell once the belt has carried it off the end. The
- * engine moves cases along the belt; this is the one place they leave.
- */
 const useBelt = () => {
   const { bodies, remove } = useStageContext();
 

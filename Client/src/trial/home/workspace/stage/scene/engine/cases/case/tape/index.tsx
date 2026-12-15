@@ -1,15 +1,11 @@
 import React from 'react';
 
-// Three
 import { THREE } from 'arm/three';
 
-// Context
 import { useEngineContext } from 'arm/trial/home/workspace/stage/scene/engine/context';
 
-// Spec
 import type { Box } from 'arm/trial/home/workspace/context';
 
-// Helpers
 import { tokenColor } from 'arm/trial/home/workspace/stage/scene/token-color';
 
 const TAPE = 0.06;

@@ -1,10 +1,8 @@
 import React from 'react';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 import { StageProvider } from './context';
 
-// Partials
 import { Contents } from './contents';
 
 const Stage: React.FunctionComponent = () => {

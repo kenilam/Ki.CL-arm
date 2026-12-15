@@ -1,4 +1,3 @@
-// Constants
 import { CONVEYOR } from 'arm/trial/home/workspace/context';
 
 const QUARTER = Math.PI / 2;

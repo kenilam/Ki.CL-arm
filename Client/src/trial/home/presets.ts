@@ -1,10 +1,7 @@
-// Constants
 import { OBSTACLES } from './workspace/context/obstacles';
 
-// Spec
 import type { Preset } from './spec';
 
-/** The presets that ship with the page. The first is what a visit starts with. */
 const PRESETS: Preset[] = [
   {
     id: 'standard',

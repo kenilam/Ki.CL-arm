@@ -1,4 +1,3 @@
-// Spec
 import type { Solid } from './solid';
 
 /*
@@ -25,10 +24,6 @@ const OBSTACLES: Solid[] = [
   },
 ];
 
-/**
- * The shapes the operator can add from the panel: each one's size (width,
- * height, depth in metres) and how high its underside sits.
- */
 const SHAPES = {
   pillar: { base: 0, size: [0.14, 2.3, 0.14] },
   crate: { base: 0, size: [0.45, 1.6, 0.43] },
@@ -37,13 +32,10 @@ const SHAPES = {
 
 type Shape = keyof typeof SHAPES;
 
-/** The drag data type that carries a shape from the panel to the stage. */
 const SHAPE_TYPE = 'application/x-kicl-factory-arm-shape';
 
-/** How far one press of an arrow key moves an obstacle, in metres. */
 const STEP = 0.05;
 
-/** How high an obstacle's top may be raised, in metres. */
 const CEILING = 3;
 
 export { CEILING, OBSTACLES, SHAPES, SHAPE_TYPE, STEP, type Shape };

@@ -1,10 +1,7 @@
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
-// Partials
 import { useCurrent } from 'arm/trial/home/workspace/panel/use-current';
 
-/** Saves the cell as it stands as a preset, and shows it among the presets. */
 const useSave = () => {
   const { save, setTab } = useWorkspaceContext();
   const current = useCurrent();

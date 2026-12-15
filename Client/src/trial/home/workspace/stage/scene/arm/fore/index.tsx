@@ -1,22 +1,17 @@
 import React from 'react';
 
-// Three
 import { Drei } from 'arm/three';
 
-// Partials
-import { Hose, Mounts } from 'arm/trial/home/workspace/stage/scene/arm/context';
+import { Hose } from 'arm/trial/home/workspace/stage/scene/arm/hose';
+import { Mounts } from 'arm/trial/home/workspace/stage/scene/arm/mounts';
 
-// Partials
 import { Motor } from './motor';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Constants
 import { LINK } from 'arm/trial/home/workspace/context';
 import { MOTORS, QUARTER } from './constants';
 
-/** Elbow, its motor housing, and the tapered forearm, in the elbow's frame. */
 const Fore: React.FunctionComponent = () => {
   return (
     <group>

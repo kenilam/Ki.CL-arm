@@ -1,4 +1,3 @@
-// Context
 import { useEngineContext } from 'arm/trial/home/workspace/stage/scene/engine/context';
 
 const useFlush = () => {
@@ -14,7 +13,6 @@ const useFlush = () => {
       }
 
       if (event.type === 'refuse') {
-        // It waits red, with what's in its way lit, till the cell changes.
         park(event.target, event.across);
         obstruct(event.across);
         skip(event.target);

@@ -1,12 +1,9 @@
 import React from 'react';
 
-// Components
 import { Animation, Button, SheetFooter } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
 const Clear: React.FunctionComponent = () => {

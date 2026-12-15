@@ -1,29 +1,16 @@
 import React from 'react';
 
-// Libraries
 import classNames from 'classnames';
 
-// Components
 import { Button } from 'design/components';
 
-// Icons
 import * as Tb from 'react-icons/tb';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
-import {
-  toElement,
-  useStageContext,
-} from 'arm/trial/home/workspace/stage/context';
+import { useStageContext } from 'arm/trial/home/workspace/stage/context';
+import { toElement } from 'arm/trial/home/workspace/stage/overlays';
 
-// Overlays
-
-/**
- * A button over the selected obstacle that takes it out of the cell, as the
- * Delete key does.
- */
 const Remove: React.FunctionComponent = () => {
   const { t } = useTranslation('arm', { keyPrefix: 'trial' });
   const { select, selected, withdraw } = useStageContext();

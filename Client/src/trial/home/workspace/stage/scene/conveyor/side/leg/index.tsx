@@ -1,19 +1,14 @@
 import React from 'react';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Constants
 import { CONVEYOR } from 'arm/trial/home/workspace/context';
 import {
   BELT,
   MIDDLE,
 } from 'arm/trial/home/workspace/stage/scene/conveyor/constants';
 
-type Props = {
-  /** Where the leg stands along the belt. */
-  z: number;
-};
+type Props = { z: number };
 
 const Leg: React.FunctionComponent<Props> = ({ z }) => {
   return (

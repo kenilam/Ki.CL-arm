@@ -1,9 +1,7 @@
 import React from 'react';
 
-// Components
 import { SelectItem } from 'design/components';
 
-// Constants
 import type { LAYERS } from 'arm/trial/home/workspace/panel/manual/pile/layers/constants';
 
 type Props = { layers: (typeof LAYERS)[number] };

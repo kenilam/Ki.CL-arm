@@ -1,20 +1,12 @@
 import { useRef } from 'react';
 
-// Context
 import { useEngineContext } from 'arm/trial/home/workspace/stage/scene/engine/context';
 
-// Spec
 import type { Solid } from 'arm/trial/home/workspace/context';
 
-/**
- * Tells the conductor what the arm knows of the cell once the operator moved
- * an obstacle or the arm came to know of one, and logs what the sensors saw
- * for the first time.
- */
 const useSense = () => {
   const { conductor, found, known, note, obstacles } = useEngineContext();
 
-  // The obstacles and what was known of them, as the conductor was last told.
   const told = useRef<{
     obstacles: Solid[];
     found: number;

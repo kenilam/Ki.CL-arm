@@ -1,15 +1,11 @@
 import { useRef } from 'react';
 
-// Three
 import { Fiber, THREE } from 'arm/three';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Kinematics
 import { solve, step } from 'arm/trial/home/workspace/context';
 
-/** Steps the joints toward the command each frame, and turns each link's group to match. */
 const usePose = () => {
   const { command, joints, setJoints } = useStageContext();
 

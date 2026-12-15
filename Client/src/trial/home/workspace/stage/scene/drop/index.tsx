@@ -1,24 +1,14 @@
 import React from 'react';
 
-// Three
 import { Fiber } from 'arm/three';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Partials
 import { useDropped } from './use-dropped';
 import { usePut } from './use-put';
 
-/** Where a shape asked for from the panel goes, if there's room: in front, by the belt. */
 const OPEN = { x: 1, z: 1.2 };
 
-/**
- * Puts shapes from the panel on the stage: one dropped on the canvas where
- * it was dropped, one clicked in the panel in front by the belt. Either goes
- * to the nearest spot with room for it, and is selected so the operator can
- * move it straight away.
- */
 const Drop: React.FunctionComponent = () => {
   const { asked } = useStageContext();
   const put = usePut();

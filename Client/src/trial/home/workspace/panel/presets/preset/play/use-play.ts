@@ -1,7 +1,5 @@
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
-/** Whether the running cell came from the preset, and building the cell from it. */
 const usePlay = (id: string) => {
   const { active, presets, start } = useWorkspaceContext();
 

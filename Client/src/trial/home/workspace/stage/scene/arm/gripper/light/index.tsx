@@ -1,16 +1,13 @@
 import React from 'react';
 
-// Partials
 import { useStatus } from './use-status';
 
-// Constants
 import { GRIPPER } from 'arm/trial/home/workspace/context';
 import {
   FACE,
   TOP,
 } from 'arm/trial/home/workspace/stage/scene/arm/gripper/constants';
 
-/** The status light: red when the arm has stopped with no way on or back, green while holding. */
 const Light: React.FunctionComponent = () => {
   const material = useStatus();
 

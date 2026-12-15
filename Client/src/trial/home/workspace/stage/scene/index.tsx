@@ -1,15 +1,13 @@
 import React, { Suspense } from 'react';
 
-// Physics
 import { Physics } from '@react-three/rapier';
 
-// Three
 import { Canvas, Drei } from 'arm/three';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Partials
+import { Overlays } from 'arm/trial/home/workspace/stage/overlays';
+
 import { Arm } from './arm';
 import { Camera } from './camera';
 import { Conveyor } from './conveyor';
@@ -19,7 +17,6 @@ import { Floor } from './floor';
 import { Lights } from './lights';
 import { Notice } from './notice';
 import { Obstacles } from './obstacles';
-import { Overlays } from 'arm/trial/home/workspace/stage/context';
 import { Pallets } from './pallets';
 import { Sensing } from './sensors';
 

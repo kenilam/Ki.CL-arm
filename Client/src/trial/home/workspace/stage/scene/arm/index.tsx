@@ -1,6 +1,5 @@
 import React from 'react';
 
-// Partials
 import { Fore } from './fore';
 import { Gripper } from './gripper';
 import { Pedestal } from './pedestal';
@@ -8,7 +7,6 @@ import { Turret } from './turret';
 import { Upper } from './upper';
 import { usePose } from './use-pose';
 
-// Constants
 import { LINK } from 'arm/trial/home/workspace/context';
 
 /*

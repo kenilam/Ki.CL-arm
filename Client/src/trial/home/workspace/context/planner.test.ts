@@ -1,19 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-// Kinematics
 import { forward, HOME } from './kinematics';
 
-// Obstacles
 import { OBSTACLES } from './obstacles';
 import type { Solid } from './solid';
 
-// Stack
 import { stack } from './stack';
 
-// Partials
 import { clears, order, plan } from './planner';
-import { stable } from './stability';
+import { stable } from './planner/placement/stability';
 import { extent, place, remove, world } from './world';
 
 const standard = (obstacles: Solid[] = OBSTACLES) => {
@@ -22,7 +18,6 @@ const standard = (obstacles: Solid[] = OBSTACLES) => {
 
 const rest = forward(HOME);
 
-/** The top case at the front of the stack. */
 const front = (state: ReturnType<typeof standard>) => {
   return Object.values(state.cases).reduce((a, b) => {
     return b.at.y > a.at.y + 0.01 ||
@@ -32,7 +27,6 @@ const front = (state: ReturnType<typeof standard>) => {
   });
 };
 
-/** A case in the bottom layer, at the front. */
 const buried = (state: ReturnType<typeof standard>) => {
   return Object.values(state.cases)
     .filter(({ id }) => {

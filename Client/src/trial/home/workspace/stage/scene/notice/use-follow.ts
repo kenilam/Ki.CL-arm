@@ -1,20 +1,12 @@
 import { useCallback, useRef } from 'react';
 
-// Three
 import { Fiber, THREE } from 'arm/three';
 
-// Context
-import {
-  toAnchor,
-  useStageContext,
-} from 'arm/trial/home/workspace/stage/context';
+import { useStageContext } from 'arm/trial/home/workspace/stage/context';
+import { toAnchor } from 'arm/trial/home/workspace/stage/overlays';
 
-// Overlays
-
-// Kinematics
 import { forward } from 'arm/trial/home/workspace/context';
 
-/** The badge's anchor, kept on the gripper when the arm has stopped, or on the case given up. */
 const useFollow = () => {
   const { bodies, joints, skipped, stopped } = useStageContext();
 

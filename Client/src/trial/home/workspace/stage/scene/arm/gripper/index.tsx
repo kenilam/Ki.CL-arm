@@ -1,22 +1,17 @@
 import React from 'react';
 
-// Three
 import { Drei } from 'arm/three';
 
-// Partials
-import { Mounts } from 'arm/trial/home/workspace/stage/scene/arm/context';
+import { Mounts } from 'arm/trial/home/workspace/stage/scene/arm/mounts';
 import { Light } from './light';
 import { Plate } from './plate';
 import { useRoll } from './use-roll';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Constants
 import { GRIPPER, LINK } from 'arm/trial/home/workspace/context';
 import { HEIGHT, MIDDLE, QUARTER } from './constants';
 
-/** Vacuum box gripper, in the wrist's frame; its pad face is the arm's tip. */
 const Gripper: React.FunctionComponent = () => {
   const roll = useRoll();
 

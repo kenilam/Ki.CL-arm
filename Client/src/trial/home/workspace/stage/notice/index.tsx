@@ -1,24 +1,15 @@
 import React from 'react';
 
-// Libraries
 import classNames from 'classnames';
 
-// Components
 import { Animation, Badge } from 'design/components';
 
-// Icons
 import * as Tb from 'react-icons/tb';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
-import {
-  toElement,
-  useStageContext,
-} from 'arm/trial/home/workspace/stage/context';
-
-// Overlays
+import { useStageContext } from 'arm/trial/home/workspace/stage/context';
+import { toElement } from 'arm/trial/home/workspace/stage/overlays';
 
 /**
  * The badge over what the arm can't do. It is the page's `Alert` that screen

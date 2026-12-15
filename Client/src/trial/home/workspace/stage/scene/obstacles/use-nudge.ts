@@ -1,20 +1,13 @@
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Kinematics
-import { STEP } from 'arm/trial/home/workspace/context';
-import type { Point } from 'arm/trial/home/workspace/context';
+import { STEP, type Point } from 'arm/trial/home/workspace/context';
 
-// Partials
 import { useRoom } from 'arm/trial/home/workspace/stage/scene/use-room';
 
-// Constants
-
 /**
- * Moves an obstacle a step one way, unless there's no room for it there. An
- * obstacle only goes where there is room, so it never pushes anything over.
- * One already within the planner's margin of the arm may still be moved away
- * from it, but none may be moved into that margin.
+ * An obstacle only goes where there is room, so it never pushes anything
+ * over. One already within the planner's margin of the arm may still be moved
+ * away from it, but none may be moved into that margin.
  */
 const useNudge = () => {
   const { move, obstacles } = useStageContext();

@@ -1,19 +1,15 @@
 import React from 'react';
 
-// Libraries
 import classNames from 'classnames';
 
-// Components
 import { Frame } from 'design/components';
 
-// Partials
 import { Alert } from './alert';
 import { Notice } from './notice';
 import { Remove } from './remove';
 import { Scene } from './scene';
 
-// Constants
-import { CLASS_NAME } from 'arm/trial/constants';
+import { CLASS_NAME } from 'arm/trial/home/workspace/constants';
 
 const Contents: React.FunctionComponent = () => {
   return (

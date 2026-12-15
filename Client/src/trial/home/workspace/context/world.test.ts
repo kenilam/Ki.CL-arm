@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-// Stack
 import { stack } from './stack';
 
-// Partials
-import { spots } from './placement';
-import { DECK, stable } from './stability';
+import { spots } from './planner/placement';
+import { DECK, stable } from './planner/placement/stability';
 import { extent, move, over, remove, under, world } from './world';
 
 const standard = () => {

@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-// Kinematics
 import { forward, HOME } from './kinematics';
 
-// Obstacles
 import { OBSTACLES } from './obstacles';
 import type { Solid } from './solid';
 
-// Stack
 import { stack } from './stack';
 
-// Partials
 import { conduct, type Event, type Planner } from './conductor';
 import { now } from './planners';
 import { type Plan, plan } from './planner';
@@ -21,7 +17,6 @@ const standard = (obstacles: Solid[] = OBSTACLES) => {
   return world(stack({ layers: 4, seed: 7 }), obstacles);
 };
 
-/** The top case at the front of the stack. */
 const front = (state: ReturnType<typeof standard>) => {
   return Object.values(state.cases).reduce((a, b) => {
     return b.at.y > a.at.y + 0.01 ||
@@ -31,7 +26,6 @@ const front = (state: ReturnType<typeof standard>) => {
   });
 };
 
-/** A case in the bottom layer, at the front. */
 const buried = (state: ReturnType<typeof standard>) => {
   return Object.values(state.cases)
     .filter(({ id }) => {
@@ -42,10 +36,6 @@ const buried = (state: ReturnType<typeof standard>) => {
     });
 };
 
-/**
- * A conductor driving an arm that goes where it's told each frame, and what
- * it said. `planner` defaults to planning on the spot.
- */
 const cell = (state = standard(), planner: Planner = now) => {
   const conductor = conduct({
     world: state,
@@ -191,7 +181,6 @@ describe('conductor', () => {
       max: { x: box.max.x, y: box.max.y + 0.17, z: box.max.z },
     };
     const blocked = { ...state, obstacles: [beam] };
-    // A case the beam doesn't stop.
     const other = Object.values(state.cases).find(({ id }) => {
       return id !== target.id && 'moves' in plan(blocked, id, forward(HOME));
     });

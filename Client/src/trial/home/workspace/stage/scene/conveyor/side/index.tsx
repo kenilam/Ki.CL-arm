@@ -1,12 +1,9 @@
 import React from 'react';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Partials
 import { Leg } from './leg';
 
-// Constants
 import { CONVEYOR } from 'arm/trial/home/workspace/context';
 import {
   LEGS,
@@ -14,12 +11,8 @@ import {
   RAIL,
 } from 'arm/trial/home/workspace/stage/scene/conveyor/constants';
 
-type Props = {
-  /** Which side of the belt, across its width. */
-  x: number;
-};
+type Props = { x: number };
 
-/** A rail along one side of the belt, on its legs. */
 const Side: React.FunctionComponent<Props> = ({ x }) => {
   return (
     <group position-x={x}>

@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-// Kinematics
 import { forward, HOME } from './kinematics';
 
-// Obstacles
 import { OBSTACLES } from './obstacles';
 import type { Solid } from './solid';
 
-// Stack
 import { stack } from './stack';
 
-// Partials
 import { transfer } from './motion';
 import { extent, world } from './world';
 
@@ -19,7 +15,6 @@ const standard = (obstacles: Solid[] = OBSTACLES) => {
   return world(stack({ layers: 4, seed: 7 }), obstacles);
 };
 
-/** The top case at the front of the stack, nothing on it and clear of the beam. */
 const front = (state: ReturnType<typeof standard>) => {
   return Object.values(state.cases).reduce((a, b) => {
     return b.at.y > a.at.y + 0.01 ||
@@ -75,7 +70,6 @@ describe('motion', () => {
   });
 
   test('walled in on both sides, the move is blocked and names both walls', () => {
-    // Two tall walls either side of the base, reaching past the arm's reach.
     const walls: Solid[] = [
       { id: 'left', min: { x: -3, y: 0, z: 0.5 }, max: { x: 3, y: 3, z: 0.6 } },
       {
@@ -99,7 +93,6 @@ describe('motion', () => {
   });
 
   test('a swing that the short way round is blocked goes the long way', () => {
-    // A pillar near the base on the short way from the stack to the belt side.
     const pillar: Solid = {
       id: 'pillar',
       min: { x: -0.2, y: 0, z: 0.55 },

@@ -1,6 +1,5 @@
 import React from 'react';
 
-// Partials
 import { Title } from './title';
 import { Workspace } from './workspace';
 

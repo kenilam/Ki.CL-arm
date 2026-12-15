@@ -1,12 +1,9 @@
 import React from 'react';
 
-// Components
 import { Button } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Partials
 import { useProceed } from './use-proceed';
 
 const Proceed: React.FunctionComponent = () => {

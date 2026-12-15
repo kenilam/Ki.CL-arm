@@ -1,16 +1,12 @@
-// Context
 import { useEngineContext } from 'arm/trial/home/workspace/stage/scene/engine/context';
 
-// Arm geometry
 import { collides } from 'arm/trial/home/workspace/context';
 
-/** How close the arm comes to an obstacle it doesn't know of before it feels it, in metres. */
 const FEEL = 0.01;
 
 /**
  * An obstacle neither the overhead camera nor the sensors saw, the arm feels
- * as it touches it, as a torque sensor would, and knows from then on. Returns
- * what it felt this frame.
+ * as it touches it, as a torque sensor would, and knows from then on.
  */
 const useFeel = () => {
   const { conductor, joints, known, learn, note, obstacles } =

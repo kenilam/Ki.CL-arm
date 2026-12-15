@@ -1,7 +1,5 @@
-// Three
 import { THREE } from 'arm/three';
 
-// Helpers
 import { tokenColor } from 'arm/trial/home/workspace/stage/scene/token-color';
 
 /**

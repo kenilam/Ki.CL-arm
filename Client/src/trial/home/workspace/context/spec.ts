@@ -1,7 +1,5 @@
-// Kinematics
 import type { Point } from './kinematics';
 
-// Spec
 import type { Solid } from './solid';
 
 /**
@@ -25,7 +23,6 @@ type World = {
   obstacles: Solid[];
 };
 
-/** Where a case can be, as the log names it. */
 type Place = 'belt' | 'buffer' | 'pallet';
 
 /**
@@ -48,7 +45,6 @@ type Note = {
   values?: Record<string, number | string>;
 };
 
-/** An axis-aligned box by its lowest and highest corners. */
 type Extent = { min: Point; max: Point };
 
 export type { Case, Extent, Note, Place, World };

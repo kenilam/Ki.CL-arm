@@ -1,12 +1,9 @@
 import React, { useId } from 'react';
 
-// Components
 import { ListItem, Switch, Text } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
 const SecondStack: React.FunctionComponent = () => {

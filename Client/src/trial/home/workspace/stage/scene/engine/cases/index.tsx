@@ -1,9 +1,7 @@
 import React from 'react';
 
-// Context
 import { useEngineContext } from 'arm/trial/home/workspace/stage/scene/engine/context';
 
-// Partials
 import { Case } from './case';
 
 const Cases: React.FunctionComponent = () => {

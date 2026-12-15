@@ -1,27 +1,18 @@
 import React from 'react';
 
-// Components
 import { Details, Text } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 import { type Entry } from 'arm/trial/home/spec';
 
-// Partials
-import { Steps } from 'arm/trial/home/workspace/panel/log/context';
+import { Steps } from 'arm/trial/home/workspace/panel/log/steps';
 
-// Helpers
 import { time } from 'arm/trial/home/workspace/panel/log/time';
 
-type Props = {
-  /** The run's number in the log. */
-  id: Entry['run'];
-};
+type Props = { id: Entry['run'] };
 
-/** An earlier run, folded into a disclosure named by how it started, to open when wanted. */
 const Run: React.FunctionComponent<Props> = ({ id: run }) => {
   const { i18n, t } = useTranslation('arm', { keyPrefix: 'trial' });
   const { log } = useWorkspaceContext();

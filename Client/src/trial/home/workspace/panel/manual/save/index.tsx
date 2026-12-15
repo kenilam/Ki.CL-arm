@@ -1,12 +1,9 @@
 import React from 'react';
 
-// Components
 import { Button } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Partials
 import { useSave } from './use-save';
 
 const Save: React.FunctionComponent = () => {

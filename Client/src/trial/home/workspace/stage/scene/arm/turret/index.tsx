@@ -1,14 +1,11 @@
 import React from 'react';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Constants
 import { LINK } from 'arm/trial/home/workspace/context';
 
 const QUARTER = Math.PI / 2;
 
-/** The part that turns on the pedestal and carries the shoulder. */
 const Turret: React.FunctionComponent = () => {
   return (
     <group>
@@ -16,7 +13,6 @@ const Turret: React.FunctionComponent = () => {
         <cylinderGeometry args={[0.28, 0.32, 0.2, 40]} />
       </mesh>
 
-      {/* The saddle that rises to the shoulder, set back from the reach side. */}
       <mesh
         castShadow
         receiveShadow
@@ -26,7 +22,6 @@ const Turret: React.FunctionComponent = () => {
         <boxGeometry args={[0.36, LINK.base - 0.46, 0.4]} />
       </mesh>
 
-      {/* The base motor, hung off the back. */}
       <mesh
         castShadow
         receiveShadow

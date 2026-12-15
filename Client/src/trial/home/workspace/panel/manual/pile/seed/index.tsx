@@ -1,15 +1,11 @@
 import React from 'react';
 
-// Components
 import { Button, ListItem, Text } from 'design/components';
 
-// Icons
 import * as Tb from 'react-icons/tb';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
 const Seed: React.FunctionComponent = () => {

@@ -1,21 +1,13 @@
 import React, { useId } from 'react';
 
-// Components
 import { Heading, Layout, List, Text } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Partials
 import { Shape } from './shape';
 
-// Constants
 import { NAMES } from './constants';
 
-/**
- * The obstacle shapes. Drag one onto the stage to put it there, or click it
- * to put it in front by the belt; either way it goes where there is room.
- */
 const Shapes: React.FunctionComponent = () => {
   const { t } = useTranslation('arm', { keyPrefix: 'trial' });
   const id = useId();

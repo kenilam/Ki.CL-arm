@@ -1,9 +1,7 @@
 import React from 'react';
 
-// Components
 import { Text } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
 import { MESSAGE_ID } from 'arm/trial/home/workspace/panel/confirm/constants';

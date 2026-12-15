@@ -1,4 +1,3 @@
-// Kinematics
 import {
   CONE,
   RANGE,
@@ -6,20 +5,11 @@ import {
   aim,
   frames,
   place,
+  type Joints,
+  type Solid,
 } from 'arm/trial/home/workspace/context';
-import type { Joints, Solid } from 'arm/trial/home/workspace/context';
-
-// Frames
-
-// Spec
-
-// Constants
 
 /**
- * What each sensor sees with the arm posed at `joints`: for every sensor with
- * something in its cone and range, the obstacles it sees. Any number of
- * sensors can see any number of obstacles at once.
- *
  * A sensor sees an obstacle when the obstacle's nearest point is within
  * `range` and inside its cone, so a wall is seen as soon as any part of it is.
  */

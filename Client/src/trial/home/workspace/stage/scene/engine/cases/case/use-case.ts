@@ -1,17 +1,12 @@
-// Three
 import type { Fiber } from 'arm/three';
 
-// Context
 import { useEngineContext } from 'arm/trial/home/workspace/stage/scene/engine/context';
 
-// Partials
 import { useGlow } from './use-glow';
 import { usePlace } from './use-place';
 
-// Constants
 import { DRAG } from 'arm/trial/home/workspace/context';
 
-/** One case's entry, its cardboard, where it's drawn, and what a click on it asks for. */
 const useCase = (id: string) => {
   const {
     boxes,

@@ -1,12 +1,9 @@
 import { useState } from 'react';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
-// Partials
 import { useCurrent } from 'arm/trial/home/workspace/panel/use-current';
 
-/** The name typed for the new preset, and saving the cell under it. */
 const useName = () => {
   const { save } = useWorkspaceContext();
   const current = useCurrent();

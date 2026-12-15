@@ -1,0 +1,54 @@
+import React from 'react';
+
+import classNames from 'classnames';
+
+import { ListItem, Text } from 'design/components';
+
+import * as Tb from 'react-icons/tb';
+
+import { useTranslation } from 'design/hooks';
+
+import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
+import { type Entry } from 'arm/trial/home/spec';
+
+import { time } from 'arm/trial/home/workspace/panel/log/time';
+
+type Props = Pick<Entry, 'id'>;
+
+const Step: React.FunctionComponent<Props> = ({ id }) => {
+  const { i18n, t } = useTranslation('arm', { keyPrefix: 'trial' });
+  const { log } = useWorkspaceContext();
+  const entry = log.find((each) => {
+    return each.id === id;
+  });
+
+  if (!entry) {
+    return null;
+  }
+
+  const { at, level, note } = entry;
+  const color = level ?? 'grey';
+
+  return (
+    <ListItem
+      alignItems='baseline'
+      autoFlow='column'
+      frames='max-content--1fr'
+      gap='narrow'
+    >
+      <Text
+        className={classNames('kicl-color-grey', 'kicl-font-family-mono')}
+        dateTime={new Date(at).toISOString()}
+        is='time'
+      >
+        {time(at, i18n.language)}
+      </Text>
+      <Text is='span'>
+        <Tb.TbCircleFilled aria-hidden className={`kicl-color-${color}`} />{' '}
+        {t('step', { ...note.values, context: note.context })}
+      </Text>
+    </ListItem>
+  );
+};
+
+export { Step };

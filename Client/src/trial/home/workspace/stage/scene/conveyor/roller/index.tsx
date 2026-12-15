@@ -1,9 +1,7 @@
 import React from 'react';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Constants
 import { CONVEYOR } from 'arm/trial/home/workspace/context';
 import {
   BELT,
@@ -11,10 +9,7 @@ import {
   QUARTER,
 } from 'arm/trial/home/workspace/stage/scene/conveyor/constants';
 
-type Props = {
-  /** Which end of the belt: -1 or 1. */
-  end: number;
-};
+type Props = { end: number };
 
 const Roller: React.FunctionComponent<Props> = ({ end }) => {
   return (

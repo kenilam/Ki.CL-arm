@@ -1,22 +1,15 @@
 import React from 'react';
 
-// Libraries
-import classNames from 'classnames';
-
-// Components
-import { Button } from 'design/components';
-
-// Icons
 import * as Tb from 'react-icons/tb';
 
-// Hooks
+import classNames from 'classnames';
+
+import { Button } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
-// Styles
-import './styles.scss';
+import { CLASS_NAME, PANEL } from 'arm/trial/home/workspace/constants';
 
-// Constants
-import { CLASS_NAME, PANEL } from 'arm/trial/constants';
+import './styles.scss';
 
 const Open: React.FunctionComponent = () => {
   const { t } = useTranslation('arm', { keyPrefix: 'trial' });

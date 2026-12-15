@@ -1,18 +1,13 @@
 import React, { useId } from 'react';
 
-// Components
 import { ListItem, Select } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
-// Partials
 import { Option } from './option';
 
-// Constants
 import { LAYERS } from './constants';
 
 const Layers: React.FunctionComponent = () => {

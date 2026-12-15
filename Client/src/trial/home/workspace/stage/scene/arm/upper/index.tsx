@@ -1,20 +1,16 @@
 import React from 'react';
 
-// Three
 import { Drei } from 'arm/three';
 
-// Partials
-import { Hose, Mounts } from 'arm/trial/home/workspace/stage/scene/arm/context';
+import { Hose } from 'arm/trial/home/workspace/stage/scene/arm/hose';
+import { Mounts } from 'arm/trial/home/workspace/stage/scene/arm/mounts';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Constants
 import { LINK, SIDE } from 'arm/trial/home/workspace/context';
 
 const QUARTER = Math.PI / 2;
 
-/** Shoulder gearbox, upper arm and its balancer, in the shoulder's frame. */
 const Upper: React.FunctionComponent = () => {
   return (
     <group>
@@ -46,7 +42,6 @@ const Upper: React.FunctionComponent = () => {
         radius={0.045}
       />
 
-      {/* The spring balancer that lets the shoulder hold the arm up. */}
       <mesh
         castShadow
         receiveShadow

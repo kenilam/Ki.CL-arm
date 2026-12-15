@@ -1,24 +1,17 @@
 import React from 'react';
 
-// Libraries
 import classNames from 'classnames';
 
-// Components
 import { Button, ListItem, Text } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import {
   SHAPES,
   SHAPE_TYPE,
   useWorkspaceContext,
 } from 'arm/trial/home/workspace/context';
 
-// Obstacles
-
-// Constants
 import type { NAMES } from 'arm/trial/home/workspace/panel/manual/shapes/constants';
 
 type Props = { shape: (typeof NAMES)[number] };

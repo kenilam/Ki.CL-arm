@@ -1,13 +1,10 @@
 import { useRef } from 'react';
 
-// Three
 import { Fiber, THREE } from 'arm/three';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Constants
-import { PANEL } from 'arm/trial/constants';
+import { PANEL } from 'arm/trial/home/workspace/constants';
 
 const useShift = () => {
   const { width, height } = Fiber.useThree((state) => {

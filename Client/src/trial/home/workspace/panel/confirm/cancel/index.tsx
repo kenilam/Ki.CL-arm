@@ -1,12 +1,9 @@
 import React from 'react';
 
-// Components
 import { Button, ListItem } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
 const Cancel: React.FunctionComponent = () => {

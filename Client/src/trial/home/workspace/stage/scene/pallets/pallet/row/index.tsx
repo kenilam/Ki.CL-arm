@@ -1,9 +1,7 @@
 import React from 'react';
 
-// Partials
 import { Block } from './block';
 
-// Constants
 import {
   BLOCK,
   BOARD,
@@ -12,12 +10,8 @@ import {
   WOOD,
 } from 'arm/trial/home/workspace/stage/scene/pallets/pallet/constants';
 
-type Props = {
-  /** Where the row is across the pallet's depth. */
-  z: number;
-};
+type Props = { z: number };
 
-/** A row of blocks between two boards. */
 const Row: React.FunctionComponent<Props> = ({ z }) => {
   return (
     <group position={[0, 0, z]}>

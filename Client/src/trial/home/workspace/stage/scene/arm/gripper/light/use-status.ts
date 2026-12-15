@@ -1,12 +1,9 @@
 import { useMemo } from 'react';
 
-// Three
 import { Fiber, THREE } from 'arm/three';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Helpers
 import { tokenColor } from 'arm/trial/home/workspace/stage/scene/token-color';
 
 const IDLE = new THREE.Color(tokenColor('black-400'));

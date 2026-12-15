@@ -1,15 +1,10 @@
 import React from 'react';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Constants
 import { QUARTER } from 'arm/trial/home/workspace/stage/scene/arm/fore/constants';
 
-type Props = {
-  /** Where the motor sits across the elbow. */
-  x: number;
-};
+type Props = { x: number };
 
 const Motor: React.FunctionComponent<Props> = ({ x }) => {
   return (

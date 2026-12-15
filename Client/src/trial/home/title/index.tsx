@@ -1,9 +1,7 @@
 import React from 'react';
 
-// Components
 import { Heading } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
 const Title: React.FunctionComponent = () => {

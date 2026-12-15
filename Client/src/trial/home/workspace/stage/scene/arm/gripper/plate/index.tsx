@@ -1,15 +1,11 @@
 import React from 'react';
 
-// Three
 import { Drei } from 'arm/three';
 
-// Partials
 import { Hole } from './hole';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Constants
 import { GRIPPER, PLATE } from 'arm/trial/home/workspace/context';
 import {
   FACE,

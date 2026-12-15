@@ -1,10 +1,7 @@
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
-/** A preset's name: the copy's for one that ships with the page, the operator's own for one they saved. */
 const useName = (id: string) => {
   const { t } = useTranslation('arm', { keyPrefix: 'trial' });
   const { presets } = useWorkspaceContext();

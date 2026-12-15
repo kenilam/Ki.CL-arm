@@ -1,6 +1,5 @@
 import React from 'react';
 
-// Constants
 import {
   BOARD,
   HEIGHT,
@@ -8,12 +7,8 @@ import {
   WOOD,
 } from 'arm/trial/home/workspace/stage/scene/pallets/pallet/constants';
 
-type Props = {
-  /** Where the board is across the pallet's depth. */
-  z: number;
-};
+type Props = { z: number };
 
-/** One of the top boards. */
 const Board: React.FunctionComponent<Props> = ({ z }) => {
   return (
     <mesh

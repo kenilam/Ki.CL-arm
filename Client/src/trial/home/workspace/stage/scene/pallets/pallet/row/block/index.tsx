@@ -1,16 +1,12 @@
 import React from 'react';
 
-// Constants
 import {
   BLOCK,
   BOARD,
   WOOD,
 } from 'arm/trial/home/workspace/stage/scene/pallets/pallet/constants';
 
-type Props = {
-  /** Where the block is across the pallet's width. */
-  x: number;
-};
+type Props = { x: number };
 
 const Block: React.FunctionComponent<Props> = ({ x }) => {
   return (

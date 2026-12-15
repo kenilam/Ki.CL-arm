@@ -1,10 +1,7 @@
-// Three
 import { THREE } from 'arm/three';
 
-// Constants
 import { PALLET } from 'arm/trial/home/workspace/context';
 
-// Helpers
 import { tokenColor } from 'arm/trial/home/workspace/stage/scene/token-color';
 
 const WOOD = new THREE.MeshStandardMaterial({
@@ -16,7 +13,6 @@ const [WIDTH, HEIGHT, DEPTH] = PALLET.size;
 const BOARD = 0.022;
 const BLOCK = HEIGHT - BOARD * 3;
 
-// Seven top boards across the depth, three rows of blocks and boards below.
 const TOP = Array.from({ length: 7 }, (_, index) => {
   return (index / 6 - 0.5) * (DEPTH - 0.1);
 });

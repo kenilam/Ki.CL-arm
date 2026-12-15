@@ -1,15 +1,11 @@
 import React from 'react';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Partials
 import { Pallet } from './pallet';
 
-// Constants
 import { BUFFER, INCOMING } from 'arm/trial/home/workspace/context';
 
-/** The pallets the stacks come in on, one for each stack, and the buffer pallet. */
 const Pallets: React.FunctionComponent = () => {
   const { applied } = useStageContext();
 

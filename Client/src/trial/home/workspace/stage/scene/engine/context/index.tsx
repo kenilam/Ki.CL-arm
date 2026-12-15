@@ -1,32 +1,12 @@
-import React, {
-  createContext,
-  useContext,
-  type PropsWithChildren,
-} from 'react';
+import React, { useContext, type PropsWithChildren } from 'react';
 
-// Context
-import { useStageContext } from 'arm/trial/home/workspace/stage/context';
-
-// Hooks
-import { useConductorContext } from './conductor-context';
-import { useHintContext } from './hint-context';
-
-type ContextValue = ReturnType<typeof useStageContext> &
-  ReturnType<typeof useConductorContext> &
-  ReturnType<typeof useHintContext>;
-
-const Context = createContext<ContextValue | null>(null);
+import { Context } from './context';
+import { useValue } from './use-value';
 
 const EngineProvider: React.FunctionComponent<PropsWithChildren> = ({
   children,
 }) => {
-  const parent = useStageContext();
-  const conductor = useConductorContext(parent);
-  const hint = useHintContext(parent);
-
-  const value = { ...parent, ...conductor, ...hint };
-
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+  return <Context.Provider value={useValue()}>{children}</Context.Provider>;
 };
 
 const useEngineContext = () => {

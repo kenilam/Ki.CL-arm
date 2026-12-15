@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
 
-// Context
 import type { useWorkspaceContext } from 'arm/trial/home/workspace/context';
-import type { useArmContext } from './arm-context';
-import type { useObstaclesContext } from './obstacles-context';
+import type { useArm } from './use-arm';
+import type { useObstacles } from './use-obstacles';
 
 /** The panel reaches this run's cell through the setup, which outlives it. */
 const useAttach = ({
@@ -12,8 +11,8 @@ const useAttach = ({
   obstacles,
   working,
 }: Pick<ReturnType<typeof useWorkspaceContext>, 'attach'> &
-  Pick<ReturnType<typeof useArmContext>, 'working'> &
-  Pick<ReturnType<typeof useObstaclesContext>, 'ask' | 'obstacles'>) => {
+  Pick<ReturnType<typeof useArm>, 'working'> &
+  Pick<ReturnType<typeof useObstacles>, 'ask' | 'obstacles'>) => {
   useEffect(() => {
     attach({
       ask,

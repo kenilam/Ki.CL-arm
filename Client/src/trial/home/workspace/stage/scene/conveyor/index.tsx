@@ -1,23 +1,17 @@
 import React from 'react';
 
-// Physics
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-// Belt
 import { useBelt } from './use-belt';
 
-// Partials
 import { Roller } from './roller';
 import { Side } from './side';
 
-// Constants
 import { CONVEYOR } from 'arm/trial/home/workspace/context';
 import { BELT, ENDS, LENGTH, MIDDLE, SIDES, SOLID } from './constants';
 
-/** The outfeed: a belt that carries whatever lands on it off toward the viewer. */
 const Conveyor: React.FunctionComponent = () => {
   useBelt();
 

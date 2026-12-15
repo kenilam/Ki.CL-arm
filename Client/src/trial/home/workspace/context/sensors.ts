@@ -1,12 +1,7 @@
-// Constants
 import { LINK, SIDE } from './arm';
 
 type Vector = [number, number, number];
 
-/**
- * A proximity sensor on one of the arm's links: where it sits and which way
- * it looks, in that link's own axes (x across, y up from the link, z along it).
- */
 type Sensor = {
   id: string;
   link: 'turret' | 'upper' | 'fore' | 'wrist' | 'gripper';

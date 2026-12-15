@@ -1,18 +1,17 @@
 import { useEffect } from 'react';
 
-// Three
 import { Fiber, THREE } from 'arm/three';
 
-// Obstacles
-import { SHAPES, SHAPE_TYPE } from 'arm/trial/home/workspace/context';
-import type { Shape } from 'arm/trial/home/workspace/context';
+import {
+  SHAPES,
+  SHAPE_TYPE,
+  type Shape,
+} from 'arm/trial/home/workspace/context';
 
-// Partials
 import type { usePut } from './use-put';
 
 const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
-/** Puts a shape dropped on the canvas where it was dropped, if there's room. */
 const useDropped = (put: ReturnType<typeof usePut>) => {
   const { camera, gl } = Fiber.useThree();
 
@@ -35,7 +34,6 @@ const useDropped = (put: ReturnType<typeof usePut>) => {
 
       event.preventDefault();
 
-      // Where on the floor the pointer was.
       const { left, top, width, height } = canvas.getBoundingClientRect();
       const pointer = new THREE.Vector2(
         ((event.clientX - left) / width) * 2 - 1,

@@ -1,6 +1,5 @@
 import React from 'react';
 
-// Helpers
 import { tokenColor } from 'arm/trial/home/workspace/stage/scene/token-color';
 
 const Lights: React.FunctionComponent = () => {

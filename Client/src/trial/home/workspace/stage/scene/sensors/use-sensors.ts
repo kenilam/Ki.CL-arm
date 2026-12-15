@@ -1,10 +1,7 @@
-// Three
 import { Fiber } from 'arm/three';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Sense
 import { sense } from './sense';
 
 const useSensors = () => {

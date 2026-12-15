@@ -1,12 +1,9 @@
 import React from 'react';
 
-// Components
 import { Status } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
 /**

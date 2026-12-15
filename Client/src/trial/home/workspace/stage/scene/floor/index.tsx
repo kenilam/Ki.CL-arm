@@ -1,23 +1,17 @@
 import React from 'react';
 
-// Physics
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 
-// Three
 import { Fiber } from 'arm/three';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Constants
 import { DRAG } from 'arm/trial/home/workspace/context';
 
-// Helpers
 import { tokenColor } from 'arm/trial/home/workspace/stage/scene/token-color';
 
 const SIZE = 10;
 
-/** The cell floor: what a dropped case lands on. Clicking it lets go of the selected obstacle. */
 const Floor: React.FunctionComponent = () => {
   const { select } = useStageContext();
 

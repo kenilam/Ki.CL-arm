@@ -1,24 +1,18 @@
 import React from 'react';
 
-// Components
 import { Button, CardAction } from 'design/components';
 
-// Icons
 import * as Tb from 'react-icons/tb';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Partials
 import { useName } from 'arm/trial/home/workspace/panel/presets/preset/use-name';
 import { usePlay } from './use-play';
 
-// Spec
 import type * as Spec from 'arm/trial/home/spec';
 
 type Props = Pick<Spec.Preset, 'id'>;
 
-/** Builds the cell from the preset, or starts it over when the running cell came from it. */
 const Play: React.FunctionComponent<Props> = ({ id }) => {
   const { t } = useTranslation('arm', { keyPrefix: 'trial' });
   const name = useName(id);

@@ -1,51 +1,15 @@
 import React from 'react';
 
-// Physics
-import { CuboidCollider, RigidBody } from '@react-three/rapier';
-
-// Context
-import { useStageContext } from 'arm/trial/home/workspace/stage/context';
-
-// Partials
-import { Arrows } from './arrows';
-import { Block } from './block';
-import { Remove } from './remove';
-import { useFollow } from './use-follow';
-import { useSize } from './use-size';
-
-// Spec
 import type { Solid } from 'arm/trial/home/workspace/context';
 
-type Props = Pick<Solid, 'id'>;
+import { Body } from './body';
+import { ObstacleProvider } from './context';
 
-/**
- * One obstacle, as a body a carried case can't pass through. It follows
- * where the context says it stands; `useNudge` only moves it where there is
- * room.
- */
-const Obstacle: React.FunctionComponent<Props> = ({ id }) => {
-  const { selected } = useStageContext();
-  const size = useSize(id);
-  const { body, position } = useFollow(id);
-
+const Obstacle: React.FunctionComponent<Pick<Solid, 'id'>> = ({ id }) => {
   return (
-    <RigidBody
-      colliders={false}
-      position={position}
-      ref={body}
-      type='kinematicPosition'
-      userData={{ obstacle: id }}
-    >
-      <CuboidCollider args={[size[0] / 2, size[1] / 2, size[2] / 2]} />
-      <Block id={id} />
-
-      {selected === id ? (
-        <>
-          <Arrows id={id} />
-          <Remove id={id} />
-        </>
-      ) : null}
-    </RigidBody>
+    <ObstacleProvider id={id}>
+      <Body />
+    </ObstacleProvider>
   );
 };
 

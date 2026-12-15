@@ -1,13 +1,9 @@
-// Spec
 import type { Solid } from './solid';
 
-// Constants
 import { BUFFER, INCOMING, PALLET } from './layout';
 
-/** How far past each pallet's edge the camera sees, in metres. */
 const MARGIN = 0.15;
 
-/** What the overhead camera covers, from above: every pallet and a margin. */
 const VIEW = [...INCOMING, BUFFER.position].map(([x, , z]) => {
   return {
     x: [x - PALLET.size[0] / 2 - MARGIN, x + PALLET.size[0] / 2 + MARGIN],

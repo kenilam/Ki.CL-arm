@@ -1,28 +1,17 @@
-// Physics
 import { useRapier } from '@react-three/rapier';
 
-// Context
 import { useStageContext } from 'arm/trial/home/workspace/stage/context';
 
-// Arm
-import { BASE, CEILING, collides } from 'arm/trial/home/workspace/context';
-import type { Solid } from 'arm/trial/home/workspace/context';
-
-// Route
-
-// Spec
-
-// Constants
+import {
+  BASE,
+  CEILING,
+  collides,
+  type Solid,
+} from 'arm/trial/home/workspace/context';
 
 /** Room left round an obstacle, in metres, so one resting against something may still slide past it. */
 const SLACK = 0.002;
 
-/**
- * Whether an obstacle would have room where `solid` says: above the floor,
- * under the ceiling, and clear of the cases, pallets, belt, other obstacles
- * and the arm's base. `near` says whether it would come within the
- * planner's margin of the arm itself.
- */
 const useRoom = () => {
   const { joints } = useStageContext();
   const { rapier, world } = useRapier();
@@ -64,7 +53,6 @@ const useRoom = () => {
       undefined,
       undefined,
       undefined,
-      // Not itself.
       (collider) => {
         return (
           (collider.parent()?.userData as { obstacle?: string } | undefined)

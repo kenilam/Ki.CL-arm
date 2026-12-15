@@ -1,12 +1,9 @@
 import React from 'react';
 
-// Three
 import { Drei } from 'arm/three';
 
-// Materials
 import { MATERIAL } from 'arm/trial/home/workspace/stage/scene/materials';
 
-/** Bolted to the floor: it does not turn with the arm. */
 const Pedestal: React.FunctionComponent = () => {
   return (
     <group>

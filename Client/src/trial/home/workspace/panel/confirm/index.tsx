@@ -1,12 +1,9 @@
 import React from 'react';
 
-// Components
 import { Dialog, List } from 'design/components';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
-// Partials
 import { Cancel } from './cancel';
 import { Message } from './message';
 import { Proceed } from './proceed';

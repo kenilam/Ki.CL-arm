@@ -1,15 +1,11 @@
 import React from 'react';
 
-// Components
 import { Button, Input } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
-// Partials
 import { useName } from './use-name';
 
 const Form: React.FunctionComponent = () => {

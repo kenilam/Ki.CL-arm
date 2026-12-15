@@ -1,20 +1,15 @@
 import React from 'react';
 
-// Components
 import { CardDescription } from 'design/components';
 
-// Hooks
 import { useTranslation } from 'design/hooks';
 
-// Context
 import { useWorkspaceContext } from 'arm/trial/home/workspace/context';
 
-// Spec
 import type * as Spec from 'arm/trial/home/spec';
 
 type Props = Pick<Spec.Preset, 'id'>;
 
-/** How many layers, obstacles and stacks the preset builds. */
 const Summary: React.FunctionComponent<Props> = ({ id }) => {
   const { t } = useTranslation('arm', { keyPrefix: 'trial' });
   const { presets } = useWorkspaceContext();
