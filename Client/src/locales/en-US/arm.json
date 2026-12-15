@@ -400,5 +400,8 @@
     "title_obstacles": "Obstacles"
   },
   "unit_cell": "cells",
-  "unit_metre": "m"
+  "unit_metre": "m",
+  "version_rules": "Rules",
+  "version_trial": "Trial",
+  "versions": "Versions"
 }

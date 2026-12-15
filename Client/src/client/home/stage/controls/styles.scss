@@ -1,3 +1,11 @@
-body:has(.kicl--arm__panel:popover-open) .kicl--arm__controls {
-  visibility: hidden;
+body:has(.kicl--arm__panel:popover-open) {
+  --kicl--arm__versions--visibility: hidden;
+
+  .kicl--arm__controls {
+    visibility: hidden;
+  }
+}
+
+.kicl--arm__controls {
+  anchor-name: --kicl--arm__versions;
 }

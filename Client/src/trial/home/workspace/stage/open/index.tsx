@@ -18,10 +18,9 @@ const Open: React.FunctionComponent = () => {
     <Button
       className={classNames(
         `${CLASS_NAME}__open`,
-        'kicl-position-fixed',
+        'kicl-position-absolute',
         'kicl-inset-block-start',
-        'kicl-inset-inline-end',
-        'kicl-z-index-floating'
+        'kicl-inset-inline-end'
       )}
       aria-label={t('action', { context: 'open_setup' })}
       popoverTarget={PANEL}

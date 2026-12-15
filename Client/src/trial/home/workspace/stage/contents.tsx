@@ -4,8 +4,11 @@ import classNames from 'classnames';
 
 import { Frame } from 'design/components';
 
+import * as Versions from 'arm/versions';
+
 import { Alert } from './alert';
 import { Notice } from './notice';
+import { Open } from './open';
 import { Remove } from './remove';
 import { Scene } from './scene';
 
@@ -29,6 +32,8 @@ const Contents: React.FunctionComponent = () => {
           <Scene />
           <Notice />
           <Remove />
+          <Open />
+          <Versions.Trial />
         </figure>
       </Frame>
 
