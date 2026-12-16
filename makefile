@@ -69,3 +69,9 @@ describe:
 	@echo ⌛ describing the arm models...
 	yarn run describe
 	@echo done
+
+# The scenes and the reference training checks itself against (D260), from our engine, into training/arm.
+reference:
+	@echo ⌛ writing the training reference...
+	yarn run reference
+	@echo done

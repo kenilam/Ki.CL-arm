@@ -14,6 +14,7 @@ const ROOTS = [
   'presets',
   'preview',
   'scene',
+  'training',
   'trial',
   'versions',
 ].map((root) => {
