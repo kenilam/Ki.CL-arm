@@ -1,4 +1,5 @@
-const GRID = { half: 2, step: 0.1, from: 5 };
+// A quarter step off the round numbers, so no ray runs down a box's edge, where 32-bit and 64-bit floats can each pick a different side.
+const GRID = { start: -1.975, step: 0.1, count: 41, from: 5 };
 
 const LIFT = 0.3;
 

@@ -908,8 +908,9 @@
         -1.6911677049412481,
         -0.19739555984988078
       ],
-      "half": 2,
+      "start": -1.975,
       "step": 0.1,
+      "count": 41,
       "from": 5,
       "hits": [
         {
@@ -3934,15 +3935,15 @@
         },
         {
           "hit": "fore",
-          "height": 2.0229636186905537
+          "height": 2.056158674763761
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "fore",
+          "height": 2.025602945356401
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "turret",
+          "height": 0.7199999999999998
         },
         {
           "hit": "turret",
@@ -4098,23 +4099,23 @@
         },
         {
           "hit": "fore",
-          "height": 2.1077216923823037
+          "height": 2.112263031140153
         },
         {
           "hit": "fore",
-          "height": 2.1029494160021205
+          "height": 2.1103610190481503
         },
         {
           "hit": "fore",
-          "height": 2.0948496430514676
+          "height": 2.105588742667962
         },
         {
           "hit": "fore",
-          "height": 2.024485544679479
+          "height": 2.055507881151134
         },
         {
-          "hit": "turret",
-          "height": 0.7199999999999998
+          "hit": "fore",
+          "height": 2.039904486594865
         },
         {
           "hit": "base",
@@ -4257,232 +4258,68 @@
           "height": 0
         },
         {
-          "hit": "floor",
-          "height": 0
+          "hit": "fore",
+          "height": 2.075429282917419
         },
         {
           "hit": "fore",
-          "height": 2.101325214976972
+          "height": 2.0918042661293366
         },
         {
           "hit": "fore",
-          "height": 2.1101579939200024
+          "height": 2.1039645416428128
         },
         {
           "hit": "fore",
-          "height": 2.116120508574858
+          "height": 2.071864351239842
         },
         {
           "hit": "fore",
-          "height": 2.087450214069932
+          "height": 2.0892332164841383
         },
         {
           "hit": "fore",
-          "height": 2.0975357236693557
+          "height": 2.1028691559853274
         },
         {
           "hit": "fore",
-          "height": 2.10388830752567
+          "height": 2.112954665584775
         },
         {
           "hit": "fore",
-          "height": 2.105851392243578
+          "height": 2.1193072494410647
         },
         {
           "hit": "fore",
-          "height": 2.101764706897355
+          "height": 2.1212703341589814
         },
         {
           "hit": "fore",
-          "height": 2.086161312341074
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "height": 2.1171836488127576
         },
         {
           "hit": "fore",
-          "height": 2.026212020740841
+          "height": 2.1015802542564592
         },
         {
-          "hit": "fore",
-          "height": 2.06082825271101
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.029229834499568
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.0685546781564863
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.09636281260333
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.118121176986042
-        },
-        {
-          "hit": "fore",
-          "height": 2.1354900422303644
-        },
-        {
-          "hit": "fore",
-          "height": 2.149125981731545
-        },
-        {
-          "hit": "fore",
-          "height": 2.1592114913309843
-        },
-        {
-          "hit": "fore",
-          "height": 2.165564075187283
-        },
-        {
-          "hit": "fore",
-          "height": 2.167527159905191
-        },
-        {
-          "hit": "fore",
-          "height": 2.163440474558979
-        },
-        {
-          "hit": "fore",
-          "height": 2.1478370800026867
-        },
-        {
-          "hit": "gripper",
-          "height": 2.02
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -4594,15 +4431,179 @@
         },
         {
           "hit": "upper",
-          "height": 1.9630105860706228
+          "height": 1.9635782053207511
         },
         {
           "hit": "upper",
-          "height": 1.9686867785719087
+          "height": 1.969254397822037
         },
         {
           "hit": "upper",
-          "height": 1.974362971073194
+          "height": 1.9322515835144207
+        },
+        {
+          "hit": "fore",
+          "height": 2.0446487764149883
+        },
+        {
+          "hit": "fore",
+          "height": 2.0839736200718892
+        },
+        {
+          "hit": "fore",
+          "height": 2.1117817545187236
+        },
+        {
+          "hit": "fore",
+          "height": 2.1335401189014545
+        },
+        {
+          "hit": "fore",
+          "height": 2.1509089841457585
+        },
+        {
+          "hit": "fore",
+          "height": 2.1645449236469405
+        },
+        {
+          "hit": "fore",
+          "height": 2.1746304332463793
+        },
+        {
+          "hit": "fore",
+          "height": 2.1809830171026947
+        },
+        {
+          "hit": "fore",
+          "height": 2.182946101820575
+        },
+        {
+          "hit": "gripper",
+          "height": 2.02
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "base",
+          "height": 0.1999999999999993
+        },
+        {
+          "hit": "upper",
+          "height": 1.9647134438210085
+        },
+        {
+          "hit": "upper",
+          "height": 1.970389636322294
+        },
+        {
+          "hit": "upper",
+          "height": 1.640000665656785
         },
         {
           "hit": "base",
@@ -4621,28 +4622,24 @@
           "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.090905602161198
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "fore",
-          "height": 2.1302304458180874
+          "height": 2.106324544076583
         },
         {
           "hit": "fore",
-          "height": 2.158038580264943
+          "height": 2.1456493877334903
         },
         {
           "hit": "fore",
-          "height": 2.1797969446476726
+          "height": 2.1734575221803456
         },
         {
           "hit": "fore",
-          "height": 2.1971658098919606
-        },
-        {
-          "hit": "fore",
-          "height": 2.1000000000000036
+          "height": 2.195215886563067
         },
         {
           "hit": "gripper",
@@ -4811,6 +4808,10 @@
         {
           "hit": "gripper",
           "height": 2.02
+        },
+        {
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",

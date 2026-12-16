@@ -21,10 +21,9 @@ const rays = (world: World) => {
   run({ world, commands: [{ do: 'place', joints: HOMED }] });
 
   const geom = new mujoco.IntBuffer(1);
-  const count = Math.round((2 * GRID.half) / GRID.step) + 1;
-  const hits = Array.from({ length: count * count }, (_unused, index) => {
-    const x = -GRID.half + (index % count) * GRID.step;
-    const y = -GRID.half + Math.floor(index / count) * GRID.step;
+  const hits = Array.from({ length: GRID.count ** 2 }, (_unused, index) => {
+    const x = GRID.start + (index % GRID.count) * GRID.step;
+    const y = GRID.start + Math.floor(index / GRID.count) * GRID.step;
     const distance = mujoco.mj_ray(
       world.model,
       world.data,
