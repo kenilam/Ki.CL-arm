@@ -10,4 +10,7 @@ const VALVE = 0.5;
 /** How far each joint's target may stand from its measured angle, in ticks of the joint's top move (D290): a free joint at top speed trails by less than one, so only a blocked one is held. */
 const BAND = 2;
 
-export { BAND, HEIGHTS, STEPS, VALVE };
+/** How the judge ends a job by time (D250, D293): failed once its best distance so far hasn't been bettered by `margin` metres for `seconds`, or once `late` seconds have gone by. */
+const PROGRESS = { margin: 0.02, seconds: 5, late: 20 };
+
+export { BAND, HEIGHTS, PROGRESS, STEPS, VALVE };

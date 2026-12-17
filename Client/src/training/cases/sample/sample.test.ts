@@ -46,7 +46,12 @@ test('a rules floor played headless gives records of its arm going for a case an
   assert.ok(going && carrying, 'the arm went for a case and carried it');
   assert.equal(going.reading.goal?.id, going.goal.case);
   assert.equal(carrying.reading.holding, carrying.goal.case);
-  assert.ok(carrying.goal.spot, 'the plan sets the case down somewhere');
+  assert.ok(carrying.goal.spot, 'the job sets the case down somewhere');
+  assert.deepEqual(
+    carrying.goal.spot.size.toSorted(),
+    carrying.reading.goal?.size.toSorted(),
+    'the spot holds the case it carries'
+  );
   assert.ok(
     kept.some(({ drive, next }) => {
       return drive.joints.yaw !== next.joints.yaw;

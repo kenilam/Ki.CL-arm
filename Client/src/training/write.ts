@@ -3,7 +3,7 @@ import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 import { NUMBERS } from 'arm/policy';
 
-import { type Case, PARTS } from './cases';
+import { type Case, PARTS, text } from './cases';
 import { cut } from './cut';
 import { floor } from './floor';
 import { inventory } from './inventory';
@@ -67,7 +67,7 @@ const write = ({ cases }: { cases: Record<string, Case<never, never>[]> }) => {
           return { name: edge, input, output: output(input) };
         });
 
-        return [`cases/${name}.json`, `${JSON.stringify(outputs, null, 2)}\n`];
+        return [`cases/${name}.json`, text(outputs)];
       })
     ),
   };

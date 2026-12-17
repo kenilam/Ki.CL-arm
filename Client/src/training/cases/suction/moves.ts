@@ -1,7 +1,7 @@
 import { axes, NUMBERS } from 'arm/policy';
 import type { Point } from 'arm/protocol';
 
-import { turn } from './turn';
+import { turn } from 'arm/training/cases/turn';
 import type { Pad } from './types';
 
 /** The ways the edges move `pad` off a case, each by how far: away along its normal, across and along its face, and tilted about each of its face's sides. A vector in the pad's link axes turns into the arm's frame as MuJoCo's axes do: the link's x, y and z are the arm's z, x and y. */

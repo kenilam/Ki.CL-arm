@@ -8,7 +8,7 @@ import { keep } from './keep';
 import { start } from './start';
 import type { Sample } from './types';
 
-/** Plays `floor` headless for `seconds` of floor time, reading each arm every 16 steps, and gives the records kept within `window` seconds of an event and one every `every` seconds of the rest (D283). */
+/** Plays `floor` headless for `seconds` of floor time, reading each arm every 16 steps, and its station's job and cases each time its plan changes, and gives the records kept within `window` seconds of an event and one every `every` seconds of the rest (D283). */
 const play = ({
   floor,
   seconds,
@@ -25,11 +25,23 @@ const play = ({
   const tick = steps * step;
   const keepers = new Map<string, ReturnType<typeof keep<Sample>>>();
   const last = new Map<string, Saved>();
+  const cells = new Map<
+    string,
+    { revision?: number; cell: Parameters<typeof goal>[0]['cell'] }
+  >();
 
   for (let at = 0; at < seconds; at += tick) {
-    const before = [...threads].map(([id, { link }]) => {
+    const before = [...threads].map(([id, { link, station }]) => {
       const saved = last.get(id) ?? link.save({ worlds: false });
-      const aim = goal(saved);
+      const known = cells.get(id);
+      const cell =
+        known && known.revision === saved.plan?.revision
+          ? known.cell
+          : station.save({ worlds: false });
+
+      cells.set(id, { revision: saved.plan?.revision, cell });
+
+      const aim = goal({ ...saved, cell });
 
       return { id, link, saved, goal: aim, reading: link.read(aim.case) };
     });

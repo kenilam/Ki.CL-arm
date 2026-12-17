@@ -1,13 +1,18 @@
 import * as arm from 'arm/model/arm';
 import { HOUSING } from 'arm/model/housing';
-import { ceiling, LINK } from 'arm/model/kinematics';
+import { MARGIN } from 'arm/model/body/constants';
+import * as chain from 'arm/model/description/chain';
+import { turn } from 'arm/model/description/chain/matrix';
+import { ceiling, HOME, LINK } from 'arm/model/kinematics';
 import { LINE } from 'arm/controller/constants';
-import { STROKE, TICK } from 'arm/physics/constants';
+import { DRIFT, SHIFT, STROKE, TICK } from 'arm/physics/constants';
 import { MANUAL } from 'arm/station/constants';
 
-import { BAND, HEIGHTS, STEPS, VALVE } from './constants';
+import { BAND, HEIGHTS, PROGRESS, STEPS, VALVE } from './constants';
 
-const { reach } = arm.MODEL;
+const { reach, tool } = arm.MODEL;
+const posed = { description: arm.MODEL, values: arm.values(HOME) };
+const held = chain.frames(posed)[tool.link];
 
 /** Every number the policy's parts use, which `make reference` writes for the Python mirror as `training/arm/numbers.json` (D276). */
 const NUMBERS = {
@@ -22,6 +27,14 @@ const NUMBERS = {
   /** The pad's top speeds in metres per second, the rules arm's own (D273): `fast` as it works and `manual` after a stop. */
   speed: { fast: LINE.fast, manual: MANUAL },
   /** The heights' rays: each starts at the pad's highest reach in any pose, every link straight up, and its height is divided by the pad's highest reach hand down (D280); they stand in rows over the disc the pad can reach hand down, fixed to the base (D272). */
+  /** How the judge ends a job (D275): `drift`, how near its spot a case, or the pad its rest pose, counts as there; `shift`, how little a case or the pad moves in a tick to count as still; `clear`, how far the pad is from a case it set down; and `progress`, when no progress or the time fails it (D293, D294, D295). */
+  judge: { drift: DRIFT, shift: SHIFT, clear: MARGIN, progress: PROGRESS },
+  /** The pad at the rest pose, its point and the directions its face points and runs across (D295). */
+  rest: {
+    at: chain.pad(posed),
+    normal: chain.toArm(turn({ matrix: held, direction: tool.normal })),
+    across: chain.toArm(turn({ matrix: held, direction: tool.across })),
+  },
   heights: {
     start: LINK.base + LINK.upper + LINK.fore + LINK.hand,
     scale: ceiling({ x: reach.min, z: 0 }),

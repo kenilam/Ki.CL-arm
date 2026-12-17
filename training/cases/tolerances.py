@@ -5,9 +5,9 @@ import json
 
 import torch
 
-from cases import files, limiter, suction
+from cases import files, judge, limiter, suction
 
-PARTS = {"limiter": limiter, "suction": suction}
+PARTS = {"judge": judge, "limiter": limiter, "suction": suction}
 
 
 def measure(part, inputs):

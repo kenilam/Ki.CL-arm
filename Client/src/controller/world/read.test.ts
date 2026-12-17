@@ -156,3 +156,25 @@ test("the policy's pressing reads the pad on its case where the world has it, an
   assert.equal(on(0), true);
   assert.equal(on(-0.02), false);
 });
+
+test("the pad read at the rest pose is the policy's rest pose, which the judge ends a rest goal at, a half turn of roll the same (D295)", () => {
+  const resting = (joints = HOME) => {
+    const { pad } = read({
+      world: posed(NOTHING, joints),
+      vacuum: 0,
+      goal: null,
+    });
+
+    return policy.judge({
+      reading: { pad, holding: null, goal: null, contacts: [], sensors: [] },
+      goal: { stage: 'rest', case: null, spot: null, known: [] },
+      open: false,
+      event: null,
+      judged: { ...policy.BEGIN, last: { pad, goal: null } },
+    }).verdict;
+  };
+
+  assert.equal(resting(), 'done');
+  assert.equal(resting({ ...HOME, roll: HOME.roll + Math.PI }), 'done');
+  assert.equal(resting({ ...HOME, shoulder: HOME.shoulder + 0.02 }), null);
+});

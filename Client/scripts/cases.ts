@@ -8,7 +8,7 @@ import {
 import path from 'node:path';
 
 import * as physics from 'arm/physics';
-import { finish, type Part, PARTS } from 'arm/training/cases';
+import { finish, type Part, PARTS, text } from 'arm/training/cases';
 import { sample } from 'arm/training/cases/sample';
 
 const CASES = path.resolve(import.meta.dirname, '../../training/arm/cases');
@@ -66,10 +66,7 @@ const STEPS = {
           tolerance: tolerances[name],
         });
 
-        writeFileSync(
-          path.join(CASES, `${name}.json`),
-          `${JSON.stringify(cases, null, 2)}\n`
-        );
+        writeFileSync(path.join(CASES, `${name}.json`), text(cases));
         console.log(`${name}: ${cases.length} cases`);
       });
   },
