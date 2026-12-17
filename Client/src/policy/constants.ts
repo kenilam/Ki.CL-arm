@@ -4,4 +4,7 @@ const STEPS = 16;
 /** How far apart the height rays stand, in metres, in rows a quarter of that off the round numbers, so no ray runs down a box's edge, where 32-bit and 64-bit floats can each pick a different side (D272). */
 const HEIGHTS = { step: 0.1 };
 
-export { HEIGHTS, STEPS };
+/** Where the policy's vacuum number opens the valve, above it, and shuts it, below its negative; in between the valve stays as it was (D274). */
+const VALVE = 0.5;
+
+export { HEIGHTS, STEPS, VALVE };

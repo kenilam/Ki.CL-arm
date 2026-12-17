@@ -20,6 +20,7 @@
     "build:watch": "yarn workspace client run build --watch",
     "describe": "yarn workspace client run describe",
     "reference": "yarn workspace client run reference",
+    "cases": "yarn workspace client run cases",
     "development": "yarn workspace client run dev",
     "lint": "oxlint",
     "runner": "yarn run build:runner && node Runner/dist/index.js",

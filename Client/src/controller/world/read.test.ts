@@ -7,7 +7,7 @@ import * as arm from 'arm/model/arm';
 import { forward, HOME, solve } from 'arm/model/kinematics';
 import * as physics from 'arm/physics';
 import { POINTS } from 'arm/physics/heights';
-import { NUMBERS } from 'arm/policy';
+import * as policy from 'arm/policy';
 
 import { read } from './read';
 
@@ -83,7 +83,9 @@ test('the height rays cover the disc the pad can reach hand down, start above an
     POINTS.length > 1700 && POINTS.length < 1750,
     `${POINTS.length} rays`
   );
-  assert.ok(NUMBERS.heights.start > 3.5 && NUMBERS.heights.scale < 2.5);
+  assert.ok(
+    policy.NUMBERS.heights.start > 3.5 && policy.NUMBERS.heights.scale < 2.5
+  );
   assert.deepEqual(
     new Set(under(heights, { x: [-0.4, 0.4], z: [0.9, 1.9] })),
     new Set([0.15])
@@ -138,4 +140,19 @@ test('a sensor ray that meets nothing reads as far as the sensor sees', () => {
     assert.deepEqual(new Set(distances), new Set([RANGE]));
     assert.deepEqual(seen, []);
   });
+});
+
+test("the policy's pressing reads the pad on its case where the world has it, and not 2 cm above (D286)", () => {
+  const on = (depth: number) => {
+    const { pad, goal } = read({
+      world: posed({ ...NOTHING, cases: [CASE] }, pressing(depth)),
+      vacuum: 0,
+      goal: 'c1',
+    });
+
+    return policy.pressing({ pad, goal: goal! });
+  };
+
+  assert.equal(on(0), true);
+  assert.equal(on(-0.02), false);
 });

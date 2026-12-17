@@ -1,8 +1,9 @@
 import * as arm from 'arm/model/arm';
+import { HOUSING } from 'arm/model/housing';
 import { ceiling, LINK } from 'arm/model/kinematics';
-import { TICK } from 'arm/physics/constants';
+import { STROKE, TICK } from 'arm/physics/constants';
 
-import { HEIGHTS, STEPS } from './constants';
+import { HEIGHTS, STEPS, VALVE } from './constants';
 
 const { reach } = arm.MODEL;
 
@@ -12,6 +13,9 @@ const NUMBERS = {
   steps: STEPS,
   joints: arm.MODEL.joints,
   tool: arm.MODEL.tool,
+  housing: HOUSING,
+  stroke: STROKE,
+  valve: VALVE,
   /** The heights' rays: each starts at the pad's highest reach in any pose, every link straight up, and its height is divided by the pad's highest reach hand down (D280); they stand in rows over the disc the pad can reach hand down, fixed to the base (D272). */
   heights: {
     start: LINK.base + LINK.upper + LINK.fore + LINK.hand,

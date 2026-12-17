@@ -5,3 +5,4 @@ Client/@mf-types/
 Client/src/model/*/description.json
 training/arm/reference.json
 training/arm/numbers.json
+training/arm/cases/
