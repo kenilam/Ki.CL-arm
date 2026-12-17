@@ -87,7 +87,7 @@ reference:
 	yarn run reference
 	@echo done
 
-# The cases the policy's parts and their Python mirror are checked on (D269, D285): rules floors played for about 10 minutes, each part's tolerance measured in Python, then the cases written into training/arm/cases. Written once; make reference writes their outputs again.
+# The cases the policy's parts and their Python mirror are checked on (D269, D285): rules floors played for about 10 minutes, each part's tolerance measured in Python, then the cases written into training/arm/cases. Written once, for each part with no file there; make reference writes their outputs again.
 cases: training.venv
 	@echo ⌛ writing the cases...
 	yarn run cases candidates

@@ -7,4 +7,7 @@ const HEIGHTS = { step: 0.1 };
 /** Where the policy's vacuum number opens the valve, above it, and shuts it, below its negative; in between the valve stays as it was (D274). */
 const VALVE = 0.5;
 
-export { HEIGHTS, STEPS, VALVE };
+/** How far each joint's target may stand from its measured angle, in ticks of the joint's top move (D290): a free joint at top speed trails by less than one, so only a blocked one is held. */
+const BAND = 2;
+
+export { BAND, HEIGHTS, STEPS, VALVE };

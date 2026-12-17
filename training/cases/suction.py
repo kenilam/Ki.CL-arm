@@ -29,7 +29,7 @@ def tensors(inputs, dtype):
     }
 
 
-def bars(given):
-    """What suction's bars are set on, as our engine's bars name them: the vacuum number and, with a goal, the clearance."""
+def quantities(given):
+    """What suction's tolerance is measured on, named as our engine's bars: the vacuum number and, with a goal, the clearance."""
     room = clearance(given["pad_at"], given["pad_quaternion"], given["goal_at"], given["goal_quaternion"], given["goal_size"])
     return {"vacuum": given["vacuum"], "clearance": torch.where(given["goal"], room, 0)}
