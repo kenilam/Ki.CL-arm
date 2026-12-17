@@ -2,7 +2,7 @@
 import type { Joints, Link, Report } from 'arm/protocol';
 
 // Partials
-import { create } from './controller';
+import { create, type Controller } from './controller';
 import type { Saved } from './state';
 
 /**
@@ -20,7 +20,10 @@ const local = ({
   saved?: Saved;
   /** Where a copy's arm is taken over, from its newest telemetry (D207). */
   joints?: Joints;
-}): Link & { save: (given: { worlds: boolean }) => Saved } => {
+}): Link & {
+  save: (given: { worlds: boolean }) => Saved;
+  read: Controller['read'];
+} => {
   const controller = create({ arm, saved, joints });
   const handlers = new Set<(report: Report) => void>();
 
@@ -63,6 +66,9 @@ const local = ({
     },
     save: (given) => {
       return controller.save(given);
+    },
+    read: (goal) => {
+      return controller.read(goal);
     },
     close: () => {
       handlers.clear();

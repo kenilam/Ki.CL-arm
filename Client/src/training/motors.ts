@@ -27,4 +27,4 @@ const motors = () => {
   });
 };
 
-export { HOMED, motors };
+export { motors };

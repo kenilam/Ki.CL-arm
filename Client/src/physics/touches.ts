@@ -1,4 +1,11 @@
+import { contacts } from './contacts';
 import type { World } from './types';
+
+/** What the carried case may touch while it's taken or set down: what it leaves or comes down on. */
+const PILE = ['pile', 'goal'];
+
+/** What the arm meets that its stop names, a person walking as an obstacle. */
+const MET = ['obstacle', 'walker', ...PILE];
 
 /**
  * What the arm, or the case it carries, touches that it shouldn't (D173):
@@ -10,57 +17,16 @@ import type { World } from './types';
  * business.
  */
 const touches = ({
-  world: { model, data, cases, obstacles, pad, spares, shown },
+  world,
   target,
 }: {
   world: World;
   target: string | null;
 }) => {
-  if (!data.ncon) {
-    return [];
-  }
-
-  const root = model.body_rootid[pad];
-  const carried =
-    [...cases].find(([, { weld }]) => {
-      return data.eq_active[weld];
-    })?.[0] ?? -1;
-  const shows = target === null ? undefined : shown.get(target);
-  const aimed =
-    [...cases].find(([, { id }]) => {
-      return id === target;
-    })?.[0] ?? (shows === undefined ? -1 : spares[shows].geom);
-  const kind = (geom: number) => {
-    const body = model.geom_bodyid[geom];
-
-    if (body === pad) {
-      return 'pad';
-    }
-
-    if (model.body_rootid[body] === root) {
-      return 'arm';
-    }
-
-    if (geom === carried) {
-      return 'carried';
-    }
-
-    return obstacles.has(geom) ? 'obstacle' : 'pile';
-  };
-  const list = data.contact;
-  const contacts = Array.from({ length: data.ncon }, (_unused, index) => {
-    const contact = list.get(index)!;
-    const geoms = [contact.geom1, contact.geom2];
-
-    contact.delete();
-
-    return geoms;
-  });
-
-  list.delete();
-
-  const forbidden = contacts.filter((geoms) => {
-    const kinds = geoms.map(kind);
+  const forbidden = contacts({ world, goal: target }).filter((pair) => {
+    const kinds = pair.map(({ side }) => {
+      return side.kind;
+    });
 
     if (
       !kinds.some((each) => {
@@ -72,7 +38,7 @@ const touches = ({
 
     if (
       kinds.includes('pad') &&
-      (kinds.includes('carried') || geoms.includes(aimed))
+      (kinds.includes('carried') || kinds.includes('goal'))
     ) {
       return false;
     }
@@ -80,17 +46,22 @@ const touches = ({
     return !(
       target !== null &&
       kinds.includes('carried') &&
-      kinds.includes('pile')
+      kinds.some((each) => {
+        return PILE.includes(each);
+      })
     );
   });
 
-  return forbidden.map((geoms) => {
-    const touched =
-      geoms.find((geom) => {
-        return kind(geom) === 'obstacle' || kind(geom) === 'pile';
-      }) ?? geoms[1];
+  return forbidden.map((pair) => {
+    const { geom: touched, side } =
+      pair.find(({ side: { kind } }) => {
+        return MET.includes(kind);
+      }) ?? pair[1];
 
-    return { touched, obstacle: obstacles.get(touched) ?? null };
+    return {
+      touched,
+      obstacle: 'id' in side ? side.id : null,
+    };
   });
 };
 

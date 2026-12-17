@@ -45,7 +45,7 @@ const write = () => {
           ...ran({ solids, commands: pick({ world: small.world, payload }) }),
         };
       }),
-      rays: rays(small.world),
+      rays: rays({ solids, world: small.world }),
     },
     full: { file: 'full.xml', inventory: inventory(full.world) },
   };

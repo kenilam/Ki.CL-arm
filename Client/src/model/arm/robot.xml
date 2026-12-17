@@ -4,7 +4,7 @@
   <default>
     <joint actuatorgravcomp="true"/>
     <default class="arm">
-      <geom contype="1" conaffinity="0"/>
+      <geom contype="1" conaffinity="0" group="1"/>
     </default>
   </default>
   <worldbody>

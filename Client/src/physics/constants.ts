@@ -1,5 +1,7 @@
-// The sensors' rays meet the obstacles' group and the walkers' alone: pallets, belts and cases are there to be touched, not seen.
-const GROUPS = { obstacles: 2, standing: 3, walkers: 4 };
+import { GROUP } from 'arm/model/mjcf/constants';
+
+// The sensors' rays meet the obstacles' group and the walkers' alone: pallets, belts and cases are there to be touched, not seen. The arm is in a group of its own, with the case it holds, so the heights leave both out (D268).
+const GROUPS = { arm: GROUP, obstacles: 2, standing: 3, walkers: 4 };
 
 /** A free body's numbers in `qpos`, its position and the quaternion of its turn, and in `qvel`. */
 const FREE = { qpos: 7, qvel: 6 };

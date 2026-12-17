@@ -1,13 +1,12 @@
-import { mujoco, type World } from 'arm/physics';
-
+import * as physics from 'arm/physics';
+import type { Solids } from 'arm/protocol';
 import { run } from 'arm/training/run';
 
-import { GRID } from './constants';
-import { HOMED } from './motors';
+import { pick } from './pick';
+import { fresh } from './scene';
 
-const GROUPS = [1, 1, 1, 1, 1, 1];
-
-const named = ({ model }: World, geom: number) => {
+const named = ({ model }: physics.World, geom: number) => {
+  const { mujoco } = physics;
   const { mjOBJ_BODY, mjOBJ_GEOM } = mujoco.mjtObj;
   const name = mujoco.mj_id2name(model, mjOBJ_GEOM.value, geom);
 
@@ -17,34 +16,28 @@ const named = ({ model }: World, geom: number) => {
     : mujoco.mj_id2name(model, mjOBJ_BODY.value, model.geom_bodyid[geom]);
 };
 
-const rays = (world: World) => {
-  run({ world, commands: [{ do: 'place', joints: HOMED }] });
+/** The height rays the policy reads (D281), cast while the arm holds the top case up off its pile, so the arm and the case it holds are left out. */
+const rays = ({ solids, world }: { solids: Solids; world: physics.World }) => {
+  const carrying = fresh({ solids });
+  const all = pick({ world, payload: true });
+  const commands = all.slice(
+    0,
+    all.findIndex((command) => {
+      return command.do === 'hold' && command.note === 'carried';
+    }) + 1
+  );
 
-  const geom = new mujoco.IntBuffer(1);
-  const hits = Array.from({ length: GRID.count ** 2 }, (_unused, index) => {
-    const x = GRID.start + (index % GRID.count) * GRID.step;
-    const y = GRID.start + Math.floor(index / GRID.count) * GRID.step;
-    const distance = mujoco.mj_ray(
-      world.model,
-      world.data,
-      [x, y, GRID.from],
-      [0, 0, -1],
-      GROUPS,
-      true,
-      -1,
-      geom,
-      null
-    );
-    const [hit] = geom.GetView();
+  run({ world: carrying, commands });
 
-    return hit < 0
+  const hits = physics.heights(carrying).map(({ geom, height }) => {
+    return geom < 0
       ? { hit: null, height: null }
-      : { hit: named(world, hit), height: GRID.from - distance };
+      : { hit: named(carrying, geom), height };
   });
 
-  geom.delete();
+  physics.free(carrying);
 
-  return { joints: HOMED, ...GRID, hits };
+  return { commands, hits };
 };
 
 export { rays };

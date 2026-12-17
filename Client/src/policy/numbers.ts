@@ -1,7 +1,10 @@
 import * as arm from 'arm/model/arm';
+import { ceiling, LINK } from 'arm/model/kinematics';
 import { TICK } from 'arm/physics/constants';
 
-import { STEPS } from './constants';
+import { HEIGHTS, STEPS } from './constants';
+
+const { reach } = arm.MODEL;
 
 /** Every number the policy's parts use, which `make reference` writes for the Python mirror as `training/arm/numbers.json` (D276). */
 const NUMBERS = {
@@ -9,6 +12,14 @@ const NUMBERS = {
   steps: STEPS,
   joints: arm.MODEL.joints,
   tool: arm.MODEL.tool,
+  /** The heights' rays: each starts at the pad's highest reach in any pose, every link straight up, and its height is divided by the pad's highest reach hand down (D280); they stand in rows over the disc the pad can reach hand down, fixed to the base (D272). */
+  heights: {
+    start: LINK.base + LINK.upper + LINK.fore + LINK.hand,
+    scale: ceiling({ x: reach.min, z: 0 }),
+    radius: LINK.upper + LINK.fore - reach.slack,
+    step: HEIGHTS.step,
+    offset: HEIGHTS.step / 4,
+  },
 };
 
 export { NUMBERS };

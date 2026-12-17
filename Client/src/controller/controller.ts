@@ -218,6 +218,14 @@ const create = ({
       return command(arm, received);
     },
     drain,
+    /** The arm's world read for the policy's parts, with `goal`, the case it takes or sets down (D267). */
+    read: (goal: string | null) => {
+      return world.read({
+        world: arm.world,
+        vacuum: arm.drive.joints.grip,
+        goal,
+      });
+    },
     moved,
     others,
     solids,
