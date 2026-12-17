@@ -14,23 +14,28 @@ type Read = Element & {
 
 const TYPES = ['revolute', 'continuous', 'fixed'];
 
-const limits = ({ lower, upper, velocity }: Element) => {
+const limits = ({
+  limit: { lower, upper, velocity },
+  acceleration,
+}: {
+  limit: Element;
+  acceleration: number;
+}) => {
   return {
     ...(lower === undefined ? {} : { lower: Number(lower) }),
     ...(upper === undefined ? {} : { upper: Number(upper) }),
     velocity: Number(velocity),
+    acceleration,
   };
 };
 
 const read = ({
-  name = '',
-  type = '',
-  parent,
-  child,
-  origin,
-  axis,
-  limit,
-}: Read): Joint => {
+  joint: { name = '', type = '', parent, child, origin, axis, limit },
+  acceleration,
+}: {
+  joint: Read;
+  acceleration: number | undefined;
+}): Joint => {
   if (!TYPES.includes(type)) {
     throw new Error(`Joint ${name} is ${type}, which isn't supported`);
   }
@@ -44,7 +49,15 @@ const read = ({
     axis: vector.read(axis?.xyz ?? '1 0 0'),
   };
 
-  return limit ? { ...joint, limit: limits(limit) } : joint;
+  if (!limit) {
+    return joint;
+  }
+
+  if (acceleration === undefined) {
+    throw new Error(`The sidecar gives joint ${name} no acceleration`);
+  }
+
+  return { ...joint, limit: limits({ limit, acceleration }) };
 };
 
 export { read };

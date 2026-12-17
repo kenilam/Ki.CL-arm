@@ -3,12 +3,17 @@ import path from 'node:path';
 
 import * as physics from 'arm/physics';
 import { write } from 'arm/training';
+import { read } from 'arm/training/cases';
 
 const FOLDER = path.resolve(import.meta.dirname, '../../training/arm');
 
 await physics.load();
-mkdirSync(FOLDER, { recursive: true });
-Object.entries(write()).forEach(([name, text]) => {
-  writeFileSync(path.join(FOLDER, name), text);
-  console.log(`${name}: ${text.length} bytes`);
-});
+Object.entries(write({ cases: read(path.join(FOLDER, 'cases')) })).forEach(
+  ([name, text]) => {
+    const file = path.join(FOLDER, name);
+
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, text);
+    console.log(`${name}: ${text.length} bytes`);
+  }
+);

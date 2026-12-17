@@ -6,7 +6,12 @@ import type { World } from 'arm/station/spec';
  * `facing`. Set down square, a case turned a quarter swaps its sides; any
  * other turn is kept as its yaw.
  */
-const place = (state: World, id: string, at: Point, facing: number): World => {
+const place = <Cell extends Pick<World, 'cases'>>(
+  state: Cell,
+  id: string,
+  at: Point,
+  facing: number
+): Cell => {
   const own = state.cases[id];
   const [w, h, d] = own.size;
   const quarter = Math.round(facing / (Math.PI / 2));

@@ -9,6 +9,7 @@
     "describe": "tsx --tsconfig tsconfig.json scripts/describe.ts",
     "dev": "yarn codegen && vite dev",
     "reference": "tsx --tsconfig tsconfig.json --import ./scripts/raw.mjs scripts/reference.ts",
+    "cases": "tsx --tsconfig tsconfig.json --import ./scripts/raw.mjs scripts/cases.ts",
     "test": "tsx --tsconfig tsconfig.json --import ./scripts/raw.mjs --test 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },

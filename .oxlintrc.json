@@ -125,6 +125,7 @@
         "Client/src/hub/**",
         "Client/src/model/**",
         "Client/src/physics/**",
+        "Client/src/policy/**",
         "Client/src/protocol/**",
         "Client/src/station/**",
         "Client/src/walker/**"
@@ -180,6 +181,8 @@
                   "!arm/model/*",
                   "!arm/physics",
                   "!arm/physics/*",
+                  "!arm/policy",
+                  "!arm/policy/*",
                   "!arm/protocol",
                   "!arm/protocol/*",
                   "!arm/station",

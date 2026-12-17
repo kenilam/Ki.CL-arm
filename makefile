@@ -70,11 +70,14 @@ describe:
 	yarn run describe
 	@echo done
 
-# The training project's tests on this machine's CPU (D270), in a Python 3.12 venv made at training/.venv on the first run.
-training.test:
-	@echo ⌛ testing training...
+# The training project's Python 3.12 venv, made at training/.venv on the first run.
+training.venv:
 	@test -d training/.venv || python3.12 -m venv training/.venv
 	training/.venv/bin/pip install -q --disable-pip-version-check -r training/requirements.txt
+
+# The training project's tests on this machine's CPU (D270).
+training.test: training.venv
+	@echo ⌛ testing training...
 	cd training && .venv/bin/python -m pytest
 	@echo done
 
@@ -82,4 +85,12 @@ training.test:
 reference:
 	@echo ⌛ writing the training reference...
 	yarn run reference
+	@echo done
+
+# The cases the policy's parts and their Python mirror are checked on (D269, D285): rules floors played for about 10 minutes, each part's tolerance measured in Python, then the cases written into training/arm/cases. Written once, for each part with no file there; make reference writes their outputs again.
+cases: training.venv
+	@echo ⌛ writing the cases...
+	yarn run cases candidates
+	cd training && .venv/bin/python -m cases.tolerances
+	yarn run cases finish
 	@echo done

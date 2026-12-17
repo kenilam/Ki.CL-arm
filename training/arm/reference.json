@@ -901,17 +901,47 @@
       }
     ],
     "rays": {
-      "joints": [
-        0.19739555984988078,
-        1.6286178344251978,
-        1.508246456278846,
-        -1.6911677049412481,
-        -0.19739555984988078
+      "commands": [
+        {
+          "do": "place",
+          "joints": [
+            -2.033796711380492,
+            1.0485648763379336,
+            1.2866115530110755,
+            -1.3327496501217546,
+            -1.107795942209301
+          ]
+        },
+        {
+          "do": "hold",
+          "seconds": 0.5,
+          "note": "pressed",
+          "body": "case-8"
+        },
+        {
+          "do": "grip",
+          "body": "case-8",
+          "payload": true,
+          "note": "gripped"
+        },
+        {
+          "do": "ramp",
+          "joints": [
+            -2.033796711380492,
+            1.0767408914566348,
+            1.0553949696878897,
+            -1.5921422485636416,
+            -1.107795942209301
+          ],
+          "seconds": 1
+        },
+        {
+          "do": "hold",
+          "seconds": 1,
+          "note": "carried",
+          "body": "case-8"
+        }
       ],
-      "start": -1.975,
-      "step": 0.1,
-      "count": 41,
-      "from": 5,
       "hits": [
         {
           "hit": "floor",
@@ -1110,6 +1140,234 @@
           "height": 0
         },
         {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
           "hit": "pallet-0",
           "height": 0.14400000000000013
         },
@@ -1234,6 +1492,102 @@
           "height": 0
         },
         {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "case-0",
+          "height": 0.4438610885444527
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437718921407646
+        },
+        {
+          "hit": "case-6",
+          "height": 0.743771892134808
+        },
+        {
+          "hit": "case-6",
+          "height": 0.743771892128851
+        },
+        {
+          "hit": "case-6",
+          "height": 0.743771892122894
+        },
+        {
+          "hit": "case-6",
+          "height": 0.743771892116937
+        },
+        {
+          "hit": "case-1",
+          "height": 0.4438585705779272
+        },
+        {
+          "hit": "case-1",
+          "height": 0.4438651720568032
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
           "hit": "floor",
           "height": 0
         },
@@ -1278,60 +1632,40 @@
           "height": 0.14400000000000013
         },
         {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
+          "hit": "case-0",
+          "height": 0.4438557177546145
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437657490669509
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437657490609944
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437657490550373
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437657490490803
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437657490431233
+        },
+        {
+          "hit": "case-1",
+          "height": 0.4438531997885642
+        },
+        {
+          "hit": "case-1",
+          "height": 0.4438598012674402
         },
         {
           "hit": "pallet-0",
           "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
         },
         {
           "hit": "floor",
@@ -1443,35 +1777,183 @@
         },
         {
           "hit": "case-0",
-          "height": 0.44399999999999995
+          "height": 0.44385034696477543
         },
         {
           "hit": "case-6",
-          "height": 0.7440000000000007
-        },
-        {
-          "hit": "case-8",
-          "height": 1.044
-        },
-        {
-          "hit": "case-8",
-          "height": 1.044
-        },
-        {
-          "hit": "case-8",
-          "height": 1.044
+          "height": 0.7437596059931373
         },
         {
           "hit": "case-6",
-          "height": 0.7440000000000007
+          "height": 0.7437596059871807
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437596059812237
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437596059752667
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437596059693097
         },
         {
           "hit": "case-1",
-          "height": 0.44399999999999995
+          "height": 0.44384782899920117
         },
         {
           "hit": "case-1",
-          "height": 0.44399999999999995
+          "height": 0.44385443047807716
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "case-2",
+          "height": 0.44383227820085835
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437534629193236
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437534629133671
+        },
+        {
+          "hit": "case-6",
+          "height": 0.7437534629074101
+        },
+        {
+          "hit": "case-6",
+          "height": 0.743753462901453
+        },
+        {
+          "hit": "case-6",
+          "height": 0.743753462895496
+        },
+        {
+          "hit": "case-3",
+          "height": 0.4438285030192133
+        },
+        {
+          "hit": "case-3",
+          "height": 0.4438384006285143
         },
         {
           "hit": "pallet-0",
@@ -1590,224 +2072,44 @@
           "height": 0
         },
         {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
           "hit": "pallet-0",
           "height": 0.14400000000000013
         },
         {
-          "hit": "case-0",
-          "height": 0.44399999999999995
+          "hit": "case-2",
+          "height": 0.44382512328563584
         },
         {
-          "hit": "case-6",
-          "height": 0.7440000000000007
+          "hit": "case-7",
+          "height": 0.7437130647034804
         },
         {
-          "hit": "case-8",
-          "height": 1.044
+          "hit": "case-9",
+          "height": 1.043529630743227
         },
         {
-          "hit": "case-8",
-          "height": 1.044
+          "hit": "case-9",
+          "height": 1.043529630741888
         },
         {
-          "hit": "case-8",
-          "height": 1.044
+          "hit": "case-9",
+          "height": 1.043529630740549
         },
         {
-          "hit": "case-6",
-          "height": 0.7440000000000007
+          "hit": "case-7",
+          "height": 0.7437130646981309
         },
         {
-          "hit": "case-1",
-          "height": 0.44399999999999995
+          "hit": "case-3",
+          "height": 0.44382134810712337
         },
         {
-          "hit": "case-1",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
+          "hit": "case-3",
+          "height": 0.44383124571642396
         },
         {
           "hit": "pallet-0",
           "height": 0.14400000000000013
-        },
-        {
-          "hit": "case-0",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "case-6",
-          "height": 0.7440000000000007
-        },
-        {
-          "hit": "case-8",
-          "height": 1.044
-        },
-        {
-          "hit": "case-8",
-          "height": 1.044
-        },
-        {
-          "hit": "case-8",
-          "height": 1.044
-        },
-        {
-          "hit": "case-6",
-          "height": 0.7440000000000007
-        },
-        {
-          "hit": "case-1",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "case-1",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "floor",
-          "height": 0
         },
         {
           "hit": "floor",
@@ -1935,363 +2237,35 @@
         },
         {
           "hit": "case-2",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "case-6",
-          "height": 0.7440000000000007
-        },
-        {
-          "hit": "case-8",
-          "height": 1.044
-        },
-        {
-          "hit": "case-8",
-          "height": 1.044
-        },
-        {
-          "hit": "case-8",
-          "height": 1.044
-        },
-        {
-          "hit": "case-6",
-          "height": 0.7440000000000007
-        },
-        {
-          "hit": "case-3",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "case-3",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "case-2",
-          "height": 0.44399999999999995
+          "height": 0.44381796837041376
         },
         {
           "hit": "case-7",
-          "height": 0.7440000000000007
+          "height": 0.7437036942511774
         },
         {
           "hit": "case-9",
-          "height": 1.044
+          "height": 1.0435202448314356
         },
         {
           "hit": "case-9",
-          "height": 1.044
+          "height": 1.0435202448300966
         },
         {
           "hit": "case-9",
-          "height": 1.044
+          "height": 1.0435202448287577
         },
         {
           "hit": "case-7",
-          "height": 0.7440000000000007
+          "height": 0.7437036942458279
         },
         {
           "hit": "case-3",
-          "height": 0.44399999999999995
+          "height": 0.44381419319503346
         },
         {
           "hit": "case-3",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "case-2",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "case-7",
-          "height": 0.7440000000000007
-        },
-        {
-          "hit": "case-9",
-          "height": 1.044
-        },
-        {
-          "hit": "case-9",
-          "height": 1.044
-        },
-        {
-          "hit": "case-9",
-          "height": 1.044
-        },
-        {
-          "hit": "case-7",
-          "height": 0.7440000000000007
-        },
-        {
-          "hit": "case-3",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "case-3",
-          "height": 0.44399999999999995
+          "height": 0.44382409080433405
         },
         {
           "hit": "pallet-0",
@@ -2427,39 +2401,43 @@
         },
         {
           "hit": "case-4",
-          "height": 0.44399999999999995
+          "height": 0.4438339824930595
         },
         {
           "hit": "case-7",
-          "height": 0.7440000000000007
+          "height": 0.743694323798874
         },
         {
           "hit": "case-9",
-          "height": 1.044
+          "height": 1.0435108589196442
         },
         {
           "hit": "case-9",
-          "height": 1.044
+          "height": 1.0435108589183053
         },
         {
           "hit": "case-9",
-          "height": 1.044
+          "height": 1.0435108589169664
         },
         {
           "hit": "case-7",
-          "height": 0.7440000000000007
+          "height": 0.7436943237935245
         },
         {
           "hit": "case-5",
-          "height": 0.44399999999999995
+          "height": 0.44382995961451366
         },
         {
           "hit": "case-5",
-          "height": 0.44399999999999995
+          "height": 0.44384050667807573
         },
         {
           "hit": "pallet-0",
           "height": 0.14400000000000013
+        },
+        {
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -2591,39 +2569,47 @@
         },
         {
           "hit": "case-4",
-          "height": 0.44399999999999995
+          "height": 0.4438374124318045
         },
         {
           "hit": "case-7",
-          "height": 0.7440000000000007
+          "height": 0.7436849533465706
         },
         {
           "hit": "case-9",
-          "height": 1.044
+          "height": 1.0435014730078525
         },
         {
           "hit": "case-9",
-          "height": 1.044
+          "height": 1.0435014730065135
         },
         {
           "hit": "case-9",
-          "height": 1.044
+          "height": 1.0435014730051746
         },
         {
           "hit": "case-7",
-          "height": 0.7440000000000007
+          "height": 0.7436849533412211
         },
         {
           "hit": "case-5",
-          "height": 0.44399999999999995
+          "height": 0.4438333895527271
         },
         {
           "hit": "case-5",
-          "height": 0.44399999999999995
+          "height": 0.4438439366162896
         },
         {
           "hit": "pallet-0",
           "height": 0.14400000000000013
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -2755,199 +2741,35 @@
         },
         {
           "hit": "case-4",
-          "height": 0.44399999999999995
+          "height": 0.44384084237055
         },
         {
           "hit": "case-4",
-          "height": 0.44399999999999995
+          "height": 0.44383029530484785
         },
         {
           "hit": "case-4",
-          "height": 0.44399999999999995
+          "height": 0.44381974823914616
         },
         {
           "hit": "case-4",
-          "height": 0.44399999999999995
+          "height": 0.443809201173444
         },
         {
           "hit": "case-5",
-          "height": 0.44399999999999995
+          "height": 0.44381572536381597
         },
         {
           "hit": "case-5",
-          "height": 0.44399999999999995
+          "height": 0.44382627242737804
         },
         {
           "hit": "case-5",
-          "height": 0.44399999999999995
+          "height": 0.44383681949094056
         },
         {
           "hit": "case-5",
-          "height": 0.44399999999999995
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "floor",
-          "height": 0
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
-        },
-        {
-          "hit": "pallet-0",
-          "height": 0.14400000000000013
+          "height": 0.44384736655450263
         },
         {
           "hit": "pallet-0",
@@ -3090,6 +2912,374 @@
           "height": 0
         },
         {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "pallet-0",
+          "height": 0.14400000000000013
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
+          "hit": "floor",
+          "height": 0
+        },
+        {
           "hit": "floor",
           "height": 0
         },
@@ -3770,28 +3960,28 @@
           "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -3934,28 +4124,28 @@
           "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.056158674763761
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.025602945356401
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "turret",
-          "height": 0.7199999999999998
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "turret",
-          "height": 0.7199999999999998
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -4098,28 +4288,28 @@
           "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.112263031140153
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1103610190481503
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.105588742667962
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.055507881151134
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.039904486594865
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -4258,48 +4448,48 @@
           "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.075429282917419
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.0918042661293366
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1039645416428128
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.071864351239842
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.0892332164841383
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1028691559853274
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.112954665584775
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1193072494410647
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1212703341589814
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1171836488127576
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1015802542564592
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -4426,60 +4616,60 @@
           "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "upper",
-          "height": 1.9635782053207511
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "upper",
-          "height": 1.969254397822037
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "upper",
-          "height": 1.9322515835144207
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.0446487764149883
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.0839736200718892
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1117817545187236
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1335401189014545
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1509089841457585
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1645449236469405
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1746304332463793
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1809830171026947
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.182946101820575
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "gripper",
-          "height": 2.02
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -4590,28 +4780,28 @@
           "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "upper",
-          "height": 1.9647134438210085
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "upper",
-          "height": 1.970389636322294
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "upper",
-          "height": 1.640000665656785
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "base",
-          "height": 0.1999999999999993
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -4626,24 +4816,24 @@
           "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.106324544076583
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1456493877334903
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.1734575221803456
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "fore",
-          "height": 2.195215886563067
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "gripper",
-          "height": 2.02
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",
@@ -4802,12 +4992,12 @@
           "height": 0
         },
         {
-          "hit": "gripper",
-          "height": 2.02
+          "hit": "floor",
+          "height": 0
         },
         {
-          "hit": "gripper",
-          "height": 2.02
+          "hit": "floor",
+          "height": 0
         },
         {
           "hit": "floor",

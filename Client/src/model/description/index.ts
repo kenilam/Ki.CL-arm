@@ -7,7 +7,12 @@ type Joint = {
   child: string;
   origin: { xyz: Vector; rpy: Vector };
   axis: Vector;
-  limit?: { lower?: number; upper?: number; velocity: number };
+  limit?: {
+    lower?: number;
+    upper?: number;
+    velocity: number;
+    acceleration: number;
+  };
 };
 
 type Shape = { origin: Joint['origin'] } & (
@@ -35,6 +40,7 @@ type Description = {
     normal: Vector;
     across: Vector;
     symmetry: number;
+    draw: number;
   };
   solver: string;
   reach: { floor: number; min: number; slack: number };

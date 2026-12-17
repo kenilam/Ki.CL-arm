@@ -1,9 +1,11 @@
 export { arrange } from './arrange';
 export { build } from './build';
 export { built } from './built';
+export { contacts, type Side } from './contacts';
 export { free } from './free';
 export { grip } from './grip';
 export { heap } from './heap';
+export { heights } from './heights';
 export { holds } from './holds';
 export { joints } from './joints';
 export { level } from './level';

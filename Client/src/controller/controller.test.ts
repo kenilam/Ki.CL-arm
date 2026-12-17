@@ -8,10 +8,10 @@ import type { Instruction, Plan, Point, Report } from 'arm/protocol';
 import { create } from './controller';
 
 // Constants
+import * as arm from 'arm/model/arm';
 import { forward, REST } from 'arm/model/kinematics';
 import { TICK } from 'arm/physics/constants';
 
-import { ACCEL, SPEED } from './constants';
 import * as physics from 'arm/physics';
 
 await physics.load();
@@ -442,8 +442,11 @@ describe('the motors', () => {
       const joints = sent();
 
       for (const name of ['shoulder', 'elbow', 'wrist', 'yaw'] as const) {
-        const speed = name === 'yaw' ? SPEED.yaw : SPEED.joint;
-        const accel = name === 'yaw' ? ACCEL.yaw : ACCEL.joint;
+        const { velocity: speed, acceleration: accel } = arm.MODEL.joints.find(
+          (joint) => {
+            return joint.name === name;
+          }
+        )!.limit!;
         const now = (joints[name] - previous[name]) / TICK;
         const then = (previous[name] - before[name]) / TICK;
 

@@ -1,3 +1,4 @@
+import { GROUPS } from './constants';
 import { mujoco } from './mujoco';
 import type { World } from './types';
 
@@ -11,7 +12,8 @@ const pose = ({ data }: World, body: number) => {
 /**
  * Welds case `id` to the pad as it stands against it. Its weight comes off
  * the motors, as a real arm's controller is told its payload, so the joints
- * settle where they're sent with a case as without one.
+ * settle where they're sent with a case as without one. It joins the arm's
+ * ray group while it's held (D268).
  */
 const grip = ({ world, id }: { world: World; id: string }) => {
   const { model, data, cases, pad } = world;
@@ -46,6 +48,7 @@ const grip = ({ world, id }: { world: World; id: string }) => {
   );
   data.eq_active[held.weld] = 1;
   model.body_gravcomp[held.body] = 1;
+  model.geom_group[model.body_geomadr[held.body]] = GROUPS.arm;
   buffers.forEach((buffer) => {
     return buffer.delete();
   });

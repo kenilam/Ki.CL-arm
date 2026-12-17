@@ -42,7 +42,7 @@ def test_a_cell_written_mid_run_ends_as_its_file_loaded_alone(notified, alone):
     world = list(pool.CELLS).index(name)
     found = gaps(notified, world, scene)
     assert found["m"] < 1e-6 and found["deg"] < 1e-5 and found["rad"] < 1e-9, found
-    hits = zip(rays.cast(notified, reference.SMALL["rays"], world), rays.cast(scene, reference.SMALL["rays"]))
+    hits = zip(rays.cast(notified, reference.XML["small"], world=world), rays.cast(scene, reference.XML["small"]))
     off = [ray for ray, (one, other) in enumerate(hits) if (one["shape"], one["body"]) != (other["shape"], other["body"])
            or (one["height"] is None) != (other["height"] is None)
            or (one["height"] is not None and abs(one["height"] - other["height"]) >= 1e-3)]
