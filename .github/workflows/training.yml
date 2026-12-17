@@ -1,0 +1,40 @@
+name: Training
+
+# On push, as CI runs, but only when the training project changes (D270). Our engine writes
+# what these tests read into training/, and make test fails until it's written again, so an
+# engine change that matters lands there too.
+on:
+  push:
+    paths:
+      - training/**
+      - .github/workflows/training.yml
+
+concurrency:
+  group: training-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: training
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: training/requirements.txt
+
+      # Warp compiles its kernels on the first run, which takes minutes on a CPU.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/warp
+          key: warp-${{ runner.os }}-${{ hashFiles('training/requirements.txt') }}
+
+      - run: pip install -r requirements.txt
+
+      - run: python -m pytest
