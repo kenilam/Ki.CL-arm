@@ -4,6 +4,7 @@ export { axes } from './axes';
 export { BEGIN, judge, type Judged, weigh } from './judge';
 export { yawed } from './judge/turns';
 export { limit, stages } from './limiter';
+export { flat, heading, observe, rays } from './observation';
 export { clearance, pressing } from './pressing';
 export type { Reading } from './reading';
 export { suction } from './suction';

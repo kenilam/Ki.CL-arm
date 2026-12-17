@@ -1,27 +1,7 @@
 import * as arm from 'arm/model/arm';
 import * as chain from 'arm/model/description/chain';
+import { JOINTS, SECONDS } from 'arm/policy/joints';
 import { NUMBERS } from 'arm/policy/numbers';
-
-const SECONDS = NUMBERS.steps * NUMBERS.tick;
-
-/** Each moving joint's limits, a continuous joint's at either infinity, so its braking never holds it. */
-const JOINTS = NUMBERS.joints
-  .filter(({ type }) => {
-    return type !== 'fixed';
-  })
-  .map(({ name, limit }) => {
-    if (!limit) {
-      throw new Error(`${name} has no top speed`);
-    }
-
-    return {
-      lower: limit.lower ?? -Infinity,
-      upper: limit.upper ?? Infinity,
-      move: limit.velocity * SECONDS,
-      most: limit.acceleration * SECONDS ** 2,
-      acceleration: limit.acceleration,
-    };
-  });
 
 const clamp = (value: number, [low, high]: number[]) => {
   return Math.min(Math.max(value, low), high);

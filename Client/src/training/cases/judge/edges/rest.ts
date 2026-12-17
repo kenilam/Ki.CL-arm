@@ -1,9 +1,10 @@
 import { NUMBERS } from 'arm/policy';
 import { CASES } from 'arm/training/constants';
+import { posed } from 'arm/training/cases/posed';
 import { turn } from 'arm/training/cases/turn';
 
 import { SIDES } from './base';
-import { posed, resting } from './resting';
+import { resting } from './resting';
 
 const { drift, shift } = NUMBERS.judge;
 const { distance: metres, turn: radians } = CASES.edge;
@@ -14,7 +15,7 @@ const ACROSS = { x: 1, y: 0, z: 0 };
 
 /** Going to rest's edges, from the pad as a world reads it at the rest pose: just within or past 1 cm and 2° of it, its face and its side, a half turn of roll, and a tick's shift from a tick ago (D295). */
 const rest = () => {
-  const pad = posed();
+  const { pad } = posed();
   const tilted = (axis: typeof NORMAL, angle: number) => {
     return { ...pad, quaternion: turn(pad.quaternion, axis, angle) };
   };

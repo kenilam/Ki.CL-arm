@@ -13,4 +13,7 @@ const BAND = 2;
 /** How the judge ends a job by time (D250, D293): failed once its best distance so far hasn't been bettered by `margin` metres for `seconds`, or once `late` seconds have gone by. */
 const PROGRESS = { margin: 0.02, seconds: 5, late: 20 };
 
-export { BAND, HEIGHTS, PROGRESS, STEPS, VALVE };
+/** How much of a direction must be left laid flat for it to point anywhere about the vertical (D298, D301): less, within 5.7° of vertical, and it reads as 0. */
+const FLAT = 0.1;
+
+export { BAND, FLAT, HEIGHTS, PROGRESS, STEPS, VALVE };
