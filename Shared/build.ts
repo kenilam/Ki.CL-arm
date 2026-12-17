@@ -11,6 +11,7 @@ const ENGINE = [
   'hub',
   'model',
   'physics',
+  'policy',
   'protocol',
   'station',
   'walker',

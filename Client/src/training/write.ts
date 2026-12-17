@@ -1,6 +1,7 @@
 import type { Solids } from 'arm/protocol';
 import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
+import { NUMBERS } from 'arm/policy';
 
 import { cut } from './cut';
 import { floor } from './floor';
@@ -56,6 +57,7 @@ const write = () => {
     'small.xml': small.xml,
     'full.xml': full.xml,
     'reference.json': `${JSON.stringify(reference, null, 2)}\n`,
+    'numbers.json': `${JSON.stringify(NUMBERS, null, 2)}\n`,
   };
 };
 
