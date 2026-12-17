@@ -29,11 +29,12 @@ describe('every arm model', () => {
         assert.equal(description.id, name);
       });
 
-      it('gives every moving joint a speed, and every revolute joint its limits', () => {
+      it('gives every moving joint a speed and an acceleration, and every revolute joint its limits', () => {
         joints
           .movable({ description })
           .forEach(({ name: joint, type, limit }) => {
             assert.ok(limit && limit.velocity > 0, `${joint} has no speed`);
+            assert.ok(limit.acceleration > 0, `${joint} has no acceleration`);
 
             if (type !== 'revolute') {
               return;
