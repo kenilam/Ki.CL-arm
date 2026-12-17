@@ -2,15 +2,14 @@ import * as handle from './handle';
 import { boot, serve, type Spec } from './serve';
 
 /**
- * The station for `spec` on this thread, as the hub sees it: the handle a
- * worker gives, every message cloned as `postMessage` clones it, and each
- * tick answered before it returns, made again from `saved` when there is
- * one (D190), its worlds built before it returns (D208). For tests.
+ * The station for `spec` on this thread, as the hub sees it, with the thread
+ * it runs on, for what reads the arm's controller beside the station, as the
+ * training's sampler does (D283). Every message is cloned as `postMessage`
+ * clones it, and each tick answered before it returns, made again from
+ * `saved` when there is one (D190), its worlds built before it returns
+ * (D208).
  */
-const local = ({
-  saved,
-  ...spec
-}: Spec & { saved?: handle.Saved }): handle.Station => {
+const threaded = ({ saved, ...spec }: Spec & { saved?: handle.Saved }) => {
   const thread = boot(structuredClone({ ...spec, saved: saved?.thread }));
   const { station, reply } = handle.create({
     spec,
@@ -29,7 +28,12 @@ const local = ({
 
   reply({ type: 'built' });
 
-  return station;
+  return { station, thread };
 };
 
-export { local };
+/** The station for `spec` on this thread, as the hub sees it. For tests. */
+const local = (given: Spec & { saved?: handle.Saved }): handle.Station => {
+  return threaded(given).station;
+};
+
+export { local, threaded };
