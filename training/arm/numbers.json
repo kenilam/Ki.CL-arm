@@ -1,0 +1,227 @@
+{
+  "tick": 0.002,
+  "steps": 16,
+  "joints": [
+    {
+      "name": "yaw",
+      "type": "continuous",
+      "parent": "base",
+      "child": "turret",
+      "origin": {
+        "xyz": [
+          0,
+          0,
+          0.2
+        ],
+        "rpy": [
+          0,
+          0,
+          0
+        ]
+      },
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "limit": {
+        "velocity": 1.2,
+        "acceleration": 4
+      }
+    },
+    {
+      "name": "shoulder",
+      "type": "revolute",
+      "parent": "turret",
+      "child": "upper",
+      "origin": {
+        "xyz": [
+          0,
+          0,
+          0.52
+        ],
+        "rpy": [
+          0,
+          0,
+          0
+        ]
+      },
+      "axis": [
+        0,
+        -1,
+        0
+      ],
+      "limit": {
+        "lower": -1.6,
+        "upper": 3.2,
+        "velocity": 2,
+        "acceleration": 6
+      }
+    },
+    {
+      "name": "elbow",
+      "type": "revolute",
+      "parent": "upper",
+      "child": "fore",
+      "origin": {
+        "xyz": [
+          1.25,
+          0,
+          0
+        ],
+        "rpy": [
+          0,
+          0,
+          0
+        ]
+      },
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -0.2,
+        "upper": 3.3,
+        "velocity": 2,
+        "acceleration": 6
+      }
+    },
+    {
+      "name": "wrist",
+      "type": "revolute",
+      "parent": "fore",
+      "child": "hand",
+      "origin": {
+        "xyz": [
+          1.1,
+          0,
+          0
+        ],
+        "rpy": [
+          0,
+          0,
+          0
+        ]
+      },
+      "axis": [
+        0,
+        -1,
+        0
+      ],
+      "limit": {
+        "lower": -4,
+        "upper": 2,
+        "velocity": 2,
+        "acceleration": 6
+      }
+    },
+    {
+      "name": "roll",
+      "type": "continuous",
+      "parent": "hand",
+      "child": "gripper",
+      "origin": {
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "rpy": [
+          0,
+          0,
+          0
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "velocity": 2,
+        "acceleration": 6
+      }
+    }
+  ],
+  "tool": {
+    "link": "gripper",
+    "xyz": [
+      0.5,
+      0,
+      0
+    ],
+    "normal": [
+      1,
+      0,
+      0
+    ],
+    "across": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": 2,
+    "draw": 4
+  },
+  "housing": {
+    "half": [
+      0.14,
+      0.1
+    ],
+    "rise": 0.42000000000000004
+  },
+  "stroke": 0.01,
+  "valve": 0.5,
+  "band": 2,
+  "speed": {
+    "fast": 1.2,
+    "manual": 0.25
+  },
+  "judge": {
+    "drift": {
+      "distance": 0.01,
+      "turn": 0.03490658503988659
+    },
+    "shift": {
+      "distance": 0.001,
+      "turn": 0.008726646259971648
+    },
+    "clear": 0.05,
+    "progress": {
+      "margin": 0.02,
+      "seconds": 5,
+      "late": 20
+    }
+  },
+  "rest": {
+    "at": {
+      "x": 0.20000000000000007,
+      "y": 1.6,
+      "z": 1.0000000000000002
+    },
+    "normal": {
+      "x": 5.551115123125783e-17,
+      "y": -0.9999999999999999,
+      "z": 2.7755575615628914e-16
+    },
+    "across": {
+      "x": 0.9999999999999999,
+      "y": 5.715482029186404e-17,
+      "z": -2.7755575615628914e-17
+    }
+  },
+  "observation": {
+    "place": 2.4528457179124583,
+    "size": 0.28,
+    "range": 0.5,
+    "flat": 0.1
+  },
+  "heights": {
+    "start": 3.5700000000000003,
+    "scale": 2.4528457179124583,
+    "radius": 2.3400000000000003,
+    "step": 0.1,
+    "offset": 0.025
+  }
+}

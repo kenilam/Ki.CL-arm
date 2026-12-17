@@ -6,7 +6,7 @@
   <default>
     <joint actuatorgravcomp="true"/>
     <default class="arm">
-      <geom conaffinity="0"/>
+      <geom conaffinity="0" group="1"/>
     </default>
   </default>
 

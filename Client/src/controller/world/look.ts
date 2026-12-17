@@ -49,6 +49,10 @@ const look = ({ model, data, obstacles }: World) => {
           return distances[ray];
         })
       ),
+      // A ray that meets nothing reads as far as the sensor sees, as a real proximity sensor's does (D268).
+      distances: Array.from(geoms, (geom, ray) => {
+        return geom < 0 ? RANGE : distances[ray];
+      }),
       seen: [
         ...new Set(
           met.map((ray) => {

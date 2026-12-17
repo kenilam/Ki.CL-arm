@@ -1,20 +1,4 @@
 /**
- * Top speeds: joints in radians per second, the vacuum in full draws per
- * second. The turret's is lowest: it swings the whole arm.
- */
-const SPEED = {
-  grip: 4,
-  joint: 2,
-  yaw: 1.2,
-};
-
-/** How fast a joint may pick up or shed speed, in radians per second squared. */
-const ACCEL = {
-  joint: 6,
-  yaw: 4,
-};
-
-/**
  * Pad speeds in metres per second: `fast` straight up and down, `swing`
  * across, and `slow` where it starts and stops. At an end in contact with a
  * case it eases to and from `slow` over `near` metres; at a free end it picks
@@ -47,17 +31,4 @@ const CLEAR = 1;
 /** How close the joints must be to pass a swing waypoint without stopping, in radians. */
 const PASSING = 0.05;
 
-export {
-  ACCEL,
-  CLEAR,
-  CONE,
-  FAN,
-  LINE,
-  PASSING,
-  RANGE,
-  SCAN,
-  SETTLED,
-  SPEED,
-  STALL,
-  STILL,
-};
+export { CLEAR, CONE, FAN, LINE, PASSING, RANGE, SCAN, SETTLED, STALL, STILL };

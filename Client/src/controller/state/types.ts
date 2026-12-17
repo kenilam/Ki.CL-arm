@@ -52,7 +52,7 @@ type Arm = {
   yielding: number | null;
   /** Where the world last said each of its cases stands. */
   said: Map<string, Placement>;
-  sight: { distance: number; seen: string[] }[];
+  sight: { distance: number; distances: number[]; seen: string[] }[];
   scanned: number;
   clock: number;
   reports: Report[];

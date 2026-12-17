@@ -6,6 +6,7 @@ import * as joints from 'arm/model/description/joints';
 import type { Sidecar } from 'arm/model/description/parse';
 
 import { bodies } from './bodies';
+import { GROUP } from './constants';
 import { convert } from './convert';
 import { attributesOf, childrenOf, type Node, tagOf } from './node';
 
@@ -47,7 +48,12 @@ const write = ({
       default: [
         { joint: [], ':@': { actuatorgravcomp: 'true' } },
         {
-          default: [{ geom: [], ':@': { contype: '1', conaffinity: '0' } }],
+          default: [
+            {
+              geom: [],
+              ':@': { contype: '1', conaffinity: '0', group: String(GROUP) },
+            },
+          ],
           ':@': { class: 'arm' },
         },
       ],

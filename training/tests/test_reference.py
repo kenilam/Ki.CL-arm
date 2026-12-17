@@ -65,14 +65,16 @@ def test_each_grip_holds_and_releases_as_ours_in_its_own_world():
         assert joints.max() < BARS["joint"], f"{label}: joints off by {dict(zip(ARM, joints.tolist()))} rad"
 
 
-def test_rays_down_the_cell_hit_what_ours_hit():
-    grid = reference.SMALL["rays"]
+def test_the_height_rays_hit_what_ours_hit_with_the_arm_and_its_case_left_out():
+    cast = reference.SMALL["rays"]
     scene = started(1)
-    scene.place(np.array([grid["joints"]]))
-    hits = rays.cast(scene, grid)
+    replay.run(scene, [cast["commands"]], [0])
+    held = next(command["body"] for command in cast["commands"] if command["do"] == "grip")
+    hits = rays.cast(scene, reference.XML["small"], held)
+    assert len(hits) == len(cast["hits"])
     wrong = [
         ray
-        for ray, (ours, theirs) in enumerate(zip(grid["hits"], hits))
+        for ray, (ours, theirs) in enumerate(zip(cast["hits"], hits))
         if load.same(ours["hit"]) not in (theirs["shape"], theirs["body"])
         or theirs["height"] is None
         or abs(ours["height"] - theirs["height"]) >= BARS["ray"]
