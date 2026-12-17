@@ -3,3 +3,4 @@ Client/@mf-types/
 .__mf__temp/
 .history/
 Client/src/model/*/description.json
+training/arm/reference.json
