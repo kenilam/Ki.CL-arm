@@ -70,6 +70,14 @@ describe:
 	yarn run describe
 	@echo done
 
+# The training project's tests on this machine's CPU (D270), in a Python 3.12 venv made at training/.venv on the first run.
+training.test:
+	@echo ⌛ testing training...
+	@test -d training/.venv || python3.12 -m venv training/.venv
+	training/.venv/bin/pip install -q --disable-pip-version-check -r training/requirements.txt
+	cd training && .venv/bin/python -m pytest
+	@echo done
+
 # The scenes and the reference training checks itself against (D260), from our engine, into training/arm.
 reference:
 	@echo ⌛ writing the training reference...
