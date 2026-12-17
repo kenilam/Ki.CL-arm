@@ -1,0 +1,145 @@
+<mujoco model="arm">
+  <compiler angle="radian"/>
+
+  <option integrator="implicitfast"/>
+
+  <default>
+    <joint actuatorgravcomp="true"/>
+    <default class="arm">
+      <geom conaffinity="0"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <geom name="floor" size="0 0 1" type="plane"/>
+    <geom name="pallet-0" size="0.5 0.6 0.072" pos="-0.755929 -1.30931 0.072" type="box" group="3"/>
+    <body name="base" childclass="arm" gravcomp="1">
+      <inertial pos="0 0 0.1" mass="400" diaginertia="20 20 20"/>
+      <geom size="0.3 0.3 0.1" pos="0 0 0.1" type="box" rgba="0.15 0.15 0.15 1"/>
+      <body name="turret" pos="0 0 0.2" gravcomp="1">
+        <inertial pos="0 0 0.26" mass="120" diaginertia="6 6 4"/>
+        <joint name="yaw" actuatorfrcrange="-20000 20000" limited="false"/>
+        <geom size="0.2 0.26" pos="0 0 0.26" type="cylinder" rgba="0.92 0.45 0.12 1"/>
+        <body name="upper" pos="0 0 0.52" gravcomp="1">
+          <inertial pos="0.625 0 0" quat="0.5 0.5 0.5 0.5" mass="60" diaginertia="8 8 0.5"/>
+          <joint name="shoulder" range="-1.6 3.2" actuatorfrcrange="-20000 20000" axis="0 -1 0"/>
+          <geom size="0.13 0.625" pos="0.625 0.17 0" quat="0.707107 0 0.707107 0" type="cylinder" rgba="0.92 0.45 0.12 1"/>
+          <site name="upper-left" pos="0.6875 0.255 0" quat="0.707107 -0.707107 0 0"/>
+          <site name="upper-right" pos="0.6875 0.085 0" quat="0.707107 0.707107 0 0"/>
+          <body name="fore" pos="1.25 0 0" gravcomp="1">
+            <inertial pos="0.55 0 0" quat="0.5 0.5 0.5 0.5" mass="40" diaginertia="4 4 0.3"/>
+            <joint name="elbow" range="-0.2 3.3" actuatorfrcrange="-20000 20000" axis="0 1 0"/>
+            <geom size="0.15 0.150748" pos="-0.15 0 0.015" quat="0.671005 0 0.741453 0" type="cylinder" rgba="0.92 0.45 0.12 1"/>
+            <geom size="0.11 0.55" pos="0.55 0 0" quat="0.707107 0 0.707107 0" type="cylinder" rgba="0.92 0.45 0.12 1"/>
+            <site name="fore-left" pos="0.55 0.095 0" quat="0.707107 -0.707107 0 0"/>
+            <site name="fore-right" pos="0.55 -0.095 0" quat="0.707107 0.707107 0 0"/>
+            <site name="fore-top" pos="0.33 0 0.095"/>
+            <site name="fore-under" pos="0.77 0 -0.085" quat="0 1 0 0"/>
+            <body name="hand" pos="1.1 0 0" gravcomp="1">
+              <inertial pos="0 0 0" mass="5" diaginertia="0.05 0.05 0.05"/>
+              <joint name="wrist" range="-4 2" actuatorfrcrange="-20000 20000" axis="0 -1 0"/>
+              <site name="wrist" pos="0 0 0.09"/>
+              <body name="gripper" gravcomp="1">
+                <inertial pos="0.25 0 0" quat="0.5 0.5 0.5 0.5" mass="10" diaginertia="0.3 0.3 0.1"/>
+                <joint name="roll" actuatorfrcrange="-5000 5000" axis="-1 0 0" limited="false"/>
+                <geom size="0.21 0.14 0.1" pos="0.29 0 0" type="box" rgba="0.15 0.15 0.15 1"/>
+                <site name="gripper" pos="0.5 0 0" quat="0.707107 0 0.707107 0"/>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="case-0" pos="-0.960929 -1.61931 0.294">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.2 0.15 0.15" type="box" group="3" mass="9"/>
+    </body>
+    <body name="case-1" pos="-0.550929 -1.61931 0.294">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.2 0.15 0.15" type="box" group="3" mass="9"/>
+    </body>
+    <body name="case-2" pos="-0.960929 -1.30931 0.294">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.2 0.15 0.15" type="box" group="3" mass="9"/>
+    </body>
+    <body name="case-3" pos="-0.550929 -1.30931 0.294">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.2 0.15 0.15" type="box" group="3" mass="9"/>
+    </body>
+    <body name="case-4" pos="-0.960929 -0.999307 0.294">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.2 0.15 0.15" type="box" group="3" mass="9"/>
+    </body>
+    <body name="case-5" pos="-0.550929 -0.999307 0.294">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.2 0.15 0.15" type="box" group="3" mass="9"/>
+    </body>
+    <body name="case-6" pos="-0.755929 -1.51431 0.594">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.25 0.2 0.15" type="box" group="3" mass="12"/>
+    </body>
+    <body name="case-7" pos="-0.755929 -1.10431 0.594">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.25 0.2 0.15" type="box" group="3" mass="12"/>
+    </body>
+    <body name="case-8" pos="-0.755929 -1.51431 0.894">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.15 0.2 0.15" type="box" group="3" mass="9"/>
+    </body>
+    <body name="case-9" pos="-0.755929 -1.10431 0.894">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.15 0.2 0.15" type="box" group="3" mass="9"/>
+    </body>
+    <body name="case-10" pos="1034 0 1" gravcomp="1">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.05 0.05 0.05" type="box" group="3"/>
+    </body>
+    <body name="case-11" pos="1036 0 1" gravcomp="1">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.05 0.05 0.05" type="box" group="3"/>
+    </body>
+    <body name="case-12" pos="1038 0 1" gravcomp="1">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.05 0.05 0.05" type="box" group="3"/>
+    </body>
+    <body name="case-13" pos="1040 0 1" gravcomp="1">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.05 0.05 0.05" type="box" group="3"/>
+    </body>
+    <body name="case-14" pos="1042 0 1" gravcomp="1">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.05 0.05 0.05" type="box" group="3"/>
+    </body>
+    <body name="case-15" pos="1044 0 1" gravcomp="1">
+      <joint type="free" actuatorgravcomp="false"/>
+      <geom size="0.05 0.05 0.05" type="box" group="3"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <weld name="case-0" body1="gripper" body2="case-0" active="false"/>
+    <weld name="case-1" body1="gripper" body2="case-1" active="false"/>
+    <weld name="case-2" body1="gripper" body2="case-2" active="false"/>
+    <weld name="case-3" body1="gripper" body2="case-3" active="false"/>
+    <weld name="case-4" body1="gripper" body2="case-4" active="false"/>
+    <weld name="case-5" body1="gripper" body2="case-5" active="false"/>
+    <weld name="case-6" body1="gripper" body2="case-6" active="false"/>
+    <weld name="case-7" body1="gripper" body2="case-7" active="false"/>
+    <weld name="case-8" body1="gripper" body2="case-8" active="false"/>
+    <weld name="case-9" body1="gripper" body2="case-9" active="false"/>
+    <weld name="case-10" body1="gripper" body2="case-10" active="false"/>
+    <weld name="case-11" body1="gripper" body2="case-11" active="false"/>
+    <weld name="case-12" body1="gripper" body2="case-12" active="false"/>
+    <weld name="case-13" body1="gripper" body2="case-13" active="false"/>
+    <weld name="case-14" body1="gripper" body2="case-14" active="false"/>
+    <weld name="case-15" body1="gripper" body2="case-15" active="false"/>
+  </equality>
+
+  <actuator>
+    <general name="yaw" joint="yaw" input="pos" biastype="affine" gainprm="170000" biasprm="0 -170000 -13500"/>
+    <general name="shoulder" joint="shoulder" ctrlrange="-1.6 3.2" input="pos" biastype="affine" gainprm="170000" biasprm="0 -170000 -13500"/>
+    <general name="elbow" joint="elbow" ctrlrange="-0.2 3.3" input="pos" biastype="affine" gainprm="27000" biasprm="0 -27000 -2150"/>
+    <general name="wrist" joint="wrist" ctrlrange="-4 2" input="pos" biastype="affine" gainprm="2500" biasprm="0 -2500 -200"/>
+    <general name="roll" joint="roll" input="pos" biastype="affine" gainprm="100" biasprm="0 -100 -8"/>
+  </actuator>
+</mujoco>
