@@ -8,9 +8,9 @@ const goal = ({
   plan,
   step,
   holding,
-  cell,
+  station,
 }: Pick<Saved, 'plan' | 'step' | 'holding'> & {
-  cell: Pick<ReturnType<Thread['station']['save']>, 'job' | 'cases'>;
+  station: Pick<ReturnType<Thread['station']['save']>, 'job' | 'cases'>;
 }): Goal => {
   const picked = plan?.instructions.slice(step).find((instruction) => {
     return instruction.do === 'pick';
@@ -21,12 +21,12 @@ const goal = ({
     return { stage: 'rest', case: null, spot: null, known: plan?.known ?? [] };
   }
 
-  const move = cell.job?.moves.find((one) => {
+  const move = station.job?.moves.find((one) => {
     return one.id === id;
   });
   const set =
-    move && cell.cases[id]
-      ? place({ cases: cell.cases }, id, move.at, move.facing).cases[id]
+    move && station.cases[id]
+      ? place({ cases: station.cases }, id, move.at, move.facing).cases[id]
       : null;
 
   return {
