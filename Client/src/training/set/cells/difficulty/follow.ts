@@ -1,7 +1,7 @@
 import type { Saved } from 'arm/controller/state';
 import { NUMBERS } from 'arm/policy';
 
-import type { Cell } from 'arm/training/cells/types';
+import type { Cell } from 'arm/training/set/cells/types';
 
 const { judge, rest } = NUMBERS;
 

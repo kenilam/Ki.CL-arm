@@ -9,7 +9,7 @@ import * as physics from 'arm/physics';
 import * as pile from 'arm/pile';
 import { floor } from 'arm/presets';
 import type { Obstacle } from 'arm/protocol';
-import { play } from 'arm/training/cells';
+import { play } from 'arm/training/set/cells';
 import { RECIPES } from 'arm/training/constants';
 
 import { recipe } from '.';

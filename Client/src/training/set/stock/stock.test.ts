@@ -8,7 +8,7 @@ import { park } from 'arm/physics/park';
 import { RECIPES } from 'arm/training/constants';
 import { fresh } from 'arm/training/scene';
 
-import { parked, type Stock } from '.';
+import { most, names, parked, type Stock } from '.';
 
 await physics.load();
 
@@ -130,7 +130,11 @@ test('nothing in a scene from a stock meets anything over a second of play, and 
   const world = fresh(parked(STOCK));
   const { model, data } = world;
   const { mujoco } = physics;
-  const floor = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM.value, 'floor');
+  const floor = mujoco.mj_name2id(
+    model,
+    mujoco.mjtObj.mjOBJ_GEOM.value,
+    'floor'
+  );
   const waiting = Array.from({ length: model.ngeom }, (_unused, at) => {
     return at;
   }).filter((at) => {
@@ -160,5 +164,78 @@ test('nothing in a scene from a stock meets anything over a second of play, and 
     []
   );
   assert.deepEqual(places(), before);
+  physics.free(world);
+});
+
+test("the most of several stocks is each kind's most, and each cone size's most (D304, D325)", () => {
+  const cone = (radius: number, height: number, count: number) => {
+    return { radius, height, count };
+  };
+
+  assert.deepEqual(
+    most([
+      {
+        ...STOCK,
+        cases: 9,
+        walkers: 0,
+        cones: [cone(0.35, 1, 1), cone(0.15, 0.4, 2)],
+      },
+      { ...STOCK, belts: 7, cones: [cone(0.15, 0.4, 1), cone(0.2, 0.7, 1)] },
+    ]),
+    {
+      ...STOCK,
+      cases: 9,
+      belts: 7,
+      cones: [cone(0.15, 0.4, 2), cone(0.2, 0.7, 1), cone(0.35, 1, 1)],
+    }
+  );
+});
+
+test("a stock's names are its scene's, each obstacle's saying whether it's a box or a cone of which size (D324)", () => {
+  const world = fresh(parked(STOCK));
+  const { model, solids } = world;
+  const { mujoco } = physics;
+  const listed = names(STOCK);
+  const obstacle = (name: string) => {
+    return solids.obstacles[Number(name.split('-')[1])];
+  };
+
+  [
+    ...listed.cases,
+    ...listed.spares,
+    ...listed.walkers,
+    ...listed.pallets,
+    ...listed.belts,
+    ...listed.boxes,
+  ].forEach((name) => {
+    assert.ok(
+      [mujoco.mjtObj.mjOBJ_BODY, mujoco.mjtObj.mjOBJ_GEOM].some((kind) => {
+        return mujoco.mj_name2id(model, kind.value, name) !== -1;
+      }),
+      name
+    );
+  });
+  listed.boxes.forEach((name) => {
+    assert.equal(obstacle(name).shape, 'block');
+  });
+  listed.cones.forEach(({ radius, height, names: cones }) => {
+    cones.forEach((name) => {
+      const { shape, min, max } = obstacle(name);
+
+      assert.equal(shape, 'cone');
+      assert.deepEqual(rounded([(max.x - min.x) / 2, max.y - min.y]), [
+        radius,
+        height,
+      ]);
+    });
+  });
+  assert.deepEqual(
+    listed.cones.map(({ names: cones }) => {
+      return cones.length;
+    }),
+    STOCK.cones.map(({ count }) => {
+      return count;
+    })
+  );
   physics.free(world);
 });

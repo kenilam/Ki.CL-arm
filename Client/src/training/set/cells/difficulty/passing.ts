@@ -1,7 +1,7 @@
 import * as obstacles from 'arm/hub/obstacles';
 import * as walker from 'arm/walker';
 
-import type { Cell } from 'arm/training/cells/types';
+import type { Cell } from 'arm/training/set/cells/types';
 
 const BASE = { x: 0, z: 0 };
 

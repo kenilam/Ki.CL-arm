@@ -1,9 +1,9 @@
 import * as edits from 'arm/edits';
 import { index } from 'arm/grid/hex';
 
-import { known } from 'arm/training/recipes/known';
-import { repeat } from 'arm/training/recipes/repeat';
-import type { Step } from 'arm/training/recipes/types';
+import { known } from 'arm/training/set/recipes/known';
+import { repeat } from 'arm/training/set/recipes/repeat';
+import type { Step } from 'arm/training/set/recipes/types';
 
 import { add } from './add';
 

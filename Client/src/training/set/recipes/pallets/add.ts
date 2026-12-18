@@ -3,8 +3,8 @@ import { childIndex } from 'arm/grid/child';
 import { type Hex, index, SIDES } from 'arm/grid/hex';
 import * as pile from 'arm/pile';
 
-import { known } from 'arm/training/recipes/known';
-import type { Recipe, Step } from 'arm/training/recipes/types';
+import { known } from 'arm/training/set/recipes/known';
+import type { Recipe, Step } from 'arm/training/set/recipes/types';
 
 const FAR = [1000, 9999] as const;
 

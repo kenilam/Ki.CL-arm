@@ -1,4 +1,4 @@
-import type { Cell, Difficulty } from 'arm/training/cells/types';
+import type { Cell, Difficulty } from 'arm/training/set/cells/types';
 
 /** The bodies standing in the copy of `world`, by kind, the goal's case left out (D311, D315); the other arms' cases are counted from the records once the cell has them all. */
 const within = ({
