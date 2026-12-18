@@ -31,7 +31,10 @@ const gates = (station: Station) => {
   const place =
     gate &&
     job.acts.find((one) => {
-      return one.action === 'place' && one.move === gate.move;
+      return (
+        one.action === 'place' &&
+        job.owners[one.step].move === job.owners[gate.step].move
+      );
     });
 
   if (!gate || !place || place.step < step) {
