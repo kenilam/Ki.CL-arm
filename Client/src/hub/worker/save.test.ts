@@ -160,6 +160,53 @@ test('a floor saved by one hub thread goes on in another from where it was, told
   );
 });
 
+test('an arm saved carrying its case to the belt sets it on the belt once loaded, as the saved job still finds where it lets go (D190)', async (t) => {
+  const old = open(t);
+
+  old.send({
+    type: 'floor',
+    floor: {
+      cells: [
+        { hex: A, arm: 'arm-a' },
+        { hex: B, arm: 'arm-b' },
+      ],
+      lines: [{ id: 'line', cells: [A, B] }],
+      pallets: [],
+    },
+  });
+  old.send({ type: 'place', edit: 2, target: pallet });
+  old.send({ type: 'block', list: 4, boxes: [], moved: false });
+
+  const hub = old.session.hub!;
+
+  old.run(() => {
+    return hub.stations.get('0,0')!.snapshot().holding !== null;
+  });
+
+  assert.ok(
+    hub.stations.get('0,0')!.snapshot().holding,
+    'arm A carries the case'
+  );
+  assert.ok(!hub.riders.get('line')?.length, 'nothing rides the belt yet');
+
+  old.session.inbox.push({ type: 'save' });
+  flush(old.session);
+
+  const saved = await posting(old.posted, 'saved');
+  const fresh = open(t);
+
+  fresh.send({ type: 'load', floor: saved!.floor });
+  await posting(fresh.posted, 'layouts');
+
+  const again = fresh.session.hub!;
+
+  fresh.run(() => {
+    return Boolean(again.riders.get('line')?.length);
+  });
+
+  assert.equal(again.riders.get('line')?.length, 1, 'the case rides the belt');
+});
+
 test("a copy leaves every world out, and the floor goes on before it's gzipped (D204)", async (t) => {
   const { session, posted, send } = open(t);
 
