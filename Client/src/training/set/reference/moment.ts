@@ -33,6 +33,7 @@ const moment = ({
 
   return {
     at,
+    joints: Array.from(data.qpos.subarray(0, model.nu)),
     cases: physics.placements(world).map(({ id, at: place, quaternion }) => {
       return { id, at: place, quaternion };
     }),

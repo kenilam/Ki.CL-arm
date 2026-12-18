@@ -19,8 +19,9 @@ class Scene:
         joints = load.names(self.model.joint_label)
         per = self.model.joint_count // worlds
         arm = [joints[:per].index(name) for name in ARM]
-        starts = self.model.joint_q_start.numpy()
+        starts, speeds = self.model.joint_q_start.numpy(), self.model.joint_qd_start.numpy()
         self.arm_q = np.array([[starts[world * per + joint] for joint in arm] for world in range(worlds)])
+        self.arm_qd = np.array([[speeds[world * per + joint] for joint in arm] for world in range(worlds)])
 
     def body(self, name, world):
         return world * self.per_world + self.bodies[: self.per_world].index(load.same(name))
