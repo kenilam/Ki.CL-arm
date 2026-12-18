@@ -32,6 +32,8 @@ const CASES = {
 
 const CELLS = { floors: 84, seconds: 60, presets: 10, first: 0 };
 
+const REPLAY = { cells: 3, at: [0.5, 1, 2] };
+
 const RECIPES = {
   tries: 20,
   arms: { count: [1, 6], within: 8 },
@@ -59,4 +61,4 @@ const RECIPES = {
   walkers: { count: [0, 3], height: [1.4, 2], from: [2, 4] },
 } as const;
 
-export { BAND, CASES, CELLS, LIFT, RECIPES, SAMPLE, SECONDS, STEP };
+export { BAND, CASES, CELLS, LIFT, RECIPES, REPLAY, SAMPLE, SECONDS, STEP };
