@@ -1,6 +1,7 @@
 import type { Goal } from 'arm/policy';
 import type { Thread } from 'arm/station/serve';
 
+import { distances, within } from './difficulty';
 import type { Cell } from './types';
 import { world } from './world';
 
@@ -15,18 +16,27 @@ const take = ({
   origin: Cell['origin'];
 }): Cell => {
   const { drive, world: saved } = link.save({ worlds: true });
-  const { joints, speeds, vacuum, holding } = link.read(goal.case);
+  const reading = link.read(goal.case);
+  const { joints, speeds, vacuum, holding } = reading;
 
   if (!saved) {
     throw new Error(`The arm ${origin.arm} saved no world`);
   }
 
+  const around = world(saved);
+
   return {
     origin,
     arm: { joints, speeds, vacuum, holding, drive },
-    world: world(saved),
+    world: around,
     goal,
     moving: [],
+    difficulty: {
+      within: within({ world: around, goal }),
+      walkers: { passing: 0, nearest: null },
+      distances: distances({ reading, goal }),
+      rules: { took: null, stopped: false },
+    },
   };
 };
 

@@ -2,6 +2,7 @@ export type { Goal } from './goal';
 export { NUMBERS } from './numbers';
 export { axes } from './axes';
 export { BEGIN, judge, type Judged, weigh } from './judge';
+export { measure } from './judge/measure';
 export { yawed } from './judge/turns';
 export { limit, stages } from './limiter';
 export { flat, heading, observe, rays } from './observation';
