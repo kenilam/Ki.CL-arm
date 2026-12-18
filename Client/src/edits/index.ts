@@ -48,9 +48,12 @@ const apply = <K extends keyof Changes>(props: ApplyProps<K>) => {
 export { apply };
 export { LENGTHS } from './belt';
 export { belts } from './belts';
+export { before } from './before';
 export { CASES } from './constants';
+export { known } from './known';
 export * as landings from './landings';
 export { loading, slots } from './slots';
+export { starts } from './starts';
 export type { Answered, Applied, Arms, Known, Reason } from './types';
 export type { Change };
 export { wanted } from './wanted';

@@ -36,7 +36,7 @@ test('a rules floor played headless gives a cell each time an arm is given a new
         },
       ],
     },
-    from: { floor: ONE_PALLET.id, queue, build: 0 },
+    from: { floor: { preset: ONE_PALLET.id }, queue, build: 0 },
     seconds: 25,
   });
   const [first] = cells;
@@ -157,7 +157,7 @@ test("a rest cell's time stops once the rules arm's plan ends with the pad at re
         return ids.slice(-1);
       },
     }),
-    from: { floor: ONE_PALLET.id, queue: [], build: 0 },
+    from: { floor: { preset: ONE_PALLET.id }, queue: [], build: 0 },
     seconds: 15,
   });
   const [job, rest] = cells;

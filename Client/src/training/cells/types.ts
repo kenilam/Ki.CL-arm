@@ -44,7 +44,7 @@ type Difficulty = {
  */
 type Cell = {
   origin: {
-    floor: string;
+    floor: { preset: string } | { seed: number };
     queue: string[];
     build: number;
     arm: string;

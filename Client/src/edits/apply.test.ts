@@ -4,52 +4,21 @@ import { describe, test } from 'node:test';
 import { childCentre, childIndex } from 'arm/grid/child';
 import { centre, index, neighbour, type Side, SIDES } from 'arm/grid/hex';
 import * as layout from 'arm/grid/layout';
-import type { Cell, Line, Target } from 'arm/hub';
+import type { Target } from 'arm/hub';
 import * as lines from 'arm/hub/lines';
 import * as structures from 'arm/hub/structure';
-import * as stations from 'arm/hub/stations';
 import { forward, HOME } from 'arm/model/kinematics';
 import type { Obstacle } from 'arm/protocol';
 
 import * as pile from 'arm/pile';
 
-import { apply, belts, landings, slots } from '.';
+import { apply, belts, known, landings, slots } from '.';
 import { shifted } from './shifted';
 import { open } from './open';
 import type { Known } from './types';
 
 const A = { q: 0, r: 0 };
 const FAR = { q: 3, r: 0 };
-
-const floor = ({
-  cells,
-  lines: given = [],
-  targets = [],
-  obstacles = [],
-}: {
-  cells: Cell[];
-  lines?: Line[];
-  targets?: Target[];
-  obstacles?: Obstacle[];
-}): Known => {
-  const leaving = { cells: new Set<string>(), lines: new Set<string>() };
-  const laid = lines.floor({ cells, lines: given });
-
-  return {
-    lines: laid,
-    stations: cells.map(({ arm, hex }) => {
-      return {
-        arm,
-        hex,
-        layout: stations.layoutOf({ cells, floor: laid, leaving }, hex),
-      };
-    }),
-    structure: { cells, lines: given, leaving },
-    targets,
-    obstacles,
-    arms: new Map(),
-  };
-};
 
 const target = (slot: Side, queue: string[] = [], parent = A): Target => {
   return {
@@ -65,7 +34,7 @@ const sent = (applied: ReturnType<typeof apply>) => {
   return 'message' in applied ? applied.message : applied.reason;
 };
 
-const lone = floor({ cells: [{ hex: A, arm: 'arm-a' }] });
+const lone = known({ cells: [{ hex: A, arm: 'arm-a' }] });
 const free = SIDES.filter((side) => {
   return open({ side, station: lone.stations[0], ...lone });
 });
@@ -150,7 +119,7 @@ describe('a pallet added', () => {
         apply({
           change: { type: 'add-pallet', at: { parent: A, slot: 0 } },
           edit: 1,
-          floor: floor({ cells: [] }),
+          floor: known({ cells: [] }),
         })
       ),
       'no_slot'
@@ -180,7 +149,7 @@ describe('a belt added', () => {
   test('is offered from the cell of an arm that loads no belt yet', () => {
     const own = { q: -2, r: 3 };
     const offered = belts(
-      floor({
+      known({
         cells: [
           { hex: A, arm: 'arm-a' },
           { hex: neighbour(A, 0), arm: 'end' },
@@ -198,7 +167,7 @@ describe('a belt added', () => {
   });
 
   test('is offered nowhere when the only arm with no pallet stands within reach of a belt, which it then loads', () => {
-    const near = floor({
+    const near = known({
       cells: [
         { hex: A, arm: 'arm-a' },
         { hex: neighbour(A, 0), arm: 'end' },
@@ -261,7 +230,7 @@ describe('a belt added', () => {
   test('is offered nowhere when every arm already works a belt', () => {
     assert.deepEqual(
       belts(
-        floor({
+        known({
           cells: [
             { hex: A, arm: 'arm-a' },
             { hex: neighbour(A, 0), arm: 'end' },
@@ -275,7 +244,7 @@ describe('a belt added', () => {
 });
 
 describe('a belt changed', () => {
-  const belted = floor({
+  const belted = known({
     cells: [
       { hex: FAR, arm: 'arm-a' },
       { hex: neighbour(FAR, 0), arm: 'end' },
@@ -369,7 +338,7 @@ describe('a belt changed', () => {
 });
 
 describe('an arm moved', () => {
-  const belted = floor({
+  const belted = known({
     cells: [
       { hex: A, arm: 'arm-a' },
       { hex: neighbour(A, 0), arm: 'end' },
@@ -427,7 +396,7 @@ describe('an arm moved', () => {
       max: { x: x + 0.5, y: 1, z: z + 0.5 },
     };
     const along = [A, neighbour(A, 0), neighbour(neighbour(A, 0), 0)];
-    const shared = floor({
+    const shared = known({
       cells: [
         { hex: along[0], arm: 'arm-a' },
         { hex: along[1], arm: 'arm-b' },
@@ -455,7 +424,7 @@ describe('an arm moved', () => {
       return { q, r: 0 };
     });
     const at = { q: 5, r: 2 };
-    const across = floor({
+    const across = known({
       cells: [
         { hex: along[0], arm: 'arm-0' },
         { hex: along[1], arm: 'arm-1' },
@@ -564,7 +533,7 @@ describe('a pallet moved', () => {
 
 describe('a belt moved', () => {
   const end = neighbour(FAR, 0);
-  const belted = floor({
+  const belted = known({
     cells: [
       { hex: FAR, arm: 'arm-a' },
       { hex: end, arm: 'end' },
