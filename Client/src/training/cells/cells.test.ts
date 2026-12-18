@@ -1,24 +1,40 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { centre } from 'arm/grid/hex';
 import * as physics from 'arm/physics';
+import { NUMBERS } from 'arm/policy';
 import { floor, ONE_PALLET } from 'arm/presets';
 
 import { play } from './play';
 
 await physics.load();
 
-test('a rules floor played headless gives a cell each time an arm is given a new case, with the arm and its world as they stood (D303)', () => {
-  let queue: string[] = [];
-  const cells = play({
-    floor: floor({
-      preset: ONE_PALLET,
-      pick: (ids) => {
-        queue = ids;
+const [{ hex }] = ONE_PALLET.stations;
+const { x, z } = centre(hex);
 
-        return ids;
-      },
-    }),
+test('a rules floor played headless gives a cell each time an arm is given a new case, with the arm and its world as they stood and what moved by itself after (D303)', () => {
+  let queue: string[] = [];
+  const built = floor({
+    preset: ONE_PALLET,
+    pick: (ids) => {
+      queue = ids;
+
+      return ids;
+    },
+  });
+  const cells = play({
+    floor: {
+      ...built,
+      obstacles: [
+        {
+          id: 'walker',
+          shape: 'walker',
+          min: { x: x - 0.25, y: 0, z: z + 3.25 },
+          max: { x: x + 0.25, y: 1.75, z: z + 3.75 },
+        },
+      ],
+    },
     from: { floor: ONE_PALLET.id, queue, build: 0 },
     seconds: 25,
   });
@@ -64,6 +80,24 @@ test('a rules floor played headless gives a cell each time an arm is given a new
       })
     );
   });
+  assert.ok(
+    cells.every(({ moving }) => {
+      return moving.length === NUMBERS.judge.progress.late / 0.032;
+    }),
+    "every cell has what moved for the whole of the judge's time"
+  );
+  assert.ok(
+    cells.some(({ moving }) => {
+      const walked = moving.flatMap(({ walkers }) => {
+        return walkers.map(({ at }) => {
+          return `${at.x},${at.z}`;
+        });
+      });
+
+      return new Set(walked).size > 1;
+    }),
+    'the walker walks near an arm during a cell'
+  );
   assert.ok(first.world.pallets.length > 0, 'the world holds the pallet');
   assert.ok(
     first.world.cases.every(({ velocity }) => {

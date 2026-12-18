@@ -26,6 +26,7 @@ const take = ({
     arm: { joints, speeds, vacuum, holding, drive },
     world: world(saved),
     goal,
+    moving: [],
   };
 };
 
