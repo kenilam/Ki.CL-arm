@@ -15,8 +15,8 @@ const DRIFT = { distance: 0.01, turn: (2 * Math.PI) / 180 };
 /** How far a case moves, in metres, or turns, in radians, since its world last said where it is, before it says so again (D178). */
 const SHIFT = { distance: 0.001, turn: (0.5 * Math.PI) / 180 };
 
-/** Where a spare body moved by hand waits: far below the floor and spaced apart, which costs MuJoCo less than spares piled in one place. */
-const PARK = { depth: -100, spacing: 2, row: 20 };
+/** Where a spare body moved by hand waits, and its side as built: far below the floor and spaced apart, which costs MuJoCo less than spares piled in one place. */
+const PARK = { depth: -100, spacing: 2, row: 20, side: 0.2 };
 
 /**
  * How many case bodies a world keeps at least, and where one with no case
