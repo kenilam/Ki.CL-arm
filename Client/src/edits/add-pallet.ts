@@ -1,8 +1,8 @@
 import { type Child, childIndex } from 'arm/grid/child';
 
 import * as pile from 'arm/pile';
-import { CASES } from 'arm/client/home/kinds';
 
+import { CASES } from './constants';
 import { slots } from './slots';
 import type { Applied, Known } from './types';
 

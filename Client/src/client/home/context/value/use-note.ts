@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import { useParams } from 'design/router';
 
-import { wanted } from 'arm/client/home/context/value/wanted';
+import { wanted } from 'arm/edits';
 
 import type { useBoard } from './use-board';
 import type { useEdits } from './use-edits';

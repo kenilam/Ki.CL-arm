@@ -1,6 +1,6 @@
 import { centre, type Hex, SIDES } from 'arm/grid/hex';
 
-import * as belt from 'arm/client/home/context/value/use-edits/apply/belt';
+import * as belt from 'arm/edits/belt';
 
 import { beltAt } from './belt-at';
 import { starts } from './starts';

@@ -2,7 +2,7 @@ import { index } from 'arm/grid/hex';
 import * as lines from 'arm/hub/lines';
 import * as structures from 'arm/hub/structure';
 
-import { wanted } from 'arm/client/home/context/value/wanted';
+import { wanted } from './wanted';
 
 import { laidOut } from './laid-out';
 import { near } from './near';

@@ -1,8 +1,8 @@
 import { type Hex, index, type Side } from 'arm/grid/hex';
 import * as lines from 'arm/hub/lines';
 
-import * as belt from 'arm/client/home/context/value/use-edits/apply/belt';
-import { wanted } from 'arm/client/home/context/value/wanted';
+import * as belt from 'arm/edits/belt';
+import { wanted } from './wanted';
 
 import type { Known } from './types';
 

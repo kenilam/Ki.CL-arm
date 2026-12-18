@@ -1,7 +1,7 @@
 import { centre, type Hex, index } from 'arm/grid/hex';
 
-import { near } from 'arm/client/home/context/value/use-edits/apply/near';
-import { unitAt } from 'arm/client/home/context/value/use-edits/apply/unit-at';
+import { near } from 'arm/edits/near';
+import { unitAt } from 'arm/edits/unit-at';
 
 type Spot = Exclude<ReturnType<typeof unitAt>, { reason: unknown }> & {
   to: Hex;

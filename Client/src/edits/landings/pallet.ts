@@ -1,5 +1,5 @@
-import { slots } from 'arm/client/home/context/value/use-edits/apply/slots';
-import type { Known } from 'arm/client/home/context/value/use-edits/apply/types';
+import { slots } from 'arm/edits/slots';
+import type { Known } from 'arm/edits/types';
 
 // The free slots a pallet already on the floor could stand on, as a new one could (D117, D121); its own is among them.
 const pallet = ({ floor, id }: { floor: Known; id: string }) => {

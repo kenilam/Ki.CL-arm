@@ -2,8 +2,8 @@ import { type Hex, neighbour, type Side } from 'arm/grid/hex';
 import type { Cell, Line } from 'arm/hub';
 import * as structures from 'arm/hub/structure';
 
-import { laidOut } from 'arm/client/home/context/value/use-edits/apply/laid-out';
-import type { Known } from 'arm/client/home/context/value/use-edits/apply/types';
+import { laidOut } from 'arm/edits/laid-out';
+import type { Known } from 'arm/edits/types';
 
 import { passing } from './passing';
 

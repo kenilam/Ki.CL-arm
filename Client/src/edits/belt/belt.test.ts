@@ -6,7 +6,7 @@ import type { Cell, Line } from 'arm/hub';
 import * as lines from 'arm/hub/lines';
 import * as stations from 'arm/hub/stations';
 
-import { wanted } from 'arm/client/home/context/value/wanted';
+import { wanted } from 'arm/edits/wanted';
 
 import { lay, without } from '.';
 

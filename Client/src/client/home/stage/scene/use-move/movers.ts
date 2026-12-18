@@ -1,6 +1,7 @@
+import { landings } from 'arm/edits';
 import * as pile from 'arm/pile';
 
-import { landings, nearest } from 'arm/client/home/context';
+import { nearest } from 'arm/client/home/context';
 
 import { WITHIN } from 'arm/client/home/stage/scene/constants';
 import { OUTLINES } from 'arm/client/home/stage/scene/outlines';

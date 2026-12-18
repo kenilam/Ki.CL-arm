@@ -1,32 +1,39 @@
+import { type Hex, index } from 'arm/grid/hex';
 import * as structures from 'arm/hub/structure';
 
-import * as belt from 'arm/client/home/context/value/use-edits/apply/belt';
-import { wanted } from 'arm/client/home/context/value/wanted';
+import { wanted } from './wanted';
 
 import { laidOut } from './laid-out';
 import type { Applied, Known } from './types';
 
-const deleteBelt = ({
-  change: { id },
+// The station goes alone: belts stand on their own (D107), and the hub takes its pallets.
+const deleteStation = ({
+  change: { hex },
   edit,
   floor,
 }: {
-  change: { type: 'delete-belt'; id: string };
+  change: { type: 'delete-station'; hex: Hex };
   edit: number;
   floor: Known;
 }): Applied => {
+  const key = index(hex);
   const { lines: laid, structure } = floor;
   const before = wanted(structure);
 
   if (
-    !before.lines.some((one) => {
-      return one.id === id;
+    !before.cells.some((one) => {
+      return index(one.hex) === key;
     })
   ) {
     return { reason: 'gone' };
   }
 
-  const after = belt.without({ ...before, id, stations: floor.stations });
+  const after = {
+    cells: before.cells.filter((one) => {
+      return index(one.hex) !== key;
+    }),
+    lines: before.lines,
+  };
   const reason =
     structures.rules({ ...structure, floor: laid }, after.cells, after.lines) ??
     laidOut({ ...after, floor });
@@ -38,4 +45,4 @@ const deleteBelt = ({
   return { message: { type: 'structure', edit, ...after } };
 };
 
-export { deleteBelt };
+export { deleteStation };

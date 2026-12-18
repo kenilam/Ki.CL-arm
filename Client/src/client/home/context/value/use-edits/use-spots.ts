@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { type Arms, belts, loading, slots } from 'arm/edits';
 import { index } from 'arm/grid/hex';
 import type { consoles } from 'arm/hub';
 
 import { answered } from './answered';
-import { type Arms, belts, loading, slots } from './apply';
-
 import { UNANSWERED } from './constants';
 
 // A spot moves no arm already on the floor, so what the arms carry can't change where one goes (D166).

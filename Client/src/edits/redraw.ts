@@ -1,7 +1,7 @@
 import { index, neighbour, type Side, SIDES } from 'arm/grid/hex';
 
-import * as belt from 'arm/client/home/context/value/use-edits/apply/belt';
-import { wanted } from 'arm/client/home/context/value/wanted';
+import * as belt from 'arm/edits/belt';
+import { wanted } from './wanted';
 
 import { obstructed } from './obstructed';
 import type { Applied, Known } from './types';

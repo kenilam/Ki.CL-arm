@@ -2,7 +2,9 @@ import { useState } from 'react';
 
 import type { InputProps } from 'design/components';
 
-import { LENGTHS, useHomeContext } from 'arm/client/home/context';
+import { LENGTHS } from 'arm/edits';
+
+import { useHomeContext } from 'arm/client/home/context';
 
 import { useBlocked } from 'arm/client/home/panel/use-blocked';
 import { useHint } from 'arm/client/home/panel/use-hint';
