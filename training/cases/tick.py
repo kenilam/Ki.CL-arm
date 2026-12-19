@@ -39,7 +39,7 @@ def play(group):
     carried = group["carried"]
     for tick in group["ticks"]:
         reading, goal, numbers = tick["reading"], tick["goal"], tick["numbers"]
-        verdict, reason, observed, judged = before(reading, goal, carried)
+        verdict, reason, observed, judged, _ = before(reading, goal, carried)
         cut, acted = after(reading, numbers, group["slow"], judged)
         yield {
             "verdict": verdict, "reason": reason, "observation": observed, "judged": judged, "cut": cut,

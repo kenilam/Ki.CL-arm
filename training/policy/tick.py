@@ -11,7 +11,7 @@ LEVEL = (0, 0, 0, 1)
 
 def before(reading, goal, carried):
     """Each copy's tick before the network, as our engine's (D343): the job judged, then what the policy reads, with
-    what carries on."""
+    what carries on and what the judge weighed, which training scores the tick by (D347)."""
     verdict, reason, w = judge(**given.judge(reading, goal, carried))
     observation = torch.cat([observe(**given.observation(reading, goal, carried)),
                              rays(reading["distances"], reading["heights"])], -1)
@@ -21,7 +21,7 @@ def before(reading, goal, carried):
         "last_pad_quaternion": reading["pad_quaternion"], "last_goal": reading["placed"],
         "last_goal_at": reading["placed_at"], "last_goal_quaternion": reading["placed_quaternion"],
     }
-    return verdict, reason, observation, {**carried, **judged, **last}
+    return verdict, reason, observation, {**carried, **judged, **last}, w
 
 
 def after(reading, numbers, slow, carried):

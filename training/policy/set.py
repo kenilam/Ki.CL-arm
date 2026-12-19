@@ -9,12 +9,13 @@ def pack(cell):
 
 
 class Set:
-    """A set's cells, each kept as its own compressed bytes and parsed only as a copy takes it (D345), with the scene
-    and names their copies are built from."""
+    """A set's cells, each kept as its own compressed bytes and parsed only as a copy takes it (D345), with each cell's
+    measures, which its level comes from (D309, D348), and the scene and names their copies are built from."""
 
     def __init__(self, source, names, cells):
         self.source, self.names = source, names
         self.packed = [pack(cell) for cell in cells]
+        self.difficulty = [cell["difficulty"] for cell in cells]
 
     @classmethod
     def read(cls, folder):
@@ -28,6 +29,7 @@ class Set:
             if len(cells) != one["cells"]:
                 raise ValueError(f"{one['file']} holds {len(cells)} cells, the index says {one['cells']}")
             made.packed += [pack(cell) for cell in cells]
+            made.difficulty += [cell["difficulty"] for cell in cells]
         return made
 
     def __len__(self):

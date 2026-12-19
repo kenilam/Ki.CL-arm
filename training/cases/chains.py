@@ -2,7 +2,7 @@ import torch
 
 from cases.judge import ORIGIN, pairs
 from cases.suction import BLANK, point, turn
-from policy.observation import STAGES
+import policy.goal
 from policy.suction import EVENTS
 
 
@@ -31,16 +31,7 @@ def reading(readings, goals, ids, longest, dtype):
 
 def goal(goals, ids, dtype):
     """One tick of a group's chains, each chain's goal as the halves take it."""
-    spots = [one["spot"] or {**BLANK, "yaw": 0} for one in goals]
-    return {
-        "stage": torch.tensor([STAGES.index(one["stage"]) for one in goals]),
-        "case": torch.tensor([one["case"] is not None for one in goals]),
-        "known": torch.tensor([[id in one["known"] for id in ids] for one in goals], dtype=torch.bool).reshape(len(goals), len(ids)),
-        "spot": torch.tensor([one["spot"] is not None for one in goals]),
-        "spot_at": torch.tensor([point(one["at"]) for one in spots], dtype=dtype),
-        "spot_size": torch.tensor([one["size"] for one in spots], dtype=dtype),
-        "spot_yaw": torch.tensor([one["yaw"] for one in spots], dtype=dtype),
-    }
+    return policy.goal.goal(goals, [[id in one["known"] for id in ids] for one in goals], dtype)
 
 
 def carried(chains, dtype):

@@ -23,6 +23,7 @@ def test_a_set_read_from_its_files_gives_back_each_cell_as_written(tmp_path):
     read = Set.read(written(tmp_path, len))
     assert len(read) == len(cells.CELLS)
     assert [read.cell(at) for at in range(len(read))] == cells.CELLS
+    assert read.difficulty == [one["difficulty"] for one in cells.CELLS]
     assert (read.source, read.names) == (cells.SOURCE, cells.WHOLE["names"])
 
 

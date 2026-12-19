@@ -32,7 +32,7 @@ class Moving:
         self.speeds = wp.zeros((worlds, RECORDS, self.slots["walkers"]), dtype=wp.vec3, device=device)
         self.carried = wp.zeros(worlds * self.slots["walkers"], dtype=wp.vec3, device=device)
         self.at, self.length, self.last = (np.zeros(worlds, np.int32) for _ in range(3))
-        self.shows, self.ids = [None] * worlds, [[] for _ in range(worlds)]
+        self.shows, self.ids = np.full((worlds, RECORDS, len(names)), -1, np.int16), [[] for _ in range(worlds)]
         walkers = stock.kinds["walkers"]
         radius, half = stock.parked["shape_scale"][stock.shape[walkers[0]][0]][:2] if walkers else (0.0, 0.0)
         # A walker is built at the height every walker's proportions come from.
@@ -51,22 +51,23 @@ class Moving:
             self.at[world], self.length[world], self.last[world] = 0, len(cell["moving"]), -1
             self.shows[world], self.ids[world] = one["shows"], one["ids"]
 
-    def show(self):
-        """Stands every copy's next record, a copy past its last record keeping it."""
+    def show(self, shown=None):
+        """Stands the next record of every copy, or of those `shown` marks, a copy past its last record keeping it."""
         model, device = self.scene.model, self.scene.model.device
-        at, length = (wp.array(one, dtype=wp.int32, device=device) for one in (self.at, self.length))
+        shown = np.ones(self.scene.worlds, bool) if shown is None else shown
+        at, length = (wp.array(one, dtype=wp.int32, device=device) for one in (self.at, np.where(shown, self.length, 0)))
         if self.joints.shape[1]:
             wp.launch(stand, dim=self.joints.shape, inputs=[at, length, self.placed, self.sized, self.speeds, self.joints, self.shapes, self.slots["spares"]],
                       outputs=[model.joint_X_p, model.shape_scale, self.carried])
-        self.last = np.where(self.at < self.length, self.at, self.last)
-        self.at += 1
+        self.last = np.where(shown & (self.at < self.length), self.at, self.last)
+        self.at += shown
         self.scene.solver.notify_model_changed(newton.ModelFlags.SHAPE_PROPERTIES)
 
     def shown(self, world):
         """What each spare and walker of copy `world` shows, by its name, as the cell calls it."""
         if self.last[world] < 0:
             return {}
-        return {name: self.ids[world][index] for name, index in zip(self.names, self.shows[world][self.last[world]]) if index >= 0}
+        return {name: self.ids[world][index] for name, index in zip(self.names, self.shows[world, self.last[world]]) if index >= 0}
 
     def stride(self):
         """Carries every walker of every copy along its velocity for one step, on the device; Newton poses them from their frames each step."""

@@ -2,9 +2,8 @@ import mujoco
 import numpy as np
 
 
-def grip(arrays, stock, scene, world, name):
-    """Welds case `name` to the pad as they stand and takes its weight off the motors, as our engine's grip does."""
-    poses = scene.state[1].body_q.numpy()
+def grip(arrays, stock, scene, world, name, poses):
+    """Welds case `name` to the pad as they stand in `poses` and takes its weight off the motors, as our engine's grip does."""
 
     def pose(body):
         x, y, z, i, j, k, w = poses[body]

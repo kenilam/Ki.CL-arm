@@ -1,0 +1,13 @@
+{
+  "score": { "progress": 10, "done": 10, "failed": -10, "time": -0.01, "cut": -0.01, "jerk": -0.005 },
+  "levels": { "bar": 0.8, "window": 1000, "newest": 0.5 },
+  "ranges": { "widen": 0.1, "cap": 0.5 },
+  "delay": { "rise": 0.1, "most": 0.5 },
+  "critic": {
+    "cases": 16,
+    "passing": 8,
+    "walkers": 3,
+    "ahead": [0.5, 1],
+    "scales": { "mass": 15, "speed": 1.2, "spin": 6.283185307179586 }
+  }
+}
