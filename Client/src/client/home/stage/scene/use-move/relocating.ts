@@ -1,6 +1,6 @@
 import * as structures from 'arm/hub/structure';
 
-import { landings } from 'arm/client/home/context';
+import { landings } from 'arm/edits';
 
 import { WITHIN } from 'arm/client/home/stage/scene/constants';
 import { OUTLINES } from 'arm/client/home/stage/scene/outlines';

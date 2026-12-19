@@ -7,7 +7,7 @@ import { body } from './body';
 import { box } from './box';
 import { built } from './built';
 import { cone } from './cone';
-import { FREE, GROUPS, POOL, TICK } from './constants';
+import { FREE, GROUPS, PARK, POOL, TICK } from './constants';
 import { free } from './free';
 import { grip } from './grip';
 import { mujoco } from './mujoco';
@@ -50,7 +50,8 @@ const address = ({ model }: World, at: number) => {
  * bodies, at least as many as `from` kept and a power of two, the ones with
  * no case parked, so obstacles can move and cases come and go without
  * building it again, and the worlds an arm builds come in few sizes
- * (`take`, D184).
+ * (`take`, D184). A training scene gives the pool's size as `pool`, which
+ * it keeps exactly, never fewer than its cases (D326).
  */
 const build = ({
   solids: { obstacles, pallets, belts, cases },
@@ -58,18 +59,23 @@ const build = ({
   kept = [],
   spares = 0,
   walkers = 0,
+  pool: given,
 }: {
   solids: Solids;
   from: World | null;
   kept?: string[];
   spares?: number;
   walkers?: number;
+  pool?: number;
 }): World => {
-  const room = Math.max(
-    POOL.least,
-    from ? from.cases.size + from.parked.length : 0,
-    2 ** Math.ceil(Math.log2(Math.max(1, cases.length)))
-  );
+  const room =
+    given === undefined
+      ? Math.max(
+          POOL.least,
+          from ? from.cases.size + from.parked.length : 0,
+          2 ** Math.ceil(Math.log2(Math.max(1, cases.length)))
+        )
+      : Math.max(given, cases.length);
   const pool = Array.from({ length: room }, (_unused, index) => {
     return `case-${index}`;
   });
@@ -108,7 +114,7 @@ const build = ({
     }),
   ];
   const waiting = Array.from({ length: spares }, (_unused, index) => {
-    return `<body name="spare-${index}" mocap="true" pos="${park(index).join(' ')}"><geom name="spare-${index}" type="box" size="0.1 0.1 0.1" group="${GROUPS.standing}"/></body>`;
+    return `<body name="spare-${index}" mocap="true" pos="${park(index).join(' ')}"><geom name="spare-${index}" type="box" size="${PARK.side / 2} ${PARK.side / 2} ${PARK.side / 2}" group="${GROUPS.standing}"/></body>`;
   });
   const people = Array.from({ length: walkers }, (_unused, index) => {
     return `<body name="walker-${index}" mocap="true" pos="${park(spares + index).join(' ')}"><geom name="walker-${index}" type="capsule" size="${BODY.radius} ${BODY.height / 2 - BODY.radius}" group="${GROUPS.walkers}"/></body>`;

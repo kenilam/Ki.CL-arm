@@ -1,6 +1,5 @@
+import type { Applied, Change } from 'arm/edits';
 import type { Inbound, Outbound } from 'arm/hub';
-
-import type { Applied, Change } from './apply';
 
 // A change waiting its turn, and what to call once it's settled: refused, by the page or the hub, or taken by the hub as the message it was sent as.
 type Queued = { change: Change; settle: (outcome: Applied) => void };

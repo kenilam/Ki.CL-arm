@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
 
+import type { Arms } from 'arm/edits';
 import type { consoles } from 'arm/hub';
 import type { Event } from 'arm/station/events';
-
-import type { Arms } from './apply';
 
 type Carried = NonNullable<ReturnType<Arms['get']>>;
 

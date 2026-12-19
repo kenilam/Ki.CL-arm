@@ -5,7 +5,8 @@ import * as chain from 'arm/model/description/chain';
 import { turn } from 'arm/model/description/chain/matrix';
 import { ceiling, HOME, LINK } from 'arm/model/kinematics';
 import { LINE, RANGE } from 'arm/controller/constants';
-import { DRIFT, SHIFT, STROKE, TICK } from 'arm/physics/constants';
+import { DIRECTIONS } from 'arm/controller/world/fan';
+import { DRIFT, GROUPS, SHIFT, STROKE, TICK } from 'arm/physics/constants';
 import { MANUAL } from 'arm/station/constants';
 
 import { BAND, FLAT, HEIGHTS, PROGRESS, STEPS, VALVE } from './constants';
@@ -49,6 +50,15 @@ const NUMBERS = {
     radius: LINK.upper + LINK.fore - reach.slack,
     step: HEIGHTS.step,
     offset: HEIGHTS.step / 4,
+  },
+  /** The geom groups the rays go by: the heights leave out the arm's, and the sensors see only the obstacles' and the walkers' (D268). */
+  groups: GROUPS,
+  /** Each sensor's site, in the order the observation reads them, and the directions of its fan of rays in the site's own frame. */
+  sensors: {
+    sites: arm.MODEL.sensors.map(({ id }) => {
+      return id;
+    }),
+    directions: DIRECTIONS,
   },
 };
 

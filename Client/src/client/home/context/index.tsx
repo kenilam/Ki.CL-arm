@@ -22,7 +22,7 @@ const useHomeContext = () => {
 export { HomeProvider, useHomeContext };
 export { TABS, type Tab } from './value/use-panel';
 export { HISTORY, type Readout } from './value/use-stats';
-export { landings, LENGTHS, nearest } from './value/use-edits';
+export { nearest } from './value/use-edits';
 export { cards, type Names, named, numbers, reachable } from './value/named';
 export type { From, Line, Run } from './value/use-log';
 export type { Subject } from './value/use-pictures';

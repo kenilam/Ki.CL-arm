@@ -1,4 +1,4 @@
-import type { Answered, Change } from './apply';
+import type { Answered, Change } from 'arm/edits';
 
 // The floor before the hub's first answer: nothing on it.
 const UNANSWERED: Answered = {

@@ -2,7 +2,8 @@ import { useCallback } from 'react';
 
 import { useNotificationContext } from 'notification';
 
-import type { Applied, Change } from './apply';
+import type { Applied, Change } from 'arm/edits';
+
 import { FLASHED } from './constants';
 
 // Each refusal is a notice of its own, kept in the bell until the visitor dismisses it (D91), unless its control flashes instead (D116).
