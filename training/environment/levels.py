@@ -50,6 +50,15 @@ class Levels:
         if len(self.window) == self.window.maxlen and np.mean(self.window) >= self.settings["bar"]:
             self.step()
 
+    def state(self):
+        """What a checkpoint keeps of the levels (D353)."""
+        return {"open": self.open, "turn": self.turn, "turned": self.turned, "window": list(self.window)}
+
+    def load(self, state):
+        self.open, self.turn, self.turned = state["open"], state["turn"], state["turned"]
+        self.window.clear()
+        self.window.extend(state["window"])
+
     def step(self):
         later = [at for at in range(self.open[-1] + 1, LEVELS) if len(self.cells[at])]
         if not self.turned:

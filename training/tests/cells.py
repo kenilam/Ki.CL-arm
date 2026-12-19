@@ -1,3 +1,4 @@
+import gzip
 import json
 
 from tests import reference
@@ -13,6 +14,20 @@ MOMENTS = sorted(OURS[0])
 # The last copy holds one cell for 16 ticks, then takes another while the rest go on, so from then on its moments have to be those of the copy that took that cell at the start (D336, D346).
 AGAIN = {"copy": len(CELLS), "held": 0, "given": 2, "at": 16 * NUMBERS["steps"] * NUMBERS["tick"]}
 LATER = {moment: round(moment + AGAIN["at"], 6) for moment in MOMENTS}
+
+
+def finished(folder, counted=len):
+    """The reference cells as a finished set in `folder`, as the cells writer leaves one (D304), in two task files,
+    each counted in the index by `counted`."""
+    (folder / "cells").mkdir(parents=True)
+    halves = [CELLS[:2], CELLS[2:]]
+    for task, one in enumerate(halves):
+        with gzip.open(folder / "cells" / f"{task}.json.gz", "wt") as file:
+            json.dump(one, file)
+    files = [{"file": f"cells/{task}.json.gz", "cells": counted(one)} for task, one in enumerate(halves)]
+    (folder / "index.json").write_text(json.dumps({"build": "reference", "names": WHOLE["names"], "files": files}))
+    (folder / "scene.xml").write_text(SOURCE)
+    return folder
 
 
 def run():

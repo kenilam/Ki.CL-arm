@@ -9,5 +9,22 @@
     "walkers": 3,
     "ahead": [0.5, 1],
     "scales": { "mass": 15, "speed": 1.2, "spin": 6.283185307179586 }
-  }
+  },
+  "loop": {
+    "stretch": 32,
+    "discount": 0.995,
+    "lambda": 0.95,
+    "passes": 5,
+    "batches": 4,
+    "rate": 0.001,
+    "kl": 0.01,
+    "clip": 0.2,
+    "entropy": 0.005,
+    "spread": 0.5,
+    "vacuum": -1,
+    "activation": "elu",
+    "policy": [256, 256],
+    "critic": [256, 256, 256]
+  },
+  "run": { "copies": 1024, "hours": 4, "device": "cuda", "seed": 0, "checkpoint": 15, "kept": 3, "check": 32 }
 }

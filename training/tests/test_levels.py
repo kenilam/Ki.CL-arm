@@ -45,3 +45,13 @@ def test_half_the_new_jobs_come_from_the_newest_level_and_half_from_the_ones_bef
     shares = np.bincount(drawn, minlength=4)[1:] / len(drawn)
     assert shares == pytest.approx([0.25, 0.25, 0.5], abs=0.02)
     assert (np.array([1] * 5 + [2] * 50 + [3] * 500)[cells] == drawn).all()
+
+
+def test_a_checkpoint_keeps_the_levels_open_the_turn_and_the_window():
+    levels = Levels([1, 2, 3], {"window": 3, "bar": 0.5, "newest": 0.5}, np.random.default_rng(0))
+    levels.record([1, 1, 1], [True, True, True])
+    levels.record([1, 1, 1], [True, True, True])
+    levels.record([2], [False])
+    other = Levels([1, 2, 3], {"window": 3, "bar": 0.5, "newest": 0.5}, np.random.default_rng(0))
+    other.load(levels.state())
+    assert other.state() == levels.state() == {"open": [0, 1], "turn": 1, "turned": False, "window": [False]}

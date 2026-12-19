@@ -1,7 +1,8 @@
 import numpy as np
 import torch
 
-from environment import levels, ranges
+from environment import levels
+from environment.clock import Clock
 from environment.critic import Critic
 from environment.jobs import Jobs
 from environment.play import play
@@ -19,10 +20,9 @@ KEPT = ("now", "measured")
 
 
 class Copies:
-    """Every copy playing jobs from a set's cells, a tick at a time (D343, D346). Each tick takes the policy's numbers,
-    held a tick in a copy with delay, through the tick's second half, does the valve's event, ramps each joint's target
-    over the tick's steps (D289), then reads and judges every copy and scores its tick (D347); every copy whose job
-    ended takes a new one."""
+    """Every copy playing jobs from a set's cells, a tick at a time (D343, D346): the numbers, held a tick in a copy
+    with delay, through the tick's second half, the valve and the ramped targets (D289), then every copy read, judged
+    and scored (D347); a copy whose job ended takes a new one. The clock splits the time between the parts (D346)."""
 
     def __init__(self, cells, copies, device, settings, seed):
         self.set, self.settings, self.generator = cells, settings, np.random.default_rng(seed)
@@ -30,14 +30,13 @@ class Copies:
         self.stock = Stock(scene, cells.names)
         self.moving, self.read = Moving(scene, self.stock), Read(scene, self.stock, Cast(scene))
         self.levels = levels.Levels([levels.level(one) for one in cells.difficulty], settings["levels"], self.generator)
-        self.jobs, self.critic = Jobs(self), Critic(self, settings["critic"])
+        self.jobs, self.critic, self.clock = Jobs(self), Critic(self, settings["critic"]), Clock()
         self.carried = self.weighed = self.goal = self.observation = None
         self.last, self.slow = torch.zeros(copies, self.jobs.lead.shape[1] + 1), torch.zeros(copies, dtype=torch.bool)
         self.take(np.arange(copies))
 
     def take(self, worlds):
-        """Gives each of `worlds` a new job (D346, D348, D349) and reads it as the engine reads a goal as it starts; a
-        verdict there waits for the copy's first tick."""
+        """Gives each of `worlds` a new job (D346, D348, D349); a verdict on its first reading waits for its first tick."""
         goal = self.jobs.take(worlds)
         # A step of no time brings the taken copies' bodies and MuJoCo's geometry up to their cells; nothing moves.
         self.scene.step(0.0)
@@ -51,9 +50,8 @@ class Copies:
         self.last[worlds] = 0
 
     def step(self, numbers):
-        """One tick of every copy on the policy's `numbers`: what the policy and the judging network read next, each
-        copy's score by part, its verdict and reason, whether the limiter cut it, and the jobs that ended, with the
-        level each came from."""
+        """One tick of every copy on the policy's `numbers`: what both networks read next, each copy's score by part,
+        its verdict and reason, whether the limiter cut it, and the jobs that ended."""
         jobs, delayed = self.jobs, torch.as_tensor(self.jobs.values["delay"]).unsqueeze(-1)
         acted, self.last = torch.where(delayed, self.last, numbers), numbers.clone()
         start, last_change = self.carried["target"], self.carried["change"]
@@ -61,19 +59,22 @@ class Copies:
         valve(self.scene, self.stock, self.carried["event"].numpy(), jobs.goals, self.read.held())
         jobs.vacuum = self.carried["open"].numpy().astype(float)
         play(self.scene, self.moving, start, self.carried["target"], jobs.lead)
+        self.clock.mark("physics")
         self.reading = jobs.read()
         verdict, reason, observation, self.carried, weighed = before(self.reading, self.goal, self.carried)
         parts = score(self.settings["score"], verdict, cut, weighed, self.weighed, self.carried["change"], last_change)
         self.weighed, self.observation = {key: weighed[key] for key in KEPT}, {"policy": observation}
-        ended = np.flatnonzero(verdict.numpy())
-        ending = {"copies": ended, "levels": jobs.level[ended].copy(), "verdicts": verdict.numpy()[ended],
-                  "reasons": reason.numpy()[ended]}
-        self.levels.record(ending["levels"], ending["verdicts"] == 1)
-        if len(ended):
-            self.take(ended)
+        ended = jobs.ended(verdict, reason)
+        self.levels.record(ended["levels"], ended["verdicts"] == 1)
+        self.clock.mark("reading")
+        if len(ended["copies"]):
+            self.take(ended["copies"])
+        self.clock.mark("cells")
         return {"observations": self.observations(), "score": parts, "verdict": verdict, "reason": reason, "cut": cut,
-                "ended": ending}
+                "ended": ended}
 
     def observations(self):
         """What the policy reads, and beside it what the judging network reads (D350)."""
-        return {"policy": self.observation["policy"], "critic": self.critic()}
+        observations = {"policy": self.observation["policy"], "critic": self.critic()}
+        self.clock.mark("reading")
+        return observations

@@ -1,6 +1,3 @@
-import numpy as np
-
-
 def draw(turn, count, cases, joints, settings, generator):
     """`count` new jobs' values at the ranges' `turn` (D263, D349): each case's mass, the copy's friction and each
     joint's kp and kv drawn evenly within factors that widen by `widen` a side each turn up to `cap`, and one tick of

@@ -10,12 +10,14 @@ def pack(cell):
 
 class Set:
     """A set's cells, each kept as its own compressed bytes and parsed only as a copy takes it (D345), with each cell's
-    measures, which its level comes from (D309, D348), and the scene and names their copies are built from."""
+    measures, which its level comes from (D309, D348), the scene and names their copies are built from, and the
+    engine's build that wrote a finished set, which a run names (D353)."""
 
     def __init__(self, source, names, cells):
         self.source, self.names = source, names
         self.packed = [pack(cell) for cell in cells]
         self.difficulty = [cell["difficulty"] for cell in cells]
+        self.build = None
 
     @classmethod
     def read(cls, folder):
@@ -23,6 +25,7 @@ class Set:
         root = Path(folder)
         index = json.loads((root / "index.json").read_text())
         made = cls((root / "scene.xml").read_text(), index["names"], [])
+        made.build = index["build"]
         for one in index["files"]:
             with gzip.open(root / one["file"], "rt") as file:
                 cells = json.load(file)

@@ -49,6 +49,12 @@ class Jobs:
         self.lead[worlds] = -mujoco.actuator_biasprm.numpy()[rows, 2] / mujoco.actuator_gainprm.numpy()[rows, 0]
         return goal([cell["goal"] for cell in cells], known, torch.float32)
 
+    def ended(self, verdict, reason):
+        """The copies whose jobs ended on this tick, with the level each job came from, its verdict and reason."""
+        copies = np.flatnonzero(verdict.numpy())
+        return {"copies": copies, "levels": self.level[copies].copy(), "verdicts": verdict.numpy()[copies],
+                "reasons": reason.numpy()[copies]}
+
     def read(self):
         """Every copy read as its controller reads its world (D344), with the ids its cell and its records give."""
         moving = self.copies.moving
