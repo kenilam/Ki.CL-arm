@@ -5,8 +5,10 @@ from policy.cast import Cast
 from policy.cell import write
 from policy.moving import Moving
 from policy.numbers import NUMBERS
+from policy.read import Read
 from policy.scene import Scene
 from policy.stock import Stock
+from tests import readings
 
 
 class Copies:
@@ -14,6 +16,7 @@ class Copies:
         self.scene = Scene(source, worlds, "cpu")
         self.stock = Stock(self.scene, names)
         self.moving, self.cast = Moving(self.scene, self.stock), Cast(self.scene)
+        self.read = Read(self.scene, self.stock, self.cast)
         model = self.scene.model
         self.shapes = load.names(model.shape_label)
         self.bodies = load.names(model.body_label)
@@ -34,7 +37,7 @@ class Copies:
             scene.drive(joints)
             scene.step(tick)
             if step + 1 in reads:
-                read[reads[step + 1]] = self.moment()
+                read[reads[step + 1]] = self.moment(given)
         return read
 
     def label(self, world, geom):
@@ -43,15 +46,22 @@ class Copies:
         name = self.bodies[owner] if owner >= 0 else self.shapes[shape]
         return {**self.placed[world]["labels"], **self.moving.shown[world]}.get(name, name)
 
-    def moment(self):
+    def moment(self, given):
         scene, stock = self.scene, self.stock
+        labels = [{**self.placed[world]["labels"], **self.moving.shown[world]} for world in range(scene.worlds)]
+        cells = [given[world] for world in range(scene.worlds)]
+        reading = self.read(labels, [cell["goal"]["case"] for cell in cells], [cell["arm"]["vacuum"] for cell in cells])
+        holding = self.read.held()
         held = {world: stock.geom[one["held"]] for world, one in self.placed.items() if one["held"]}
         hit, heights = self.cast.heights(held)
         seen, distances = self.cast.sensors()
         read = []
         for world in range(scene.worlds):
-            named = {**self.placed[world]["labels"], **self.moving.shown[world]}
+            named = labels[world]
             read.append({
+                "reading": {key: value[world] for key, value in reading.items()},
+                "held": holding[world] and named.get(load.same(holding[world])),
+                "seen": readings.seen(self.read, named, reading["seen"][world]),
                 "joints": scene.arm()[world].tolist(),
                 "bodies": {cell: scene.pose(scene.body(name, world)) for name, cell in named.items() if name in self.bodies},
                 "heights": [None if geom < 0 else (self.label(world, geom), height) for geom, height in zip(hit[world], heights[world])],
