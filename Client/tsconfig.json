@@ -21,6 +21,7 @@
     "paths": {
       "api": ["./@mf-types/api"],
       "api/*": ["./@mf-types/api/*"],
+      "arm/shared/*": ["../Shared/*"],
       "arm/*": ["./src/*"],
       "design": ["./@mf-types/design"],
       "design/*": [

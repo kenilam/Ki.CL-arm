@@ -30,4 +30,35 @@ const CASES = {
   rays: 20,
 };
 
-export { BAND, CASES, LIFT, SAMPLE, SECONDS, STEP };
+const CELLS = { floors: 84, seconds: 60, presets: 10, first: 0 };
+
+const REPLAY = { cells: 3, at: [0.5, 1, 2] };
+
+const RECIPES = {
+  tries: 20,
+  arms: { count: [1, 6], within: 8 },
+  belts: { count: [1, 2], length: [2, 6] },
+  pallets: { count: [1, 3] },
+  obstacles: {
+    within: 3.35,
+    block: { count: [0, 2], side: [0.2, 1] },
+    post: { count: [0, 2], across: [0.1, 0.3], height: [1, 2.5] },
+    wall: {
+      count: [0, 2],
+      length: [0.5, 3],
+      thickness: [0.1, 0.3],
+      height: [0.5, 2],
+    },
+    cone: {
+      count: [0, 2],
+      sizes: [
+        { radius: 0.15, height: 0.4 },
+        { radius: 0.2, height: 0.7 },
+        { radius: 0.35, height: 1 },
+      ],
+    },
+  },
+  walkers: { count: [0, 3], height: [1.4, 2], from: [2, 4] },
+} as const;
+
+export { BAND, CASES, CELLS, LIFT, RECIPES, REPLAY, SAMPLE, SECONDS, STEP };

@@ -70,7 +70,7 @@ def test_the_height_rays_hit_what_ours_hit_with_the_arm_and_its_case_left_out():
     scene = started(1)
     replay.run(scene, [cast["commands"]], [0])
     held = next(command["body"] for command in cast["commands"] if command["do"] == "grip")
-    hits = rays.cast(scene, reference.XML["small"], held)
+    hits = rays.cast(scene, held)
     assert len(hits) == len(cast["hits"])
     wrong = [
         ray

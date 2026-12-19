@@ -3,7 +3,7 @@ import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 import { NUMBERS } from 'arm/policy';
 
-import { type Case, PARTS, text } from './cases';
+import { type Case, outputs } from './cases';
 import { cut } from './cut';
 import { floor } from './floor';
 import { inventory } from './inventory';
@@ -12,6 +12,7 @@ import { pick } from './pick';
 import { rays } from './rays';
 import { run, type Command } from './run';
 import { fresh, scene } from './scene';
+import { type Cell, replayed } from './set';
 
 const ran = ({ solids, commands }: { solids: Solids; commands: Command[] }) => {
   const world = fresh({ solids });
@@ -22,8 +23,14 @@ const ran = ({ solids, commands }: { solids: Solids; commands: Command[] }) => {
   return { commands, notes };
 };
 
-/** Everything `make reference` writes into `training/arm`, the committed `cases` with the engine's outputs for them written again (D269). */
-const write = ({ cases }: { cases: Record<string, Case<never, never>[]> }) => {
+/** Everything `make reference` writes into `training/arm`, the committed `cases` with the engine's outputs for them written again (D269), and the committed reference `cells` with what the engine's world did with them (D306). */
+const write = ({
+  cases,
+  cells,
+}: {
+  cases: Record<string, Case<never, never>[]>;
+  cells: Cell[];
+}) => {
   const whole = floor();
   const full = scene({
     solids: whole.solids,
@@ -60,16 +67,8 @@ const write = ({ cases }: { cases: Record<string, Case<never, never>[]> }) => {
     'full.xml': full.xml,
     'reference.json': `${JSON.stringify(reference, null, 2)}\n`,
     'numbers.json': `${JSON.stringify(NUMBERS, null, 2)}\n`,
-    ...Object.fromEntries(
-      Object.entries(cases).map(([name, list]) => {
-        const { output } = PARTS[name as keyof typeof PARTS];
-        const outputs = list.map(({ name: edge, input }) => {
-          return { name: edge, input, output: output(input) };
-        });
-
-        return [`cases/${name}.json`, text(outputs)];
-      })
-    ),
+    ...replayed(cells),
+    ...outputs(cases),
   };
 };
 

@@ -1,6 +1,5 @@
+import type { Answered } from 'arm/edits';
 import type { Outbound } from 'arm/hub';
-
-import type { Answered } from './apply';
 
 // The floor as the hub has answered it so far, with what this message says of it.
 const answered = ({

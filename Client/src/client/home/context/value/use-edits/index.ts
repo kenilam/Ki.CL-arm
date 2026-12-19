@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { type Answered, type Applied, apply, type Change } from 'arm/edits';
 import type { consoles } from 'arm/hub';
 
-import { type Answered, type Applied, apply, type Change } from './apply';
 import { answered } from './answered';
 import { UNANSWERED } from './constants';
 import { heard, type Out, type Queued } from './heard';
@@ -76,5 +76,4 @@ const useEdits = (hub: consoles.Console) => {
 };
 
 export { useEdits };
-export { landings, LENGTHS } from './apply';
 export { nearest } from './nearest';
