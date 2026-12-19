@@ -1,0 +1,37 @@
+import gzip
+import json
+import zlib
+from pathlib import Path
+
+
+def pack(cell):
+    return zlib.compress(json.dumps(cell, separators=(",", ":")).encode())
+
+
+class Set:
+    """A set's cells, each kept as its own compressed bytes and parsed only as a copy takes it (D345), with the scene
+    and names their copies are built from."""
+
+    def __init__(self, source, names, cells):
+        self.source, self.names = source, names
+        self.packed = [pack(cell) for cell in cells]
+
+    @classmethod
+    def read(cls, folder):
+        """The set finished in `folder`, its task files read in turn so only one is ever parsed whole."""
+        root = Path(folder)
+        index = json.loads((root / "index.json").read_text())
+        made = cls((root / "scene.xml").read_text(), index["names"], [])
+        for one in index["files"]:
+            with gzip.open(root / one["file"], "rt") as file:
+                cells = json.load(file)
+            if len(cells) != one["cells"]:
+                raise ValueError(f"{one['file']} holds {len(cells)} cells, the index says {one['cells']}")
+            made.packed += [pack(cell) for cell in cells]
+        return made
+
+    def __len__(self):
+        return len(self.packed)
+
+    def cell(self, at):
+        return json.loads(zlib.decompress(self.packed[at]))

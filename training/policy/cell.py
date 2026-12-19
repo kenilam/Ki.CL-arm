@@ -24,8 +24,10 @@ def fields(model):
     }
 
 
-def write(scene, stock, cells):
-    """Puts each copy's cell of `cells`, copy to cell, in one batch (D335): every array written once, the solver told once, the copies reset together."""
+def write(scene, stock, moving, cells):
+    """Puts each copy's cell of `cells`, copy to cell, in one batch (D335): every array written once, the solver told
+    once, the copies reset together, and each copy's records put in its slot (D345). The copies whose jobs ended on a
+    tick take their next cells this way together (D346)."""
     model = scene.model
     targets = fields(model)
     arrays = {name: array.numpy() for name, array in targets.items()}
@@ -45,4 +47,5 @@ def write(scene, stock, cells):
     mask = np.zeros(scene.worlds + 1, bool)
     mask[list(cells)] = True
     scene.solver.reset(scene.state[0], world_mask=wp.array(mask, dtype=wp.bool, device=model.device))
+    moving.take(cells, {world: one["own"] for world, one in placed.items()})
     return placed

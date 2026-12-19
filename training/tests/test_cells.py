@@ -46,8 +46,8 @@ def test_a_copys_rays_meet_what_ours_meet(played, copy, moment):
 
 
 @pytest.mark.parametrize("moment", cells.MOMENTS)
-def test_a_copy_given_a_cell_is_the_same_whatever_it_held_before(played, moment):
-    one, other = played[moment][cells.AGAIN["given"]], played[moment][cells.AGAIN["copy"]]
+def test_a_copy_given_a_cell_partway_through_a_run_is_the_same_whatever_it_held_before(played, moment):
+    one, other = played[moment][cells.AGAIN["given"]], played[cells.LATER[moment]][cells.AGAIN["copy"]]
     assert one["joints"] == other["joints"]
     assert one["bodies"] == other["bodies"]
     assert one["heights"] == other["heights"]

@@ -12,9 +12,10 @@ from tests import readings
 
 
 class Copies:
-    def __init__(self, source, names, worlds):
-        self.scene = Scene(source, worlds, "cpu")
-        self.stock = Stock(self.scene, names)
+    def __init__(self, cells, worlds):
+        self.set = cells
+        self.scene = Scene(cells.source, worlds, "cpu")
+        self.stock = Stock(self.scene, cells.names)
         self.moving, self.cast = Moving(self.scene, self.stock), Cast(self.scene)
         self.read = Read(self.scene, self.stock, self.cast)
         model = self.scene.model
@@ -22,33 +23,39 @@ class Copies:
         self.bodies = load.names(model.body_label)
         self.owners = model.shape_body.numpy()
 
-    def play(self, given, moments):
-        scene, tick = self.scene, NUMBERS["tick"]
-        self.placed = write(scene, self.stock, given)
-        own = {world: one["own"] for world, one in self.placed.items()}
-        joints = np.stack([given[world]["arm"]["joints"] for world in range(scene.worlds)])
+    def play(self, takes, moments):
+        """Plays the copies with the arms held still from a fresh start, each copy taking the set's cell `takes`
+        names for it at that time, on a tick, while the rest go on (D346), and reads every copy at each of `moments`."""
+        scene, tick, steps = self.scene, NUMBERS["tick"], NUMBERS["steps"]
+        taking = {round(time / tick): one for time, one in takes.items()}
+        assert all(step % steps == 0 for step in taking), "a copy takes a cell on a tick"
         reads = {round(moment / tick): moment for moment in moments}
-        read = {}
+        joints, self.given, self.placed, read = np.zeros((scene.worlds, len(scene.arm_q[0]))), {}, {}, {}
         for step in range(max(reads)):
-            record = step // NUMBERS["steps"]
-            if step % NUMBERS["steps"] == 0:
-                self.moving.show({world: cell["moving"][record] for world, cell in given.items() if record < len(cell["moving"])}, own)
+            if step in taking:
+                given = {world: self.set.cell(at) for world, at in taking[step].items()}
+                self.placed.update(write(scene, self.stock, self.moving, given))
+                self.given.update(given)
+                for world, cell in given.items():
+                    joints[world] = cell["arm"]["joints"]
+            if step % steps == 0:
+                self.moving.show()
             self.moving.stride()
             scene.drive(joints)
             scene.step(tick)
             if step + 1 in reads:
-                read[reads[step + 1]] = self.moment(given)
+                read[reads[step + 1]] = self.moment(self.given)
         return read
 
     def label(self, world, geom):
         shape = int(self.scene.solver.mjc_geom_to_newton_shape.numpy()[world][geom])
         owner = int(self.owners[shape])
         name = self.bodies[owner] if owner >= 0 else self.shapes[shape]
-        return {**self.placed[world]["labels"], **self.moving.shown[world]}.get(name, name)
+        return {**self.placed[world]["labels"], **self.moving.shown(world)}.get(name, name)
 
     def moment(self, given):
         scene, stock = self.scene, self.stock
-        labels = [{**self.placed[world]["labels"], **self.moving.shown[world]} for world in range(scene.worlds)]
+        labels = [{**self.placed[world]["labels"], **self.moving.shown(world)} for world in range(scene.worlds)]
         cells = [given[world] for world in range(scene.worlds)]
         reading = self.read(labels, [cell["goal"]["case"] for cell in cells], [cell["arm"]["vacuum"] for cell in cells])
         holding = self.read.held()
