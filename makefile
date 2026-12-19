@@ -94,3 +94,10 @@ cases: training.venv
 	cd training && .venv/bin/python -m cases.tolerances
 	yarn run cases finish
 	@echo done
+
+# A set of cells for training (D303, D341): its floors played and written as one task, then finished, into ARM_CELLS_FOLDER under the name SET; ARGS passes --floors, --seconds, --presets and --first. The cells job's tasks run yarn cells write and yarn cells finish themselves.
+cells:
+	@echo ⌛ writing the cells...
+	yarn run cells write --set $(or $(SET),$(error SET is not set: make cells SET=<name>)) $(ARGS)
+	yarn run cells finish --set $(SET)
+	@echo done
