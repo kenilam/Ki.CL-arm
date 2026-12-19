@@ -6,6 +6,7 @@ type Input = Parameters<typeof rays>[0];
 
 /** The rays' cases (D278): the sensors' distances and the heights of `CASES.rays` samples drawn at random, and one where no ray meets anything. A division has no bars. */
 const part: Part<Input, ReturnType<typeof rays>> = {
+  count: CASES.rays,
   candidates: (samples) => {
     const drawn = samples
       .map((sample) => {

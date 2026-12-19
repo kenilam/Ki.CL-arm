@@ -1,8 +1,6 @@
-import { CASES } from 'arm/training/constants';
-
 import type { Case, Part } from './types';
 
-/** A part's cases from its candidates (D269, D287): the sampled ones within the part's tolerance of a bar dropped, `CASES.count` of the rest picked at random, and every edge kept, each with the engine's output. An edge within its tolerance is an error. */
+/** A part's cases from its candidates (D269, D287): the sampled ones within the part's tolerance of a bar dropped, the part's `count` of the rest picked at random, and every edge kept, each with the engine's output. An edge within its tolerance is an error. */
 const finish = <Input, Output>({
   part,
   candidates,
@@ -44,7 +42,7 @@ const finish = <Input, Output>({
     .toSorted((first, second) => {
       return first.order - second.order;
     })
-    .slice(0, CASES.count)
+    .slice(0, part.count)
     .map(({ one }) => {
       return one;
     });

@@ -10,6 +10,7 @@ import { off } from './off';
 
 /** The limiter's cases (D273): from each sample, the rules arm's move that tick over each joint's top move plus noise as the policy's numbers, its target and change in the last tick as the last ones, the measured angles, and on a share of them the pad held to its speed after a stop (D278), and from the edges. */
 const part: Part<Parameters<typeof limit>[0], ReturnType<typeof limit>> = {
+  count: CASES.count,
   candidates: (samples) => {
     return [
       ...samples.map(({ reading, drive, next }) => {

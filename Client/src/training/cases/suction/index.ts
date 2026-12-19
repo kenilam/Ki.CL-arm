@@ -12,6 +12,7 @@ const DRAW = NUMBERS.tool.draw * NUMBERS.steps * NUMBERS.tick;
 
 /** Suction's cases (D274): the valve and what it does, from each sample's vacuum as the policy would send it, the rules arm's change in draw over the most it can draw in 32 ms, plus noise, or on a share of them a number drawn evenly (D288), and from the edges. */
 const part: Part<Input, ReturnType<typeof suction>> = {
+  count: CASES.count,
   candidates: (samples) => {
     return [
       ...samples.map(({ reading, drive, next }) => {
