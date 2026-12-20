@@ -6,6 +6,7 @@ import type { Part } from './types';
 
 /** A part whose one bar sits at 0, its input how far from it. */
 const PART: Part<number, boolean> = {
+  count: 1000,
   candidates: () => {
     return [];
   },

@@ -1,0 +1,12 @@
+{
+  "l4": {},
+  "cpu": {
+    "run": { "copies": 8, "hours": 0.5, "device": "cpu" },
+    "levels": { "bar": 0, "window": 20 },
+    "delay": { "rise": 0.5 }
+  },
+  "cpu-learn": {
+    "run": { "copies": 8, "hours": 0.5, "device": "cpu" },
+    "levels": { "bar": 1 }
+  }
+}

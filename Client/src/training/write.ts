@@ -8,6 +8,7 @@ import { cut } from './cut';
 import { floor } from './floor';
 import { inventory } from './inventory';
 import { motors } from './motors';
+import { named } from './named';
 import { pick } from './pick';
 import { rays } from './rays';
 import { run, type Command } from './run';
@@ -44,6 +45,7 @@ const write = ({
     small: {
       file: 'small.xml',
       qpos: small.qpos,
+      ...named({ solids, world: small.world }),
       inventory: inventory(small.world),
       motors: motors().map(({ name, commands }) => {
         return { name, ...ran({ solids, commands }) };

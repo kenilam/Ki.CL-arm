@@ -4,6 +4,7 @@ import { SECONDS } from 'arm/policy/joints';
 import type { Given } from 'arm/policy/observation';
 import { link } from 'arm/policy/vectors';
 import type { Part } from 'arm/training/cases/types';
+import { CASES } from 'arm/training/constants';
 
 import { edges } from './edges';
 
@@ -17,6 +18,7 @@ const off = (direction: Parameters<typeof flat>[0]) => {
 
 /** The observation's cases (D268, D278): from each sample, the arm's record and goal as the rules arm had them, and as the last action its servo's change in the last tick and its change in draw over the most it can draw, and from the edges. Its bars are where the pad's across direction and the goal case's x axis, laid flat, start to have a heading. */
 const part: Part<Given, ReturnType<typeof observe>> = {
+  count: CASES.count,
   candidates: (samples) => {
     return [
       ...samples.map(({ reading, goal, drive }) => {

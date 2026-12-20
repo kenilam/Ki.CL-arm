@@ -5,6 +5,7 @@ import numpy as np
 import warp as wp
 
 from tests import hand, plan, reference
+from tests.notes import write
 
 BAND = 1e-3
 CHANGED = newton.ModelFlags.CONSTRAINT_PROPERTIES | newton.ModelFlags.BODY_INERTIAL_PROPERTIES
@@ -25,19 +26,9 @@ def drop(scene, plans, reset):
         scene.solver.reset(scene.state[0], world_mask=mask(scene, reset["worlds"]))
 
 
-def note(scene, world, held, off):
-    name, start, body = held
-    written = {
-        "joints": scene.arm()[world].tolist(),
-        "settle": max(0, off - start) * reference.TICK,
-        "pad": scene.pose(scene.body("gripper", world)),
-    }
-    if body:
-        written["body"] = scene.pose(scene.body(body, world))
-    return name, written
-
-
-def run(scene, streams, waits, reset=None, before=None, watch=None):
+def run(scene, streams, waits, reset=None, before=None, watch=None, read=None):
+    """Each world's commands, its notes written as our engine's are, with what `read` gives for a world and the
+    case a note or a grip names, where given (D344)."""
     plans = [plan.build(commands, wait) for commands, wait in zip(streams, waits)]
     scene.place(np.stack([one["place"] for one in plans]))
     scene.model.joint_q.assign(scene.state[0].joint_q)
@@ -58,16 +49,20 @@ def run(scene, streams, waits, reset=None, before=None, watch=None):
             held = [None if world in reset["worlds"] else one for world, one in enumerate(held)]
         local = step - offset
         events = [(world, event) for world, one in enumerate(plans) for event in one["events"].get(int(local[world]), [])]
+        # A hold's note is written before the events at its end, as our engine's hold ends before its grip.
+        for world, one in enumerate(plans):
+            if int(local[world]) in one["notes"]:
+                name, written = write(scene, world, one["notes"][int(local[world])], off[world], read)
+                notes[world][name] = written
         for world, event in events:
             held[world] = hand.act(scene, world, event)
         if events:
             scene.solver.notify_model_changed(CHANGED)
         if events and watch:
             watch(scene, held)
-        for world, one in enumerate(plans):
-            if int(local[world]) in one["notes"]:
-                name, written = note(scene, world, one["notes"][int(local[world])], off[world])
-                notes[world][name] = written
+        for world, event in events if read else []:
+            if event["do"] == "grip":
+                notes[world][event["note"]] = {"reading": read(world, event["body"])}
         if np.all(local >= lengths):
             return notes
         targets = np.stack([one["targets"][min(int(local[world]), lengths[world] - 1)] for world, one in enumerate(plans)])

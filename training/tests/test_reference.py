@@ -9,12 +9,6 @@ BARS = {"joint": 1e-3, "settle": 0.05, "distance": 0.01, "turn": 2.0, "ray": 1e-
 GRIP = {"worlds": 4, "stagger": 0.25}
 
 
-def started(worlds):
-    scene = Scene(reference.XML["small"], worlds, "cpu")
-    scene.start(reference.SMALL["qpos"], reference.XML["small"])
-    return scene
-
-
 @pytest.mark.parametrize("name", ["small", "full"])
 def test_newton_loads_what_our_engine_built(name):
     ours = reference.WHOLE[name]["inventory"]
@@ -26,7 +20,7 @@ def test_newton_loads_what_our_engine_built(name):
 
 def test_each_joint_steps_and_settles_as_ours():
     motors = reference.SMALL["motors"]
-    notes = replay.run(started(len(motors)), [one["commands"] for one in motors], [0] * len(motors))
+    notes = replay.run(reference.started(len(motors)), [one["commands"] for one in motors], [0] * len(motors))
     for world, one in enumerate(motors):
         ours, theirs = one["notes"][one["name"]], notes[world][one["name"]]
         off = dict(zip(ARM, np.abs(np.subtract(ours["joints"], theirs["joints"])).tolist()))
@@ -37,7 +31,7 @@ def test_each_joint_steps_and_settles_as_ours():
 def test_each_grip_holds_and_releases_as_ours_in_its_own_world():
     payloads = [world % 2 == 0 for world in range(GRIP["worlds"])]
     grips = {one["payload"]: one for one in reference.SMALL["grip"]}
-    scene = started(GRIP["worlds"])
+    scene = reference.started(GRIP["worlds"])
     wrong = []
 
     def isolated(scene, held):
@@ -67,7 +61,7 @@ def test_each_grip_holds_and_releases_as_ours_in_its_own_world():
 
 def test_the_height_rays_hit_what_ours_hit_with_the_arm_and_its_case_left_out():
     cast = reference.SMALL["rays"]
-    scene = started(1)
+    scene = reference.started(1)
     replay.run(scene, [cast["commands"]], [0])
     held = next(command["body"] for command in cast["commands"] if command["do"] == "grip")
     hits = rays.cast(scene, held)

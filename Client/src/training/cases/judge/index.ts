@@ -1,8 +1,9 @@
 import { judge, NUMBERS, weigh } from 'arm/policy';
 import type { Given } from 'arm/policy/judge';
 import type { Part } from 'arm/training/cases/types';
+import { CASES } from 'arm/training/constants';
 
-import { drawn } from './drawn';
+import { drawn } from 'arm/training/cases/drawn';
 import { edges } from './edges';
 
 const { drift, shift, clear, progress } = NUMBERS.judge;
@@ -16,6 +17,7 @@ const gap = (value: number | null | undefined, bar: number) => {
 
 /** The judge's cases (D275): from each sample, the arm's record, its goal and the valve as the rules arm had them, with what the judge carried drawn round its bars, and from the edges. */
 const part: Part<Given, ReturnType<typeof judge>> = {
+  count: CASES.count,
   candidates: (samples) => {
     return [
       ...samples.map(({ reading, goal }) => {

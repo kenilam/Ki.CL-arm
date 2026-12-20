@@ -1,4 +1,5 @@
 import type { World } from 'arm/physics';
+import type { Reading } from 'arm/policy';
 
 type Command =
   | { do: 'place'; joints: number[] }
@@ -10,8 +11,14 @@ type Command =
 type Pose = { at: number[]; turn: number[] };
 
 type Note =
-  | { joints: number[]; settle: number; pad: Pose; body?: Pose }
-  | { weld: number[] };
+  | {
+      joints: number[];
+      settle: number;
+      pad: Pose;
+      body?: Pose;
+      reading?: Reading;
+    }
+  | { weld: number[]; reading: Reading };
 
 type Handlers = {
   [Kind in Command['do']]: (

@@ -81,6 +81,18 @@ training.test: training.venv
 	cd training && .venv/bin/python -m pytest
 	@echo done
 
+# A training run (D354, D357, D365): PROFILE (l4 unless given), RUN and SET, with COPIES or HOURS overriding the
+# profile's; the set read from ARM_CELLS_FOLDER and the run written into ARM_RUNS_FOLDER under its name, which a later
+# execution with the same name goes on from. The training job runs python -m loop itself.
+training.run: training.venv
+	@echo ⌛ training...
+	cd training && ARM_CELLS_FOLDER=$(call env,ARM_CELLS_FOLDER) ARM_RUNS_FOLDER=$(call env,ARM_RUNS_FOLDER) \
+		ARM_TRAINING_COMMIT=$$(git describe --always --dirty) .venv/bin/python -m loop --profile $(or $(PROFILE),l4) \
+		--run $(or $(RUN),$(error RUN is not set: make training.run RUN=<name> SET=<name>)) \
+		--set $(or $(SET),$(error SET is not set: make training.run RUN=<name> SET=<name>)) \
+		$(if $(COPIES),--copies $(COPIES)) $(if $(HOURS),--hours $(HOURS))
+	@echo done
+
 # The scenes and the reference training checks itself against (D260), from our engine, into training/arm.
 reference:
 	@echo ⌛ writing the training reference...

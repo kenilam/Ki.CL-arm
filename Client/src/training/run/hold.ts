@@ -2,6 +2,7 @@ import { mujoco, type World } from 'arm/physics';
 import { BAND } from 'arm/training/constants';
 
 import { id, pose } from './body';
+import { reading } from './reading';
 import type { Command, Note } from './types';
 
 const hold = (
@@ -27,7 +28,12 @@ const hold = (
         joints: Array.from<number>(data.qpos.subarray(0, model.nu)),
         settle: Math.max(0, ...unsettled) * model.opt.timestep,
         pad: pose(world, world.pad),
-        ...(body ? { body: pose(world, id(world, body)) } : {}),
+        ...(body
+          ? {
+              body: pose(world, id(world, body)),
+              reading: reading(world, body),
+            }
+          : {}),
       },
     ],
   ];

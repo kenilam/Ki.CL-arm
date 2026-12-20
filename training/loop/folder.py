@@ -1,0 +1,50 @@
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+import torch
+
+SAME = ("set", "build", "commit", "settings")
+
+
+def variable(name):
+    """The environment's `name`, which must be set."""
+    value = os.environ.get(name)
+    if not value:
+        raise SystemExit(f"{name} is not set")
+    return value
+
+
+def folder(name, under):
+    """`under` in the folder the environment's `name` gives, as the cells writer finds its own (D341)."""
+    return Path(variable(name)) / under
+
+
+class Run:
+    """A run's folder (D353): `run.json` written once at its start, then the newest `kept` checkpoints, the report and
+    the weights. A run whose folder exists goes on from its newest checkpoint, and only with the same set, the same
+    engine build, the same commit and the same settings; the hours are each execution's own."""
+
+    def __init__(self, root, record, kept):
+        self.root, self.kept, self.checkpoints = root, kept, root / "checkpoints"
+        path = root / "run.json"
+        if path.exists():
+            changed = [key for key in SAME if json.loads(path.read_text())[key] != record[key]]
+            if changed:
+                raise SystemExit(f"run {root.name} was started with another {', '.join(changed)}")
+            return
+        self.checkpoints.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({**record, "started": datetime.now(timezone.utc).isoformat()}, indent=2))
+
+    def saved(self):
+        return sorted(self.checkpoints.glob("*.pt"), key=lambda path: int(path.stem))
+
+    def newest(self):
+        saved = self.saved()
+        return torch.load(saved[-1], weights_only=False) if saved else None
+
+    def save(self, iteration, state):
+        torch.save(state, self.checkpoints / f"{iteration}.pt")
+        for old in self.saved()[: -self.kept]:
+            old.unlink()

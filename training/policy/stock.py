@@ -3,6 +3,8 @@ import numpy as np
 from policy import load
 
 FREE = ["cases"]
+PARKED = ["joint_q", "joint_X_p", "shape_transform", "shape_scale", "body_mass", "body_inertia", "shape_material_mu"]
+MOTORS = ["gravcomp", "actuator_gainprm", "actuator_biasprm"]
 MOVED = ["boxes", "cones", "spares", "walkers"]
 STANDING = ["pallets", "belts"]
 
@@ -21,6 +23,9 @@ class Stock:
         self.kinds = {kind: named(names, kind) for kind in FREE + MOVED + STANDING}
         joints = {int(body): joint for joint, body in enumerate(model.joint_child.numpy())}
         owners, worlds = model.shape_body.numpy(), model.shape_world.numpy()
+        self.shapes = [np.flatnonzero(worlds == world) for world in range(scene.worlds)]
+        motors = len(scene.arm_q[0])
+        self.actuators = [np.arange(world * motors, (world + 1) * motors) for world in range(scene.worlds)]
         labels = np.array(load.names(model.shape_label))
         geoms = scene.solver.mjc_geom_to_newton_shape.numpy()
         body2 = model.mujoco.equality_constraint_body2.numpy()
@@ -42,18 +47,18 @@ class Stock:
             # A case's geom has the same number in every copy's MuJoCo model.
             self.geom[name] = int(np.flatnonzero(geoms[0] == self.shape[name][0])[0])
         self.parked = {
-            "joint_q": model.joint_q.numpy().copy(),
-            "joint_X_p": model.joint_X_p.numpy().copy(),
-            "shape_transform": model.shape_transform.numpy().copy(),
-            "shape_scale": model.shape_scale.numpy().copy(),
-            "body_mass": model.body_mass.numpy().copy(),
-            "body_inertia": model.body_inertia.numpy().copy(),
-            "gravcomp": model.mujoco.gravcomp.numpy().copy(),
+            **{field: getattr(model, field).numpy().copy() for field in PARKED},
+            **{field: getattr(model.mujoco, field).numpy().copy() for field in MOTORS},
         }
 
     def park(self, arrays, world):
-        """Every body of `world`'s stock back as the scene file has it: still, at its built size, a case's weld off."""
+        """Every body of `world`'s stock back as the scene file has it: still, at its built size, a case's weld off,
+        and the copy's friction and motors as the file has them."""
         parked = self.parked
+        shapes, rows = self.shapes[world], self.actuators[world]
+        arrays["shape_material_mu"][shapes] = parked["shape_material_mu"][shapes]
+        for field in ("actuator_gainprm", "actuator_biasprm"):
+            arrays[field][rows] = parked[field][rows]
         for name in self.kinds["cases"]:
             q, qd, body, weld = self.q[name][world], self.qd[name][world], self.body[name][world], self.weld[name][world]
             arrays["joint_q"][q : q + 7] = parked["joint_q"][q : q + 7]

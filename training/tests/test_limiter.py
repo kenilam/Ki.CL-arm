@@ -1,8 +1,7 @@
 import pytest
 import torch
 
-from cases import files, limiter as cases
-from cases.tolerances import measure
+from cases import files, limiter as cases, tolerances
 from policy.limiter import limit
 
 COMMITTED = files.committed("limiter")
@@ -26,6 +25,6 @@ def test_the_mirror_limits_each_step_as_ours(dtype):
 
 
 def test_the_kept_tolerance_still_covers_float32_on_the_committed_cases():
-    measured = measure(cases, [one["input"] for one in COMMITTED])
+    measured = tolerances.gaps(cases, [one["input"] for one in COMMITTED])
     kept = files.tolerances()["limiter"]
     assert all(measured[key] <= kept[key] for key in measured), f"measured {measured}, kept {kept}"
