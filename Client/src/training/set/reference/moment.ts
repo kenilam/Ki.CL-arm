@@ -1,4 +1,4 @@
-import { look } from 'arm/controller/world';
+import { read } from 'arm/controller/world';
 import * as physics from 'arm/physics';
 import type { Cell } from 'arm/training/set/cells';
 
@@ -33,7 +33,7 @@ const moment = ({
 
   return {
     at,
-    joints: Array.from(data.qpos.subarray(0, model.nu)),
+    reading: read({ world, vacuum: cell.arm.vacuum, goal: cell.goal.case }),
     cases: physics.placements(world).map(({ id, at: place, quaternion }) => {
       return { id, at: place, quaternion };
     }),
@@ -52,11 +52,8 @@ const moment = ({
     walkers: [...walking].map(([id, { index }]) => {
       return { id, ...body(walkers[index].geom) };
     }),
-    heights: physics.heights(world).map(({ geom, height }) => {
-      return geom < 0 ? null : { hit: label({ world, cell, geom }), height };
-    }),
-    sensors: look(world).map(({ distances, seen }) => {
-      return { distances, seen };
+    hits: physics.heights(world).map(({ geom }) => {
+      return geom < 0 ? null : label({ world, cell, geom });
     }),
   };
 };

@@ -37,5 +37,37 @@
   },
   "rays": {
     "numbers": 7.66444097077823e-07
+  },
+  "tick": {
+    "judge.progress": 4.897877672500883e-06,
+    "judge.stalled": 4.9492364198044925e-05,
+    "judge.late": 4.1801674122154964e-05,
+    "judge.settle": 3.4058322961882936e-06,
+    "judge.spot": 3.5672682896503716e-06,
+    "judge.askew": 1.2709639446098356e-06,
+    "judge.resting": 1.7250755002251594e-06,
+    "judge.rested": 1.2112831979992978e-06,
+    "judge.clear": 4.759796112807635e-06,
+    "judge.rest": 3.422936805108634e-06,
+    "judge.facing": 1.7769154287358577e-06,
+    "judge.still": 1.1124796171985488e-06,
+    "judge.stilled": 1.807836056748292e-06,
+    "judge.best": 2.6338393332991927e-06,
+    "judge.since": 2.5040772051454496e-05,
+    "judge.picked": 5.941551872723494e-07,
+    "judge.seconds": 4.1801674122154964e-05,
+    "limiter.accel": 3.3800166173141716e-06,
+    "limiter.brake": 2.364765805118463e-06,
+    "limiter.pad": 6.476307135589582e-06,
+    "limiter.band": 1.1741135264031755e-05,
+    "limiter.target": 1.902964625877246e-05,
+    "limiter.change": 4.451943511618595e-06,
+    "observation.numbers": 0.00010096112515053934,
+    "observation.pad": 1.2004732863335477e-06,
+    "observation.case": 1.0559405461130211e-06,
+    "rays.numbers": 0.0,
+    "suction.vacuum": 2.979879698550292e-07,
+    "suction.clearance": 4.00512117693097e-06,
+    "observation": 0.00010096112515053934
   }
 }

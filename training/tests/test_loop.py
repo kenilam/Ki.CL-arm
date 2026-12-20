@@ -1,0 +1,49 @@
+import json
+
+import numpy as np
+import pytest
+
+from loop import weights
+from loop.train import train
+from tests.runs import given
+
+SHORT = ("--hours", "0.0001")
+
+
+def folder(tmp_path):
+    return tmp_path / "runs" / "short"
+
+
+def iterations(tmp_path):
+    return [one["iteration"] for one in json.loads((folder(tmp_path) / "report.json").read_text())["iterations"]]
+
+
+def test_a_run_names_what_it_ran_and_goes_on_from_its_newest_checkpoint(tmp_path, monkeypatch):
+    train(given(tmp_path, monkeypatch, *SHORT))
+    first = iterations(tmp_path)
+    started = json.loads((folder(tmp_path) / "run.json").read_text())
+    assert (started["set"], started["build"], started["commit"], started["profile"]) == ("reference", "reference",
+                                                                                        "test", "cpu")
+    assert started["overrides"] == {"copies": 2, "hours": 0.0001} and "hours" not in started["settings"]["run"]
+    train(given(tmp_path, monkeypatch, "--hours", "0.0002"))
+    again = iterations(tmp_path)
+    assert again[: len(first)] == first and again == list(range(1, len(again) + 1)) and len(again) > len(first)
+    saved = sorted(int(path.stem) for path in (folder(tmp_path) / "checkpoints").glob("*.pt"))
+    assert saved[-1] == again[-1] and len(saved) <= 3
+
+
+@pytest.mark.parametrize("changed", [{"extra": ("--copies", "3")}, {"loop": {"clip": 0.3}}])
+def test_a_run_refuses_to_go_on_with_other_settings(tmp_path, monkeypatch, changed):
+    train(given(tmp_path, monkeypatch, *SHORT))
+    with pytest.raises(SystemExit, match="another settings"):
+        train(given(tmp_path, monkeypatch, *SHORT, *changed.get("extra", ()), loop=changed.get("loop")))
+
+
+def test_the_weights_read_back_as_the_policy_computes_them_on_real_inputs(tmp_path, monkeypatch):
+    train(given(tmp_path, monkeypatch, *SHORT))
+    layers = json.loads((folder(tmp_path) / "policy.json").read_text())["layers"]
+    assert [(one["shape"], one["activation"]) for one in layers] == [([256, 1967], "elu"), ([256, 256], "elu"),
+                                                                     ([6, 256], None)]
+    inputs, outputs = weights.check(folder(tmp_path))
+    assert inputs.shape == (32, 1967) and np.abs(inputs).sum(axis=1).min() > 0
+    np.testing.assert_allclose(weights.forward(folder(tmp_path), inputs), outputs, rtol=1e-5, atol=1e-6)

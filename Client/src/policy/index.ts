@@ -9,3 +9,4 @@ export { flat, heading, observe, rays } from './observation';
 export { clearance, pressing } from './pressing';
 export type { Reading } from './reading';
 export { suction } from './suction';
+export { after, before, begin, type Carried, given } from './tick';

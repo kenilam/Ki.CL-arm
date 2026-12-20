@@ -5,14 +5,19 @@ import json
 
 import torch
 
-from cases import files, judge, limiter, observation, rays, suction
+from cases import files, judge, limiter, observation, rays, suction, tick
 
-PARTS = {"judge": judge, "limiter": limiter, "observation": observation, "rays": rays, "suction": suction}
+PARTS = {"judge": judge, "limiter": limiter, "observation": observation, "rays": rays, "suction": suction,
+         "tick": tick}
+
+
+def gaps(part, inputs):
+    wide, narrow = (part.quantities(part.tensors(inputs, dtype)) for dtype in (torch.float64, torch.float32))
+    return {key: float((wide[key] - narrow[key].double()).abs().max()) for key in wide}
 
 
 def measure(part, inputs):
-    wide, narrow = (part.quantities(part.tensors(inputs, dtype)) for dtype in (torch.float64, torch.float32))
-    return {key: 10 * float((wide[key] - narrow[key].double()).abs().max()) for key in wide}
+    return {key: 10 * gap for key, gap in gaps(part, inputs).items()}
 
 
 if __name__ == "__main__":

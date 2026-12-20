@@ -30,12 +30,15 @@ const suction = ({
   }
 
   if (!now) {
-    return { open: now, event: holding ? 'release' : null };
+    return { open: now, event: holding ? ('release' as const) : null };
   }
 
   return {
     open: now,
-    event: goal !== null && pressing({ pad, goal }) ? 'take' : 'missed',
+    event:
+      goal !== null && pressing({ pad, goal })
+        ? ('take' as const)
+        : ('missed' as const),
   };
 };
 

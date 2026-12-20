@@ -2,6 +2,7 @@ import * as physics from 'arm/physics';
 import * as arm from 'arm/model/arm';
 
 import { held } from './body';
+import { reading } from './reading';
 import type { Command, Note } from './types';
 
 const place = (
@@ -32,6 +33,7 @@ const grip = (
         weld: Array.from<number>(
           model.eq_data.subarray(one.weld * size + 3, one.weld * size + 10)
         ),
+        reading: reading(world, body),
       },
     ],
   ];

@@ -31,7 +31,7 @@ const play = ({
     { revision?: number; station: Parameters<typeof goal>[0]['station'] }
   >();
 
-  for (let at = 0; at < seconds; at += tick) {
+  for (let count = 0; count * tick < seconds; count += 1) {
     const before = [...threads].map(([id, { link, station }]) => {
       const saved = last.get(id) ?? link.save({ worlds: false });
       const known = stations.get(id);
@@ -48,7 +48,7 @@ const play = ({
     });
 
     hub.tick(steps);
-    before.forEach(({ id, link, saved, goal: aim, reading }) => {
+    before.forEach(({ id, link, saved, ...read }) => {
       const now = link.save({ worlds: false });
       const keeper =
         keepers.get(id) ??
@@ -60,7 +60,7 @@ const play = ({
       keepers.set(id, keeper);
       last.set(id, now);
       keeper.add({
-        sample: { reading, goal: aim, drive: saved.drive, next: now.drive },
+        sample: { ...read, drive: saved.drive, next: now.drive, tick: count },
         event: happened(saved, now),
       });
     });

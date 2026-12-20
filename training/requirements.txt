@@ -4,5 +4,7 @@ mujoco-warp==4.1.0
 mujoco-core==4.1.0
 numpy==2.5.5
 pytest==9.2.0
+rsl-rl-lib==6.1.0
 scipy==1.18.1
+tensordict==0.15.7
 torch==2.15.0

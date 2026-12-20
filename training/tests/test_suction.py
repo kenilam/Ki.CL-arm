@@ -1,8 +1,7 @@
 import pytest
 import torch
 
-from cases import files, suction as cases
-from cases.tolerances import measure
+from cases import files, suction as cases, tolerances
 from policy.suction import EVENTS, suction
 
 COMMITTED = files.committed("suction")
@@ -20,6 +19,6 @@ def test_the_mirror_opens_takes_and_lets_go_as_ours(dtype):
 
 
 def test_the_kept_tolerance_still_covers_float32_on_the_committed_cases():
-    measured = measure(cases, [one["input"] for one in COMMITTED])
+    measured = tolerances.gaps(cases, [one["input"] for one in COMMITTED])
     kept = files.tolerances()["suction"]
     assert all(measured[bar] <= kept[bar] for bar in measured), f"measured {measured}, kept {kept}"
