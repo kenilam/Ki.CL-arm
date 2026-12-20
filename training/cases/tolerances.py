@@ -11,9 +11,13 @@ PARTS = {"judge": judge, "limiter": limiter, "observation": observation, "rays":
          "tick": tick}
 
 
-def measure(part, inputs):
+def gaps(part, inputs):
     wide, narrow = (part.quantities(part.tensors(inputs, dtype)) for dtype in (torch.float64, torch.float32))
-    return {key: 10 * float((wide[key] - narrow[key].double()).abs().max()) for key in wide}
+    return {key: float((wide[key] - narrow[key].double()).abs().max()) for key in wide}
+
+
+def measure(part, inputs):
+    return {key: 10 * gap for key, gap in gaps(part, inputs).items()}
 
 
 if __name__ == "__main__":

@@ -1,8 +1,7 @@
 import pytest
 import torch
 
-from cases import files, observation, rays
-from cases.tolerances import measure
+from cases import files, observation, rays, tolerances
 from policy.observation import observe, rays as divide
 
 PARTS = {"observation": (observation, observe), "rays": (rays, divide)}
@@ -24,6 +23,6 @@ def test_the_mirror_reads_each_world_as_ours(name, dtype):
 @pytest.mark.parametrize("name", PARTS)
 def test_the_kept_tolerance_still_covers_float32_on_the_committed_cases(name):
     cases, _ = PARTS[name]
-    measured = measure(cases, [one["input"] for one in files.committed(name)])
+    measured = tolerances.gaps(cases, [one["input"] for one in files.committed(name)])
     kept = files.tolerances()[name]
     assert all(measured[key] <= kept[key] for key in measured), f"measured {measured}, kept {kept}"

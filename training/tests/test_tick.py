@@ -1,8 +1,7 @@
 import pytest
 import torch
 
-from cases import files, tick as cases
-from cases.tolerances import measure
+from cases import files, tick as cases, tolerances
 from policy.judge import REASONS, VERDICTS
 from policy.suction import EVENTS
 
@@ -56,6 +55,6 @@ def test_the_halves_run_each_chain_tick_after_tick_as_ours(dtype):
 
 
 def test_the_kept_tolerance_still_covers_float32_on_the_committed_chains():
-    measured = measure(cases, [one["input"] for one in COMMITTED])
+    measured = tolerances.gaps(cases, [one["input"] for one in COMMITTED])
     kept = files.tolerances()["tick"]
     assert all(measured[key] <= kept[key] for key in measured), f"measured {measured}, kept {kept}"
