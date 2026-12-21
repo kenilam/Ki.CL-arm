@@ -13,13 +13,15 @@ KEYS = ["joints", "speeds", "pad_at", "pad_quaternion", "placed_at", "distances"
 
 def test_a_copy_that_takes_its_cell_mid_run_reads_as_a_copy_given_it_at_the_start():
     copies = built([0, 2])
-    first, observed = {key: copies.reading[key][0].clone() for key in KEYS}, copies.observations()
+    observed = copies.observations()
+    first = {key: copies.reading[key][0].clone() for key in KEYS}
     for _ in range(10):
         copies.step(torch.zeros(2, 6))
     give(copies, [1], [0])
+    observations = copies.observations()
     for key in KEYS:
         torch.testing.assert_close(copies.reading[key][1], first[key], msg=key)
-    for name, numbers in copies.observations().items():
+    for name, numbers in observations.items():
         torch.testing.assert_close(numbers[1], observed[name][0], msg=name)
 
 

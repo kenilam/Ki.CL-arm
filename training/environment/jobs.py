@@ -55,8 +55,9 @@ class Jobs:
         return {"copies": copies, "levels": self.level[copies].copy(), "verdicts": verdict.numpy()[copies],
                 "reasons": reason.numpy()[copies]}
 
-    def read(self):
-        """Every copy read as its controller reads its world (D344), with the ids its cell and its records give."""
+    def read(self, heights=False):
+        """Every copy read as its controller reads its world (D344), with the ids its cell and its records give, but
+        for the heights unless asked, which the copies cast once a tick after its takes (D380)."""
         moving = self.copies.moving
         labels = [{**one, **moving.shown(world)} for world, one in enumerate(self.labels)]
-        return self.copies.read(labels, self.aims, self.vacuum)
+        return self.copies.read(labels, self.aims, self.vacuum, heights=heights)
