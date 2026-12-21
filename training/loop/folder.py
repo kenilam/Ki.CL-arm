@@ -41,8 +41,10 @@ class Run:
         return sorted(self.checkpoints.glob("*.pt"), key=lambda path: int(path.stem))
 
     def newest(self):
+        """Read on the CPU wherever it was saved, since torch takes a generator's state only as a CPU tensor; loading
+        the networks puts them back on the run's device."""
         saved = self.saved()
-        return torch.load(saved[-1], weights_only=False) if saved else None
+        return torch.load(saved[-1], map_location="cpu", weights_only=False) if saved else None
 
     def save(self, iteration, state):
         torch.save(state, self.checkpoints / f"{iteration}.pt")

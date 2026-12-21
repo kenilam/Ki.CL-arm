@@ -2,8 +2,10 @@ import json
 
 import numpy as np
 import pytest
+import torch
 
 from loop import weights
+from loop.folder import SAME, Run
 from loop.train import train
 from tests.runs import given
 
@@ -47,3 +49,13 @@ def test_the_weights_read_back_as_the_policy_computes_them_on_real_inputs(tmp_pa
     inputs, outputs = weights.check(folder(tmp_path))
     assert inputs.shape == (32, 1967) and np.abs(inputs).sum(axis=1).min() > 0
     np.testing.assert_allclose(weights.forward(folder(tmp_path), inputs), outputs, rtol=1e-5, atol=1e-6)
+
+
+def test_a_checkpoint_saved_on_the_gpu_loads_on_any_machine(tmp_path, monkeypatch):
+    run = Run(tmp_path / "run", {key: key for key in SAME}, 3)
+    with monkeypatch.context() as gpu:
+        gpu.setattr(torch.serialization, "location_tag", lambda storage: "cuda:0")
+        run.save(1, {"weights": torch.ones(2), "torch": torch.get_rng_state()})
+    saved = run.newest()
+    torch.set_rng_state(saved["torch"])
+    assert saved["weights"].tolist() == [1, 1]
