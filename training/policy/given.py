@@ -32,7 +32,8 @@ def limiter(reading, numbers, slow, carried):
 
 def suction(reading, numbers, carried):
     return {
-        "vacuum": hold(numbers)[:, len(MOVING)], "open": carried["open"], "holding": reading["holding"],
+        "vacuum": hold(numbers[:, len(MOVING)] + carried["open"].to(numbers.dtype) * 2 - 1), "open": carried["open"],
+        "holding": reading["holding"],
         "pad_at": reading["pad_at"], "pad_quaternion": reading["pad_quaternion"], "goal": reading["placed"],
         "goal_at": reading["placed_at"], "goal_quaternion": reading["placed_quaternion"],
         "goal_size": reading["placed_size"],

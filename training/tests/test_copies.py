@@ -38,16 +38,16 @@ def test_each_motor_is_set_ahead_of_its_ramped_target_by_its_kv_over_kp_of_the_r
 def test_a_delayed_copy_acts_on_the_numbers_of_the_tick_before():
     copies = built([0, 0])
     copies.jobs.values["delay"][1] = True
-    copies.step(torch.tensor([[0.3, 0, 0, 0, 0, 0.3]] * 2))
-    assert copies.carried["vacuum"].tolist() == pytest.approx([0.3, 0.0])
+    copies.step(torch.tensor([[0.3, 0, 0, 0, 0, 0.8]] * 2))
+    assert copies.carried["vacuum"].tolist() == pytest.approx([-0.2, -1.0])
     assert copies.carried["change"][0, 0] > 0 and not copies.carried["change"][1].any()
-    copies.step(torch.tensor([[-0.3, 0, 0, 0, 0, -0.3]] * 2))
-    assert copies.carried["vacuum"].tolist() == pytest.approx([-0.3, 0.3])
+    copies.step(torch.tensor([[-0.3, 0, 0, 0, 0, 0.2]] * 2))
+    assert copies.carried["vacuum"].tolist() == pytest.approx([-0.8, -0.2])
 
 
 def test_a_missed_pick_fails_the_job_and_the_copy_takes_a_new_one_counted_in_its_levels_window():
     copies = built([0, 2])
-    opened = torch.tensor([[0, 0, 0, 0, 0, 1.0]] * 2)
+    opened = torch.tensor([[0, 0, 0, 0, 0, 2.0]] * 2)
     out = copies.step(opened)
     assert out["verdict"].tolist() == [VERDICTS.index("failed")] * 2
     assert out["reason"].tolist() == [REASONS.index("missed")] * 2

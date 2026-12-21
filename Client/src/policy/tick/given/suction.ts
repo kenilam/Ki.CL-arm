@@ -13,8 +13,10 @@ const suction = ({
   numbers: number[];
   carried: Carried;
 }) => {
+  const [vacuum] = hold([numbers[JOINTS.length] + (carried.open ? 1 : -1)]);
+
   return {
-    vacuum: hold(numbers)[JOINTS.length],
+    vacuum,
     open: carried.open,
     holding: reading.holding !== null,
     pad: reading.pad,

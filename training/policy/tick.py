@@ -25,8 +25,9 @@ def before(reading, goal, carried):
 
 
 def after(reading, numbers, slow, carried):
-    """Each copy's tick after the network, as our engine's (D343, D359): its numbers held to -1..1, the joints'
-    targets through the limiter, then the valve through suction, with what carries on."""
+    """Each copy's tick after the network, as our engine's (D343, D359, D376): its numbers held to -1..1, the
+    vacuum's after adding +1 while the valve is open and -1 while it's shut, the joints' targets through the limiter,
+    then the valve through suction, with what carries on."""
     valve = given.suction(reading, numbers, carried)
     target, change, cut = limit(**given.limiter(reading, numbers, slow, carried))
     open, event = suction(**valve)

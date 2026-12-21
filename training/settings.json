@@ -21,7 +21,7 @@
     "clip": 0.2,
     "entropy": 0.005,
     "spread": 0.5,
-    "vacuum": -1,
+    "vacuum": 0,
     "activation": "elu",
     "policy": [256, 256],
     "critic": [256, 256, 256]
