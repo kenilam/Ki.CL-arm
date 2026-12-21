@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import * as arm from 'arm/model/arm';
 import { forward, HOME } from 'arm/model/kinematics';
+import { JOINTS } from 'arm/policy/joints';
 
 import { limit } from '.';
 
@@ -29,10 +30,30 @@ test('a still policy holds every joint where it is, and nothing is cut (D273)', 
   assert.deepEqual(asked(STILL), { target: REST, change: STILL, cut: false });
 });
 
-test('a joint picks up speed no faster than its acceleration, 6 rad/s² for the shoulder (D273)', () => {
+test("a number of 1 adds the joint's acceleration cap to its speed, 6 rad/s² for the shoulder, and cuts nothing (D377)", () => {
   const { change, cut } = asked([0, 1, 0, 0, 0]);
 
   assert.ok(Math.abs(change[1] - 6 * SECONDS ** 2) < 1e-12);
+  assert.equal(cut, false);
+});
+
+test('a number of 0 keeps the speed the joint had (D377)', () => {
+  const moving = [0, 0, 0, 0, 0.01];
+  const { change, cut } = asked(STILL, { change: moving });
+
+  change.forEach((value, index) => {
+    assert.ok(Math.abs(value - moving[index]) < 1e-12, `joint ${index}`);
+  });
+  assert.equal(cut, false);
+});
+
+test('a joint pushed past its top speed is held to it, and that counts as a cut (D381)', () => {
+  const { move } = JOINTS[4];
+  const { change, cut } = asked([0, 0, 0, 0, 1], {
+    change: STILL.with(4, move),
+  });
+
+  assert.equal(change[4], move);
   assert.equal(cut, true);
 });
 

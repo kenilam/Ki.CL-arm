@@ -14,6 +14,13 @@ await physics.load();
 const [{ hex }] = ONE_PALLET.stations;
 const { x, z } = centre(hex);
 
+/** The cells that start a job, one each time an arm is given a new case or rest. */
+const starts = (cells: ReturnType<typeof play>) => {
+  return cells.filter(({ origin, job }) => {
+    return origin.time === job.start;
+  });
+};
+
 test('a rules floor played headless gives a cell each time an arm is given a new case, with the arm and its world as they stood, what moved by itself after and how hard it is (D303, D309)', () => {
   let queue: string[] = [];
   const built = floor({
@@ -24,7 +31,7 @@ test('a rules floor played headless gives a cell each time an arm is given a new
       return ids;
     },
   });
-  const cells = play({
+  const all = play({
     floor: {
       ...built,
       obstacles: [
@@ -39,6 +46,7 @@ test('a rules floor played headless gives a cell each time an arm is given a new
     from: { floor: { preset: ONE_PALLET.id }, queue, build: 0 },
     seconds: 25,
   });
+  const cells = starts(all);
   const [first] = cells;
 
   assert.ok(cells.length >= 2, `${cells.length} cells`);
@@ -82,7 +90,7 @@ test('a rules floor played headless gives a cell each time an arm is given a new
     );
   });
   assert.ok(
-    cells.every(({ moving }) => {
+    all.every(({ moving }) => {
       return moving.length === NUMBERS.judge.progress.late / 0.032;
     }),
     "every cell has what moved for the whole of the judge's time"
@@ -150,7 +158,7 @@ test('a rules floor played headless gives a cell each time an arm is given a new
 });
 
 test("a rest cell's time stops once the rules arm's plan ends with the pad at rest (D314, D316)", () => {
-  const cells = play({
+  const all = play({
     floor: floor({
       preset: ONE_PALLET,
       pick: (ids) => {
@@ -160,6 +168,7 @@ test("a rest cell's time stops once the rules arm's plan ends with the pad at re
     from: { floor: { preset: ONE_PALLET.id }, queue: [], build: 0 },
     seconds: 15,
   });
+  const cells = starts(all);
   const [job, rest] = cells;
 
   assert.deepEqual(
@@ -179,4 +188,50 @@ test("a rest cell's time stops once the rules arm's plan ends with the pad at re
       rest.difficulty.distances.spot === null
   );
   assert.equal(rest.difficulty.rules.stopped, false);
+});
+
+test('a job gives a cell at the start of each kind of move toward its goal, its steps counted from its end, and a cell after the pick holds the case and where the pad took it (D376, D382)', () => {
+  const all = play({
+    floor: floor({
+      preset: ONE_PALLET,
+      pick: (ids) => {
+        return ids.slice(-1);
+      },
+    }),
+    from: { floor: { preset: ONE_PALLET.id }, queue: [], build: 0 },
+    seconds: 15,
+  });
+  const [first] = all;
+  const job = all.filter(({ job: { start } }) => {
+    return start === first.job.start;
+  });
+  const last = job.at(-1)!;
+  const at = first.world.cases.find(({ id }) => {
+    return id === first.goal.case;
+  })!.at;
+
+  assert.ok(job.length > 4, `${job.length} cells in the job`);
+  assert.equal(first.origin.time, first.job.start);
+  assert.deepEqual(
+    job.map(({ job: { step } }) => {
+      return step;
+    }),
+    job.map((_, index) => {
+      return job.length - index;
+    })
+  );
+  job.forEach(({ goal, arm, picked }) => {
+    assert.equal(goal.case, first.goal.case);
+    assert.equal(arm.holding === null, picked === null);
+  });
+  assert.equal(last.goal.stage, 'carrying');
+  assert.equal(last.arm.holding, first.goal.case);
+  assert.ok(
+    Math.hypot(
+      last.picked!.x - at.x,
+      last.picked!.y - at.y,
+      last.picked!.z - at.z
+    ) < 0.01,
+    'the case was picked where it stood as the job started'
+  );
 });

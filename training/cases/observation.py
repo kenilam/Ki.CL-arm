@@ -23,6 +23,7 @@ def tensors(inputs, dtype):
         "pad_quaternion": numbers([turn(reading["pad"]["quaternion"]) for reading in readings]),
         "vacuum": numbers([reading["vacuum"] for reading in readings]),
         "holding": torch.tensor([reading["holding"] is not None for reading in readings]),
+        "slow": torch.tensor([one["slow"] for one in inputs]),
         "change": numbers([one["last"]["change"] for one in inputs]),
         "last_vacuum": numbers([one["last"]["vacuum"] for one in inputs]),
         "stage": torch.tensor([STAGES.index(one["goal"]["stage"]) for one in inputs]),

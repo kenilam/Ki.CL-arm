@@ -9,7 +9,7 @@ import { DIRECTIONS } from 'arm/controller/world/fan';
 import { DRIFT, GROUPS, SHIFT, STROKE, TICK } from 'arm/physics/constants';
 import { MANUAL } from 'arm/station/constants';
 
-import { BAND, FLAT, HEIGHTS, PROGRESS, STEPS, VALVE } from './constants';
+import { BAND, FLAT, HEIGHTS, LIFT, PROGRESS, STEPS, VALVE } from './constants';
 
 const { reach, tool } = arm.MODEL;
 const posed = { description: arm.MODEL, values: arm.values(HOME) };
@@ -26,8 +26,8 @@ const NUMBERS = {
   stroke: STROKE,
   valve: VALVE,
   band: BAND,
-  /** The pad's top speeds in metres per second, the rules arm's own (D273): `fast` as it works and `manual` after a stop. */
-  speed: { fast: LINE.fast, manual: MANUAL },
+  /** The pad's top speeds in metres per second, the rules arm's own (D273): `fast` as it works and `manual` after a stop, until the pad is `lift` metres from where the slow start began (D368). */
+  speed: { fast: LINE.fast, manual: MANUAL, lift: LIFT },
   /** How the judge ends a job (D275): `drift`, how near its spot a case, or the pad its rest pose, counts as there; `shift`, how little a case or the pad moves in a tick to count as still; `clear`, how far the pad is from a case it set down; and `progress`, when no progress or the time fails it (D293, D294, D295). */
   judge: { drift: DRIFT, shift: SHIFT, clear: MARGIN, progress: PROGRESS },
   /** The pad at the rest pose, its point and the directions its face points and runs across (D295). */

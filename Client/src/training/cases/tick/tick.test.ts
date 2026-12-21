@@ -20,6 +20,7 @@ const ran = Object.fromEntries(
           cut: after.cut,
           event: after.carried.event,
           vacuum: after.carried.vacuum,
+          slow: before.carried.slow !== null,
         };
       }),
     ];
@@ -74,5 +75,19 @@ test('a cut carries into the next tick, and numbers past 1 are held to it (D359)
       return vacuum;
     }),
     [-1, -1]
+  );
+});
+
+test('a slow start keeps its cap until the pad is 0.3 m from where it began (D368)', () => {
+  assert.deepEqual(
+    ['lift-in', 'lift-out'].map((name) => {
+      return ran[name].map(({ slow }) => {
+        return slow;
+      });
+    }),
+    [
+      [true, true],
+      [false, false],
+    ]
   );
 });

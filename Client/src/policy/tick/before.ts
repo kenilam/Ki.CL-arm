@@ -4,6 +4,7 @@ import { observe, rays } from 'arm/policy/observation';
 import type { Reading } from 'arm/policy/reading';
 
 import * as given from './given';
+import { lift } from './lift';
 import type { Carried } from './types';
 
 const before = ({
@@ -18,15 +19,20 @@ const before = ({
   const { verdict, reason, judged } = judge(
     given.judge({ reading, goal, carried })
   );
+  const next = {
+    ...carried,
+    judged,
+    slow: lift({ pad: reading.pad.at, slow: carried.slow }),
+  };
 
   return {
     verdict,
     reason,
     observation: [
-      ...observe(given.observation({ reading, goal, carried })),
+      ...observe(given.observation({ reading, goal, carried: next })),
       ...rays(reading),
     ],
-    carried: { ...carried, judged },
+    carried: next,
   };
 };
 

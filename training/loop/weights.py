@@ -3,6 +3,8 @@ import json
 import numpy as np
 import torch
 
+from loop.folder import written
+
 
 def write(folder, actor, inputs, activation):
     """The policy as the engine runs it (D352): `policy.json` names each layer's shape, its activation and where its
@@ -18,10 +20,11 @@ def write(folder, actor, inputs, activation):
         at += weights.size + bias.size
     with torch.no_grad():
         outputs = actor({"policy": inputs}).cpu().numpy()
-    (folder / "policy.bin").write_bytes(np.concatenate(numbers).astype("<f4").tobytes())
-    (folder / "policy.json").write_text(json.dumps({"layers": layers}, indent=2))
     check = np.concatenate([inputs.cpu().numpy().ravel(), outputs.ravel()])
-    (folder / "check.bin").write_bytes(check.astype("<f4").tobytes())
+    files = {"policy.bin": np.concatenate(numbers).astype("<f4").tobytes(),
+             "policy.json": json.dumps({"layers": layers}, indent=2).encode(), "check.bin": check.astype("<f4").tobytes()}
+    for name, content in files.items():
+        written(folder / name, lambda path: path.write_bytes(content))
 
 
 def forward(folder, inputs):

@@ -1,10 +1,11 @@
 import torch
 
-from cases import chains, judge, limiter, observation, rays, suction
+from cases import chains, judge, lift, limiter, observation, rays, suction
 from policy import given
 from policy.tick import after, before
 
-PARTS = {"judge": judge, "limiter": limiter, "observation": observation, "rays": rays, "suction": suction}
+PARTS = {"judge": judge, "lift": lift, "limiter": limiter, "observation": observation, "rays": rays,
+         "suction": suction}
 
 
 def batch(group, dtype):
@@ -14,7 +15,6 @@ def batch(group, dtype):
                  | {id for tick in every for id in tick["goal"]["known"]})
     longest = max(1, max(len(tick["reading"]["contacts"]) for tick in every))
     return {
-        "slow": torch.tensor([one["slow"] for one in group]),
         "carried": chains.carried(group, dtype),
         "ticks": [{
             "reading": chains.reading([t["reading"] for t in one], [t["goal"] for t in one], ids, longest, dtype),
@@ -40,14 +40,15 @@ def play(group):
     for tick in group["ticks"]:
         reading, goal, numbers = tick["reading"], tick["goal"], tick["numbers"]
         verdict, reason, observed, judged, _ = before(reading, goal, carried)
-        cut, acted = after(reading, numbers, group["slow"], judged)
+        cut, acted = after(reading, numbers, judged)
         yield {
             "verdict": verdict, "reason": reason, "observation": observed, "judged": judged, "cut": cut,
             "acted": acted,
             "given": {
                 "judge": given.judge(reading, goal, carried),
-                "observation": given.observation(reading, goal, carried),
-                "limiter": given.limiter(reading, numbers, group["slow"], judged),
+                "lift": {key: (reading if key == "pad_at" else carried)[key] for key in ("pad_at", "slow", "slow_at")},
+                "observation": given.observation(reading, goal, judged),
+                "limiter": given.limiter(reading, numbers, judged),
                 "suction": given.suction(reading, numbers, judged),
                 "rays": {"distances": reading["distances"], "heights": reading["heights"]},
             },

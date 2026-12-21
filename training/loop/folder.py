@@ -16,6 +16,14 @@ def variable(name):
     return value
 
 
+def written(path, write):
+    """Writes `path` through `write` under a temporary name beside it, then renames it, so a run cut while saving
+    leaves the last whole file (D378)."""
+    temporary = path.with_name(f"{path.name}.tmp")
+    write(temporary)
+    temporary.replace(path)
+
+
 def folder(name, under):
     """`under` in the folder the environment's `name` gives, as the cells writer finds its own (D341)."""
     return Path(variable(name)) / under
@@ -41,10 +49,12 @@ class Run:
         return sorted(self.checkpoints.glob("*.pt"), key=lambda path: int(path.stem))
 
     def newest(self):
+        """Read on the CPU wherever it was saved, since torch takes a generator's state only as a CPU tensor; loading
+        the networks puts them back on the run's device."""
         saved = self.saved()
-        return torch.load(saved[-1], weights_only=False) if saved else None
+        return torch.load(saved[-1], map_location="cpu", weights_only=False) if saved else None
 
     def save(self, iteration, state):
-        torch.save(state, self.checkpoints / f"{iteration}.pt")
+        written(self.checkpoints / f"{iteration}.pt", lambda path: torch.save(state, path))
         for old in self.saved()[: -self.kept]:
             old.unlink()

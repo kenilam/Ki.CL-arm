@@ -8,17 +8,15 @@ import type { Carried } from './types';
 const after = ({
   reading,
   numbers,
-  slow,
   carried,
 }: {
   reading: Reading;
   numbers: number[];
-  slow: boolean;
   carried: Carried;
 }) => {
   const valve = given.suction({ reading, numbers, carried });
   const { target, change, cut } = limit(
-    given.limiter({ reading, numbers, slow, carried })
+    given.limiter({ reading, numbers, carried })
   );
   const { open, event } = suction(valve);
 

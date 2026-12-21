@@ -22,11 +22,13 @@ const pad = (values: number[]) => {
 };
 
 /**
- * The limiter's rules in their order (D273, D291), each joint's change in
- * radians a tick: what the policy asks, held to the changes in speed the
- * joint's acceleration allows (`allowed`), then to what it can shed before its limits (`room`),
- * the whole step shrunk to the pad's top speed by forward kinematics, and
- * last the target kept within the band round the measured angle (D290).
+ * The limiter's rules in their order (D273, D291, D377), each joint's change
+ * in radians a tick: what the policy asks, its number times the joint's
+ * acceleration cap added to the change let through on the last tick, held to
+ * the joint's top move (D381), then to what it can shed before its limits
+ * (`room`), the whole step shrunk to the pad's top speed by forward
+ * kinematics, and last the target kept within the band round the measured
+ * angle (D290).
  */
 const stages = ({
   action,
@@ -41,14 +43,14 @@ const stages = ({
   joints: number[];
   slow: boolean;
 }) => {
-  const asked = JOINTS.map(({ move }, index) => {
-    return action[index] * move;
+  const asked = JOINTS.map(({ most }, index) => {
+    return change[index] + action[index] * most;
   });
-  const allowed = JOINTS.map(({ most }, index) => {
-    return [change[index] - most, change[index] + most];
+  const fastest = JOINTS.map(({ move }) => {
+    return [-move, move];
   });
-  const accelerated = asked.map((value, index) => {
-    return clamp(value, allowed[index]);
+  const capped = asked.map((value, index) => {
+    return clamp(value, fastest[index]);
   });
   const room = JOINTS.map(({ lower, upper, acceleration }, index) => {
     return [
@@ -56,7 +58,7 @@ const stages = ({
       reach(acceleration, upper - target[index]),
     ];
   });
-  const braked = accelerated.map((value, index) => {
+  const braked = capped.map((value, index) => {
     return clamp(value, room[index]);
   });
   const [from, to] = [
@@ -83,8 +85,8 @@ const stages = ({
 
   return {
     asked,
-    allowed,
-    accelerated,
+    fastest,
+    capped,
     room,
     braked,
     travel,

@@ -61,4 +61,6 @@ def carried(chains, dtype):
         "open": torch.tensor([one["open"] for one in given]),
         "event": torch.tensor([EVENTS.index(one["event"]) for one in given]),
         "vacuum": numbers([one["vacuum"] for one in given]),
+        "slow": torch.tensor([one["slow"] is not None for one in given]),
+        "slow_at": numbers([point(one["slow"] or ORIGIN) for one in given]),
     }
