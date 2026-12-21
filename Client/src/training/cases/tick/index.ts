@@ -28,7 +28,6 @@ const part: Part<Chain, ReturnType<typeof run>[number]['output'][]> = {
         return {
           name: 'sampled',
           input: {
-            slow: Math.random() < CASES.slow,
             carried: carried(chain[0]),
             ticks: chain.map((sample) => {
               return {

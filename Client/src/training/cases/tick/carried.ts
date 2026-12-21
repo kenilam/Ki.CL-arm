@@ -7,9 +7,12 @@ import { CASES } from 'arm/training/constants';
 
 import { DRAW } from './numbers';
 
+/** What a chain carries into its first tick: fresh on a share of them, otherwise as the rules arm had it, and on a share of them a slow start from the first reading's pad (D368). */
 const carried = ({ reading, goal, drive }: Sample): Carried => {
+  const slow = Math.random() < CASES.slow ? reading.pad.at : null;
+
   if (Math.random() < CASES.chains.fresh) {
-    return begin(reading);
+    return { ...begin(reading), slow };
   }
 
   const open = reading.vacuum > 0;
@@ -23,6 +26,7 @@ const carried = ({ reading, goal, drive }: Sample): Carried => {
     open,
     event: null,
     vacuum: Math.min(Math.max((drive.velocity.grip * SECONDS) / DRAW, -1), 1),
+    slow,
   };
 };
 

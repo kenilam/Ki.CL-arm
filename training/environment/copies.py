@@ -32,8 +32,7 @@ class Copies:
         self.levels = levels.Levels([levels.level(one) for one in cells.difficulty], settings["levels"], self.generator)
         self.jobs, self.critic, self.clock = Jobs(self), Critic(self, settings["critic"]), Clock()
         self.carried = self.weighed = self.goal = self.observation = None
-        self.last, self.slow = torch.zeros(copies, self.jobs.lead.shape[1] + 1), torch.zeros(copies, dtype=torch.bool)
-        self.acceleration = torch.zeros(copies, self.jobs.lead.shape[1])
+        self.last, self.acceleration = (torch.zeros(copies, self.jobs.lead.shape[1] + extra) for extra in (1, 0))
         self.take(np.arange(copies))
 
     def take(self, worlds):
@@ -43,7 +42,8 @@ class Copies:
         self.scene.step(0.0)
         self.reading = self.jobs.read()
         part = {key: value[worlds] for key, value in self.reading.items()}
-        _, _, observation, carried, weighed = before(part, goal, begin(part))
+        slow = torch.as_tensor(self.generator.random(len(worlds)) < self.settings["slow"])
+        _, _, observation, carried, weighed = before(part, goal, {**begin(part), "slow": slow, "slow_at": part["pad_at"]})
         self.goal = rows(self.goal, worlds, goal)
         self.carried = rows(self.carried, worlds, carried)
         self.weighed = rows(self.weighed, worlds, {key: weighed[key] for key in KEPT})

@@ -13,13 +13,14 @@ const CASE: Placement = {
 
 const SPOT = { at: { x: 1, y: 0.2, z: 1 }, size: CASE.size, yaw: -0.3 };
 
-/** The arm at its rest pose going back to rest, its last action a small move of every joint with the valve shut. */
+/** The arm at its rest pose going back to rest at full speed, its last action a small move of every joint with the valve shut. */
 const resting = (): Given => {
   const reading = posed();
 
   return {
     reading: { ...reading, holding: null, goal: null },
     goal: { stage: 'rest', spot: null },
+    slow: false,
     last: { change: [0.01, -0.02, 0.03, -0.04, 0.05], vacuum: -1 },
   };
 };

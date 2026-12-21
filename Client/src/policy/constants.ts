@@ -16,4 +16,7 @@ const PROGRESS = { margin: 0.02, seconds: 5, late: 20 };
 /** How much of a direction must be left laid flat for it to point anywhere about the vertical (D298, D301): less, within 5.7° of vertical, and it reads as 0. */
 const FLAT = 0.1;
 
-export { BAND, FLAT, HEIGHTS, PROGRESS, STEPS, VALVE };
+/** How far the pad moves from where a slow start began before its cap lifts, in metres: the distance the arm brakes in from full speed (D176, D368). */
+const LIFT = 0.3;
+
+export { BAND, FLAT, HEIGHTS, LIFT, PROGRESS, STEPS, VALVE };

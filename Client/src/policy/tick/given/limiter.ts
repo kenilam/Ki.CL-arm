@@ -7,12 +7,10 @@ import { hold } from './hold';
 const limiter = ({
   reading,
   numbers,
-  slow,
   carried,
 }: {
   reading: Reading;
   numbers: number[];
-  slow: boolean;
   carried: Carried;
 }) => {
   return {
@@ -20,7 +18,7 @@ const limiter = ({
     target: carried.target,
     change: carried.change,
     joints: reading.joints,
-    slow,
+    slow: carried.slow !== null,
   };
 };
 

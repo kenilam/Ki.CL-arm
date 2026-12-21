@@ -32,7 +32,6 @@ const twice = ({
   carried?: Chain['carried'];
 }): Chain => {
   return {
-    slow: false,
     carried,
     ticks: [
       { reading: first, goal, numbers: one },

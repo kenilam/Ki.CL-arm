@@ -14,13 +14,18 @@ const placed = ({ x, y, z }: Point) => {
 };
 
 /**
- * The arm's own state (D268), 25 numbers for the `arm` model: each limited
+ * The arm's own state (D268), 26 numbers for the `arm` model: each limited
  * joint's angle over its limits to −1..1 and each continuous one as a sine
  * and cosine, the speeds over their top speeds, the pad's place and its
- * facing (D298), the vacuum, whether it holds a case, and the last action,
- * each joint's change over its top move and the vacuum number.
+ * facing (D298), the vacuum, whether it holds a case, whether the slow cap
+ * is on (D368), and the last action, each joint's change over its top move
+ * and the vacuum number.
  */
-const own = ({ reading, last }: Pick<Given, 'reading' | 'last'>) => {
+const own = ({
+  reading,
+  slow,
+  last,
+}: Pick<Given, 'reading' | 'slow' | 'last'>) => {
   return [
     ...JOINTS.flatMap(({ lower, upper }, index) => {
       const angle = reading.joints[index];
@@ -36,6 +41,7 @@ const own = ({ reading, last }: Pick<Given, 'reading' | 'last'>) => {
     ...turned(heading(link(reading.pad.quaternion, NUMBERS.tool.across))),
     reading.vacuum,
     Number(reading.holding !== null),
+    Number(slow),
     ...JOINTS.map(({ move }, index) => {
       return last.change[index] / move;
     }),

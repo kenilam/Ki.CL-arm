@@ -9,7 +9,7 @@ const BAND = 1e-3;
 /** How the cases' inputs are sampled from rules floors (D283, D284): each shipped preset built `builds` times and played `seconds` of floor time, every record within `window` seconds of an event kept, and one every `every` seconds of the rest. */
 const SAMPLE = { builds: 3, seconds: 60, window: 0.25, every: 1 };
 
-/** The cases each part is checked on (D269, D278, D288): `count` sampled inputs, `rays` for the rays' division, the spread of the noise added to the rules arm's moves as the policy's numbers, the share of suction's sampled cases whose vacuum number is drawn evenly from −1 to 1, the share of the limiter's held to the pad's speed after a stop, and how far either side of each bar an edge case is set, in that bar's own unit, the judge's by unit: metres, radians and seconds; and the tick's chains (D351, D360): how many are kept, how many records in a row each runs over, and the share that start fresh. */
+/** The cases each part is checked on (D269, D278, D288): `count` sampled inputs, `rays` for the rays' division, the spread of the noise added to the rules arm's moves as the policy's numbers, the share of suction's sampled cases whose vacuum number is drawn evenly from −1 to 1, the share of the limiter's, the observation's and the tick's held to the pad's speed after a stop (D368), and how far either side of each bar an edge case is set, in that bar's own unit, the judge's by unit: metres, radians and seconds; and the tick's chains (D351, D360): how many are kept, how many records in a row each runs over, and the share that start fresh. */
 const CASES = {
   count: 1000,
   noise: 0.1,
@@ -26,6 +26,7 @@ const CASES = {
     turn: 1e-4,
     time: 1e-3,
     flat: 1e-4,
+    lift: 1e-4,
   },
   rays: 20,
   chains: { count: 50, length: 8, fresh: 0.5 },

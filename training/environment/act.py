@@ -13,7 +13,7 @@ def act(copies, numbers):
     jobs, delayed = copies.jobs, torch.as_tensor(copies.jobs.values["delay"]).unsqueeze(-1)
     acted = torch.where(delayed, copies.last, numbers)
     start, last_change = copies.carried["target"], copies.carried["change"]
-    cut, carried = after(copies.reading, acted, copies.slow, copies.carried)
+    cut, carried = after(copies.reading, acted, copies.carried)
     valve(copies.scene, copies.stock, carried["event"].numpy(), jobs.goals, copies.read.held())
     jobs.vacuum = carried["open"].numpy().astype(float)
     play(copies.scene, copies.moving, start, carried["target"], jobs.lead)

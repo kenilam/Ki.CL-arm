@@ -2,6 +2,7 @@ import { begin } from 'arm/policy';
 import { posed } from 'arm/training/cases/posed';
 
 import { above, CARRY, CASE, TAKE, twice } from './base';
+import { lift } from './lift';
 
 const edges = () => {
   const rest = { ...posed(), goal: CASE };
@@ -54,6 +55,7 @@ const edges = () => {
         carried: { ...begin(rest), change: [0, 0.05, 0.05, 0, 0] },
       }),
     },
+    ...lift(rest),
     {
       name: 'held',
       input: twice({
