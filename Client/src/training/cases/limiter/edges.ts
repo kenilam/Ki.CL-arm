@@ -8,8 +8,8 @@ import { steady } from './steady';
 
 /**
  * The cases at the limiter's edges (D269), from the rest pose: for each
- * joint its change in speed just inside and outside what its acceleration
- * allows, its last change just inside and outside the room before each of
+ * joint its speed just inside and outside its top move (D381), its last
+ * change just inside and outside the room before each of
  * its limits, and its target just inside and outside the band, and the pad
  * moving just under and over each of its top speeds.
  */

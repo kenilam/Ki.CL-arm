@@ -16,6 +16,7 @@ const begin = ({
     open: vacuum > 0,
     event: null,
     vacuum: 0,
+    slow: null,
   };
 };
 

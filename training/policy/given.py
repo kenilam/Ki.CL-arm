@@ -20,19 +20,20 @@ def judge(reading, goal, carried):
 def observation(reading, goal, carried):
     return {
         **{key: reading[key] for key in OWN},
-        "change": carried["change"], "last_vacuum": carried["vacuum"],
+        "slow": carried["slow"], "change": carried["change"], "last_vacuum": carried["vacuum"],
         **{key: goal[key] for key in ("stage", "spot", "spot_at", "spot_yaw")},
     }
 
 
-def limiter(reading, numbers, slow, carried):
+def limiter(reading, numbers, carried):
     return {"action": hold(numbers)[:, :len(MOVING)], "target": carried["target"], "change": carried["change"],
-            "joints": reading["joints"], "slow": slow}
+            "joints": reading["joints"], "slow": carried["slow"]}
 
 
 def suction(reading, numbers, carried):
     return {
-        "vacuum": hold(numbers)[:, len(MOVING)], "open": carried["open"], "holding": reading["holding"],
+        "vacuum": hold(numbers[:, len(MOVING)] + carried["open"].to(numbers.dtype) * 2 - 1), "open": carried["open"],
+        "holding": reading["holding"],
         "pad_at": reading["pad_at"], "pad_quaternion": reading["pad_quaternion"], "goal": reading["placed"],
         "goal_at": reading["placed_at"], "goal_quaternion": reading["placed_quaternion"],
         "goal_size": reading["placed_size"],

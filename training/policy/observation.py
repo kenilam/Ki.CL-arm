@@ -29,8 +29,8 @@ def turned(angle):
     return torch.stack([torch.sin(times), torch.cos(times)], -1)
 
 
-def own(joints, speeds, pad_at, facing, vacuum, holding, change, last_vacuum):
-    """Each world's own state, 25 numbers for the `arm` model (D268), as our engine's own."""
+def own(joints, speeds, pad_at, facing, vacuum, holding, slow, change, last_vacuum):
+    """Each world's own state, 26 numbers for the `arm` model (D268, D368), as our engine's own."""
     angles = [
         (2 * (joints[:, [index]] - limit["lower"]) / (limit["upper"] - limit["lower"]) - 1)
         if "lower" in limit
@@ -40,7 +40,7 @@ def own(joints, speeds, pad_at, facing, vacuum, holding, change, last_vacuum):
     velocity = torch.tensor([limit["velocity"] for limit in JOINTS], dtype=joints.dtype)
     return torch.cat([
         *angles, speeds / velocity, pad_at / OBSERVATION["place"], turned(facing),
-        vacuum.unsqueeze(-1), holding.to(joints.dtype).unsqueeze(-1),
+        vacuum.unsqueeze(-1), holding.to(joints.dtype).unsqueeze(-1), slow.to(joints.dtype).unsqueeze(-1),
         change / (velocity * SECONDS), last_vacuum.unsqueeze(-1),
     ], -1)
 
@@ -65,12 +65,12 @@ def goal(pad_at, facing, stage, placed, placed_at, placed_quaternion, placed_siz
     ], -1)
 
 
-def observe(joints, speeds, pad_at, pad_quaternion, vacuum, holding, change, last_vacuum, stage, placed, placed_at,
-            placed_quaternion, placed_size, spot, spot_at, spot_yaw):
-    """What each world's policy reads before the rays, 46 numbers for the `arm` model, as our engine's observe."""
+def observe(joints, speeds, pad_at, pad_quaternion, vacuum, holding, slow, change, last_vacuum, stage, placed,
+            placed_at, placed_quaternion, placed_size, spot, spot_at, spot_yaw):
+    """What each world's policy reads before the rays, 47 numbers for the `arm` model, as our engine's observe."""
     facing = heading(link(axes(pad_quaternion), NUMBERS["tool"]["across"]))
     return torch.cat([
-        own(joints, speeds, pad_at, facing, vacuum, holding, change, last_vacuum),
+        own(joints, speeds, pad_at, facing, vacuum, holding, slow, change, last_vacuum),
         goal(pad_at, facing, stage, placed, placed_at, placed_quaternion, placed_size, spot, spot_at, spot_yaw),
     ], -1)
 

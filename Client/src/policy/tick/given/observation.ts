@@ -14,6 +14,7 @@ const observation = ({
   return {
     reading,
     goal,
+    slow: carried.slow !== null,
     last: { change: carried.change, vacuum: carried.vacuum },
   };
 };

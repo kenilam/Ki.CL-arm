@@ -22,8 +22,8 @@ def quantities(given):
     """What the limiter's tolerance is measured on, named as our engine's bars, with its outputs, the target and the change."""
     s = stages(**given)
     return {
-        "accel": off(s["asked"], s["allowed"]),
-        "brake": off(s["accelerated"], s["room"]),
+        "speed": off(s["asked"], s["fastest"]),
+        "brake": off(s["capped"], s["room"]),
         "pad": (s["travel"] - s["top"]).abs(),
         "band": off(s["sent"], s["band"]),
         "target": s["next"],

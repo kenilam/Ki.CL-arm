@@ -30,9 +30,16 @@ class Read:
         on = enabled[np.array([self.stock.weld[name] for name in self.cases]).T]
         return [self.cases[int(np.argmax(one))] if one.any() else None for one in on]
 
-    def __call__(self, labels, goals, vacuum, dtype=torch.float32):
+    def heights(self, held=None):
+        """Each copy's heights, the case its pad holds, `held` or else as read, left out of the cast (D340)."""
+        held = self.held() if held is None else held
+        _, heights = self.cast.heights({world: self.stock.geom[name] for world, name in enumerate(held) if name})
+        return heights
+
+    def __call__(self, labels, goals, vacuum, dtype=torch.float32, heights=True):
         """Each copy read with `labels`, its cell's name for each body of the stock it uses, `goals`, the id of the
-        case it takes or sets down or None, and `vacuum`, as its controller has it."""
+        case it takes or sets down or None, and `vacuum`, as its controller has it; without `heights`, the heights
+        read as zeros, for a tick that casts them once after its takes (D380)."""
         scene, stock, contacts = self.scene, self.stock, self.contacts
         poses, held = scene.state[0].body_q.numpy(), self.held()
         aimed = [next((name for name, id in one.items() if goal is not None and id == goal), None) for one, goal in zip(labels, goals)]
@@ -43,7 +50,6 @@ class Read:
         holds = [name is not None and one.get(load.same(name)) == id for name, one, id in zip(held, labels, goals)]
         at, quaternion = pad(poses[self.pad])
         placement = placed(scene, stock, poses, own)
-        _, heights = self.cast.heights({world: stock.geom[name] for world, name in enumerate(held) if name})
         geoms, distances = self.cast.sensors()
         seen = np.zeros((scene.worlds, len(self.sensed) + 1), bool)
         seen[np.arange(scene.worlds)[:, None], self.slot[geoms.reshape(scene.worlds, -1)]] = True
@@ -51,7 +57,8 @@ class Read:
             "joints": scene.arm(), "speeds": scene.state[0].joint_qd.numpy()[scene.arm_qd], "pad_at": at,
             "pad_quaternion": quaternion, "vacuum": np.asarray(vacuum), "placed_at": placement["at"],
             "placed_quaternion": placement["quaternion"], "placed_size": placement["size"],
-            "distances": distances.reshape(scene.worlds, -1), "heights": heights,
+            "distances": distances.reshape(scene.worlds, -1),
+            "heights": self.heights(held) if heights else np.zeros((scene.worlds, self.cast.down[0].shape[1])),
         }
         return {
             **{key: torch.tensor(np.asarray(value, float), dtype=dtype) for key, value in numbers.items()},

@@ -1,16 +1,17 @@
 import type { Saved } from 'arm/controller/state';
-import type { Goal } from 'arm/policy';
+import { type Goal, NUMBERS } from 'arm/policy';
 import type { Thread } from 'arm/station/serve';
 
-import { goal } from 'arm/training/goal';
-
+import { aiming } from './aiming';
 import { follow } from './difficulty';
+import { grips } from './grips';
+import { moves } from './moves';
 import { take } from './take';
 import type { Cell } from './types';
 
-type Station = Parameters<typeof goal>[0]['station'];
+const { late } = NUMBERS.judge.progress;
 
-/** Watches one arm of a floor played headless: each tick it follows the rules arm on the arm's newest cell (D314) and, while `taking`, gives a new cell when the goal its station gives it changes to a new case or to rest (D303). */
+/** Watches one arm of a floor played headless (D303, D376): each tick it follows the rules arm on every cell still within the judge's time (D314); while `taking`, a goal changed to a new case or to rest starts a job with a cell, and each move of a new kind the rules arm starts toward that goal gives one more, until the goal changes or the judge's time from the goal's start runs out. */
 const watch = ({
   thread,
   origin,
@@ -18,10 +19,12 @@ const watch = ({
   thread: Thread;
   origin: Omit<Cell['origin'], 'time'>;
 }) => {
-  let known: { revision?: number; station: Station } | null = null;
+  const aimed = aiming(thread);
+  const started = moves();
+  const gripped = grips(thread);
   let aim: Goal | null = null;
-  let held: string | null = null;
-  let newest: Cell | null = null;
+  let start: number | null = null;
+  let followed: Cell[] = [];
 
   return ({
     saved,
@@ -32,32 +35,44 @@ const watch = ({
     time: number;
     taking: boolean;
   }) => {
-    if (newest) {
-      follow({ cell: newest, saved, held, time });
+    const { held, picked } = gripped(saved.holding);
+
+    followed = followed.filter((cell) => {
+      follow({ cell, saved, held, time });
+
+      return time - cell.origin.time <= late;
+    });
+
+    const moved = started(saved);
+
+    if (!taking && start === null) {
+      return [];
     }
 
-    held = saved.holding;
+    const before = aim;
 
-    if (!taking) {
-      return null;
+    aim = aimed(saved);
+
+    const changed = before !== null && before.case !== aim.case;
+
+    start = changed || (start !== null && time - start > late) ? null : start;
+    start = changed && taking ? time : start;
+
+    if (start === null || (start !== time && !moved)) {
+      return [];
     }
 
-    const station =
-      known && known.revision === saved.plan?.revision
-        ? known.station
-        : thread.station.save({ worlds: false });
-    const was = aim;
+    const cell = take({
+      thread,
+      goal: aim,
+      origin: { ...origin, time },
+      start,
+      picked: aim.case !== null && saved.holding === aim.case ? picked : null,
+    });
 
-    known = { revision: saved.plan?.revision, station };
-    aim = goal({ ...saved, station });
+    followed.push(cell);
 
-    if (!was || was.case === aim.case) {
-      return null;
-    }
-
-    newest = take({ thread, goal: aim, origin: { ...origin, time } });
-
-    return newest;
+    return [cell];
   };
 };
 

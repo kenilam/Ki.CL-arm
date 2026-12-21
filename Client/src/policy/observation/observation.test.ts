@@ -29,6 +29,7 @@ const resting = () => {
   const given: Given = {
     reading,
     goal: { stage: 'rest', spot: null },
+    slow: false,
     last: { change: [0, 0, 0, 0, 0], vacuum: 0 },
   };
 
@@ -55,8 +56,8 @@ const CASE: Placement = {
   quaternion: yawed(0.4),
 };
 
-test('the observation reads 46 numbers for the arm model, then 200 distances and a height a ray (D268)', () => {
-  assert.equal(observe(REST).length, 46);
+test('the observation reads 47 numbers for the arm model, then 200 distances and a height a ray (D268)', () => {
+  assert.equal(observe(REST).length, 47);
   assert.equal(rays(READ).length, 200 + READ.heights.length);
 });
 
@@ -64,11 +65,11 @@ test('at rest the pad faces along its rest pose, and the rest pose is where it s
   const numbers = observe(REST);
 
   close(numbers.slice(15, 17), [0, 1]);
-  close(numbers.slice(25, 28), [0, 0, 1]);
-  numbers.slice(41, 44).forEach((offset) => {
+  close(numbers.slice(26, 29), [0, 0, 1]);
+  numbers.slice(42, 45).forEach((offset) => {
     assert.ok(Math.abs(offset) < 1e-9);
   });
-  close(numbers.slice(44), [0, 1]);
+  close(numbers.slice(45), [0, 1]);
 });
 
 test('a limited joint reads −1 at its lower limit and 1 at its upper, a continuous one a sine and cosine', () => {
@@ -96,7 +97,7 @@ test('a case turned a half turn reads the same, and a missing case or spot reads
       ...REST,
       reading: { ...REST.reading, goal: box },
       goal: { stage: 'carrying', spot },
-    }).slice(28, 41);
+    }).slice(29, 42);
   };
   const spot = { at: { x: 1, y: 0.2, z: 1 }, size: CASE.size, yaw: 0.4 };
   const once = carrying(CASE, spot);
@@ -123,5 +124,14 @@ test('a direction pointing straight up or down has no heading, and one laid flat
   assert.ok(
     Math.abs(heading({ x: Math.cos(0.4), y: 0.5, z: -Math.sin(0.4) }) - 0.4) <
       1e-12
+  );
+});
+
+test('the slow cap reads 1 while it is on, after whether the arm holds a case (D368)', () => {
+  assert.deepEqual(
+    [false, true].map((slow) => {
+      return observe({ ...REST, slow })[19];
+    }),
+    [0, 1]
   );
 });

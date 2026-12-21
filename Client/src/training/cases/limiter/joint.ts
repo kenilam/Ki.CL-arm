@@ -2,12 +2,12 @@ import { NUMBERS } from 'arm/policy';
 import { CASES } from 'arm/training/constants';
 
 import { before } from './before';
-import { MOVE, REST, SECONDS, STILL } from './constants';
+import { MOVE, REST, STILL } from './constants';
 import { steady } from './steady';
 
 const NAMES = ['yaw', 'shoulder', 'elbow', 'wrist', 'roll'];
 
-/** A joint's edges: its change in speed just inside and outside what its acceleration allows, its target just inside and outside the band, and its last change just inside and outside the room before each of its limits. */
+/** A joint's edges: its speed just inside and outside its top move (D381), its target just inside and outside the band, and its last change just inside and outside the room before each of its limits. */
 const joint = ({
   limit,
   index,
@@ -17,10 +17,9 @@ const joint = ({
   index: number;
   sides: { name: string; by: number }[];
 }) => {
-  const { accel, brake, band } = CASES.edge;
+  const { speed, brake, band } = CASES.edge;
   const gentle = 0.01;
   const { acceleration = 0, lower, upper } = limit ?? {};
-  const most = acceleration * SECONDS ** 2;
   const limits = [
     { name: 'lower', at: lower, toward: -1 },
     { name: 'upper', at: upper, toward: 1 },
@@ -29,11 +28,8 @@ const joint = ({
   return sides.flatMap(({ name, by }) => {
     return [
       {
-        name: `accel-${NAMES[index]}-${name}`,
-        input: {
-          ...steady(STILL),
-          action: STILL.with(index, (most + by * accel) / MOVE[index]),
-        },
+        name: `speed-${NAMES[index]}-${name}`,
+        input: steady(STILL.with(index, MOVE[index] + by * speed)),
       },
       {
         name: `band-${NAMES[index]}-${name}`,

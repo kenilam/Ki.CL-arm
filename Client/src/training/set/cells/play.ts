@@ -7,7 +7,7 @@ import { record } from './record';
 import type { Cell } from './types';
 import { watch } from './watch';
 
-/** Plays `floor` headless for `seconds` of floor time, and takes a cell for an arm each time the goal its station gives it changes to a new case or to rest (D303), `from` saying where the floor came from. The floor plays on until each cell has what moved by itself for the whole of the judge's time. */
+/** Plays `floor` headless for `seconds` of floor time, and takes a cell for an arm each time the goal its station gives it changes to a new case or to rest, and at the start of each move of a new kind toward that goal (D303, D376), `from` saying where the floor came from. The floor plays on until each cell has what moved by itself for the whole of the judge's time; then each cell's step is counted from its job's end (D382). */
 const play = ({
   floor,
   from,
@@ -31,20 +31,26 @@ const play = ({
       const saved = thread.link.save({ worlds: false });
       const watcher =
         watched.get(arm) ?? watch({ thread, origin: { ...from, arm } });
-      const cell = watcher({ saved, time, taking: time < seconds });
+      const taken = watcher({ saved, time, taking: time < seconds });
 
       watched.set(arm, watcher);
       record({ open, arm, saved });
-
-      if (cell) {
+      taken.forEach((cell) => {
         cells.push(cell);
         open.add(cell);
-      }
+      });
     });
     hub.tick(steps);
   }
 
   hub.close();
+  Map.groupBy(cells, ({ origin: { arm }, job: { start } }) => {
+    return `${arm} ${start}`;
+  }).forEach((job) => {
+    job.forEach((cell, index) => {
+      cell.job.step = job.length - index;
+    });
+  });
 
   return cells;
 };

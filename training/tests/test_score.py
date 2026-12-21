@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from environment.score import TOP, score
+from environment.score import MOST, score
 from environment.settings import SETTINGS
 
 
@@ -9,10 +9,10 @@ def weighed(now, measured=True, gripped=False):
     return {"now": torch.tensor([now]), "measured": torch.tensor([measured]), "gripped": torch.tensor([gripped])}
 
 
-def scored(before, after, verdict=0, cut=False, change=None):
-    still = torch.zeros(1, len(TOP))
+def scored(before, after, verdict=0, cut=False, acceleration=None):
+    still = torch.zeros(1, len(MOST))
     return {key: value.item() for key, value in score(SETTINGS["score"], torch.tensor([verdict]), torch.tensor([cut]),
-                                                      after, before, still if change is None else change, still).items()}
+                                                      after, before, still if acceleration is None else acceleration, still).items()}
 
 
 def test_progress_earns_its_weight_a_metre_nearer_and_loses_as_much_moving_away():
@@ -33,7 +33,7 @@ def test_a_job_ends_with_its_bonus_or_its_penalty_and_every_tick_costs_its_time(
     assert [parts[key] for key in ("time", "cut", "done", "failed", "jerk")] == pytest.approx([-0.01, -0.01, 0, 0, 0])
 
 
-def test_jerk_is_the_change_of_the_change_over_a_ticks_top_move_squared_and_summed_over_the_joints():
-    change = torch.zeros(1, len(TOP))
-    change[0, 0], change[0, 1] = TOP[0], -2 * TOP[1]
-    assert scored(weighed(0), weighed(0), change=change)["jerk"] == pytest.approx(-0.005 * 5)
+def test_jerk_is_the_change_of_the_acceleration_over_its_cap_squared_and_summed_over_the_joints():
+    acceleration = torch.zeros(1, len(MOST))
+    acceleration[0, 0], acceleration[0, 1] = 1, -2
+    assert scored(weighed(0), weighed(0), acceleration=acceleration)["jerk"] == pytest.approx(-0.005 * 5)

@@ -3,6 +3,7 @@
   "levels": { "bar": 0.8, "window": 1000, "newest": 0.5 },
   "ranges": { "widen": 0.1, "cap": 0.5 },
   "delay": { "rise": 0.1, "most": 0.5 },
+  "slow": 0.2,
   "critic": {
     "cases": 16,
     "passing": 8,
@@ -21,7 +22,7 @@
     "clip": 0.2,
     "entropy": 0.005,
     "spread": 0.5,
-    "vacuum": -1,
+    "vacuum": 0,
     "activation": "elu",
     "policy": [256, 256],
     "critic": [256, 256, 256]

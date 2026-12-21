@@ -176,7 +176,8 @@
   "band": 2,
   "speed": {
     "fast": 1.2,
-    "manual": 0.25
+    "manual": 0.25,
+    "lift": 0.3
   },
   "judge": {
     "drift": {

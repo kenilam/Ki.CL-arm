@@ -16,7 +16,7 @@ const off = (direction: Parameters<typeof flat>[0]) => {
   return Math.abs(flat(direction) - NUMBERS.observation.flat);
 };
 
-/** The observation's cases (D268, D278): from each sample, the arm's record and goal as the rules arm had them, and as the last action its servo's change in the last tick and its change in draw over the most it can draw, and from the edges. Its bars are where the pad's across direction and the goal case's x axis, laid flat, start to have a heading. */
+/** The observation's cases (D268, D278): from each sample, the arm's record and goal as the rules arm had them, the slow cap on in a share of them (D368), and as the last action its servo's change in the last tick and its change in draw over the most it can draw, and from the edges. Its bars are where the pad's across direction and the goal case's x axis, laid flat, start to have a heading. */
 const part: Part<Given, ReturnType<typeof observe>> = {
   count: CASES.count,
   candidates: (samples) => {
@@ -34,6 +34,7 @@ const part: Part<Given, ReturnType<typeof observe>> = {
               goal: reading.goal,
             },
             goal: { stage: goal.stage, spot: goal.spot },
+            slow: Math.random() < CASES.slow,
             last: {
               change: arm.values(drive.velocity).map((speed) => {
                 return speed * SECONDS;

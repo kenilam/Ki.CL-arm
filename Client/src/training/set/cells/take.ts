@@ -1,19 +1,24 @@
 import type { Goal } from 'arm/policy';
+import type { Point } from 'arm/protocol';
 import type { Thread } from 'arm/station/serve';
 
 import { distances, within } from './difficulty';
 import type { Cell } from './types';
 import { world } from './world';
 
-/** The cell for `goal`, which `thread`'s station has just given its arm, taken from the arm as it stands (D303). */
+/** A cell of the job toward `goal` that started at floor time `start`, taken from `thread`'s arm as it stands (D303, D376), its step counted once the job ends. */
 const take = ({
   thread: { link },
   goal,
   origin,
+  start,
+  picked,
 }: {
   thread: Thread;
   goal: Goal;
   origin: Cell['origin'];
+  start: number;
+  picked: Point | null;
 }): Cell => {
   const { drive, world: saved } = link.save({ worlds: true });
   const reading = link.read(goal.case);
@@ -27,6 +32,8 @@ const take = ({
 
   return {
     origin,
+    job: { start, step: 0 },
+    picked,
     arm: { joints, speeds, vacuum, holding, drive },
     world: around,
     goal,

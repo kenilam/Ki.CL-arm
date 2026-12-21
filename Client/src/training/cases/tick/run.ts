@@ -2,21 +2,21 @@ import { after, before, given } from 'arm/policy';
 
 import type { Chain } from './types';
 
-const run = ({ slow, carried: first, ticks }: Chain) => {
+const run = ({ carried: first, ticks }: Chain) => {
   let carried = first;
 
   return ticks.map(({ reading, goal, numbers }) => {
     const judged = before({ reading, goal, carried });
-    const acted = after({ reading, numbers, slow, carried: judged.carried });
+    const acted = after({ reading, numbers, carried: judged.carried });
     const inputs = {
       judge: given.judge({ reading, goal, carried }),
-      observation: given.observation({ reading, goal, carried }),
-      limiter: given.limiter({
+      lift: { pad: reading.pad.at, slow: carried.slow },
+      observation: given.observation({
         reading,
-        numbers,
-        slow,
+        goal,
         carried: judged.carried,
       }),
+      limiter: given.limiter({ reading, numbers, carried: judged.carried }),
       suction: given.suction({ reading, numbers, carried: judged.carried }),
     };
 

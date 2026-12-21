@@ -13,10 +13,19 @@ const MOVE = NUMBERS.joints
     return velocity * SECONDS;
   });
 
+/** Each moving joint's acceleration cap, the most its move changes in a tick. */
+const MOST = NUMBERS.joints
+  .filter(({ type }) => {
+    return type !== 'fixed';
+  })
+  .map(({ limit: { acceleration } = { acceleration: 0 } }) => {
+    return acceleration * SECONDS ** 2;
+  });
+
 /** The rest pose the edges start from, and no change at all. */
 const REST = arm.values(HOME);
 const STILL = REST.map(() => {
   return 0;
 });
 
-export { MOVE, REST, SECONDS, STILL };
+export { MOST, MOVE, REST, SECONDS, STILL };
