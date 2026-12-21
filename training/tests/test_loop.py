@@ -1,4 +1,5 @@
 import json
+import re
 
 import numpy as np
 import pytest
@@ -20,18 +21,30 @@ def iterations(tmp_path):
     return [one["iteration"] for one in json.loads((folder(tmp_path) / "report.json").read_text())["iterations"]]
 
 
-def test_a_run_names_what_it_ran_and_goes_on_from_its_newest_checkpoint(tmp_path, monkeypatch):
+def test_a_run_names_what_it_ran_and_goes_on_from_its_newest_checkpoint(tmp_path, monkeypatch, capsys):
     train(given(tmp_path, monkeypatch, *SHORT))
     first = iterations(tmp_path)
+    capsys.readouterr()
     started = json.loads((folder(tmp_path) / "run.json").read_text())
     assert (started["set"], started["build"], started["commit"], started["profile"]) == ("reference", "reference",
                                                                                         "test", "cpu")
     assert started["overrides"] == {"copies": 2, "hours": 0.0001} and "hours" not in started["settings"]["run"]
     train(given(tmp_path, monkeypatch, "--hours", "0.0002"))
     again = iterations(tmp_path)
+    assert f"] Networks resumed at iteration {first[-1]}\n" in capsys.readouterr().out
     assert again[: len(first)] == first and again == list(range(1, len(again) + 1)) and len(again) > len(first)
     saved = sorted(int(path.stem) for path in (folder(tmp_path) / "checkpoints").glob("*.pt"))
     assert saved[-1] == again[-1] and len(saved) <= 3
+
+
+def test_a_run_says_each_start_phase_iteration_and_save(tmp_path, monkeypatch, capsys):
+    train(given(tmp_path, monkeypatch, *SHORT))
+    lines = [line for line in capsys.readouterr().out.splitlines() if re.match(r"\[|Iteration ", line)]
+    assert [re.sub(r"^\[\d+\.\d s\] ", "", line) for line in lines[:4]] == [
+        "Set reference read, 3 cells", "Copies built, 2", "Networks built", "First tick done"]
+    assert re.fullmatch(r"Iteration 1: level \d, turn 0, jobs \d+ ended, \d+ done, progress -?\d+\.\d\d a job, "
+                        r"score -?\d+\.\d\d a job, tick \d+\.\d\d s", lines[4])
+    assert re.fullmatch(rf"Iteration {iterations(tmp_path)[-1]} saved in \d+\.\d\d s", lines[-1])
 
 
 @pytest.mark.parametrize("changed", [{"extra": ("--copies", "3")}, {"loop": {"clip": 0.3}}])

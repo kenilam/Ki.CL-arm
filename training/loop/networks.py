@@ -2,9 +2,14 @@ import torch
 from rsl_rl.algorithms import PPO
 from rsl_rl.models import MLPModel
 from rsl_rl.storage import RolloutStorage
+from tensordict import TensorDict
 
 GROUPS = {"actor": ["policy"], "critic": ["critic"]}
 NUMBERS = 6
+
+
+def batch(observations, device):
+    return TensorDict(observations, batch_size=[len(observations["policy"])]).to(device)
 
 
 def networks(observations, copies, loop, device):
