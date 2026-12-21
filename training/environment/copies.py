@@ -1,11 +1,11 @@
 import numpy as np
 import torch
 
-from environment import levels
 from environment.act import act
 from environment.clock import Clock
 from environment.critic import Critic
 from environment.jobs import Jobs
+from environment.levels import Levels
 from environment.rows import rows
 from environment.score import score
 from policy.cast import Cast
@@ -29,8 +29,7 @@ class Copies:
         self.scene = scene = Scene(cells.source, copies, device)
         self.stock = Stock(scene, cells.names)
         self.moving, self.read = Moving(scene, self.stock), Read(scene, self.stock, Cast(scene))
-        starts = [cells.difficulty[job[-1]] for job in cells.jobs]
-        self.levels = levels.Levels([levels.level(one) for one in starts], settings["levels"], self.generator)
+        self.levels = Levels.of(cells, settings["levels"], self.generator)
         self.jobs, self.critic, self.clock = Jobs(self), Critic(self, settings["critic"]), Clock()
         self.carried = self.weighed = self.goal = self.observation = None
         self.last, self.acceleration = (torch.zeros(copies, self.jobs.lead.shape[1] + extra) for extra in (1, 0))
@@ -61,7 +60,7 @@ class Copies:
         self.acceleration = acceleration
         self.weighed, self.observation = {key: weighed[key] for key in KEPT}, {"policy": observation}
         ended = self.jobs.ended(verdict, reason)
-        self.levels.record(ended["levels"], ended["verdicts"] == 1)
+        self.levels.record(ended["levels"], ended["steps"], ended["verdicts"] == 1)
         self.clock.mark("reading")
         if len(ended["copies"]):
             self.take(ended["copies"])

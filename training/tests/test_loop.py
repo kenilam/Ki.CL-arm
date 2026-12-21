@@ -42,7 +42,7 @@ def test_a_run_says_each_start_phase_iteration_and_save(tmp_path, monkeypatch, c
     lines = [line for line in capsys.readouterr().out.splitlines() if re.match(r"\[|Iteration ", line)]
     assert [re.sub(r"^\[\d+\.\d s\] ", "", line) for line in lines[:4]] == [
         "Set reference read, 3 cells", "Copies built, 2", "Networks built", "First tick done"]
-    assert re.fullmatch(r"Iteration 1: level \d, turn 0, jobs \d+ ended, \d+ done, progress -?\d+\.\d\d a job, "
+    assert re.fullmatch(r"Iteration 1: level \d, step \d+, turn 0, jobs \d+ ended, \d+ done, progress -?\d+\.\d\d a job, "
                         r"score -?\d+\.\d\d a job, tick \d+\.\d\d s", lines[4])
     assert re.fullmatch(rf"Iteration {iterations(tmp_path)[-1]} saved in \d+\.\d\d s", lines[-1])
 

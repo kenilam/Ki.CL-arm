@@ -6,8 +6,9 @@ from policy.judge import REASONS
 
 class Report:
     """What a run did, iteration by iteration (D353), rewritten whole at each checkpoint since the mounted bucket can't
-    append: the newest level open and the turn, the jobs that ended by level and how many were done, why the rest
-    failed, the mean score a job by part, each part's seconds a tick (D346), and the loop's losses and figures."""
+    append: the newest level open, its step and the turn, the jobs that ended by level and how many were done, the
+    newest level's by the step they started at (D376), why the rest failed, the mean score a job by part, each part's
+    seconds a tick (D346), and the loop's losses and figures."""
 
     def __init__(self, path):
         self.path = path
@@ -16,15 +17,17 @@ class Report:
         self.fresh()
 
     def fresh(self):
-        self.jobs, self.reasons, self.parts, self.ended, self.ticks = {}, {}, {}, 0, 0
+        self.jobs, self.steps, self.reasons, self.parts, self.ended, self.ticks = {}, {}, {}, {}, 0, 0
 
     def tick(self, out):
         """Adds a tick's score to each copy's job, and the jobs that ended on it to the iteration."""
         self.running = {name: part + (self.running[name] if self.running else 0) for name, part in out["score"].items()}
         ended = out["ended"]
-        for level, verdict, reason in zip(ended["levels"].tolist(), ended["verdicts"].tolist(), ended["reasons"].tolist()):
-            jobs = self.jobs.setdefault(str(level), {"done": 0, "ended": 0})
-            jobs["done"], jobs["ended"] = jobs["done"] + (verdict == 1), jobs["ended"] + 1
+        keys = ("levels", "steps", "verdicts", "reasons")
+        for level, step, verdict, reason in zip(*(ended[key].tolist() for key in keys)):
+            for jobs in (self.jobs.setdefault(str(level), {"done": 0, "ended": 0}),
+                         self.steps.setdefault((level, step), {"done": 0, "ended": 0})):
+                jobs["done"], jobs["ended"] = jobs["done"] + (verdict == 1), jobs["ended"] + 1
             if REASONS[reason]:
                 self.reasons[REASONS[reason]] = self.reasons.get(REASONS[reason], 0) + 1
         for name, running in self.running.items():
@@ -34,8 +37,11 @@ class Report:
 
     def close(self, iteration, levels, times, losses, figures):
         """Ends an iteration's entry."""
+        newest = levels.open[-1] + 1
+        steps = {str(step): jobs for (level, step), jobs in sorted(self.steps.items()) if level == newest}
         self.iterations.append({
-            "iteration": iteration, "level": levels.open[-1] + 1, "turn": levels.turn, "jobs": self.jobs,
+            "iteration": iteration, "level": newest, "step": levels.step, "turn": levels.turn, "jobs": self.jobs,
+            "steps": steps,
             "reasons": self.reasons, "score": {name: total / max(self.ended, 1) for name, total in self.parts.items()},
             "tick": {part: seconds / self.ticks for part, seconds in times.items()}, "losses": losses,
             "figures": figures})

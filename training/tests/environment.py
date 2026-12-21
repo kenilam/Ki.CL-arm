@@ -12,7 +12,7 @@ CASE = 16
 def give(copies, worlds, given):
     """Gives each of `worlds` the reference cell `given` names for it, and every later job one of them, in place of
     the levels' draw."""
-    copies.levels.draw = lambda count: (np.resize(given, count), np.full(count, 4))
+    copies.levels.draw = lambda count: (np.resize(given, count), np.full(count, 4), np.full(count, 1))
     copies.take(np.asarray(worlds))
 
 
