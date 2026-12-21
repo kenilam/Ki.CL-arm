@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -7,8 +9,8 @@ from environment.levels import Levels
 SETTINGS = {"bar": 0.8, "window": 10, "newest": 0.5}
 
 
-def measured(took=4.0, stopped=False, walkers=0, others=0, cone=0):
-    return {"rules": {"took": took, "stopped": stopped}, "walkers": {"passing": walkers},
+def measured(took=4.0, stopped=False, walkers=0, others=0, cone=0, case=1.0):
+    return {"rules": {"took": took, "stopped": stopped}, "walkers": {"passing": walkers}, "distances": {"case": case},
             "within": {"others": others, "block": 0, "post": 0, "wall": 0, "cone": cone}}
 
 
@@ -18,6 +20,17 @@ def measured(took=4.0, stopped=False, walkers=0, others=0, cone=0):
 ])
 def test_a_cell_falls_in_the_first_level_whose_limits_it_fits(measures, expected):
     assert level(measures) == expected
+
+
+def test_only_jobs_whose_goal_holds_a_case_are_drawn_and_counted_in_the_levels_and_steps():
+    cells = SimpleNamespace(jobs=[[0], [3, 2, 1], [4], [6, 5]], difficulty=[
+        measured(), measured(case=None), measured(case=None), measured(case=None), measured(cone=2), measured(),
+        measured(),
+    ])
+    levels = Levels.of(cells, SETTINGS, np.random.default_rng(0))
+    assert [jobs.tolist() for jobs in levels.jobs] == [[0, 3], [2], [], [], []]
+    assert levels.last.tolist() == [2, 1, 1, 1, 1]
+    assert set(levels.draw(1000)[0].tolist()) == {0, 3}
 
 
 def test_each_pass_of_the_bar_takes_a_turn_then_opens_the_next_level_with_cells_and_starts_the_window_again():
