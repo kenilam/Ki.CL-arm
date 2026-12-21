@@ -56,8 +56,8 @@ const CASE: Placement = {
   quaternion: yawed(0.4),
 };
 
-test('the observation reads 47 numbers for the arm model, then 200 distances and a height a ray (D268)', () => {
-  assert.equal(observe(REST).length, 47);
+test('the observation reads 50 numbers for the arm model, then 200 distances and a height a ray (D268)', () => {
+  assert.equal(observe(REST).length, 50);
   assert.equal(rays(READ).length, 200 + READ.heights.length);
 });
 
@@ -69,7 +69,7 @@ test('at rest the pad faces along its rest pose, and the rest pose is where it s
   numbers.slice(42, 45).forEach((offset) => {
     assert.ok(Math.abs(offset) < 1e-9);
   });
-  close(numbers.slice(45), [0, 1]);
+  close(numbers.slice(45, 47), [0, 1]);
 });
 
 test('a limited joint reads −1 at its lower limit and 1 at its upper, a continuous one a sine and cosine', () => {
@@ -117,6 +117,25 @@ test('a case turned a half turn reads the same, and a missing case or spot reads
     CASE.size
   );
   assert.deepEqual(carrying(null, null), Array(13).fill(0));
+});
+
+test('the case reads how far it is from its spot over 5 cm, held to −1..1, and zeros without a case or a spot (D384)', () => {
+  const left = (box: Placement | null, spot: Given['goal']['spot']) => {
+    return observe({
+      ...REST,
+      reading: { ...REST.reading, goal: box },
+      goal: { stage: 'carrying', spot },
+    }).slice(47);
+  };
+  const spot = {
+    at: { x: CASE.at.x + 0.01, y: CASE.at.y - 0.2, z: CASE.at.z - 0.025 },
+    size: CASE.size,
+    yaw: 0.4,
+  };
+
+  close(left(CASE, spot), [0.2, -1, -0.5]);
+  assert.deepEqual(left(CASE, null), [0, 0, 0]);
+  assert.deepEqual(left(null, spot), [0, 0, 0]);
 });
 
 test('a direction pointing straight up or down has no heading, and one laid flat turns as the yaw of a case does', () => {

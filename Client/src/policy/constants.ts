@@ -19,4 +19,7 @@ const FLAT = 0.1;
 /** How far the pad moves from where a slow start began before its cap lifts, in metres: the distance the arm brakes in from full speed (D176, D368). */
 const LIFT = 0.3;
 
-export { BAND, FLAT, HEIGHTS, LIFT, PROGRESS, STEPS, VALVE };
+/** What each part of the case's offset from its spot is divided by, in metres, before it's held to −1..1 (D384): a centimetre reads as 0.2, where a place over the reach reads it as 0.004. */
+const OFFSET = 0.05;
+
+export { BAND, FLAT, HEIGHTS, LIFT, OFFSET, PROGRESS, STEPS, VALVE };
