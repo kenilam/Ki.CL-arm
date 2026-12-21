@@ -18,7 +18,7 @@ const CASES = {
   edge: {
     clearance: 1e-4,
     vacuum: 1e-3,
-    accel: 1e-4,
+    speed: 1e-4,
     brake: 1e-4,
     pad: 1e-4,
     band: 1e-4,

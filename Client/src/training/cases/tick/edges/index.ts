@@ -50,7 +50,8 @@ const edges = () => {
       input: twice({
         readings: [rest],
         goal: TAKE,
-        numbers: [[1, 1, 1, 1, 1, 0]],
+        numbers: [[0, 1, 1, 0, 0, 0]],
+        carried: { ...begin(rest), change: [0, 0.05, 0.05, 0, 0] },
       }),
     },
     {

@@ -9,11 +9,15 @@ const DRAW = NUMBERS.tool.draw * SECONDS;
 
 const numbers = ({ drive, next }: Sample) => {
   const [from, to] = [drive.joints, next.joints].map(arm.values);
+  const speeds = arm.values(drive.velocity);
   const drawn = (next.joints.grip - drive.joints.grip) / DRAW;
 
   return [
-    ...JOINTS.map(({ move }, index) => {
-      return (to[index] - from[index]) / move + noise(CASES.noise);
+    ...JOINTS.map(({ most }, index) => {
+      return (
+        (to[index] - from[index] - speeds[index] * SECONDS) / most +
+        noise(CASES.noise)
+      );
     }),
     Math.random() < CASES.even
       ? 2 * Math.random() - 1

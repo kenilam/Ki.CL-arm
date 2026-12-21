@@ -33,6 +33,7 @@ class Copies:
         self.jobs, self.critic, self.clock = Jobs(self), Critic(self, settings["critic"]), Clock()
         self.carried = self.weighed = self.goal = self.observation = None
         self.last, self.slow = torch.zeros(copies, self.jobs.lead.shape[1] + 1), torch.zeros(copies, dtype=torch.bool)
+        self.acceleration = torch.zeros(copies, self.jobs.lead.shape[1])
         self.take(np.arange(copies))
 
     def take(self, worlds):
@@ -47,19 +48,19 @@ class Copies:
         self.carried = rows(self.carried, worlds, carried)
         self.weighed = rows(self.weighed, worlds, {key: weighed[key] for key in KEPT})
         self.observation = rows(self.observation, worlds, {"policy": observation})
-        self.last[worlds] = 0
+        self.last[worlds] = self.acceleration[worlds] = 0
 
     def step(self, numbers):
         """One tick of every copy on the policy's `numbers`: what both networks read next, each copy's score by part,
         its verdict and reason, whether the limiter cut it, and the jobs that ended."""
-        jobs = self.jobs
-        cut, self.carried, self.last, last_change = act(self, numbers)
+        cut, self.carried, self.last, acceleration = act(self, numbers)
         self.clock.mark("physics")
-        self.reading = jobs.read()
+        self.reading = self.jobs.read()
         verdict, reason, observation, self.carried, weighed = before(self.reading, self.goal, self.carried)
-        parts = score(self.settings["score"], verdict, cut, weighed, self.weighed, self.carried["change"], last_change)
+        parts = score(self.settings["score"], verdict, cut, weighed, self.weighed, acceleration, self.acceleration)
+        self.acceleration = acceleration
         self.weighed, self.observation = {key: weighed[key] for key in KEPT}, {"policy": observation}
-        ended = jobs.ended(verdict, reason)
+        ended = self.jobs.ended(verdict, reason)
         self.levels.record(ended["levels"], ended["verdicts"] == 1)
         self.clock.mark("reading")
         if len(ended["copies"]):
