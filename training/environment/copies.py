@@ -29,7 +29,8 @@ class Copies:
         self.scene = scene = Scene(cells.source, copies, device)
         self.stock = Stock(scene, cells.names)
         self.moving, self.read = Moving(scene, self.stock), Read(scene, self.stock, Cast(scene))
-        self.levels = levels.Levels([levels.level(one) for one in cells.difficulty], settings["levels"], self.generator)
+        starts = [cells.difficulty[job[-1]] for job in cells.jobs]
+        self.levels = levels.Levels([levels.level(one) for one in starts], settings["levels"], self.generator)
         self.jobs, self.critic, self.clock = Jobs(self), Critic(self, settings["critic"]), Clock()
         self.carried = self.weighed = self.goal = self.observation = None
         self.last, self.acceleration = (torch.zeros(copies, self.jobs.lead.shape[1] + extra) for extra in (1, 0))
@@ -37,13 +38,12 @@ class Copies:
 
     def take(self, worlds):
         """Gives each of `worlds` a new job (D346, D348, D349); a verdict on its first reading waits for its first tick."""
-        goal = self.jobs.take(worlds)
+        goal, started = self.jobs.take(worlds)
         # A step of no time brings the taken copies' bodies and MuJoCo's geometry up to their cells; nothing moves.
         self.scene.step(0.0)
         self.reading = self.jobs.read()
         part = {key: value[worlds] for key, value in self.reading.items()}
-        slow = torch.as_tensor(self.generator.random(len(worlds)) < self.settings["slow"])
-        _, _, observation, carried, weighed = before(part, goal, {**begin(part), "slow": slow, "slow_at": part["pad_at"]})
+        _, _, observation, carried, weighed = before(part, goal, {**begin(part), **started, "slow_at": part["pad_at"]})
         self.goal = rows(self.goal, worlds, goal)
         self.carried = rows(self.carried, worlds, carried)
         self.weighed = rows(self.weighed, worlds, {key: weighed[key] for key in KEPT})

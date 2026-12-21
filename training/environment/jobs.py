@@ -10,6 +10,18 @@ from policy.read import SENSED
 VALUES = ("friction", "kp", "kv", "delay")
 
 
+def started(cells, copies):
+    """What each job carries into its first tick beside where it stands: where its case's centre was when the pad
+    took it, when its cell is after the pick (D296, D376), and whether it starts slow, `slow` of them (D368)."""
+    picked = [cell["picked"] for cell in cells]
+    return {
+        "picked": torch.tensor([one is not None for one in picked]),
+        "picked_at": torch.tensor([[one["x"], one["y"], one["z"]] if one else [0, 0, 0] for one in picked],
+                                  dtype=torch.float32),
+        "slow": torch.as_tensor(copies.generator.random(len(cells)) < copies.settings["slow"]),
+    }
+
+
 class Jobs:
     """What each copy's job holds beside its world: the cell's ids for the stock's bodies it uses, its goal's case by
     id and by its name in the stock, the level its cell came from, its values and delay (D349), the valve as the
@@ -26,11 +38,12 @@ class Jobs:
                        "delay": np.zeros(count, bool)}
 
     def take(self, worlds):
-        """Writes a new job into each of `worlds` in one batch (D335): a cell drawn by level, values drawn at the
-        ranges' turn, and the cell's first record stood. Gives the jobs' goals as the tick's halves take them."""
+        """Writes a new job into each of `worlds` in one batch (D335): a job drawn by level, its goal's-start cell
+        (D382), values drawn at the ranges' turn, and the cell's first record stood. Gives the jobs' goals as the tick's
+        halves take them, and what each carries into its first tick beside where it stands."""
         copies, stock = self.copies, self.copies.stock
         drawn, levels = copies.levels.draw(len(worlds))
-        cells = [copies.set.cell(at) for at in drawn]
+        cells = [copies.set.cell(copies.set.jobs[at][-1]) for at in drawn]
         values = ranges.draw(copies.levels.turn, len(worlds), len(stock.kinds["cases"]), self.lead.shape[1],
                              copies.settings, copies.generator)
         given = {world: {key: value[at] for key, value in values.items()} for at, world in enumerate(worlds)}
@@ -47,7 +60,7 @@ class Jobs:
             self.values[key][worlds] = values[key]
         mujoco, rows = copies.scene.model.mujoco, np.array([stock.actuators[world] for world in worlds])
         self.lead[worlds] = -mujoco.actuator_biasprm.numpy()[rows, 2] / mujoco.actuator_gainprm.numpy()[rows, 0]
-        return goal([cell["goal"] for cell in cells], known, torch.float32)
+        return goal([cell["goal"] for cell in cells], known, torch.float32), started(cells, copies)
 
     def ended(self, verdict, reason):
         """The copies whose jobs ended on this tick, with the level each job came from, its verdict and reason."""

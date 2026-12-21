@@ -25,8 +25,8 @@ const sample = () => {
     from: { floor: { preset: FLOOR.id }, queue, build: 0 },
     seconds: SECONDS,
   })
-    .filter(({ origin }) => {
-      return origin.arm === ARM;
+    .filter(({ origin, job }) => {
+      return origin.arm === ARM && origin.time === job.start;
     })
     .slice(0, REPLAY.cells)
     .map((cell) => {

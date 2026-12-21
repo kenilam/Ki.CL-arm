@@ -32,10 +32,13 @@ type Difficulty = {
 };
 
 /**
- * One job's start, for training to practise (D303), in the arm's own frame:
+ * A start for training to practise (D303, D376), in the arm's own frame:
  * where it came from, so it can be played again (the floor's preset, the
  * queue its build took, which build of it, the arm and the floor time in
- * seconds); the arm as the policy reads it, with its motors' state; what
+ * seconds); its job, by the floor time of its goal's start, and its step
+ * counted from the job's end, a step at each change of kind of move, 1 being the start of the last, the arrive into the spot (D376, D382);
+ * where the case's centre was when the pad took it, once it has; the arm as
+ * the policy reads it, with its motors' state; what
  * stands round it as its MuJoCo world has it; the goal its station gave;
  * what moves by itself, the cases other worlds hold within its reach and the
  * people walking near it, as the hub sent them to the arm for each 32 ms of
@@ -50,6 +53,8 @@ type Cell = {
     arm: string;
     time: number;
   };
+  job: { start: number; step: number };
+  picked: Point | null;
   arm: Pick<Reading, 'joints' | 'speeds' | 'vacuum' | 'holding'> & {
     drive: Drive;
   };
