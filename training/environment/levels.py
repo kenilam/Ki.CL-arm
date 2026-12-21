@@ -25,9 +25,12 @@ class Levels:
 
     @classmethod
     def of(cls, cells, settings, generator):
-        """The levels of a set's jobs, each from its goal's-start cell, and how many steps each job has (D382)."""
+        """The levels of a set's jobs, each from its goal's-start cell, and how many steps each job has (D382). A job
+        whose goal holds no case, going back to rest, gets no level, so it's never drawn (D383)."""
         jobs = cells.jobs
-        return cls([level(cells.difficulty[job[-1]]) for job in jobs], [len(job) for job in jobs], settings, generator)
+        starts = [cells.difficulty[job[-1]] for job in jobs]
+        levels = [level(start) if start["distances"]["case"] is not None else 0 for start in starts]
+        return cls(levels, [len(job) for job in jobs], settings, generator)
 
     def draw(self, count):
         """`count` new jobs, with the level each came from, counted from 1, and the step it starts at, counted from its
