@@ -1,5 +1,6 @@
 import json
 
+from loop.folder import written
 from policy.judge import REASONS
 
 
@@ -41,4 +42,4 @@ class Report:
         self.fresh()
 
     def write(self):
-        self.path.write_text(json.dumps({"iterations": self.iterations}))
+        written(self.path, lambda path: path.write_text(json.dumps({"iterations": self.iterations})))

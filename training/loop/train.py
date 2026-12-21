@@ -1,3 +1,5 @@
+import signal
+import threading
 import time
 
 import torch
@@ -21,9 +23,10 @@ def save(run, iteration, ppo, copies, report, settings):
     status.say(f"Iteration {iteration} saved in {time.monotonic() - began:.2f} s")
 
 
-def stretch(ppo, copies, report, observations, settings, first):
+def stretch(ppo, copies, report, observations, settings, first, stop):
     """Every copy plays a stretch of ticks on the policy's draws, then the stretch's returns are worked out; the
-    execution's `first` stretch says when its first tick is done, the kernels' compiling included (D379)."""
+    execution's `first` stretch says when its first tick is done, the kernels' compiling included (D379). Once `stop`
+    is set, the stretch ends after the tick under way with nothing, its ticks dropped (D378)."""
     device = settings["run"]["device"]
     with torch.inference_mode():
         for tick in range(settings["loop"]["stretch"]):
@@ -36,13 +39,19 @@ def stretch(ppo, copies, report, observations, settings, first):
             report.tick(out)
             if first and not tick:
                 status.phase("First tick done")
+            if stop.is_set():
+                return None
         ppo.compute_returns(observations)
     return observations
 
 
 def train(given):
     """A training run (D353, D354, D357): every copy plays a stretch of ticks on the policy's draws, then PPO updates
-    both networks from their scores; a checkpoint every `checkpoint` minutes and at the end of the execution's hours."""
+    both networks from their scores; a checkpoint every `checkpoint` minutes and at the end of the execution's hours.
+    A SIGTERM, as Cloud Run sends 10 s before it stops a task, saves the same way after the tick under way, then exits
+    with 143, so the execution shows as failed (D378)."""
+    stop = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
     settings = given["settings"]
     size = settings["run"]
     run, copies, ppo, iteration = start(given)
@@ -51,7 +60,9 @@ def train(given):
     saved = started
     copies.clock.read()
     while time.monotonic() - started < size["hours"] * 3600:
-        observations = stretch(ppo, copies, report, observations, settings, iteration == resumed)
+        observations = stretch(ppo, copies, report, observations, settings, iteration == resumed, stop)
+        if observations is None:
+            break
         losses, figures = ppo.update()
         copies.clock.mark("network")
         iteration += 1
@@ -60,4 +71,8 @@ def train(given):
         if time.monotonic() - saved >= size["checkpoint"] * 60:
             save(run, iteration, ppo, copies, report, settings)
             saved = time.monotonic()
+    if stop.is_set():
+        status.say(f"SIGTERM, stopping at iteration {iteration}")
     save(run, iteration, ppo, copies, report, settings)
+    if stop.is_set():
+        raise SystemExit(143)
