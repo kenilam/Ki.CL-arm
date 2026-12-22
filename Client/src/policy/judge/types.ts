@@ -25,7 +25,7 @@ type Given = {
   judged: Judged;
 };
 
-/** Why a job failed (D250, D275): a touch it shouldn't make, something its sensors saw that wasn't known, a pick with nothing pressed, no progress, or too long. */
-type Reason = 'touch' | 'seen' | 'missed' | 'stalled' | 'late';
+/** Why a job failed (D250, D275): a touch it shouldn't make, something its sensors saw that wasn't known, a pick with nothing pressed, a case let go with nothing under it (D393), no progress, or too long. */
+type Reason = 'touch' | 'seen' | 'missed' | 'dropped' | 'stalled' | 'late';
 
 export type { Given, Judged, Reason };

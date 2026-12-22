@@ -7,7 +7,7 @@ from policy.suction import EVENTS, link
 
 KINDS = ["pad", "arm", "carried", "goal", "pile", "obstacle", "walker"]
 VERDICTS = [None, "done", "failed"]
-REASONS = [None, "touch", "seen", "missed", "late", "stalled"]
+REASONS = [None, "touch", "seen", "missed", "dropped", "late", "stalled"]
 JUDGE = NUMBERS["judge"]
 
 
@@ -25,6 +25,12 @@ def touched(contacts, settling):
     pad = has("pad") & has("carried", "goal")
     settled = settling.unsqueeze(-1) & has("carried") & has("pile", "goal")
     return (own & ~pad & ~settled).any(-1)
+
+
+def dropped(contacts, event):
+    """Whether each world's valve let its goal's case go with nothing under it (D393), as our engine's dropped."""
+    on = (contacts == KINDS.index("goal")).any(-1) & (contacts == KINDS.index("pile")).any(-1)
+    return (event == EVENTS.index("release")) & ~on.any(-1)
 
 
 def moved(at, quaternion, before_at, before_quaternion):
@@ -96,6 +102,7 @@ def judge(**given):
         touched(given["contacts"], settling),
         (given["seen"] & ~given["known"]).any(-1),
         given["event"] == EVENTS.index("missed"),
+        dropped(given["contacts"], given["event"]),
     ], -1)
     finished = ~stops.any(-1) & done(given, w)
     reasons = torch.cat([

@@ -63,6 +63,18 @@ test('a release is followed by done on the next tick', () => {
   );
 });
 
+test('a case let go with nothing under it fails as dropped on the next tick (D393)', () => {
+  assert.deepEqual(
+    ran.dropped.map(({ event, reason }) => {
+      return { event, reason };
+    }),
+    [
+      { event: 'release', reason: null },
+      { event: null, reason: 'dropped' },
+    ]
+  );
+});
+
 test('a cut carries into the next tick, and numbers past 1 are held to it (D359)', () => {
   assert.deepEqual(
     ran.cut.map(({ cut }) => {

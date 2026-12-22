@@ -162,6 +162,21 @@ test('the links touching anything, the pad touching another case, or a sighting 
   assert.deepEqual(verdict({ event: 'missed' }), ['failed', 'missed']);
 });
 
+test('a case let go with nothing under it fails the job, after a touch on the same tick (D393)', () => {
+  const on = [[{ kind: 'goal' as const }, { kind: 'pile' as const }]];
+  const link = [[{ kind: 'arm' as const }, { kind: 'pile' as const }]];
+
+  assert.deepEqual(verdict({ event: 'release' }), ['failed', 'dropped']);
+  assert.deepEqual(verdict({ event: 'release' }, { contacts: on }), [
+    'done',
+    null,
+  ]);
+  assert.deepEqual(verdict({ event: 'release' }, { contacts: link }), [
+    'failed',
+    'touch',
+  ]);
+});
+
 test('a job fails with no 2 cm of progress for 5 s, or once 20 s have gone (D293)', () => {
   const away = { ...SET, at: { ...SET.at, x: 0.5 } };
   const waiting = (judged: Partial<Given['judged']>) => {
