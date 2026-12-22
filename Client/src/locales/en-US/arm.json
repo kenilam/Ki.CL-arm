@@ -310,6 +310,7 @@
   "status_waits": "awaiting",
   "status_walker": "waiting: {{obstacles}} nearby",
   "status_walled": "walled in: retry",
+  "summary": "Factory Arm is a simulated factory floor you can build and watch. One hub hands out the work, and each robot arm picks cases off pallets and belts and stacks them at the other end. Every arm senses its surroundings, plans its own movements and runs in a MuJoCo physics world of its own. The floor runs on your device, or on my server in remote mode.",
   "tab_obstacles": "Obstacles",
   "tab_preset": "Preset",
   "tab_stations": "Stations",
