@@ -57,10 +57,10 @@ def test_a_run_refuses_to_go_on_with_other_settings(tmp_path, monkeypatch, chang
 def test_the_weights_read_back_as_the_policy_computes_them_on_real_inputs(tmp_path, monkeypatch):
     train(given(tmp_path, monkeypatch, *SHORT))
     layers = json.loads((folder(tmp_path) / "policy.json").read_text())["layers"]
-    assert [(one["shape"], one["activation"]) for one in layers] == [([256, 1971], "elu"), ([256, 256], "elu"),
+    assert [(one["shape"], one["activation"]) for one in layers] == [([256, 1968], "elu"), ([256, 256], "elu"),
                                                                      ([6, 256], None)]
     inputs, outputs = weights.check(folder(tmp_path))
-    assert inputs.shape == (32, 1971) and np.abs(inputs).sum(axis=1).min() > 0
+    assert inputs.shape == (32, 1968) and np.abs(inputs).sum(axis=1).min() > 0
     np.testing.assert_allclose(weights.forward(folder(tmp_path), inputs), outputs, rtol=1e-5, atol=1e-6)
 
 

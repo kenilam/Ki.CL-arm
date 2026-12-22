@@ -9,16 +9,7 @@ import { DIRECTIONS } from 'arm/controller/world/fan';
 import { DRIFT, GROUPS, SHIFT, STROKE, TICK } from 'arm/physics/constants';
 import { MANUAL } from 'arm/station/constants';
 
-import {
-  BAND,
-  FLAT,
-  HEIGHTS,
-  LIFT,
-  OFFSET,
-  PROGRESS,
-  STEPS,
-  VALVE,
-} from './constants';
+import { BAND, FLAT, HEIGHTS, LIFT, PROGRESS, STEPS, VALVE } from './constants';
 
 const { reach, tool } = arm.MODEL;
 const posed = { description: arm.MODEL, values: arm.values(HOME) };
@@ -46,13 +37,12 @@ const NUMBERS = {
     across: chain.toArm(turn({ matrix: held, direction: tool.across })),
   },
   /** The heights' rays: each starts at the pad's highest reach in any pose, every link straight up, and its height is divided by the pad's highest reach hand down (D280); they stand in rows over the disc the pad can reach hand down, fixed to the base (D272). */
-  /** What the observation divides by (D268, D299): places by the pad's highest reach hand down, which divides the heights too, sizes by the housing's long side, distances by the sensors' range, the case's offset from its spot by `offset` (D384); and how much of a direction laid flat gives it a heading (D298). */
+  /** What the observation divides by (D268, D299): places by the pad's highest reach hand down, which divides the heights too, sizes by the housing's long side, distances by the sensors' range; and how much of a direction laid flat gives it a heading (D298). */
   observation: {
     place: scale,
     size: 2 * HOUSING.half[0],
     range: RANGE,
     flat: FLAT,
-    offset: OFFSET,
   },
   heights: {
     start: LINK.base + LINK.upper + LINK.fore + LINK.hand,

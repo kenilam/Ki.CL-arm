@@ -56,7 +56,8 @@ class Copies:
         self.clock.mark("physics")
         self.reading = self.jobs.read()
         verdict, reason, observation, self.carried, weighed = before(self.reading, self.goal, self.carried)
-        parts = score(self.settings["score"], verdict, cut, weighed, self.weighed, acceleration, self.acceleration)
+        parts = score(self.settings["score"], verdict, cut, weighed, self.weighed, self.reading["held"], acceleration,
+                      self.acceleration)
         self.acceleration = acceleration
         self.weighed, self.observation = {key: weighed[key] for key in KEPT}, {"policy": observation}
         ended = self.jobs.ended(verdict, reason)

@@ -1,8 +1,9 @@
 import { begin } from 'arm/policy';
 import { posed } from 'arm/training/cases/posed';
 
-import { above, CARRY, CASE, TAKE, twice } from './base';
+import { above, CASE, TAKE, twice } from './base';
 import { lift } from './lift';
+import { release } from './release';
 
 const edges = () => {
   const rest = { ...posed(), goal: CASE };
@@ -27,25 +28,7 @@ const edges = () => {
         numbers: [[...still.slice(0, 5), 2]],
       }),
     },
-    {
-      name: 'release',
-      input: twice({
-        readings: [set, { ...set, holding: null }],
-        goal: CARRY,
-        numbers: [[...still.slice(0, 5), -2], still],
-        carried: {
-          ...begin(set),
-          open: true,
-          judged: {
-            seconds: 2,
-            best: 0.1,
-            since: 1,
-            picked: CASE.at,
-            last: { pad: set.pad, goal: CASE },
-          },
-        },
-      }),
-    },
+    ...release(set),
     {
       name: 'cut',
       input: twice({
