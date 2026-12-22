@@ -1,6 +1,6 @@
 # Ki.CL-arm
 
-The Factory Arm experiment on [ki-cl.com](https://ki-cl.com/experiments/factory-arm): a factory floor where one hub hands out the work and each robot arm picks cases off pallets and belts and stacks them, in a MuJoCo physics world of its own. The floor runs on the visitor's device, or, in remote mode, on our runner.
+The Factory Arm experiment on [ki-cl.com](https://ki-cl.com/experiments/factory-arm): a factory floor where one hub hands out the work and each robot arm picks cases off pallets and belts and stacks them, in a MuJoCo physics world of its own. The floor runs on the visitor's device, or, in remote mode, on my server.
 
 It has three parts, none of which knows where Ki.CL places it:
 
