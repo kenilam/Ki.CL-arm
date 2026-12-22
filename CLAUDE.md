@@ -63,7 +63,7 @@ Cases, telemetry, troubles and refusals are read every frame, so they're refs th
 
 ### Remote mode
 
-The console slice also holds remote mode (`use-console/remote`, D211, D212): the visitor's wish beside the console's `side`, and each way remote mode ends told in the bell, one id per kind, the wish turned off with it; `tell` pushes one of its notices without ending it.
+The console slice also holds remote mode (`use-console/remote`, D211, D212): the visitor's wish, kept beside the console's `side`. Whichever way remote mode ends, the slice turns the wish off and tells the visitor in the bell, with one notice id per kind of ending. `tell` pushes one of those notices without ending remote mode.
 
 While the wish is on, the floor is here and the tab is shown, a slot is reserved with `armFloorReserve` and the floor moved with `remote` (`use-reserve`): after the click, on the return from a hidden tab, and after a close that was the hidden move.
 
