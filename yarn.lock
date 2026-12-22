@@ -2302,10 +2302,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@module-federation/error-codes@npm:2.9.5":
-  version: 2.9.5
-  resolution: "@module-federation/error-codes@npm:2.9.5"
-  checksum: 10c0/c0dd7844e0f52ca25e8c5a81dabd189a5f5c6f95bc620a25d326e4ed439068790a3e14db5754a74a131e20ec678c93189ed2784a2026d6eb6cd3850d1f58f89f
+"@module-federation/error-codes@npm:2.9.7":
+  version: 2.9.7
+  resolution: "@module-federation/error-codes@npm:2.9.7"
+  checksum: 10c0/7d53d288b95c88bfb1fcf4a1e4405cfd9865be09270a9bc870d7c2643624c40ed31f9921eb1f55a2499527aa332afc70fdab5e5ccefff19450cc09683d147d40
   languageName: node
   linkType: hard
 
@@ -2328,13 +2328,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@module-federation/runtime-core@npm:2.9.5":
-  version: 2.9.5
-  resolution: "@module-federation/runtime-core@npm:2.9.5"
+"@module-federation/runtime-core@npm:2.9.7":
+  version: 2.9.7
+  resolution: "@module-federation/runtime-core@npm:2.9.7"
   dependencies:
-    "@module-federation/error-codes": "npm:2.9.5"
-    "@module-federation/sdk": "npm:2.9.5"
-  checksum: 10c0/f07e165e354d9822e94aa64924b4bf84f72dc93514e1553645ac1267c9fe5055cae78267a6dcabc1e89109d043db0927b5226b22631bdb1f87a94c9c8119c4e7
+    "@module-federation/error-codes": "npm:2.9.7"
+    "@module-federation/sdk": "npm:2.9.7"
+  checksum: 10c0/2f00502a2c4df7348f8f58869cbc0062ea5b04358803340fb7d83a35e3a869ef85cc93195a226ff5ed42aa5d7ef0cb2e156a63ea27183dc31d4b7a750d5be0de
   languageName: node
   linkType: hard
 
@@ -2350,13 +2350,13 @@ __metadata:
   linkType: hard
 
 "@module-federation/runtime@npm:^2.9.4":
-  version: 2.9.5
-  resolution: "@module-federation/runtime@npm:2.9.5"
+  version: 2.9.7
+  resolution: "@module-federation/runtime@npm:2.9.7"
   dependencies:
-    "@module-federation/error-codes": "npm:2.9.5"
-    "@module-federation/runtime-core": "npm:2.9.5"
-    "@module-federation/sdk": "npm:2.9.5"
-  checksum: 10c0/2f2caa3bf538187a8977e6c2ecfc87f8dd7282ab70d974e8657f341217af59fc8043f97216544aa226aa50c279ef897edc59be02ed4eae61ac6966b5bc5ce53e
+    "@module-federation/error-codes": "npm:2.9.7"
+    "@module-federation/runtime-core": "npm:2.9.7"
+    "@module-federation/sdk": "npm:2.9.7"
+  checksum: 10c0/fea0cc79f2d36f16820f6d96c94fdd9fc677f38a1cf73c8d39100b83fb88be8f43acf39c54aaeee4fc7682dc9ec97be3a6cf4e1ae7786b12bc9a54d12702f365
   languageName: node
   linkType: hard
 
@@ -2367,10 +2367,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@module-federation/sdk@npm:2.9.5":
-  version: 2.9.5
-  resolution: "@module-federation/sdk@npm:2.9.5"
-  checksum: 10c0/157ba30d0c38d066407059b3724c6ea61f991c015e904736a1eecdbcb54ffa7b5acf7b66d449ee9dc69fdfcecc28981f8011c7696afe6e15ca87a2b754c86ecb
+"@module-federation/sdk@npm:2.9.7":
+  version: 2.9.7
+  resolution: "@module-federation/sdk@npm:2.9.7"
+  checksum: 10c0/8da1f2b00056923b13580e6b2aa43e50503b8fd785ecf55004fb0fa6e09b3654d3d4201ab3dd6f5e2a90cf8165f67c344e0fb4c16cabfe51b4cd56452525cd01
   languageName: node
   linkType: hard
 
