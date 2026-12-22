@@ -12,7 +12,7 @@ __all__ = ["JOINTS", "OBSERVATION", "SECONDS", "STAGES", "flat", "heading", "obs
 
 def observe(joints, speeds, pad_at, pad_quaternion, vacuum, holding, slow, change, last_vacuum, stage, placed,
             placed_at, placed_quaternion, placed_size, spot, spot_at, spot_yaw):
-    """What each world's policy reads before the rays, 50 numbers for the `arm` model, as our engine's observe."""
+    """What each world's policy reads before the rays, 47 numbers for the `arm` model, as our engine's observe."""
     facing = heading(link(axes(pad_quaternion), NUMBERS["tool"]["across"]))
     return torch.cat([
         own(joints, speeds, pad_at, facing, vacuum, holding, slow, change, last_vacuum),
