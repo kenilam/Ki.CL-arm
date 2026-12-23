@@ -7,8 +7,8 @@ from policy.judge import REASONS
 class Report:
     """What a run did, iteration by iteration (D353), rewritten whole at each checkpoint since the mounted bucket can't
     append: the newest level open, its step and the turn, the jobs that ended by level and how many were done, the
-    newest level's by the step they started at (D376), why the rest failed, the mean score a job by part, each part's
-    seconds a tick (D346), and the loop's losses and figures."""
+    newest level's by the step they started at (D376), why the rest failed, over every job and by step, the mean score
+    a job by part, each part's seconds a tick (D346), and the loop's losses and figures."""
 
     def __init__(self, path):
         self.path = path
@@ -25,11 +25,12 @@ class Report:
         ended = out["ended"]
         keys = ("levels", "steps", "verdicts", "reasons")
         for level, step, verdict, reason in zip(*(ended[key].tolist() for key in keys)):
-            for jobs in (self.jobs.setdefault(str(level), {"done": 0, "ended": 0}),
-                         self.steps.setdefault((level, step), {"done": 0, "ended": 0})):
+            started = self.steps.setdefault((level, step), {"done": 0, "ended": 0, "reasons": {}})
+            for jobs in (self.jobs.setdefault(str(level), {"done": 0, "ended": 0}), started):
                 jobs["done"], jobs["ended"] = jobs["done"] + (verdict == 1), jobs["ended"] + 1
             if REASONS[reason]:
-                self.reasons[REASONS[reason]] = self.reasons.get(REASONS[reason], 0) + 1
+                for reasons in (self.reasons, started["reasons"]):
+                    reasons[REASONS[reason]] = reasons.get(REASONS[reason], 0) + 1
         for name, running in self.running.items():
             self.parts[name] = self.parts.get(name, 0.0) + float(running[ended["copies"]].sum())
             running[ended["copies"]] = 0
