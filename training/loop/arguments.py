@@ -2,7 +2,7 @@ import argparse
 
 from environment.settings import PROFILES, SETTINGS
 
-OVERRIDES = {"copies": int, "hours": float}
+OVERRIDES = {"copies": int, "hours": float, "seed": int}
 
 
 def merged(base, change):
@@ -15,7 +15,7 @@ def merged(base, change):
 
 
 def arguments(given=None):
-    """A run as executed (D357): its name and set, its profile, and the copies and hours it overrides; its settings
+    """A run as executed (D357): its name and set, its profile, and the copies, hours and seed it overrides; its settings
     are the defaults with the profile's values, then the overrides."""
     parser = argparse.ArgumentParser(prog="python -m loop")
     parser.add_argument("--profile", default="l4", choices=sorted(PROFILES))
