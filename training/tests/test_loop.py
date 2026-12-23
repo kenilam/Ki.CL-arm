@@ -50,7 +50,7 @@ def test_a_run_says_each_start_phase_iteration_and_save(tmp_path, monkeypatch, c
 @pytest.mark.parametrize("changed", [{"extra": ("--copies", "3")}, {"loop": {"clip": 0.3}}])
 def test_a_run_refuses_to_go_on_with_other_settings(tmp_path, monkeypatch, changed):
     train(given(tmp_path, monkeypatch, *SHORT))
-    with pytest.raises(SystemExit, match="another settings"):
+    with pytest.raises(SystemExit, match="run short differs from how it was started: settings"):
         train(given(tmp_path, monkeypatch, *SHORT, *changed.get("extra", ()), loop=changed.get("loop")))
 
 
