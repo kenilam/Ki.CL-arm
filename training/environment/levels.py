@@ -8,11 +8,12 @@ from environment.level import LEVELS, level
 class Levels:
     """Where new jobs come from and when training steps (D348, D349, D376). A new job is drawn from the newest level
     open with the chance `newest`, and otherwise from one of the levels before it, each alike, then a job of that level
-    evenly. Inside the newest level a ladder steps back from each job's end: a job starts at the newest step with the
-    chance `newest`, and otherwise evenly over the steps passed, one with fewer steps at its goal's start; earlier
-    levels' jobs start at their goal's start. Once the newest step's last `window` jobs pass the bar, the ladder steps
-    back; past its last step, every job at its goal's start, the ranges take their turn, and the next pass opens the
-    next level at its first step. Each step starts the window again, and a level with no jobs is passed over."""
+    evenly. Inside the newest level a ladder steps back from each job's end. It opens at the step `first`, where a job
+    starts evenly at any step up to it and all of them count toward the bar (D418); past it a job starts at the newest
+    step with the chance `newest`, and otherwise evenly over the steps passed, one with fewer steps at its goal's start;
+    earlier levels' jobs start at their goal's start. Once the newest step's last `window` jobs pass the bar, the ladder
+    steps back; past its last step, every job at its goal's start, the ranges take their turn, and the next pass opens
+    the next level at its first step. Each step starts the window again, and a level with no jobs is passed over."""
 
     def __init__(self, levels, steps, settings, generator):
         levels, steps = np.asarray(levels), np.asarray(steps)
@@ -20,7 +21,7 @@ class Levels:
         self.last = np.array([steps[jobs].max() if len(jobs) else 1 for jobs in self.jobs])
         self.open = [next(at for at, jobs in enumerate(self.jobs) if len(jobs))]
         self.settings, self.generator = settings, generator
-        self.step, self.turn, self.turned = 1, 0, False
+        self.step, self.turn, self.turned = settings["first"], 0, False
         self.window = deque(maxlen=settings["window"])
 
     @classmethod
@@ -40,14 +41,17 @@ class Levels:
         picked = self.generator.choice(earlier, count) if earlier else np.full(count, newest)
         levels = np.where(fresh, newest, picked)
         jobs = np.array([self.generator.choice(self.jobs[at]) for at in levels], int)
-        top = self.generator.random(count) < self.settings["newest"]
-        passed = self.generator.integers(1, max(self.step, 2), count)
+        opening = self.step == self.settings["first"]
+        top = (self.generator.random(count) < self.settings["newest"]) & (not opening)
+        passed = self.generator.integers(1, self.step + opening, count)
         steps = np.where(levels == newest, np.where(top, self.step, passed), self.last[levels])
         return jobs, levels + 1, steps
 
     def record(self, levels, steps, done):
         """Counts the jobs that ended, by the level each came from, the step it started at and whether it was done."""
-        newest = (np.asarray(levels) == self.open[-1] + 1) & (np.asarray(steps) == self.step)
+        steps = np.asarray(steps)
+        counted = steps <= self.step if self.step == self.settings["first"] else steps == self.step
+        newest = (np.asarray(levels) == self.open[-1] + 1) & counted
         self.window.extend(np.asarray(done)[newest].tolist())
         if len(self.window) == self.window.maxlen and np.mean(self.window) >= self.settings["bar"]:
             self.advance()
@@ -69,5 +73,5 @@ class Levels:
         elif not self.turned:
             self.turn, self.turned = self.turn + 1, True
         elif later:
-            self.open, self.step, self.turned = [*self.open, later[0]], 1, False
+            self.open, self.step, self.turned = [*self.open, later[0]], self.settings["first"], False
         self.window.clear()

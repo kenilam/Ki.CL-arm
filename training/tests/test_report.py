@@ -12,7 +12,7 @@ def out(scores, ended, verdicts, reasons):
 
 
 def test_a_job_is_scored_over_all_its_ticks_and_counted_in_the_iteration_it_ended(tmp_path):
-    report, levels = Report(tmp_path / "report.json"), Levels([1, 1], [1, 1], {"window": 4, "bar": 1, "newest": 0.5}, None)
+    report, levels = Report(tmp_path / "report.json"), Levels([1, 1], [1, 1], {"window": 4, "bar": 1, "newest": 0.5, "first": 1}, None)
     report.tick(out([1.0, 2.0], [], [], []))
     report.close(1, levels, {"physics": 2.0}, {}, {})
     report.tick(out([3.0, 4.0], [0], [1], [0]))
