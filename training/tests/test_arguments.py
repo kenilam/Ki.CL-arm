@@ -19,3 +19,10 @@ def test_a_setting_the_defaults_dont_have_fails():
         merged(SETTINGS, {"levels": {"barr": 0}})
     with pytest.raises(SystemExit):
         arguments(["--run", "a", "--set", "first", "--bar", "0"])
+
+
+@pytest.mark.parametrize("name", ["l4-third.", "L4-third", "l4 third", "-third", "../third"])
+def test_a_run_whose_name_wouldnt_do_for_its_folder_is_refused(name, capsys):
+    with pytest.raises(SystemExit):
+        arguments([f"--run={name}", "--set", "first"])
+    assert "isn't a run's name" in capsys.readouterr().err
