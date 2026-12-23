@@ -16,10 +16,23 @@ import { needs } from './needs';
 
 await physics.load();
 
-const SETTINGS = { floors: 1, seconds: 5, presets: 1, first: 0 };
+const SETTINGS = {
+  floors: 1,
+  seconds: 5,
+  presets: 1,
+  first: 0,
+  far: 0.3,
+  near: 0.05,
+};
 
 test("the set's floors are numbered, the presets first and then recipes seeded from the first seed, and dealt to the tasks in turn (D328)", () => {
-  const settings = { floors: 3, seconds: 60, presets: 2, first: 100 };
+  const settings = {
+    ...SETTINGS,
+    floors: 3,
+    seconds: 60,
+    presets: 2,
+    first: 100,
+  };
 
   assert.deepEqual(numbers({ task: 1, tasks: 4, settings }), [1, 5, 9]);
   assert.deepEqual(

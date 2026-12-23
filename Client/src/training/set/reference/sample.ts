@@ -24,6 +24,7 @@ const sample = () => {
     floor: built,
     from: { floor: { preset: FLOOR.id }, queue, build: 0 },
     seconds: SECONDS,
+    marks: [],
   })
     .filter(({ origin, job }) => {
       return origin.arm === ARM && origin.time === job.start;
