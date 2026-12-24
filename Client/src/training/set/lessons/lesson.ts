@@ -1,17 +1,18 @@
 import * as world from 'arm/controller/world';
 import * as physics from 'arm/physics';
-import { after, before, begin as carry } from 'arm/policy';
-import type { Cell } from 'arm/training/set/cells';
+import { after, before } from 'arm/policy';
 
 import { act } from './act';
 import { begin } from './begin';
+import { carry } from './carry';
 import { moves } from './moves';
 import { numbers } from './numbers';
-import type { Lesson } from './types';
+import type { Lesson, Start } from './types';
 
-/** The rules arm setting down the case it holds in `cell`, a step every 32 ms until the judge ends the job (D441). */
-const lesson = ({ goal, moving, picked, ...cell }: Cell): Lesson => {
-  const arm = begin({ goal, moving, picked, ...cell });
+/** The rules arm finishing the set-down in `cell`, a step every 32 ms until the judge ends the job (D441). */
+const lesson = (start: Start): Lesson => {
+  const { goal, moving: records } = start.cell;
+  const arm = begin(start);
   const steps: Lesson['steps'] = [];
   const read = () => {
     return world.read({
@@ -21,8 +22,7 @@ const lesson = ({ goal, moving, picked, ...cell }: Cell): Lesson => {
     });
   };
   const first = read();
-  const fresh = carry(first);
-  let carried = { ...fresh, judged: { ...fresh.judged, picked } };
+  let carried = carry({ ...start, first });
   let cut = false;
 
   arm.plan = {
@@ -44,7 +44,7 @@ const lesson = ({ goal, moving, picked, ...cell }: Cell): Lesson => {
       return { verdict, reason, cut, steps };
     }
 
-    const moved = moving[steps.length];
+    const moved = records[steps.length];
     const from = arm.drive;
 
     if (moved) {

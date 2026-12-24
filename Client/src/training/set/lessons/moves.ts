@@ -6,20 +6,27 @@ import { LIFT } from 'arm/training/constants';
 
 import { turn } from './turn';
 
-/** The rules arm's last moves with the case it holds, from wherever it stands (D441): straight to the spot, let go, and straight up. */
+/** The rules arm's last moves with the case it holds, from wherever it stands (D441): straight to the spot, let go, and straight up; or only up, once the case is let go. */
 const moves = ({
-  reading: { joints, goal: held },
+  reading: { joints, holding, goal: held },
   goal: { spot },
 }: {
   reading: Reading;
   goal: Goal;
 }): Instruction[] => {
   if (!held || !spot) {
-    throw new Error('A lesson starts with a case held and a spot for it');
+    throw new Error('A lesson starts with a case and a spot for it');
   }
 
   const at = arm.joints({ values: joints, grip: 1 });
   const pad = forward(at);
+
+  if (!holding) {
+    const up = { at: { ...pad, y: pad.y + LIFT }, facing: bearing(at) };
+
+    return [{ do: 'move', to: up, ease: 'leave' }];
+  }
+
   const hangs = Math.hypot(
     held.at.x - pad.x,
     held.at.y - pad.y,

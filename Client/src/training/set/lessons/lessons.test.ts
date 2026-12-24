@@ -46,7 +46,7 @@ test('the rules arm sets its case down from each near start, letting go once, in
     assert.ok(found.length > 0, `no cell at start ${index}`);
   });
   starts.flat().forEach((cell) => {
-    const { verdict, reason, cut, steps: made } = lesson(cell);
+    const { verdict, reason, cut, steps: made } = lesson({ cell, moving: false });
     const released = made.filter(({ numbers }) => {
       return numbers.at(-1) === -2;
     });
