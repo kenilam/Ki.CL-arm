@@ -17,8 +17,8 @@ def give(copies, worlds, given):
 
 
 def built(given):
-    """Copies playing the reference cells `given`, copy to cell, at our values."""
-    copies = Copies(SET, len(given), "cpu", SETTINGS, 0)
+    """Copies playing the reference cells `given`, copy to cell, at our values, none starting slow."""
+    copies = Copies(SET, len(given), "cpu", {**SETTINGS, "slow": 0}, 0)
     give(copies, range(len(given)), given)
     return copies
 

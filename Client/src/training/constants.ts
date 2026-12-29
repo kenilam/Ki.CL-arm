@@ -32,7 +32,14 @@ const CASES = {
   chains: { count: 50, length: 8, fresh: 0.5 },
 };
 
-const CELLS = { floors: 84, seconds: 60, presets: 10, first: 0 };
+const CELLS = {
+  floors: 84,
+  seconds: 60,
+  presets: 10,
+  first: 0,
+  far: 0.3,
+  near: 0.05,
+};
 
 const REPLAY = { cells: 3, at: [0.5, 1, 2] };
 

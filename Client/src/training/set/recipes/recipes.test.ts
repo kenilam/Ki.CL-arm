@@ -118,6 +118,7 @@ test("a recipe's floor plays and gives its arms work, each cell naming the recip
     }),
     from: { floor: { seed: 7 }, queue: [], build: 0 },
     seconds: 10,
+    marks: [],
   });
 
   assert.ok(cells.length > 0);

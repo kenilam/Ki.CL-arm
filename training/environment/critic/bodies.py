@@ -32,6 +32,6 @@ def apart(at, pad_at, there):
 def bodies(stock, kind):
     """Each copy's bodies and shapes of one kind of the stock: [copies, bodies]."""
     names = stock.kinds[kind]
-    count = len(stock.body[names[0]]) if names else 0
-    return tuple(np.array([table[name] for name in names], int).T.reshape(count, len(names))
+    copies = len(next(iter(stock.body.values())))
+    return tuple(np.array([table[name] for name in names], int).T.reshape(copies, len(names))
                  for table in (stock.body, stock.shape))

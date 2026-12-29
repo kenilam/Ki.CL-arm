@@ -45,6 +45,7 @@ test('a rules floor played headless gives a cell each time an arm is given a new
     },
     from: { floor: { preset: ONE_PALLET.id }, queue, build: 0 },
     seconds: 25,
+    marks: [],
   });
   const cells = starts(all);
   const [first] = cells;
@@ -167,6 +168,7 @@ test("a rest cell's time stops once the rules arm's plan ends with the pad at re
     }),
     from: { floor: { preset: ONE_PALLET.id }, queue: [], build: 0 },
     seconds: 15,
+    marks: [],
   });
   const cells = starts(all);
   const [job, rest] = cells;
@@ -200,6 +202,7 @@ test('a job gives a cell at the start of each kind of move toward its goal, its 
     }),
     from: { floor: { preset: ONE_PALLET.id }, queue: [], build: 0 },
     seconds: 15,
+    marks: [],
   });
   const [first] = all;
   const job = all.filter(({ job: { start } }) => {
@@ -233,5 +236,51 @@ test('a job gives a cell at the start of each kind of move toward its goal, its 
       last.picked!.z - at.z
     ) < 0.01,
     'the case was picked where it stood as the job started'
+  );
+});
+
+test("a case job gives three more cells near its set-down, as the carried case comes within each mark of its spot and as the rules arm's place begins, the place its step 1 (D418)", () => {
+  const marks = [0.3, 0.05];
+  const one = (given: number[]) => {
+    const all = play({
+      floor: floor({
+        preset: ONE_PALLET,
+        pick: (ids) => {
+          return ids.slice(-1);
+        },
+      }),
+      from: { floor: { preset: ONE_PALLET.id }, queue: [], build: 0 },
+      seconds: 15,
+      marks: given,
+    });
+
+    return all.filter(({ job: { start } }) => {
+      return start === all[0].job.start;
+    });
+  };
+  const without = one([]);
+  const job = one(marks);
+  const [far, near, place] = job.slice(-3);
+
+  assert.equal(job.length, without.length + marks.length);
+  assert.deepEqual(
+    job.slice(-4).map(({ job: { step } }) => {
+      return step;
+    }),
+    [4, 3, 2, 1]
+  );
+  assert.equal(job.at(-4)!.origin.time, without.at(-2)!.origin.time);
+  assert.equal(place.origin.time, without.at(-1)!.origin.time);
+  [far, near, place].forEach(({ arm, goal, difficulty }, index) => {
+    assert.equal(arm.holding, goal.case);
+    assert.ok(
+      difficulty.distances.spot! <= [...marks, marks[1]][index],
+      `${difficulty.distances.spot} m from its spot`
+    );
+  });
+  assert.ok(far.difficulty.distances.spot! > marks[1]);
+  assert.ok(
+    place.difficulty.distances.spot! < NUMBERS.judge.drift.distance,
+    `the place starts ${place.difficulty.distances.spot} m from the spot`
   );
 });

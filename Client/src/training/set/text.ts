@@ -40,6 +40,7 @@ function* text({
       floor: built,
       from: { floor: from, queue, build: number },
       seconds: settings.seconds,
+      marks: [settings.far, settings.near],
     });
 
     for (const cell of cells) {

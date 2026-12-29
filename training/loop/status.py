@@ -16,7 +16,7 @@ def iteration(entry):
     jobs = entry["jobs"].values()
     ended, done = sum(one["ended"] for one in jobs), sum(one["done"] for one in jobs)
     score = entry["score"]
+    mean = f"progress {score['progress']:.2f} a job, score {sum(score.values()):.2f} a job, " if ended else ""
     say(f"Iteration {entry['iteration']}: level {entry['level']}, step {entry['step']}, turn {entry['turn']}, "
-        f"jobs {ended} ended, {done} done, "
-        f"progress {score['progress']:.2f} a job, score {sum(score.values()):.2f} a job, "
+        f"jobs {ended} ended, {done} done, {entry['reasons'].get('dropped', 0)} dropped, {mean}"
         f"tick {sum(entry['tick'].values()):.2f} s")

@@ -14,7 +14,7 @@ def batch(observations, device):
 
 def networks(observations, copies, loop, device):
     """The policy and the judging network with rsl_rl's PPO training both (D264, D356, D366). The policy reads its
-    1,968 numbers and the judging network its 2,352; neither normalises them, since their scales are fixed (D268,
+    1,971 numbers and the judging network its 2,355; neither normalises them, since their scales are fixed (D268,
     D352). The policy's six numbers spread round its output, and the vacuum's starts at `vacuum`, 0, so the valve's state
     changes by chance about 1 tick in 750 either way (D376)."""
     spread = {"class_name": "GaussianDistribution", "init_std": loop["spread"]}

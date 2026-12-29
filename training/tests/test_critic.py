@@ -1,8 +1,10 @@
 import pytest
 import torch
 
+from environment.copies import Copies
 from environment.settings import SETTINGS
 from policy.observation import OBSERVATION
+from policy.set import Set
 from tests import cells
 from tests.environment import blocks, built
 
@@ -52,3 +54,10 @@ def test_the_judging_network_reads_each_walker_where_its_records_put_it_ahead_or
             expected.append(arm({**later[-1]["at"], "y": later[-1]["height"] / 2}, pad))
         got = sorted(walkers[: len(present), at : at + 3].tolist())
         torch.testing.assert_close(torch.tensor(got), torch.tensor(sorted(one.tolist() for one in expected)))
+
+
+def test_the_judging_network_reads_a_set_with_no_walkers_as_empty_slots():
+    given = [{**cell, "moving": [{**record, "walkers": []} for record in cell["moving"]]} for cell in cells.CELLS]
+    copies = Copies(Set(cells.SOURCE, {**cells.WHOLE["names"], "walkers": []}, given), 2, "cpu", SETTINGS, 0)
+    copies.step(torch.zeros(2, 6))
+    assert not blocks(copies)["walkers"].any()

@@ -42,25 +42,25 @@ def test_a_run_says_each_start_phase_iteration_and_save(tmp_path, monkeypatch, c
     lines = [line for line in capsys.readouterr().out.splitlines() if re.match(r"\[|Iteration ", line)]
     assert [re.sub(r"^\[\d+\.\d s\] ", "", line) for line in lines[:4]] == [
         "Set reference read, 3 cells", "Copies built, 2", "Networks built", "First tick done"]
-    assert re.fullmatch(r"Iteration 1: level \d, step \d+, turn 0, jobs \d+ ended, \d+ done, progress -?\d+\.\d\d a job, "
-                        r"score -?\d+\.\d\d a job, tick \d+\.\d\d s", lines[4])
+    assert re.fullmatch(r"Iteration 1: level \d, step \d+, turn 0, jobs \d+ ended, \d+ done, \d+ dropped, "
+                        r"(progress -?\d+\.\d\d a job, score -?\d+\.\d\d a job, )?tick \d+\.\d\d s", lines[4])
     assert re.fullmatch(rf"Iteration {iterations(tmp_path)[-1]} saved in \d+\.\d\d s", lines[-1])
 
 
 @pytest.mark.parametrize("changed", [{"extra": ("--copies", "3")}, {"loop": {"clip": 0.3}}])
 def test_a_run_refuses_to_go_on_with_other_settings(tmp_path, monkeypatch, changed):
     train(given(tmp_path, monkeypatch, *SHORT))
-    with pytest.raises(SystemExit, match="another settings"):
+    with pytest.raises(SystemExit, match="run short differs from how it was started: settings"):
         train(given(tmp_path, monkeypatch, *SHORT, *changed.get("extra", ()), loop=changed.get("loop")))
 
 
 def test_the_weights_read_back_as_the_policy_computes_them_on_real_inputs(tmp_path, monkeypatch):
     train(given(tmp_path, monkeypatch, *SHORT))
     layers = json.loads((folder(tmp_path) / "policy.json").read_text())["layers"]
-    assert [(one["shape"], one["activation"]) for one in layers] == [([256, 1968], "elu"), ([256, 256], "elu"),
+    assert [(one["shape"], one["activation"]) for one in layers] == [([256, 1971], "elu"), ([256, 256], "elu"),
                                                                      ([6, 256], None)]
     inputs, outputs = weights.check(folder(tmp_path))
-    assert inputs.shape == (32, 1968) and np.abs(inputs).sum(axis=1).min() > 0
+    assert inputs.shape == (32, 1971) and np.abs(inputs).sum(axis=1).min() > 0
     np.testing.assert_allclose(weights.forward(folder(tmp_path), inputs), outputs, rtol=1e-5, atol=1e-6)
 
 
