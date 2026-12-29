@@ -93,6 +93,19 @@ training.run: training.venv
 		$(if $(COPIES),--copies $(COPIES)) $(if $(HOURS),--hours $(HOURS)) $(if $(SEED),--seed $(SEED))
 	@echo done
 
+# Copies of the rules arm's set-downs, for a training run to start from (D441, D447, D448): ROUNDS rounds of playing the
+# best copy, recording what the rules arm does from the states it reached and fitting again, on the set SET from
+# ARM_CELLS_FOLDER, into ARM_RUNS_FOLDER under NAME. The same command goes on from the last step finished, and a higher
+# ROUNDS adds rounds.
+training.rounds: training.venv
+	@echo ⌛ fitting copies...
+	cd training && ARM_CELLS_FOLDER=$(call env,ARM_CELLS_FOLDER) ARM_RUNS_FOLDER=$(call env,ARM_RUNS_FOLDER) \
+		ARM_TRAINING_COMMIT=$$(git describe --always --dirty) .venv/bin/python -m rounds \
+		--name $(or $(NAME),$(error NAME is not set: make training.rounds NAME=<name> SET=<name> ROUNDS=<count>)) \
+		--set $(or $(SET),$(error SET is not set: make training.rounds NAME=<name> SET=<name> ROUNDS=<count>)) \
+		--rounds $(or $(ROUNDS),$(error ROUNDS is not set: make training.rounds NAME=<name> SET=<name> ROUNDS=<count>))
+	@echo done
+
 # The scenes and the reference training checks itself against (D260), from our engine, into training/arm.
 reference:
 	@echo ⌛ writing the training reference...
