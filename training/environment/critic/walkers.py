@@ -10,6 +10,8 @@ def ahead(moving, ids, ticks, spares):
     """Where each walker `ids` names stands `ticks` records on, as its copy's records have it, or where they last
     have it before then, in the arm's frame: [copies, walkers, 3]."""
     copies, walkers = ids.shape
+    if not walkers:
+        return torch.zeros(copies, 0, 3)
     every = np.arange(copies)[:, None]
     window = np.minimum(np.maximum(moving.last, 0)[:, None] + np.arange(ticks + 1),
                         np.maximum(moving.length - 1, 0)[:, None])

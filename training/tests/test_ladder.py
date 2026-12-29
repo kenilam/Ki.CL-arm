@@ -3,7 +3,7 @@ import pytest
 
 from environment.levels import Levels
 
-SETTINGS = {"bar": 0.8, "window": 10, "newest": 0.5}
+SETTINGS = {"bar": 0.8, "window": 10, "newest": 0.5, "first": 1}
 
 
 def test_a_level_steps_back_one_step_a_pass_through_its_longest_job_then_turns_then_opens_the_next():
@@ -30,3 +30,17 @@ def test_the_newest_level_starts_half_its_jobs_at_its_newest_step_the_rest_evenl
     newest = np.bincount(steps[drawn == 2], minlength=4)[1:] / (drawn == 2).sum()
     assert newest == pytest.approx([0.25, 0.25, 0.5], abs=0.02)
     assert (steps[drawn == 1] == 2).all()
+
+
+def test_the_ladder_opens_at_its_first_step_with_every_step_up_to_it_drawn_alike_and_counted_toward_the_bar():
+    levels = Levels([1] * 50, [5] * 50, {**SETTINGS, "first": 3}, np.random.default_rng(0))
+    _, _, steps = levels.draw(6000)
+    assert np.bincount(steps, minlength=4)[1:] / 6000 == pytest.approx([1 / 3] * 3, abs=0.02)
+    levels.record([1] * 9, [1, 2, 3] * 3, [True] * 9)
+    assert len(levels.window) == 9
+    levels.record([1], [2], [True])
+    assert levels.step == 4 and not levels.window
+    _, _, steps = levels.draw(6000)
+    assert np.bincount(steps, minlength=5)[1:] / 6000 == pytest.approx([1 / 6] * 3 + [0.5], abs=0.02)
+    levels.record([1] * 10, [3] * 10, [True] * 10)
+    assert levels.step == 4 and not levels.window

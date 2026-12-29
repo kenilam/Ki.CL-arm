@@ -36,7 +36,7 @@ type Difficulty = {
  * where it came from, so it can be played again (the floor's preset, the
  * queue its build took, which build of it, the arm and the floor time in
  * seconds); its job, by the floor time of its goal's start, and its step
- * counted from the job's end, a step at each change of kind of move, 1 being the start of the last, the arrive into the spot (D376, D382);
+ * counted from the job's end, a step at each change of kind of move and at each start near the set-down, 1 being the rules arm's `place`, with the case on the pile at its spot (D376, D382, D418);
  * where the case's centre was when the pad took it, once it has; the arm as
  * the policy reads it, with its motors' state; what
  * stands round it as its MuJoCo world has it; the goal its station gave;

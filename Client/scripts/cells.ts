@@ -33,8 +33,12 @@ const settings = Object.fromEntries(
     const given = values[name as keyof typeof values];
     const value = given === undefined ? fallback : Number(given);
 
-    if (!Number.isInteger(value) || value < 0) {
-      throw new Error(`--${name} takes a whole number, not ${given}`);
+    const whole = Number.isInteger(fallback);
+
+    if (!(value >= 0) || (whole && !Number.isInteger(value))) {
+      throw new Error(
+        `--${name} takes a ${whole ? 'whole number' : 'number'}, not ${given}`
+      );
     }
 
     return [name, value];

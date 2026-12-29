@@ -56,11 +56,11 @@ class Jobs:
 
     def ended(self, verdict, reason):
         """The copies whose jobs ended on this tick, with the level each job came from, the step it started at, its
-        verdict and reason."""
+        verdict and reason, and whether it had a tick of delay."""
         copies = np.flatnonzero(verdict.numpy())
         return {"copies": copies, "levels": self.level[copies].copy(), "steps": self.step[copies].copy(),
                 "verdicts": verdict.numpy()[copies],
-                "reasons": reason.numpy()[copies]}
+                "reasons": reason.numpy()[copies], "delays": self.values["delay"][copies].copy()}
 
     def read(self, heights=False):
         """Every copy read as its controller reads its world (D344), with the ids its cell and its records give, but

@@ -40,7 +40,7 @@ class Run:
         if path.exists():
             changed = [key for key in SAME if json.loads(path.read_text())[key] != record[key]]
             if changed:
-                raise SystemExit(f"run {root.name} was started with another {', '.join(changed)}")
+                raise SystemExit(f"run {root.name} differs from how it was started: {', '.join(changed)}")
             return
         self.checkpoints.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({**record, "started": datetime.now(timezone.utc).isoformat()}, indent=2))
