@@ -11,6 +11,7 @@
     "reference": "tsx --tsconfig tsconfig.json --import ./scripts/raw.mjs scripts/reference.ts",
     "cases": "tsx --tsconfig tsconfig.json --import ./scripts/raw.mjs scripts/cases.ts",
     "cells": "tsx --env-file-if-exists=../.env --tsconfig tsconfig.json --import ./scripts/raw.mjs scripts/cells.ts",
+    "lessons": "tsx --tsconfig tsconfig.json --import ./scripts/raw.mjs scripts/lessons.ts",
     "test": "tsx --tsconfig tsconfig.json --import ./scripts/raw.mjs --test 'src/**/*.test.ts' 'scripts/**/*.test.ts'",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
