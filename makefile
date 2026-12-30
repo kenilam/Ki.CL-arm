@@ -83,14 +83,15 @@ training.test: training.venv
 
 # A training run (D354, D357, D365): PROFILE (l4 unless given), RUN and SET, with COPIES, HOURS or SEED overriding the
 # profile's; the set read from ARM_CELLS_FOLDER and the run written into ARM_RUNS_FOLDER under its name, which a later
-# execution with the same name goes on from. The training job runs python -m loop itself.
+# execution with the same name goes on from. FROM names the rounds whose copy it starts from (D448). The training job
+# runs python -m loop itself.
 training.run: training.venv
 	@echo ⌛ training...
 	cd training && ARM_CELLS_FOLDER=$(call env,ARM_CELLS_FOLDER) ARM_RUNS_FOLDER=$(call env,ARM_RUNS_FOLDER) \
 		ARM_TRAINING_COMMIT=$$(git describe --always --dirty) .venv/bin/python -m loop --profile $(or $(PROFILE),l4) \
 		--run $(or $(RUN),$(error RUN is not set: make training.run RUN=<name> SET=<name>)) \
 		--set $(or $(SET),$(error SET is not set: make training.run RUN=<name> SET=<name>)) \
-		$(if $(COPIES),--copies $(COPIES)) $(if $(HOURS),--hours $(HOURS)) $(if $(SEED),--seed $(SEED))
+		$(if $(FROM),--from $(FROM)) $(if $(COPIES),--copies $(COPIES)) $(if $(HOURS),--hours $(HOURS)) $(if $(SEED),--seed $(SEED))
 	@echo done
 
 # Copies of the rules arm's set-downs, for a training run to start from (D441, D447, D448): ROUNDS rounds of playing the

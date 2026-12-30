@@ -3,7 +3,8 @@
   "cpu": {
     "run": { "copies": 8, "hours": 0.5, "device": "cpu" },
     "levels": { "bar": 0, "window": 20 },
-    "delay": { "rise": 0.5 }
+    "delay": { "rise": 0.5 },
+    "loop": { "held": 2 }
   },
   "cpu-learn": {
     "run": { "copies": 8, "hours": 0.5, "device": "cpu" },
