@@ -22,14 +22,14 @@ KEPT = ("now", "measured")
 class Copies:
     """Every copy playing jobs from a set's cells, a tick at a time (D343, D346): the numbers, held a tick in a copy
     with delay, through the tick's second half, the valve and the ramped targets (D289), then every copy read, judged
-    and scored (D347); a copy whose job ended takes a new one. The clock splits the time between the parts (D346)."""
+    and scored (D347); a copy whose job ended takes a new one from the levels. The clock splits the time (D346)."""
 
-    def __init__(self, cells, copies, device, settings, seed):
+    def __init__(self, cells, copies, device, settings, seed, levels=None):
         self.set, self.settings, self.generator = cells, settings, np.random.default_rng(seed)
         self.scene = scene = Scene(cells.source, copies, device)
         self.stock = Stock(scene, cells.names)
         self.moving, self.read = Moving(scene, self.stock), Read(scene, self.stock, Cast(scene))
-        self.levels = Levels.of(cells, settings["levels"], self.generator)
+        self.levels = levels or Levels.of(cells, settings["levels"], self.generator)
         self.jobs, self.critic, self.clock = Jobs(self), Critic(self, settings["critic"]), Clock()
         self.carried = self.weighed = self.goal = self.observation = None
         self.last, self.acceleration = (torch.zeros(copies, self.jobs.lead.shape[1] + extra) for extra in (1, 0))

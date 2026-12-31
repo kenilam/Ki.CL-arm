@@ -23,15 +23,18 @@ def name(given):
 
 
 def arguments(given=None):
-    """A run as executed (D357): its name and set, its profile, and the copies, hours and seed it overrides; its settings
-    are the defaults with the profile's values, then the overrides."""
+    """A run as executed (D357): its name and set, the rounds whose copy it starts from, if any (D448), its profile, and
+    the copies, hours and seed it overrides; its settings are the defaults with the profile's values, then the
+    overrides."""
     parser = argparse.ArgumentParser(prog="python -m loop")
     parser.add_argument("--profile", default="l4", choices=sorted(PROFILES))
     parser.add_argument("--run", type=name, required=True)
     parser.add_argument("--set", required=True)
+    parser.add_argument("--from", type=name, dest="copy")
     for key, kind in OVERRIDES.items():
         parser.add_argument(f"--{key}", type=kind)
     given = parser.parse_args(given)
     overrides = {key: getattr(given, key) for key in OVERRIDES if getattr(given, key) is not None}
     settings = merged(merged(SETTINGS, PROFILES[given.profile]), {"run": overrides})
-    return {"run": given.run, "set": given.set, "profile": given.profile, "overrides": overrides, "settings": settings}
+    return {"run": given.run, "set": given.set, "copy": given.copy, "profile": given.profile, "overrides": overrides,
+            "settings": settings}

@@ -13,7 +13,8 @@ class Levels:
     step with the chance `newest`, and otherwise evenly over the steps passed, one with fewer steps at its goal's start;
     earlier levels' jobs start at their goal's start. Once the newest step's last `window` jobs pass the bar, the ladder
     steps back; past its last step, every job at its goal's start, the ranges take their turn, and the next pass opens
-    the next level at its first step. Each step starts the window again, and a level with no jobs is passed over."""
+    the next level at its first step. Each step starts the window again, and a level with no jobs is passed over.
+    Wherever the ladder is, `setdowns` of the new jobs start at a step up to `first` in any level, each alike (D441)."""
 
     def __init__(self, levels, steps, settings, generator):
         levels, steps = np.asarray(levels), np.asarray(steps)
@@ -39,13 +40,15 @@ class Levels:
         earlier, newest = self.open[:-1], self.open[-1]
         fresh = self.generator.random(count) < self.settings["newest"]
         picked = self.generator.choice(earlier, count) if earlier else np.full(count, newest)
-        levels = np.where(fresh, newest, picked)
+        kept = self.generator.random(count) < self.settings["setdowns"]
+        every = self.generator.choice([at for at, jobs in enumerate(self.jobs) if len(jobs)], count)
+        levels = np.where(kept, every, np.where(fresh, newest, picked))
         jobs = np.array([self.generator.choice(self.jobs[at]) for at in levels], int)
         opening = self.step == self.settings["first"]
         top = (self.generator.random(count) < self.settings["newest"]) & (not opening)
         passed = self.generator.integers(1, self.step + opening, count)
         steps = np.where(levels == newest, np.where(top, self.step, passed), self.last[levels])
-        return jobs, levels + 1, steps
+        return jobs, levels + 1, np.where(kept, self.generator.integers(1, self.settings["first"] + 1, count), steps)
 
     def record(self, levels, steps, done):
         """Counts the jobs that ended, by the level each came from, the step it started at and whether it was done."""

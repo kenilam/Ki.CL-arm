@@ -6,7 +6,7 @@ import pytest
 from environment.level import level
 from environment.levels import Levels
 
-SETTINGS = {"bar": 0.8, "window": 10, "newest": 0.5, "first": 1}
+SETTINGS = {"bar": 0.8, "window": 10, "newest": 0.5, "first": 1, "setdowns": 0}
 
 
 def measured(took=4.0, stopped=False, walkers=0, others=0, cone=0, case=1.0):
@@ -62,11 +62,11 @@ def test_half_the_new_jobs_come_from_the_newest_level_and_half_from_the_ones_bef
 
 
 def test_a_checkpoint_keeps_the_levels_open_the_turn_and_the_window():
-    levels = Levels([1, 2, 3], [2, 1, 1], {"window": 3, "bar": 0.5, "newest": 0.5, "first": 1}, np.random.default_rng(0))
+    levels = Levels([1, 2, 3], [2, 1, 1], {"window": 3, "bar": 0.5, "newest": 0.5, "first": 1, "setdowns": 0}, np.random.default_rng(0))
     for step in (1, 2, 2, 2):
         levels.record([1, 1, 1], [step] * 3, [True, True, True])
     levels.record([2], [1], [False])
-    other = Levels([1, 2, 3], [2, 1, 1], {"window": 3, "bar": 0.5, "newest": 0.5, "first": 1}, np.random.default_rng(0))
+    other = Levels([1, 2, 3], [2, 1, 1], {"window": 3, "bar": 0.5, "newest": 0.5, "first": 1, "setdowns": 0}, np.random.default_rng(0))
     other.load(levels.state())
     expected = {"open": [0, 1], "step": 1, "turn": 1, "turned": False, "window": [False]}
     assert other.state() == levels.state() == expected
