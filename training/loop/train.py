@@ -5,6 +5,7 @@ import time
 import torch
 
 from loop import checkpoint, status, weights
+from loop.learn import learn
 from loop.networks import batch
 from loop.report import Report
 from loop.start import start
@@ -46,8 +47,8 @@ def stretch(ppo, copies, report, observations, settings, first, stop):
 
 
 def train(given):
-    """A training run (D353, D354, D357): every copy plays a stretch of ticks on the policy's draws, then PPO updates
-    both networks from their scores; a checkpoint every `checkpoint` minutes and at the end of the execution's hours.
+    """A training run (D353, D354, D357): every copy plays a stretch of ticks on the policy's draws, then the networks
+    learn from their scores (D441); a checkpoint every `checkpoint` minutes and at the end of the execution's hours.
     A SIGTERM, as Cloud Run sends 10 s before it stops a task, saves the same way after the tick under way, then exits
     with 143, so the execution shows as failed (D378)."""
     stop = threading.Event()
@@ -63,9 +64,9 @@ def train(given):
         observations = stretch(ppo, copies, report, observations, settings, iteration == resumed, stop)
         if observations is None:
             break
-        losses, figures = ppo.update()
-        copies.clock.mark("network")
         iteration += 1
+        losses, figures = learn(ppo, iteration, settings["loop"])
+        copies.clock.mark("network")
         report.close(iteration, copies.levels, copies.clock.read(), losses, figures)
         status.iteration(report.iterations[-1])
         if time.monotonic() - saved >= size["checkpoint"] * 60:

@@ -1,7 +1,7 @@
 import torch
 
 from environment.copies import Copies
-from loop import checkpoint, status
+from loop import checkpoint, copied, status
 from loop.folder import Run, folder, variable
 from loop.networks import batch, networks
 from policy.set import Set
@@ -15,13 +15,17 @@ def start(given):
     cells = Set.read(folder("ARM_CELLS_FOLDER", given["set"]))
     status.phase(f"Set {given['set']} read, {len(cells)} cells")
     kept = {**settings, "run": {key: value for key, value in size.items() if key != "hours"}}
-    record = {"set": given["set"], "build": cells.build, "commit": variable("ARM_TRAINING_COMMIT"),
+    copy, weights = copied.read(given["copy"])
+    record = {"set": given["set"], "build": cells.build, "copy": copy, "commit": variable("ARM_TRAINING_COMMIT"),
               "profile": given["profile"], "overrides": given["overrides"], "settings": kept}
     run = Run(folder("ARM_RUNS_FOLDER", given["run"]), record, size["kept"])
     torch.manual_seed(size["seed"])
     copies = Copies(cells, size["copies"], device, settings, size["seed"])
     status.phase(f"Copies built, {size['copies']}")
     ppo = networks(batch(copies.observations(), device), size["copies"], settings["loop"], device)
+    if weights:
+        copied.load(ppo.actor, weights)
     iteration = checkpoint.resume(run.newest(), ppo, copies)
-    status.phase(f"Networks resumed at iteration {iteration}" if iteration else "Networks built")
+    status.phase(f"Networks resumed at iteration {iteration}" if iteration else
+                 f"Networks built from the copy {copy['name']}" if copy else "Networks built")
     return run, copies, ppo, iteration

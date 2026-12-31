@@ -5,7 +5,7 @@ from pathlib import Path
 
 import torch
 
-SAME = ("set", "build", "commit", "settings")
+SAME = ("set", "build", "commit", "copy", "settings")
 
 
 def variable(name):
@@ -32,13 +32,14 @@ def folder(name, under):
 class Run:
     """A run's folder (D353): `run.json` written once at its start, then the newest `kept` checkpoints, the report and
     the weights. A run whose folder exists goes on from its newest checkpoint, and only with the same set, the same
-    engine build, the same commit and the same settings; the hours are each execution's own."""
+    engine build, the same commit, the same copy it started from and the same settings; the hours are each execution's
+    own."""
 
     def __init__(self, root, record, kept):
         self.root, self.kept, self.checkpoints = root, kept, root / "checkpoints"
         path = root / "run.json"
         if path.exists():
-            changed = [key for key in SAME if json.loads(path.read_text())[key] != record[key]]
+            changed = [key for key in SAME if json.loads(path.read_text()).get(key) != record[key]]
             if changed:
                 raise SystemExit(f"run {root.name} differs from how it was started: {', '.join(changed)}")
             return

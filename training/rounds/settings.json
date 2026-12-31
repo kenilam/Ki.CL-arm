@@ -1,0 +1,20 @@
+{
+  "within": 0.001,
+  "held": 2,
+  "seeds": 3,
+  "tests": 64,
+  "workers": 3,
+  "threads": 4,
+  "reach": { "jobs": 40, "states": 8, "ticks": 170 },
+  "wait": { "change": 0.004, "asked": 0.02 },
+  "fit": {
+    "device": "mps",
+    "steps": 116000,
+    "batch": 4096,
+    "rate": 0.001,
+    "last": 0.00001,
+    "letting": 0.06,
+    "joints": 0.02,
+    "valve": { "weight": 0.1, "at": -1.5, "width": 0.25, "low": -3 }
+  }
+}
