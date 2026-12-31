@@ -3,7 +3,7 @@ import pytest
 
 from environment.levels import Levels
 
-SETTINGS = {"bar": 0.8, "window": 10, "newest": 0.5, "first": 1}
+SETTINGS = {"bar": 0.8, "window": 10, "newest": 0.5, "first": 1, "setdowns": 0}
 
 
 def test_a_level_steps_back_one_step_a_pass_through_its_longest_job_then_turns_then_opens_the_next():
@@ -44,3 +44,14 @@ def test_the_ladder_opens_at_its_first_step_with_every_step_up_to_it_drawn_alike
     assert np.bincount(steps, minlength=5)[1:] / 6000 == pytest.approx([1 / 6] * 3 + [0.5], abs=0.02)
     levels.record([1] * 10, [3] * 10, [True] * 10)
     assert levels.step == 4 and not levels.window
+
+
+def test_a_share_of_the_jobs_stay_set_downs_from_every_level_with_jobs_wherever_the_ladder_is():
+    levels = Levels([1] * 10 + [3] * 10 + [4] * 10, [5] * 30, {**SETTINGS, "first": 3, "setdowns": 0.25},
+                    np.random.default_rng(0))
+    levels.step = 5
+    jobs, drawn, steps = levels.draw(12000)
+    later = drawn > 1
+    assert set(drawn[later]) == {3, 4} and set(steps[later]) == {1, 2, 3}
+    assert np.mean(drawn == 3) == pytest.approx(0.25 / 3, abs=0.01) and np.mean(steps == 5) > 0.35
+    assert np.all((jobs // 10)[later] == drawn[later] - 2)
