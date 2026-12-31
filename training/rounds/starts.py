@@ -3,7 +3,8 @@ import json
 
 from loop.folder import written
 
-STARTS = ("place", "near", "far")
+STARTS = ("place", "near", "far", "last")
+LAST = 4
 
 
 def lines(path):
@@ -22,16 +23,17 @@ def keep(path, cells):
 
 
 def start(cell, marks):
-    """Which start near the set-down a cell is, by its case's distance from the spot against the set's marks (D418), or
-    None."""
+    """Which start a lesson can be given from a cell is: the first mark its case is within of its spot (D418), else
+    `last`, the start of the rules arm's last move into the spot, a job's fourth cell from its end; or None."""
     spot, held = cell["difficulty"]["distances"]["spot"], cell["arm"]["holding"]
     if spot is None or held is None or held != cell["goal"]["case"]:
         return None
-    return next((name for name, mark in zip(STARTS, marks) if spot <= mark), None)
+    return next((name for name, mark in zip(STARTS, marks) if spot <= mark),
+                "last" if cell["job"]["step"] == LAST else None)
 
 
 def starts(source, path, marks):
-    """Keeps from a set's file the cells an arm holds its case in, near its spot, which first lessons start from."""
+    """Keeps from a set's file the cells first lessons start from, an arm holding its case on its last move or nearer."""
     with gzip.open(source, "rt") as file:
         keep(path, [cell for cell in json.load(file) if start(cell, marks)])
 

@@ -35,9 +35,11 @@ def rows(*ticks):
     return made
 
 
-def test_a_start_is_named_by_the_held_cases_distance_from_its_spot():
-    cell = cells.CELLS[0]
+def test_a_start_is_named_by_the_held_cases_distance_from_its_spot_or_as_the_last_move():
+    cell = {**cells.CELLS[0], "job": {"start": 0, "step": 5}}
     assert [starts.start(held(cell, one), MARKS) for one in (0.004, 0.05, 0.2, 0.4)] == ["place", "near", "far", None]
+    last = {**cell, "job": {"start": 0, "step": 4}}
+    assert [starts.start(held(last, one), MARKS) for one in (0.9, 0.2)] == ["last", "far"]
     assert starts.start({**held(cell, 0.2), "arm": {**cell["arm"], "holding": None}}, MARKS) is None
 
 
@@ -46,8 +48,8 @@ def test_cells_kept_are_read_back_and_picked_evenly_or_drawn_by_start(tmp_path):
     starts.keep(path, [held(cells.CELLS[0], one) for one in distances])
     far = [[one["difficulty"]["distances"]["spot"] for one in group] for group in (
         *starts.evenly([path], MARKS, 2).values(), starts.drawn([path], MARKS, 3, np.random.default_rng(0)))]
-    assert far[:3] == [[0.001, 0.003], [0.02], [0.2]]
-    assert len(far[3]) == len(set(far[3])) == 5 and {0.02, 0.2} < set(far[3])
+    assert far[:4] == [[0.001, 0.003], [0.02], [0.2], []]
+    assert len(far[4]) == len(set(far[4])) == 5 and {0.02, 0.2} < set(far[4])
 
 
 def test_each_copy_takes_the_cell_of_its_own_number():

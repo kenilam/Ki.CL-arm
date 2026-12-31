@@ -13,9 +13,9 @@ from rounds.fit import fit, waits
 
 class Rounds:
     """Copies of the rules arm, a round at a time (D441, D447, D448). The first are fitted on lessons from the set's
-    own cells near the set-down. Each round after plays the last round's best copy, has the rules arm go on from the
-    states it reached, and fits again on every lesson so far. The set's last `held` files are never fitted on: every
-    copy is tried on cells from them."""
+    own cells on the rules arm's last move. Each round after plays the last round's best copy, has the rules arm go on
+    from the states it reached, and fits again on every lesson so far. The set's last `held` files are never fitted on:
+    every copy is tried on cells from them."""
 
     def __init__(self, source, index, record, settings):
         self.source, self.record, self.root, self.settings = source, record, record.root, settings
@@ -45,7 +45,7 @@ class Rounds:
 
     def first(self):
         self.each(starts.starts, [(source, path, self.marks) for source, path in self.files.items() if not path.exists()])
-        phase(f"Cells near the set-down kept from {len(self.files)} files")
+        phase(f"Cells on the last move kept from {len(self.files)} files")
         return self.lessons(self.taught, False)
 
     def after(self, at, copy):

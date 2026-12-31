@@ -9,7 +9,7 @@
   "wait": { "change": 0.004, "asked": 0.02 },
   "fit": {
     "device": "mps",
-    "steps": 58000,
+    "steps": 116000,
     "batch": 4096,
     "rate": 0.001,
     "last": 0.00001,
