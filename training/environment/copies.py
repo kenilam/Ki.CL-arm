@@ -7,7 +7,7 @@ from environment.critic import Critic
 from environment.jobs import Jobs
 from environment.levels import Levels
 from environment.rows import rows
-from environment.score import score
+from environment.score import rested, score
 from policy.cast import Cast
 from policy.moving import Moving
 from policy.observation import rays
@@ -55,10 +55,10 @@ class Copies:
         cut, self.carried, self.last, acceleration = act(self, numbers)
         self.clock.mark("physics")
         self.reading = self.jobs.read()
-        verdict, reason, observation, self.carried, weighed = before(self.reading, self.goal, self.carried)
+        verdict, reason, observation, carried, weighed = before(self.reading, self.goal, self.carried)
         parts = score(self.settings["score"], verdict, cut, weighed, self.weighed, self.reading["held"], acceleration,
-                      self.acceleration)
-        self.acceleration = acceleration
+                      self.acceleration, self.jobs.rests(rested(self.reading, self.goal, self.carried, weighed)))
+        self.carried, self.acceleration = carried, acceleration
         self.weighed, self.observation = {key: weighed[key] for key in KEPT}, {"policy": observation}
         ended = self.jobs.ended(verdict, reason)
         self.levels.record(ended["levels"], ended["steps"], ended["verdicts"] == 1)

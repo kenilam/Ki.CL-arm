@@ -14,7 +14,7 @@ VALUES = ("friction", "kp", "kv", "delay")
 class Jobs:
     """What each copy's job holds beside its world: the cell's ids for the stock's bodies it uses, its goal's case by
     id and by its name in the stock, the level its cell came from, its values and delay (D349), the valve as the
-    controller has it, and each motor's lead, its kv over kp."""
+    controller has it, each motor's lead, its kv over kp, and whether its released case has come to rest (D393)."""
 
     def __init__(self, copies):
         self.copies, stock, count = copies, copies.stock, copies.scene.worlds
@@ -24,6 +24,7 @@ class Jobs:
         self.labels, self.aims, self.goals = [{}] * count, [None] * count, [None] * count
         self.level, self.step, self.vacuum = np.zeros(count, int), np.zeros(count, int), np.zeros(count)
         self.lead = np.zeros((count, joints))
+        self.rested = torch.zeros(count, dtype=torch.bool)
         self.values = {"friction": np.ones(count), "kp": np.ones((count, joints)), "kv": np.ones((count, joints)),
                        "delay": np.zeros(count, bool)}
 
@@ -47,12 +48,18 @@ class Jobs:
             self.labels[world], self.aims[world], self.vacuum[world] = labels, aim, cell["arm"]["vacuum"]
             self.goals[world] = next((self.cases[name] for name, id in labels.items() if id == aim and name in self.cases), None)
             known.append([labels.get(name) in cell["goal"]["known"] for name in self.sensed])
-        self.level[worlds], self.step[worlds] = levels, steps
+        self.level[worlds], self.step[worlds], self.rested[worlds] = levels, steps, False
         for key in VALUES:
             self.values[key][worlds] = values[key]
         mujoco, rows = copies.scene.model.mujoco, np.array([stock.actuators[world] for world in worlds])
         self.lead[worlds] = -mujoco.actuator_biasprm.numpy()[rows, 2] / mujoco.actuator_gainprm.numpy()[rows, 0]
         return goal([cell["goal"] for cell in cells], known, torch.float32), started(cells, copies)
+
+    def rests(self, now):
+        """The copies whose released case rests `now` for the first time in their job."""
+        first = now & ~self.rested
+        self.rested |= now
+        return first
 
     def ended(self, verdict, reason):
         """The copies whose jobs ended on this tick, with the level each job came from, the step it started at, its
