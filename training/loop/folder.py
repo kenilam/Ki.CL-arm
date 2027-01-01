@@ -29,6 +29,11 @@ def folder(name, under):
     return Path(variable(name)) / under
 
 
+def checkpoints(root):
+    """A run's checkpoints, the newest last; none for a folder that isn't a run's."""
+    return sorted((root / "checkpoints").glob("*.pt"), key=lambda path: int(path.stem))
+
+
 class Run:
     """A run's folder (D353): `run.json` written once at its start, then the newest `kept` checkpoints, the report and
     the weights. A run whose folder exists goes on from its newest checkpoint, and only with the same set, the same
@@ -47,7 +52,7 @@ class Run:
         path.write_text(json.dumps({**record, "started": datetime.now(timezone.utc).isoformat()}, indent=2))
 
     def saved(self):
-        return sorted(self.checkpoints.glob("*.pt"), key=lambda path: int(path.stem))
+        return checkpoints(self.root)
 
     def newest(self):
         """Read on the CPU wherever it was saved, since torch takes a generator's state only as a CPU tensor; loading

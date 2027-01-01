@@ -27,5 +27,5 @@ def start(given):
         copied.load(ppo.actor, weights)
     iteration = checkpoint.resume(run.newest(), ppo, copies)
     status.phase(f"Networks resumed at iteration {iteration}" if iteration else
-                 f"Networks built from the copy {copy['name']}" if copy else "Networks built")
+                 f"Networks built from {copy['name']}'s {copy['file']}" if copy else "Networks built")
     return run, copies, ppo, iteration

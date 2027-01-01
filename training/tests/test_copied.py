@@ -28,7 +28,7 @@ def test_a_run_starts_from_the_copy_it_names_with_a_spread_of_its_own(tmp_path, 
     run, policy = taught(tmp_path, monkeypatch, "taught", 1)
     train(run)
     root = tmp_path / "runs" / "short"
-    assert "] Networks built from the copy taught\n" in capsys.readouterr().out
+    assert "] Networks built from taught's copy.pt\n" in capsys.readouterr().out
     copy = json.loads((root / "run.json").read_text())["copy"]
     assert (copy["name"], copy["commit"], len(copy["hash"])) == ("taught", "of taught", 64)
     # The policy is held for the whole run, so what's written is the copy as it was.
@@ -39,6 +39,29 @@ def test_a_run_starts_from_the_copy_it_names_with_a_spread_of_its_own(tmp_path, 
     assert figures["spread"] == pytest.approx(run["settings"]["loop"]["spread"])
 
 
+def test_a_run_starts_from_another_runs_newest_policy_and_its_own_spread_and_ladder(tmp_path, monkeypatch, capsys):
+    train(taught(tmp_path, monkeypatch, "taught", 1)[0])
+    first = tmp_path / "runs" / "short"
+    first.rename(tmp_path / "runs" / "learned")
+    kept = tmp_path / "runs" / "learned" / "checkpoints"
+    newest = max(kept.iterdir(), key=lambda path: int(path.stem))
+    state = torch.load(newest, weights_only=False)
+    state["actor_state_dict"]["distribution.std_param"].fill_(9)
+    state["levels"]["step"] = 7
+    torch.save(state, newest)
+    torch.save({**state, "actor_state_dict": None}, kept / "0.pt")
+    run = given(tmp_path, monkeypatch, *SHORT, "--from", "learned", loop={"held": 1000})
+    train(run)
+    assert f"] Networks built from learned's {newest.name}\n" in capsys.readouterr().out
+    copy = json.loads((first / "run.json").read_text())["copy"]
+    assert (copy["name"], copy["file"]) == ("learned", newest.name)
+    bias = state["actor_state_dict"]["mlp.0.bias"].numpy()
+    np.testing.assert_array_equal(np.frombuffer((first / "policy.bin").read_bytes(), "<f4")[256 * 1971 :][:256], bias)
+    began = json.loads((first / "report.json").read_text())["iterations"][0]
+    assert (began["iteration"], began["step"]) == (1, run["settings"]["levels"]["first"])
+    assert began["figures"]["spread"] == pytest.approx(run["settings"]["loop"]["spread"])
+
+
 def test_a_run_goes_on_only_from_the_copy_it_started_from(tmp_path, monkeypatch):
     train(taught(tmp_path, monkeypatch, "one", 1)[0])
     with pytest.raises(SystemExit, match="run short differs from how it was started: copy"):
@@ -46,5 +69,5 @@ def test_a_run_goes_on_only_from_the_copy_it_started_from(tmp_path, monkeypatch)
 
 
 def test_a_copy_that_isnt_there_is_said(tmp_path, monkeypatch):
-    with pytest.raises(SystemExit, match="no copy to start from at .*missing/copy.pt"):
+    with pytest.raises(SystemExit, match="no copy or checkpoint to start from in .*missing"):
         train(given(tmp_path, monkeypatch, *SHORT, "--from", "missing"))
