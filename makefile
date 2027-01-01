@@ -127,6 +127,13 @@ network: training.venv
 	cd training && .venv/bin/python -m cases.network
 	@echo done
 
+# The gate new weights pass (D265, D375): a run's policy from ARM_RUNS_FOLDER against the rules floor on PRESET, one-pallet, several-pallets, both-sides-of-the-belt or busy-floor. CI runs it on the shipped weights.
+gate:
+	@echo ⌛ playing the gate...
+	yarn run gate --weights $(call env,ARM_RUNS_FOLDER)/$(or $(RUN),$(error RUN is not set: make gate RUN=<name> PRESET=<name>)) \
+		--preset $(or $(PRESET),$(error PRESET is not set: make gate RUN=<name> PRESET=<name>))
+	@echo done
+
 # A set of cells for training (D303, D341): its floors played and written as one task, then finished, into ARM_CELLS_FOLDER under the name SET; ARGS passes --floors, --seconds, --presets and --first, and --far and --near, the two distances from the spot a cell is taken at near the set-down, in metres (D418). The cells job's tasks run yarn cells write and yarn cells finish themselves.
 cells:
 	@echo ⌛ writing the cells...

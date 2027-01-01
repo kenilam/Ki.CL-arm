@@ -1,0 +1,68 @@
+name: Gate
+
+# On push, as CI runs, but only when the weights, which ship in the arm model's
+# folder, or the engine change (D265). Until weights ship there's nothing to play.
+on:
+  push:
+    paths:
+      - Client/src/controller/**
+      - Client/src/gate/**
+      - Client/src/grid/**
+      - Client/src/hub/**
+      - Client/src/model/**
+      - Client/src/physics/**
+      - Client/src/pile/**
+      - Client/src/policy/**
+      - Client/src/presets/**
+      - Client/src/protocol/**
+      - Client/src/station/**
+      - Client/src/walker/**
+      - Client/scripts/gate.ts
+      - .github/workflows/gate.yml
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      # Each preset's counts are worth reading when another falls short.
+      fail-fast: false
+      matrix:
+        preset:
+          - one-pallet
+          - several-pallets
+          - both-sides-of-the-belt
+          - busy-floor
+    env:
+      WEIGHTS: Client/src/model/arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: shipped
+        run: |
+          if [ -f "$WEIGHTS/policy.bin" ]; then
+            echo 'weights=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'No policy has shipped yet, so there is nothing to play.'
+          fi
+
+      # setup-node's yarn cache calls yarn, which has to be the packageManager
+      # version by then. The runner ships Yarn 1.
+      - if: steps.shipped.outputs.weights
+        run: corepack enable
+
+      - if: steps.shipped.outputs.weights
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - if: steps.shipped.outputs.weights
+        run: yarn install --immutable
+
+      - if: steps.shipped.outputs.weights
+        run: yarn gate --weights "$PWD/$WEIGHTS" --preset ${{ matrix.preset }}

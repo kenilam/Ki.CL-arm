@@ -22,6 +22,7 @@
     "reference": "yarn workspace client run reference",
     "cases": "yarn workspace client run cases",
     "cells": "yarn workspace client run cells",
+    "gate": "yarn workspace client run gate",
     "lessons": "yarn workspace client run lessons",
     "development": "yarn workspace client run dev",
     "lint": "oxlint",

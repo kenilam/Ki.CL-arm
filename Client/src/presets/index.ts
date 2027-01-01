@@ -15,6 +15,14 @@ const PRESETS = [
 
 type Shipped = (typeof PRESETS)[number]['id'];
 
-export { BUSY_FLOOR, floor, ONE_PALLET, PRESETS, randomSet };
+export {
+  BOTH_SIDES_OF_THE_BELT,
+  BUSY_FLOOR,
+  floor,
+  ONE_PALLET,
+  PRESETS,
+  randomSet,
+  SEVERAL_PALLETS,
+};
 export type { Preset } from './preset';
 export type { Shipped };
