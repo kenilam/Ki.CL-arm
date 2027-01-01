@@ -37,6 +37,7 @@ const useRun = ({ id }: Pick<Run, 'id'>) => {
       return WORST.indexOf(level) < WORST.indexOf(worst) ? level : worst;
     }, 'confirm'),
     lines,
+    version: t('version', { context: run.from.policy ? 'ai' : 'rules' }),
     name: run.from.changed ? t('run_changed', { name }) : name,
     date: new Date(run.at).toLocaleDateString(i18n.language, {
       dateStyle: 'medium',

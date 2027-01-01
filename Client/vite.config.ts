@@ -10,6 +10,7 @@ import { compression } from 'vite-plugin-compression2';
 import { build } from '../Shared/build';
 
 import { api } from './api';
+import { runs } from './runs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
@@ -143,6 +144,7 @@ export default defineConfig(({ command, mode }) => {
             key: read('KICL_CLIENT_KEY'),
           })
         : null,
+      serve ? runs({ folder: read('ARM_RUNS_FOLDER') }) : null,
       react(),
       federation({
         name: 'arm',

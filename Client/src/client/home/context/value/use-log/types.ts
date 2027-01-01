@@ -10,8 +10,13 @@ type Line = Omit<Extract<Event, { type: 'note' }>, 'type'> & {
   names: Names;
 };
 
-// What a run was started from: a preset by its id, with the name it was saved under if it was saved, and whether it played as the draft.
-type From = { preset: string; name?: string; changed: boolean };
+// What a run was started from: a preset by its id, with the name it was saved under if it was saved, whether it played as the draft, and the training run whose policy moved its arms, or none on rules (D254).
+type From = {
+  preset: string;
+  name?: string;
+  changed: boolean;
+  policy?: string;
+};
 
 type Run = { id: string; at: number; from: From; lines: Line[] };
 

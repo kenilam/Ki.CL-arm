@@ -10,7 +10,7 @@ import { type Saved, useSaved } from './use-saved';
 import { useSend } from './use-send';
 
 const useSetup = (hub: consoles.Console) => {
-  const { id } = useParams();
+  const { id, run: policy } = useParams();
   const navigate = useNavigate();
   const draft = useDraft();
   const saved = useSaved();
@@ -26,6 +26,7 @@ const useSetup = (hub: consoles.Console) => {
   return {
     saved,
     draft,
+    policy,
     preset,
     restart: send.restart,
     edit: () => {

@@ -15,7 +15,7 @@ const useSend = ({
   preset: Preset | undefined;
   latest: () => { preset: Preset; targets?: Target[] } | null;
 }) => {
-  const { id = '' } = useParams();
+  const { id = '', run: policy = null } = useParams();
   const { search } = useLocation();
   const navigate = useNavigate();
   const sent = useRef<string | null>(null);
@@ -47,8 +47,8 @@ const useSend = ({
     }
 
     sent.current = id;
-    hub.send({ type: 'floor', floor: built });
-  }, [hub, id, latest, navigate, preset]);
+    hub.send({ type: 'floor', floor: { ...built, policy } });
+  }, [hub, id, latest, navigate, policy, preset]);
 
   return {
     // An edit, a save or a rejoin moves the address while the hub keeps its floor, so the log's search stays (D148).
@@ -60,7 +60,7 @@ const useSend = ({
       return preset
         ? hub.send({
             type: 'floor',
-            floor: floor({ preset, pick: randomSet }),
+            floor: { ...floor({ preset, pick: randomSet }), policy },
           })
         : null;
     },
