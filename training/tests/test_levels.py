@@ -39,7 +39,7 @@ def test_each_pass_of_the_bar_takes_a_turn_then_opens_the_next_level_with_cells_
     for _ in range(6):
         levels.record([walk[-1][0]] * 10, [1] * 10, [True] * 8 + [False] * 2)
         walk.append((levels.open[-1] + 1, levels.turn))
-        assert len(levels.window) == 0
+        assert levels.bar.state() == {1: []}
     assert walk == [(1, 0), (1, 1), (2, 1), (2, 2), (4, 2), (4, 3), (4, 3)]
 
 
@@ -47,9 +47,9 @@ def test_a_window_short_of_the_bar_waits_and_jobs_from_older_levels_dont_count()
     levels = Levels([1, 2], [1, 1], SETTINGS, np.random.default_rng(0))
     levels.record([1] * 10, [1] * 10, [False] * 3 + [True] * 7)
     levels.record([2] * 10, [1] * 10, [True] * 10)
-    assert (levels.turn, len(levels.window)) == (0, 10)
+    assert (levels.turn, len(levels.bar.windows[1])) == (0, 10)
     levels.record([1], [1], [True])
-    assert (levels.turn, len(levels.window)) == (1, 0)
+    assert (levels.turn, len(levels.bar.windows[1])) == (1, 0)
 
 
 def test_half_the_new_jobs_come_from_the_newest_level_and_half_from_the_ones_before_each_alike():
@@ -68,6 +68,6 @@ def test_a_checkpoint_keeps_the_levels_open_the_turn_and_the_window():
     levels.record([2], [1], [False])
     other = Levels([1, 2, 3], [2, 1, 1], {"window": 3, "bar": 0.5, "newest": 0.5, "first": 1, "setdowns": 0}, np.random.default_rng(0))
     other.load(levels.state())
-    expected = {"open": [0, 1], "step": 1, "turn": 1, "turned": False, "window": [False]}
+    expected = {"open": [0, 1], "step": 1, "turn": 1, "turned": False, "bar": {1: [False]}}
     assert other.state() == levels.state() == expected
 
