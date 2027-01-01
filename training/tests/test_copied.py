@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 import torch
 
-from loop import weights
-from loop.networks import batch, policy_network
+from loop import copied, weights
+from loop.networks import batch, networks, policy_network
 from loop.train import train
 from tests.runs import given
 
@@ -60,6 +60,25 @@ def test_a_run_starts_from_another_runs_newest_policy_and_its_own_spread_and_lad
     began = json.loads((first / "report.json").read_text())["iterations"][0]
     assert (began["iteration"], began["step"]) == (1, run["settings"]["levels"]["first"])
     assert began["figures"]["spread"] == pytest.approx(run["settings"]["loop"]["spread"])
+
+
+def test_from_a_run_the_judging_network_goes_on_as_it_was_at_the_new_runs_rates(tmp_path, monkeypatch):
+    run = taught(tmp_path, monkeypatch, "taught", 1)[0]
+    train(run)
+    saved = copied.read("short")[1]
+    loop = {**run["settings"]["loop"], "rates": {"policy": 1e-7, "critic": 1e-4}}
+    sizes = {"policy": "actor_state_dict", "critic": "critic_state_dict"}
+    fresh = {name: torch.zeros(1, saved[key]["mlp.0.weight"].shape[1]) for name, key in sizes.items()}
+    ppo = networks(batch(fresh, "cpu"), 1, loop, "cpu")
+    copied.load(ppo, saved)
+    for key, value in ppo.critic.state_dict().items():
+        torch.testing.assert_close(value, saved["critic_state_dict"][key], rtol=0, atol=0)
+    policy, judging = ppo.optimizer.param_groups
+    assert (policy["lr"], judging["lr"]) == (1e-7, 1e-4)
+    assert not any(parameter in ppo.optimizer.state for parameter in policy["params"])
+    learned = saved["optimizer_state_dict"]
+    for parameter, at in zip(judging["params"], learned["param_groups"][1]["params"], strict=True):
+        torch.testing.assert_close(ppo.optimizer.state[parameter]["exp_avg"], learned["state"][at]["exp_avg"], rtol=0, atol=0)
 
 
 def test_a_run_goes_on_only_from_the_copy_it_started_from(tmp_path, monkeypatch):

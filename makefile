@@ -83,7 +83,7 @@ training.test: training.venv
 
 # A training run (D354, D357, D365): PROFILE (l4 unless given), RUN and SET, with COPIES, HOURS or SEED overriding the
 # profile's; the set read from ARM_CELLS_FOLDER and the run written into ARM_RUNS_FOLDER under its name, which a later
-# execution with the same name goes on from. FROM names the rounds or the run whose policy it starts from (D448). The
+# execution with the same name goes on from. FROM names the rounds or the run it starts from (D448). The
 # training job runs python -m loop itself.
 training.run: training.venv
 	@echo ⌛ training...
