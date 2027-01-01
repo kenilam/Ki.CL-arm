@@ -21,6 +21,9 @@ type Placement = {
   quaternion: Quaternion;
 };
 
+/** Where a case is to be set down: its centre, its sizes along the arm's axes and its turn about the vertical, level. */
+type Spot = { at: Point; size: [number, number, number]; yaw: number };
+
 type Shape = 'block' | 'post' | 'cone' | 'wall' | 'walker';
 
 type Obstacle = Box & { shape: Shape };
@@ -58,5 +61,6 @@ export type {
   Quaternion,
   Shape,
   Solids,
+  Spot,
   Walking,
 };

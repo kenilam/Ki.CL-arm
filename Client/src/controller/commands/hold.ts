@@ -7,7 +7,13 @@ const hold = (arm: Arm) => {
 
   arm.state = 'held';
   arm.cause = 'command';
-  say(arm, { type: 'held', arm: arm.id, cause: 'command', seen: [] });
+  say(arm, {
+    type: 'held',
+    arm: arm.id,
+    cause: 'command',
+    seen: [],
+    holding: arm.holding,
+  });
 };
 
 export { hold };

@@ -8,7 +8,7 @@ import type { Arm } from './types';
 /** What stands round an arm before it's told. */
 const NOTHING = { obstacles: [], pallets: [], belts: [], cases: [] };
 
-const boot = (id: string): Arm => {
+const boot = (id: string, network: Arm['network'] = null): Arm => {
   const built = physics.build({ solids: NOTHING, from: null });
 
   physics.place({ world: built, joints: HOME });
@@ -25,6 +25,7 @@ const boot = (id: string): Arm => {
     revision: 0,
     step: 0,
     segment: null,
+    following: null,
     swept: 0,
     waited: 0,
     stalled: 0,
@@ -43,6 +44,7 @@ const boot = (id: string): Arm => {
     scanned: 0,
     clock: 0,
     reports: [],
+    network,
   };
 };
 

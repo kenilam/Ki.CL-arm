@@ -1,5 +1,6 @@
-import type { Station } from 'arm/station/state';
+import { type Station, waits } from 'arm/station/state';
 
+import { hold } from './hold';
 import { replan } from './replan';
 import { rest } from './rest';
 
@@ -12,6 +13,11 @@ const again = (station: Station) => {
   const { job } = station;
 
   station.slow = true;
+
+  // With the case on its pad there's nothing else to take, so the arm holds it with its alarm on till the cell changes.
+  if (job && station.holding && waits(station, job.target)) {
+    return hold(station);
+  }
 
   if (job && (station.holding || station.cases[job.target])) {
     return replan(station);

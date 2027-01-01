@@ -29,6 +29,9 @@ import { create } from './station';
 import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 
+// Policy
+import type { Network } from 'arm/policy';
+
 // Protocol
 import type {
   Box,
@@ -181,9 +184,10 @@ const setup = (
   prime: (wire: ReturnType<typeof local>) => void = () => {},
   wrap: (wire: ReturnType<typeof local>) => Link = (wire) => {
     return wire;
-  }
+  },
+  network: Network | null = null
 ) => {
-  const wire = local({ arm: 'arm-a' });
+  const wire = local({ arm: 'arm-a', network });
 
   prime(wire);
 
@@ -199,6 +203,7 @@ const setup = (
       ],
     }),
     link: wrap(wire),
+    policy: network && 'test',
   });
   const { board: made, target } = board(queue);
 
@@ -1186,7 +1191,13 @@ describe('a move the arm cannot finish (D179)', () => {
     const before = loads.length;
 
     // As the controller says it when the joints stand still short of a move's end on the way out.
-    report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['stall'] });
+    report({
+      type: 'held',
+      arm: 'arm-a',
+      cause: 'sensor',
+      seen: ['stall'],
+      holding: null,
+    });
     events.push(...settle(station, made, 60));
 
     const notes = texts(events);
@@ -1349,7 +1360,13 @@ describe('a P0 (D176)', () => {
     const before = loads.length;
 
     // As the controller says it when its sensors see something on the way back.
-    report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['ghost'] });
+    report({
+      type: 'held',
+      arm: 'arm-a',
+      cause: 'sensor',
+      seen: ['ghost'],
+      holding: null,
+    });
     events.push(...settle(station, made, 15));
 
     const home = loads.slice(before);
@@ -1404,7 +1421,13 @@ describe('a P0 (D176)', () => {
     const pad = station.picture().telemetry!.pad.at;
 
     // As the controller says it when the arm touches something it shouldn't.
-    report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['contact'] });
+    report({
+      type: 'held',
+      arm: 'arm-a',
+      cause: 'sensor',
+      seen: ['contact'],
+      holding: null,
+    });
     events.push(...settle(station, made, 0.02));
 
     const back = loads.at(-1)!;
@@ -1421,7 +1444,13 @@ describe('a P0 (D176)', () => {
       'up the way it came down'
     );
 
-    report({ type: 'held', arm: 'arm-a', cause: 'sensor', seen: ['contact'] });
+    report({
+      type: 'held',
+      arm: 'arm-a',
+      cause: 'sensor',
+      seen: ['contact'],
+      holding: null,
+    });
     events.push(...settle(station, made, 0.5));
 
     assert.ok(texts(events).includes('stuck'), texts(events).join('\n'));
@@ -1644,4 +1673,62 @@ test('a station made from a copy while its arm holds a case builds its worlds fr
   assert.ok(said.includes('takeover'), 'its badge says so');
   assert.deepEqual(taken.target.queue, []);
   assert.deepEqual(ids(taken.target.cases), ids(target.cases));
+});
+
+describe('a station on the AI floor', () => {
+  test('sends one goal at a time, refuses a case the policy fails on, and after 3 failures waits for the cell to change, saying so once (D368, D369)', () => {
+    const loads: Plan[] = [];
+    // Never moves, so every goal ends as a stall.
+    const still: Network = [
+      {
+        weights: new Float32Array(6 * 1971),
+        bias: new Float32Array(6),
+        activation: null,
+      },
+    ];
+    const {
+      station,
+      board: made,
+      target,
+    } = setup(
+      ['1rf'],
+      undefined,
+      (wire) => {
+        return {
+          ...wire,
+          send: (command) => {
+            if (command.type === 'load') {
+              loads.push(command.plan);
+            }
+
+            wire.send(command);
+          },
+        };
+      },
+      still
+    );
+    const notes = texts(run(station, made, target, 60));
+    const goals = loads
+      .map(({ instructions }) => {
+        return instructions.map((step) => {
+          return step.do;
+        });
+      })
+      .filter((steps) => {
+        return steps.includes('take');
+      });
+
+    assert.deepEqual(goals, [
+      ['take', 'gate', 'set'],
+      ['take', 'gate', 'set'],
+      ['take', 'gate', 'set'],
+    ]);
+    assert.equal(
+      notes.filter((text) => {
+        return text.startsWith('gave_up 1rf');
+      }).length,
+      1,
+      notes.join('\n')
+    );
+  });
 });

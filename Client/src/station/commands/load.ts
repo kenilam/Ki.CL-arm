@@ -28,6 +28,7 @@ const load = (station: state.Station, catalogue: Box[]) => {
   station.answering = null;
   station.paused = false;
   station.parked.clear();
+  station.failures.clear();
   station.waiting.clear();
   station.stalled = 0;
   links.greet(station);

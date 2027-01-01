@@ -47,14 +47,16 @@ const create = ({
   hex,
   layout,
   link,
+  policy = null,
   saved,
 }: Pick<state.Station, 'id' | 'hex' | 'layout' | 'link'> & {
+  policy?: state.Station['policy'];
   saved?: state.Saved;
 }) => {
   const station: state.Station = saved
     ? state.restore({ saved, link })
     : {
-        ...state.boot({ id, hex, layout }),
+        ...state.boot({ id, hex, layout, policy }),
         link,
         unlisten: () => {},
         scratch: state.scratch({ solids: NOTHING, from: null }),

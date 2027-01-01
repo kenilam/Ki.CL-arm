@@ -1,3 +1,5 @@
+import type { Network } from 'arm/policy';
+
 import * as handle from './handle';
 import { boot, serve, type Spec } from './serve';
 
@@ -9,8 +11,15 @@ import { boot, serve, type Spec } from './serve';
  * `saved` when there is one (D190), its worlds built before it returns
  * (D208).
  */
-const threaded = ({ saved, ...spec }: Spec & { saved?: handle.Saved }) => {
-  const thread = boot(structuredClone({ ...spec, saved: saved?.thread }));
+const threaded = ({
+  saved,
+  network,
+  ...spec
+}: Spec & { saved?: handle.Saved; network?: Network | null }) => {
+  const thread = boot({
+    ...structuredClone({ ...spec, saved: saved?.thread }),
+    network,
+  });
   const { station, reply } = handle.create({
     spec,
     saved: structuredClone(saved),
@@ -32,7 +41,7 @@ const threaded = ({ saved, ...spec }: Spec & { saved?: handle.Saved }) => {
 };
 
 /** The station for `spec` on this thread, as the hub sees it. For tests. */
-const local = (given: Spec & { saved?: handle.Saved }): handle.Station => {
+const local = (given: Parameters<typeof threaded>[0]): handle.Station => {
   return threaded(given).station;
 };
 

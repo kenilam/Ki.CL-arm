@@ -53,6 +53,9 @@ const MANUAL = 0.25;
 /** How far apart the points of the pad's path the station keeps are, and how much of it, in metres: a back-off retraces it (D176). */
 const TRAIL = { step: 0.02, length: 2 };
 
+/** How many times in a row the policy may fail on a case before the case waits for the cell to change (D368). */
+const TRIES = 3;
+
 export {
   AGAIN,
   COMING,
@@ -69,4 +72,5 @@ export {
   SETTLE,
   TALLEST,
   TRAIL,
+  TRIES,
 };

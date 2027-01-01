@@ -1,4 +1,4 @@
-import { note, type Station } from 'arm/station/state';
+import { note, type Station, waits } from 'arm/station/state';
 
 import { request } from './request';
 import { think } from './think';
@@ -10,6 +10,10 @@ function* plan(station: Station) {
     if (!station.cases[target]) {
       unpark(station, target);
 
+      continue;
+    }
+
+    if (waits(station, target)) {
       continue;
     }
 

@@ -8,8 +8,9 @@ import type { Case } from 'arm/station/spec';
 import type * as controller from 'arm/controller/state';
 import type { Picture, Saved as Kept, Station } from 'arm/station/state';
 
-/** Which arm a station runs, and where it starts. */
-type Spec = Pick<Station, 'id' | 'hex' | 'layout'>;
+/** Which arm a station runs, where it starts, and the run whose policy moves it, if one does. */
+type Spec = Pick<Station, 'id' | 'hex' | 'layout'> &
+  Partial<Pick<Station, 'policy'>>;
 
 /**
  * What the hub gives a station with each tick: how many steps to run its

@@ -1,5 +1,5 @@
 import type { Report } from 'arm/protocol';
-import { giveWay, recover, stuck } from 'arm/station/jobs';
+import { fail, giveWay, letGo, recover, stuck } from 'arm/station/jobs';
 import { answer, type Station } from 'arm/station/state';
 
 /**
@@ -23,7 +23,9 @@ const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
   }
 
   // A touch names what it met, a pick that found no case under the pad names nothing, and a sighting is the obstacles alone.
-  const kind = (['contact', 'missed'] as const).find((one) => {
+  const kind = (
+    ['contact', 'missed', 'stall', 'dropped', 'late'] as const
+  ).find((one) => {
     return report.seen.includes(one);
   });
   const obstacles = report.seen.filter((seen) => {
@@ -39,18 +41,32 @@ const held = (station: Station, report: Extract<Report, { type: 'held' }>) => {
     return giveWay(station, obstacles, walkers);
   }
 
+  if (station.policy && station.holding && !report.holding) {
+    letGo(station);
+  }
+
   if (station.backing !== null) {
     return recover(station);
   }
 
-  if (report.seen.includes('stall')) {
+  // Only the policy lets a case go in the air or runs out of time (D293, D393).
+  if (report.seen.includes('stall') && !station.policy) {
     return stuck(station);
   }
 
   obstacles.forEach((id) => {
     return station.sensed.add(id);
   });
-  answer(station, { key: kind ?? 'held', values: { obstacles } });
+
+  answer(station, {
+    key: kind === 'stall' ? 'stalled' : (kind ?? 'held'),
+    values: { obstacles },
+  });
+
+  if (station.policy) {
+    fail(station);
+  }
+
   recover(station);
 };
 

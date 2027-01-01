@@ -16,6 +16,8 @@ type Floor = {
   lines: Line[];
   pallets: Omit<Target, 'claimed' | 'leaving' | 'version'>[];
   obstacles?: Obstacle[];
+  /** The training run whose policy moves the arms, by its name, or none on a floor that runs on rules (D267, D370). */
+  policy?: string | null;
 };
 
 export type { Floor };
