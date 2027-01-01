@@ -14,6 +14,7 @@ export type {
   Quaternion,
   Shape,
   Solids,
+  Spot,
   Walking,
 } from './geometry';
 export type { Joints } from './joints';

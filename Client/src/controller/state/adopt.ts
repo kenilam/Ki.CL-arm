@@ -1,4 +1,5 @@
 import type { Plan } from 'arm/protocol';
+import { bearing, forward } from 'arm/model/kinematics';
 import * as physics from 'arm/physics';
 
 import { say } from './say';
@@ -14,6 +15,17 @@ const adopt = (arm: Arm, plan: Plan) => {
   arm.revision = plan.revision;
   arm.step = 0;
   arm.segment = null;
+
+  // The policy leaves the pad wherever its job ended, so the rules' path starts from there.
+  if (arm.following) {
+    arm.following = null;
+    arm.goal = arm.drive.joints;
+    arm.setpoint = {
+      at: forward(arm.goal),
+      facing: bearing(arm.goal),
+    };
+  }
+
   arm.swept = 0;
   arm.waited = 0;
   arm.stalled = 0;

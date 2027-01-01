@@ -5,7 +5,9 @@ const boot = ({
   id,
   hex,
   layout,
-}: Pick<Station, 'id' | 'hex' | 'layout'>): Omit<
+  policy = null,
+}: Pick<Station, 'id' | 'hex' | 'layout'> &
+  Partial<Pick<Station, 'policy'>>): Omit<
   Station,
   'link' | 'unlisten' | 'scratch' | 'trial'
 > => {
@@ -13,6 +15,8 @@ const boot = ({
     id,
     hex,
     layout,
+    policy,
+    failures: new Map(),
     claims: new Map(),
     stuck: new Set(),
     staged: false,

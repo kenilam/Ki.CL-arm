@@ -31,7 +31,7 @@ function* text({
     const built = floor({
       preset,
       pick: (ids) => {
-        queue = randomSet(ids);
+        queue = randomSet(Math.random)(ids);
 
         return queue;
       },

@@ -13,6 +13,7 @@ import { forward, REST } from 'arm/model/kinematics';
 import { TICK } from 'arm/physics/constants';
 
 import * as physics from 'arm/physics';
+import type { Network } from 'arm/policy';
 
 await physics.load();
 
@@ -551,5 +552,96 @@ describe('the world', () => {
     const [placed] = controller.moved();
 
     assert.ok(far(placed.at, { x: 2, y: 0.6, z: 0.5 }) < 1e-6);
+  });
+});
+
+/** A policy that gives the same six numbers whatever it reads. */
+const constant = (numbers: number[]): Network => {
+  return [
+    {
+      weights: new Float32Array(numbers.length * 1971),
+      bias: Float32Array.from(numbers),
+      activation: null,
+    },
+  ];
+};
+
+/** Keeps every joint still: the valve open, or shut as the shoulder takes the pad up. */
+const TAKES = constant([0, 0, 0, 0, 0, 2]);
+const LETS_GO = constant([0, 0.3, 0, 0, 0, -2]);
+
+/** The pad brought down onto `c1` by a path, and by the rules' pick when it's to start `held`; then the goals, with `c1` to stand `off` metres from where it is. */
+const given = (
+  network: Network,
+  { held, off }: { held: boolean; off: number }
+) => {
+  const controller = create({ arm: ARM, network });
+  const down = onCase(controller);
+  const { x, y, z } = down.to.at;
+  const goal = {
+    case: 'c1',
+    spot: {
+      at: { x: x + off, y: y / 2, z },
+      size: [0.3, 0.3, 0.3] as [number, number, number],
+      yaw: 0,
+    },
+  };
+
+  controller.command({
+    type: 'load',
+    arm: ARM,
+    plan: planned([
+      down,
+      ...(held ? [{ do: 'pick' as const, case: 'c1' }] : []),
+      { do: 'wait', seconds: 0.5 },
+    ]),
+  });
+  run(controller);
+  controller.command({
+    type: 'load',
+    arm: ARM,
+    plan: planned(
+      [
+        ...(held ? [] : [{ do: 'take' as const, ...goal }]),
+        { do: 'set', ...goal },
+      ],
+      { revision: 2, holding: held ? 'c1' : null }
+    ),
+  });
+
+  return { controller, reports: run(controller, 30) };
+};
+
+const stop = (reports: Report[]) => {
+  const report = reports.find(({ type }) => {
+    return type === 'held';
+  });
+
+  return report?.type === 'held'
+    ? { seen: report.seen, holding: report.holding }
+    : null;
+};
+
+describe('a goal for the policy (D267)', () => {
+  test('its take ends as the valve takes the case, and a job that gets no further is stopped as a stall, the case kept (D368)', () => {
+    const { controller, reports } = given(TAKES, { held: false, off: 0.5 });
+
+    assert.ok(kinds(reports).includes('progress'), kinds(reports).join());
+    assert.deepEqual(stop(reports), { seen: ['stall'], holding: 'c1' });
+    assert.equal(controller.telemetry().holding, 'c1');
+  });
+
+  test('is done once the case stands on its spot and the pad is clear', () => {
+    const { controller, reports } = given(LETS_GO, { held: true, off: 0 });
+
+    assert.equal(stop(reports), null);
+    assert.ok(kinds(reports).includes('done'), kinds(reports).join());
+    assert.equal(controller.telemetry().holding, null);
+  });
+
+  test('stopped after the case was let go away from its spot, says the pad is empty', () => {
+    const { reports } = given(LETS_GO, { held: true, off: 0.5 });
+
+    assert.deepEqual(stop(reports), { seen: ['stall'], holding: null });
   });
 });

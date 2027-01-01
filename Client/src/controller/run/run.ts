@@ -1,4 +1,5 @@
 import { solve } from 'arm/model/kinematics';
+import { rejoin } from 'arm/controller/follow';
 import { advance, ahead, begin, finished, pose } from 'arm/controller/motion';
 import { servo, settled } from 'arm/controller/servo';
 import type { Arm } from 'arm/controller/state';
@@ -7,6 +8,7 @@ import * as physics from 'arm/physics';
 import { PASSING, STALL } from 'arm/controller/constants';
 
 import { complete } from './complete';
+import { follow } from './follow';
 import { missed } from './missed';
 import { stall } from './stall';
 
@@ -91,6 +93,11 @@ const run = (arm: Arm, dt: number) => {
       }
 
       break;
+    case 'take':
+    case 'set':
+      follow(arm, instruction);
+
+      break;
     case 'wait':
       arm.drive = servo(arm.drive, arm.goal, dt);
       arm.waited += dt;
@@ -104,6 +111,11 @@ const run = (arm: Arm, dt: number) => {
       arm.drive = servo(arm.drive, arm.goal, dt);
 
       if (arm.opened.has(instruction.id)) {
+        // The joints held still at the gate, so the policy goes on from where they stand.
+        arm.following &&= rejoin({
+          following: arm.following,
+          drive: arm.drive,
+        });
         complete(arm);
       }
   }

@@ -6,6 +6,7 @@ export { measure } from './judge/measure';
 export { yawed } from './judge/turns';
 export { limit, stages } from './limiter';
 export { flat, heading, observe, rays } from './observation';
+export { forward, type Layer, type Network, read } from './network';
 export { clearance, pressing } from './pressing';
 export type { Reading } from './reading';
 export { suction } from './suction';

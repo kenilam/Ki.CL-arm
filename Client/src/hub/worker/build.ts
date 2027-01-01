@@ -1,4 +1,4 @@
-import type { Obstacle } from 'arm/protocol';
+import type { Floor } from 'arm/hub/floor';
 import { type Cell, create, type Line } from 'arm/hub/hub';
 
 import { start } from './start';
@@ -9,12 +9,13 @@ const build = (
   session: Session,
   cells: Cell[],
   lines: Line[],
-  obstacles?: Obstacle[]
+  { obstacles, policy }: Pick<Floor, 'obstacles' | 'policy'> = {}
 ) => {
   const hub = create({
     cells,
     lines,
     obstacles,
+    policy,
     connect: session.connect,
   });
 

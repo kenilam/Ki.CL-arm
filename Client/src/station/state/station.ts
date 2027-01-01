@@ -23,6 +23,10 @@ type Station = {
   id: string;
   hex: Hex;
   layout: Layout;
+  /** The training run whose policy moves the arm, sent goals in place of paths, or null on rules (D267). */
+  policy: string | null;
+  /** The policy's failed goals in a row on each case, and the cell as it stood at the last (D368). */
+  failures: Map<string, { count: number; cell: string }>;
   link: Link;
   /** Stops listening to the link the arm is on. */
   unlisten: () => void;

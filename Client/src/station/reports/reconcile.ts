@@ -1,4 +1,4 @@
-import { cancel } from 'arm/station/jobs';
+import { cancel, letGo } from 'arm/station/jobs';
 import { note, show, type Station, world } from 'arm/station/state';
 import { remove } from 'arm/station/world';
 
@@ -32,6 +32,8 @@ const reconcile = (station: Station) => {
     station.holding = standing;
     station.cases = remove(world(station), truth).cases;
     note(station, 'not_planned', 'warning', { case: truth });
+  } else if (station.policy) {
+    letGo(station);
   } else {
     note(station, 'lost', 'warning', { case: own! });
     station.holding = null;

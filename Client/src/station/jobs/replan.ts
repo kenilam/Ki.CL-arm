@@ -2,6 +2,7 @@ import { note, say, type Job, type Station } from 'arm/station/state';
 
 import { cancel } from './cancel';
 import { dispatch } from './dispatch';
+import { hold } from './hold';
 import { refuse } from './refuse';
 import { request } from './request';
 import { resume } from './resume';
@@ -25,12 +26,7 @@ function* plan(station: Station, job: Job) {
       note(station, 'found_way', 'confirm');
     }
   } else if (station.holding) {
-    // Holding a case with nowhere to take it: stay held, and wait for the cell to change.
-    if (!station.halted) {
-      station.halted = 'stopped';
-      say(station, { type: 'alarm' });
-      note(station, 'stopped', 'error');
-    }
+    hold(station);
   } else {
     cancel(station);
     refuse(station, job, found.refused);

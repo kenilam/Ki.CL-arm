@@ -10,7 +10,7 @@ const Contents = React.lazy(async () => {
   return { default: Contents };
 });
 
-const Home = (
+const floor = (
   <Route
     path=':id?'
     element={
@@ -19,6 +19,14 @@ const Home = (
       </Suspense>
     }
   />
+);
+
+// The AI floor, its arms moved by the run the address names, is only the dev server's until a policy passes the gate (D370).
+const Home = (
+  <>
+    {import.meta.env.DEV ? <Route path='ai/:run'>{floor}</Route> : null}
+    {floor}
+  </>
 );
 
 export { Home };

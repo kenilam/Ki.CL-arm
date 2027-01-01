@@ -1,4 +1,4 @@
-import type { Pose } from './geometry';
+import type { Pose, Spot } from './geometry';
 
 /**
  * How the pad moves to a pose. `arrive` and `leave` are the slow straight
@@ -11,12 +11,16 @@ type Ease = 'arrive' | 'leave' | 'swing';
 /**
  * One thing the arm does, in order. The arm knows nothing about cases beyond
  * their ids. A `gate` holds the arm there until the hub opens it: how it
- * waits for the belt to clear without knowing there is a belt.
+ * waits for the belt to clear without knowing there is a belt. `take` and
+ * `set` are goals for the policy in place of a path (D267): take the case,
+ * then set it on `spot`, which the policy reads from the start; `slow` holds
+ * the pad to its speed after a stop until it's clear of it (D368).
  */
 type Instruction =
   | { do: 'move'; to: Pose; ease: Ease; speed?: number }
   | { do: 'pick'; case: string }
   | { do: 'place'; case: string }
+  | { do: 'take' | 'set'; case: string; spot: Spot; slow?: boolean }
   | { do: 'wait'; seconds: number }
   | { do: 'gate'; id: string };
 

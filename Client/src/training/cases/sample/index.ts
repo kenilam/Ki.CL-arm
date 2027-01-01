@@ -8,7 +8,10 @@ import { play } from './play';
 const sample = () => {
   return PRESETS.flatMap((preset) => {
     return Array.from({ length: SAMPLE.builds }, () => {
-      return play({ floor: floor({ preset, pick: randomSet }), ...SAMPLE });
+      return play({
+        floor: floor({ preset, pick: randomSet(Math.random) }),
+        ...SAMPLE,
+      });
     }).flat();
   });
 };

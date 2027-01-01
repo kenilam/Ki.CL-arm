@@ -19,6 +19,7 @@ export { trial } from './trial';
 export { send } from './send';
 export { show } from './show';
 export { spare } from './spare';
+export { cell, waits } from './waits';
 export { world } from './world';
 export type { Job, Order } from './job';
 export type { Claim, Saved, Station } from './station';

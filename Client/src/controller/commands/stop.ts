@@ -12,6 +12,7 @@ const stop = (arm: Arm) => {
   arm.pending = null;
   arm.stopping = null;
   arm.segment = null;
+  arm.following = null;
   arm.swept = 0;
   say(arm, { type: 'stopped', arm: arm.id });
 };

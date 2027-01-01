@@ -23,18 +23,30 @@ const Run: React.FunctionComponent<Pick<Spec, 'id'>> = ({ id }) => {
           <Layout display='grid' gap='narrowest' justifyItems='start'>
             <span>
               <Layout alignItems='center' display='flex' gap='narrower'>
-                <Text
-                  className={classNames(
-                    'kicl-font-family-mono',
-                    'kicl-font-size-smallest'
-                  )}
-                  dateTime={run.at.toISOString()}
-                  is='time'
-                  variant='secondary'
-                >
-                  <Tb.TbClock aria-hidden />
-                  {run.date} {run.time}
-                </Text>
+                <span>
+                  <Text
+                    className={classNames(
+                      'kicl-font-family-mono',
+                      'kicl-font-size-smallest'
+                    )}
+                    dateTime={run.at.toISOString()}
+                    is='time'
+                    variant='secondary'
+                  >
+                    <Tb.TbClock aria-hidden />
+                    {run.date} {run.time}
+                  </Text>
+                  <Text
+                    className={classNames(
+                      'kicl-font-family-mono',
+                      'kicl-font-size-smallest'
+                    )}
+                    is='span'
+                    variant='secondary'
+                  >
+                    {run.version}
+                  </Text>
+                </span>
               </Layout>
               <Layout alignItems='center' display='flex' gap='narrower'>
                 <span>

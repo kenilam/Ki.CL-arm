@@ -14,7 +14,7 @@ const working = ({ plan, step, handled }: Arm) => {
       : step;
   const one = instructions[at];
 
-  if (one?.do === 'pick' || one?.do === 'place') {
+  if (one && 'case' in one) {
     return one.case;
   }
 

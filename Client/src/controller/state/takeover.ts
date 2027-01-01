@@ -13,7 +13,15 @@ import type { Arm, Saved } from './types';
  * copy was taken and carried to `joints`; the station's solids build it
  * again with the rest at once, that case's weight included.
  */
-const takeover = ({ saved, joints }: { saved: Saved; joints: Joints }): Arm => {
+const takeover = ({
+  saved,
+  joints,
+  network,
+}: {
+  saved: Saved;
+  joints: Joints;
+  network: Arm['network'];
+}): Arm => {
   const held = saved.holding ? saved.said.get(saved.holding) : undefined;
   const half = held?.size.map((size) => {
     return size / 2;
@@ -58,12 +66,14 @@ const takeover = ({ saved, joints }: { saved: Saved; joints: Joints }): Arm => {
   return {
     ...saved,
     world,
+    network,
     state: 'held',
     cause: 'takeover',
     stopping: ['takeover'],
     plan: null,
     pending: null,
     segment: null,
+    following: null,
     drive: servo.rest(joints),
     goal: joints,
     setpoint: { at: forward(joints), facing: bearing(joints) },

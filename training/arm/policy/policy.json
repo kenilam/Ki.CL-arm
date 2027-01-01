@@ -1,0 +1,29 @@
+{
+  "layers": [
+    {
+      "shape": [
+        256,
+        1971
+      ],
+      "at": 0,
+      "activation": "elu"
+    },
+    {
+      "shape": [
+        256,
+        256
+      ],
+      "at": 504832,
+      "activation": "elu"
+    },
+    {
+      "shape": [
+        6,
+        256
+      ],
+      "at": 570624,
+      "activation": null
+    }
+  ],
+  "tolerance": 6.486198075514316e-07
+}

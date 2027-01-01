@@ -5,7 +5,7 @@ import type { Session } from './types';
 
 /** A whole floor at once: the hub built from it, its obstacles, each cell loaded, and its pallets. */
 const floor = (session: Session, given: Floor) => {
-  build(session, given.cells, given.lines, given.obstacles);
+  build(session, given.cells, given.lines, given);
   // Before the stations load, so each starts knowing what stands in its cell.
   session.hub?.block(given.obstacles ?? [], false);
   given.cells.forEach(({ hex }) => {

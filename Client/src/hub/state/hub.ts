@@ -26,6 +26,8 @@ type Riding = Omit<Rider, 'distance'> & { at: number };
 type Hub = {
   cells: Cell[];
   lines: Line[];
+  /** The training run whose policy moves the arms, or null on rules, which each station gets as it starts and the floor is saved with (D267, D370). */
+  policy: string | null;
   leaving: { cells: Set<string>; lines: Set<string> };
   laid: number;
   /** Starts the station for an arm, wherever it runs, made again from `saved` when there is one (D190). */

@@ -62,6 +62,9 @@ def test_the_weights_read_back_as_the_policy_computes_them_on_real_inputs(tmp_pa
     inputs, outputs = weights.check(folder(tmp_path))
     assert inputs.shape == (32, 1971) and np.abs(inputs).sum(axis=1).min() > 0
     np.testing.assert_allclose(weights.forward(folder(tmp_path), inputs), outputs, rtol=1e-5, atol=1e-6)
+    tolerance = json.loads((folder(tmp_path) / "policy.json").read_text())["tolerance"]
+    assert 0 < tolerance < 1e-3
+    assert np.abs(weights.forward(folder(tmp_path), inputs.astype(np.float64)) - outputs).max() < tolerance
 
 
 def test_a_checkpoint_saved_on_the_gpu_loads_on_any_machine(tmp_path, monkeypatch):

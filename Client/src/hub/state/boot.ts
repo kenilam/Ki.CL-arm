@@ -12,13 +12,16 @@ const boot = ({
   lines: given,
   connect,
   obstacles = [],
+  policy = null,
 }: Pick<Hub, 'cells' | 'lines' | 'connect'> & {
   obstacles?: Hub['blocks'];
+  policy?: Hub['policy'];
 }) => {
   const found = new Map<string, Target>();
   const hub: Hub = {
     cells,
     lines: given,
+    policy,
     leaving: { cells: new Set(), lines: new Set() },
     laid: 0,
     connect,

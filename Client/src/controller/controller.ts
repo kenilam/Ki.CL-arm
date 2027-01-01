@@ -7,6 +7,7 @@ import type {
   Telemetry,
   Walking,
 } from 'arm/protocol';
+import type { Network } from 'arm/policy';
 import * as physics from 'arm/physics';
 import { TICK } from 'arm/physics/constants';
 
@@ -34,12 +35,15 @@ const create = ({
   arm: id,
   saved,
   joints,
+  network = null,
 }: {
   arm: string;
   saved?: Saved;
   joints?: Joints;
+  /** The policy that follows the goals its plans hold, on a floor that has one (D267). */
+  network?: Network | null;
 }) => {
-  const arm = saved ? restore({ saved, joints }) : boot(id);
+  const arm = saved ? restore({ saved, joints, network }) : boot(id, network);
 
   const measured = () => {
     return physics.joints({ world: arm.world, grip: arm.drive.joints.grip });

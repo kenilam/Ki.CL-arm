@@ -15,7 +15,7 @@ const restore = ({
     [...kept].map(([key, saved]) => {
       const { id, hex, layout } = saved.picture;
 
-      return [key, connect({ id, hex, layout, saved })];
+      return [key, connect({ id, hex, layout, policy: rest.policy, saved })];
     })
   );
   const stamps = (stamped: Map<string, string>) => {

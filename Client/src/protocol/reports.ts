@@ -26,7 +26,8 @@ type Telemetry = {
 /**
  * What an arm tells the hub. `progress` is one instruction finished; `held`
  * says why the arm stopped moving, with the obstacles its sensors saw that
- * the plan didn't know of.
+ * the plan didn't know of, and the case on its pad then, which the policy may
+ * have let go of.
  */
 type Report =
   | Telemetry
@@ -34,7 +35,13 @@ type Report =
   | { type: 'rejected'; arm: string; revision: number; reason: string }
   | { type: 'progress'; arm: string; revision: number; step: number }
   | { type: 'done'; arm: string; revision: number }
-  | { type: 'held'; arm: string; cause: 'command' | 'sensor'; seen: string[] }
+  | {
+      type: 'held';
+      arm: string;
+      cause: 'command' | 'sensor';
+      seen: string[];
+      holding: string | null;
+    }
   | { type: 'resumed'; arm: string }
   | { type: 'stopped'; arm: string }
   | { type: 'reset'; arm: string }

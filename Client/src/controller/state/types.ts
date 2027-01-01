@@ -9,6 +9,7 @@ import type {
 } from 'arm/protocol';
 import type { Segment } from 'arm/controller/motion';
 import type { Drive } from 'arm/controller/servo';
+import type { Carried, Network } from 'arm/policy';
 import type * as physics from 'arm/physics';
 
 /** Everything one controller box keeps between ticks. Mutated in place: it runs five hundred times a second. */
@@ -28,6 +29,8 @@ type Arm = {
   revision: number;
   step: number;
   segment: Segment | null;
+  /** The policy's job under way, kept from its take to its set (D267): what its tick carries, where the joints' targets were as the tick began, and how many of its steps are left; null while rules drive. */
+  following: { carried: Carried; from: number[]; left: number } | null;
   /** How far the pad has swung since it last stood still: a swing runs on into the next at speed (D133). */
   swept: number;
   waited: number;
@@ -56,9 +59,11 @@ type Arm = {
   scanned: number;
   clock: number;
   reports: Report[];
+  /** The policy's network, or null on a floor that runs on rules. */
+  network: Network | null;
 };
 
-/** A controller as `save` gives it, its world saved too (D190), or left out of a copy (D204). */
-type Saved = Omit<Arm, 'world'> & { world: physics.Saved | null };
+/** A controller as `save` gives it, its world saved too (D190), or left out of a copy (D204). The network is loaded again by its run's name wherever the floor goes (D370). */
+type Saved = Omit<Arm, 'world' | 'network'> & { world: physics.Saved | null };
 
 export type { Arm, Saved };

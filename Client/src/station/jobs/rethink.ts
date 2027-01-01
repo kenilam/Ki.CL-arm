@@ -103,6 +103,11 @@ const rethink = (station: Station) => {
     return replan(station);
   }
 
+  // The policy's job is only the move under way; the rest is planned once it's done (D369).
+  if (station.policy) {
+    return;
+  }
+
   think({
     station,
     by: 'rethink',

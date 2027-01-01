@@ -7,7 +7,13 @@ const stopped = (arm: Arm) => {
     return;
   }
 
-  say(arm, { type: 'held', arm: arm.id, cause: 'sensor', seen: arm.stopping });
+  say(arm, {
+    type: 'held',
+    arm: arm.id,
+    cause: 'sensor',
+    seen: arm.stopping,
+    holding: arm.holding,
+  });
   arm.stopping = null;
 };
 

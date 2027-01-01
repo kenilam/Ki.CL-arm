@@ -17,6 +17,8 @@ yarn workspace client run codegen   # the page's typed documents, from the subgr
 make describe         # each arm model's description.json and robot.xml, from its robot.urdf and sidecar.json
 make reference        # the scenes, numbers and reference the training checks itself against, from our engine, into training/arm, with the outputs for the committed cases and reference cells; the cells themselves only when training/arm/cells.json is missing
 make cases            # the cases the policy's parts are checked on, sampled from rules floors for about 10 minutes, each part's tolerance measured in Python; only for a part with no file in training/arm/cases, so delete one to write it again
+make network          # the untrained network the engine's forward pass is checked on, into training/arm/policy; only when the policy's shape or its observation changes
+make gate RUN=<name> PRESET=<name>  # a run's policy from ARM_RUNS_FOLDER against the rules floor on one-pallet, several-pallets, both-sides-of-the-belt or busy-floor; see "The gate"
 make cells SET=<name> # a set of training cells, written as one task and finished, into ARM_CELLS_FOLDER; ARGS="--floors 2 --seconds 10" changes its settings
 make training.test    # the training project's tests on this machine's CPU, in a Python 3.12 venv made at training/.venv
 make training.run PROFILE=<profile> RUN=<name> SET=<name>  # a training run on this machine: the set from ARM_CELLS_FOLDER, the run into ARM_RUNS_FOLDER, going on from its newest checkpoint if it exists; COPIES and HOURS override the profile's
@@ -174,7 +176,7 @@ An obstacle is dragged across the floor: the page draws it under the pointer and
 
 ## Engine
 
-The engine sits beside the page in `Client/src`: `protocol`, `grid`, `model`, `physics`, `station`, `hub`, `controller`, `walker` and `policy`, the trained policy's per-step parts (D267), which nothing on the floor runs yet. It's plain TypeScript that runs in a worker per arm and in headless tests, so it never imports React, the page or another unit. A lint rule in `.oxlintrc.json` enforces this. Each of the station's rules (`world`, `stability`, `placement`, `planner` and `motion`) has a test beside it that calls it directly, and they all start from the hand-written cell in `station/fixture.ts`; the station's and the hub's tests run the same rules end to end (D146).
+The engine sits beside the page in `Client/src`: `protocol`, `grid`, `model`, `physics`, `station`, `hub`, `controller`, `walker` and `policy`, the trained policy's per-step parts and its network (D267), which move the arms on the AI floor. It's plain TypeScript that runs in a worker per arm and in headless tests, so it never imports React, the page or another unit. A lint rule in `.oxlintrc.json` enforces this. Each of the station's rules (`world`, `stability`, `placement`, `planner` and `motion`) has a test beside it that calls it directly, and they all start from the hand-written cell in `station/fixture.ts`; the station's and the hub's tests run the same rules end to end (D146).
 
 ### Worlds
 
@@ -225,6 +227,27 @@ Each arm's station and its controller share a thread of their own, on the page o
 A contact, a sighting the plan didn't know of, a pick with no case under the pad (`missed`, the vacuum turned off) and any other stall are each a P0, and every P0 gets the same answer (D176). The controller makes a protective stop: it holds the arm and brakes, and once the motors rest it holds the joints where they stopped and says why, a hold naming what it met (`seen`: the obstacles, with `contact` or `stall`). The station counts those obstacles, and once the planner takes the arm's pose as it stands (`jobs/accepted`) it plans again from there with the first move at 0.25 m/s (`MANUAL`): the job under way, or, with its case already down, the way back to rest. From the stop until that move is done the station says the arm is answering its P0 (`answer`, worded by the note after it, then `answered`), which the page shows on its badge. Until then the arm backs off at 0.25 m/s along the path its pad came by, kept as a trail of points (`jobs/back-off`). Backing off, it may touch what it touched as the back-off began until it parts from it; anything else, or a stall, stops it there, and with the planner still refusing that pose its alarm comes on until a change lets it answer again (`jobs/recover`).
 
 An arm's alarm, from a P0 it couldn't answer or nowhere left to put a case, holds that arm alone: the other arms and the belts go on, and the cases riding to it wait at the belt's end (`hub/clock/tick`, D185).
+
+### The AI floor
+
+A floor can name a training run, its `policy`, and that run's trained policy then moves every arm on it in place of the planner's paths (D254, D267). The name travels with the floor, from the hub to each station, and is saved with it; each arm's thread loads the weights by that name as it starts. Only the dev server has such a floor until a policy passes the gate: `/ai/<run>` on the page's own address, with the weights from `ARM_RUNS_FOLDER`, which the dev server serves at `/runs/<run>/` and the local runner reads itself (D370). Past runs in the log say AI or Rules.
+
+`policy/network` reads `policy.json` and `policy.bin` as the training writes them and gives the policy's six numbers for an observation (D264, D352). Its test compares them with PyTorch's on the untrained network in `training/arm/policy`, within the tolerance `policy.json` carries, ten times the gap between PyTorch's 64-bit and 32-bit floats (D374).
+
+The station still plans the whole job, as if the arm stood at rest, and sends only its first goal: `take` the case, wait at the gate if it goes on a belt, and `set` it on its spot (`station/planner/goals`, D369). It plans the rest again once that's done. The controller follows a goal in `controller/follow`: every 32 ms it reads its world, runs the tick's two halves round the network, and ramps the joints over the next 16 steps. Going to rest and backing off stay paths of the planner's (D383).
+
+A goal the judge fails is a P0 like any other, and the arm backs off along its trail. The case is refused and tried again every 3 s and after each set-down. After 3 failures in a row it waits until the cell changes, which the log says once (`station/jobs/fail`, D368). The goal after a stop starts with the pad held to 0.25 m/s. An arm whose case is still on its pad after 3 failures keeps holding it, its alarm on.
+
+### The gate
+
+`Client/src/gate` plays one shipped preset on rules and with a policy and compares them, and new weights ship only once they pass on all four (D265). Each of 5 seeds queues the same random set of cases on both floors (D371). The rules floor plays until nothing has been under way for 5 s, 10 minutes at most, and the policy plays the same time. Summed over the seeds, the policy has to do at least 95% of the rules floor's cases, take at most 1.1 times as long a case, and stop and give up no more often (D375).
+
+- A case is done once the arm at the end of its belt has set it on a pallet.
+- The time a case is the time the arms spent on jobs and planning the next, over the cases done.
+- A stop is any protective stop, for a walker too.
+- A case is given up if it isn't done and, as the floor ends, it's refused or waiting, or an arm with its alarm on holds it or still has to take it (D372).
+
+`.github/workflows/gate.yml` runs the presets side by side on a push that changes the engine or the weights in `Client/src/model/arm`. Until weights ship there, it plays nothing and passes.
 
 ### Pallets an arm sets out
 

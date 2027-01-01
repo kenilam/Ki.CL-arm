@@ -1,6 +1,8 @@
 // Protocol
 import type { Joints, Link, Report } from 'arm/protocol';
 
+import type { Network } from 'arm/policy';
+
 // Partials
 import { create, type Controller } from './controller';
 import type { Saved } from './state';
@@ -15,16 +17,18 @@ const local = ({
   arm,
   saved,
   joints,
+  network,
 }: {
   arm: string;
   saved?: Saved;
   /** Where a copy's arm is taken over, from its newest telemetry (D207). */
   joints?: Joints;
+  network?: Network | null;
 }): Link & {
   save: (given: { worlds: boolean }) => Saved;
   read: Controller['read'];
 } => {
-  const controller = create({ arm, saved, joints });
+  const controller = create({ arm, saved, joints, network });
   const handlers = new Set<(report: Report) => void>();
 
   return {

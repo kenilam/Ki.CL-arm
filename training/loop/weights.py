@@ -1,3 +1,4 @@
+import copy
 import json
 
 import numpy as np
@@ -9,7 +10,9 @@ from loop.folder import written
 def write(folder, actor, inputs, activation):
     """The policy as the engine runs it (D352): `policy.json` names each layer's shape, its activation and where its
     numbers start in `policy.bin`, its weights row by row and then its bias, as little-endian 32-bit floats. The
-    check, `check.bin`, holds `inputs`, real inputs from the copies, then the policy's six numbers for each."""
+    check, `check.bin`, holds `inputs`, real inputs from the copies, then the policy's six numbers for each, which
+    the engine's own have to come within `tolerance` of: ten times the largest gap between the policy in 64-bit
+    floats and in 32-bit ones (D374)."""
     linear = [layer for layer in actor.mlp if isinstance(layer, torch.nn.Linear)]
     numbers, layers, at = [], [], 0
     for index, layer in enumerate(linear):
@@ -20,9 +23,11 @@ def write(folder, actor, inputs, activation):
         at += weights.size + bias.size
     with torch.no_grad():
         outputs = actor({"policy": inputs}).cpu().numpy()
+        wide = copy.deepcopy(actor).double()({"policy": inputs.double()}).cpu().numpy()
+    policy = {"layers": layers, "tolerance": 10 * float(np.abs(wide - outputs).max())}
     check = np.concatenate([inputs.cpu().numpy().ravel(), outputs.ravel()])
     files = {"policy.bin": np.concatenate(numbers).astype("<f4").tobytes(),
-             "policy.json": json.dumps({"layers": layers}, indent=2).encode(), "check.bin": check.astype("<f4").tobytes()}
+             "policy.json": json.dumps(policy, indent=2).encode(), "check.bin": check.astype("<f4").tobytes()}
     for name, content in files.items():
         written(folder / name, lambda path: path.write_bytes(content))
 
