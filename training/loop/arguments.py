@@ -23,9 +23,9 @@ def name(given):
 
 
 def arguments(given=None):
-    """A run as executed (D357): its name and set, the rounds whose copy it starts from, if any (D448), its profile, and
-    the copies, hours and seed it overrides; its settings are the defaults with the profile's values, then the
-    overrides."""
+    """A run as executed (D357): its name and set, the rounds or the run it starts from, if any (D448), its
+    profile, and the copies, hours and seed it overrides; its settings are the defaults with the profile's values, then
+    the overrides."""
     parser = argparse.ArgumentParser(prog="python -m loop")
     parser.add_argument("--profile", default="l4", choices=sorted(PROFILES))
     parser.add_argument("--run", type=name, required=True)

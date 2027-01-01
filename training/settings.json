@@ -1,5 +1,5 @@
 {
-  "score": { "progress": 10, "done": 10, "failed": -10, "time": -0.01, "cut": -0.01, "jerk": -0.005 },
+  "score": { "progress": 10, "done": 10, "failed": -10, "placing": 10, "reach": 0.05, "time": -0.01, "cut": -0.01, "jerk": -0.005 },
   "levels": { "bar": 0.8, "window": 1000, "newest": 0.5, "first": 4, "setdowns": 0.25 },
   "ranges": { "widen": 0.1, "cap": 0.5 },
   "delay": { "rise": 0.1, "most": 0.5 },

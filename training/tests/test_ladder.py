@@ -17,10 +17,10 @@ def test_a_level_steps_back_one_step_a_pass_through_its_longest_job_then_turns_t
 
 def test_only_the_newest_levels_jobs_at_its_newest_step_count_toward_the_bar():
     levels = Levels([1, 1], [3, 3], SETTINGS, np.random.default_rng(0))
-    levels.step = 2
-    levels.record([1] * 10, [1] * 10, [True] * 10)
+    for _ in range(2):
+        levels.record([1] * 10, [1] * 10, [True] * 10)
     levels.record([1] * 4, [2] * 4, [True] * 4)
-    assert (levels.step, len(levels.window)) == (2, 4)
+    assert (levels.step, levels.bar.state()) == (2, {2: [True] * 4})
 
 
 def test_the_newest_level_starts_half_its_jobs_at_its_newest_step_the_rest_evenly_over_the_steps_passed():
@@ -32,18 +32,19 @@ def test_the_newest_level_starts_half_its_jobs_at_its_newest_step_the_rest_evenl
     assert (steps[drawn == 1] == 2).all()
 
 
-def test_the_ladder_opens_at_its_first_step_with_every_step_up_to_it_drawn_alike_and_counted_toward_the_bar():
+def test_the_ladder_opens_at_its_first_step_with_every_step_up_to_it_drawn_alike_and_each_passing_the_bar():
     levels = Levels([1] * 50, [5] * 50, {**SETTINGS, "first": 3}, np.random.default_rng(0))
     _, _, steps = levels.draw(6000)
     assert np.bincount(steps, minlength=4)[1:] / 6000 == pytest.approx([1 / 3] * 3, abs=0.02)
-    levels.record([1] * 9, [1, 2, 3] * 3, [True] * 9)
-    assert len(levels.window) == 9
-    levels.record([1], [2], [True])
-    assert levels.step == 4 and not levels.window
+    levels.record([1] * 30, [1, 2, 3] * 10, [True, True, False] * 10)
+    levels.record([1] * 7, [3] * 7, [True] * 7)
+    assert levels.step == 3
+    levels.record([1], [3], [True])
+    assert (levels.step, levels.bar.state()) == (4, {4: []})
     _, _, steps = levels.draw(6000)
     assert np.bincount(steps, minlength=5)[1:] / 6000 == pytest.approx([1 / 6] * 3 + [0.5], abs=0.02)
     levels.record([1] * 10, [3] * 10, [True] * 10)
-    assert levels.step == 4 and not levels.window
+    assert (levels.step, levels.bar.state()) == (4, {4: []})
 
 
 def test_a_share_of_the_jobs_stay_set_downs_from_every_level_with_jobs_wherever_the_ladder_is():

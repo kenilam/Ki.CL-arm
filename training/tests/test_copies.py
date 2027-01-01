@@ -53,7 +53,7 @@ def test_a_missed_pick_fails_the_job_and_the_copy_takes_a_new_one_counted_in_its
     assert out["reason"].tolist() == [REASONS.index("missed")] * 2
     assert out["score"]["failed"].tolist() == [-10, -10]
     assert (out["ended"]["copies"].tolist(), out["ended"]["levels"].tolist()) == ([0, 1], [4, 4])
-    assert len(copies.levels.window) == 2 and copies.carried["seconds"].tolist() == pytest.approx([SECONDS] * 2)
+    assert sum(map(len, copies.levels.bar.windows.values())) == 2 and copies.carried["seconds"].tolist() == pytest.approx([SECONDS] * 2)
 
 
 def test_a_copy_left_still_stalls_and_its_score_is_its_time_and_the_failure():
@@ -65,7 +65,7 @@ def test_a_copy_left_still_stalls_and_its_score_is_its_time_and_the_failure():
         if out["verdict"].item():
             break
     assert out["reason"].item() == REASONS.index("stalled") and ticks == pytest.approx(5 / SECONDS, abs=2)
-    assert [total[key] for key in ("time", "failed", "cut", "jerk")] == pytest.approx([-0.01 * ticks, -10, 0, 0])
+    assert [total[key] for key in ("time", "failed", "cut", "jerk", "placing")] == pytest.approx([-0.01 * ticks, -10, 0, 0, 0])
     assert abs(total["progress"]) < 0.01
 
 
