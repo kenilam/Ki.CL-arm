@@ -121,6 +121,12 @@ cases: training.venv
 	yarn run cases finish
 	@echo done
 
+# The network the engine's forward pass is checked on (D374), into training/arm/policy. Written again only when the policy's shape or its observation changes.
+network: training.venv
+	@echo ⌛ writing the network...
+	cd training && .venv/bin/python -m cases.network
+	@echo done
+
 # A set of cells for training (D303, D341): its floors played and written as one task, then finished, into ARM_CELLS_FOLDER under the name SET; ARGS passes --floors, --seconds, --presets and --first, and --far and --near, the two distances from the spot a cell is taken at near the set-down, in metres (D418). The cells job's tasks run yarn cells write and yarn cells finish themselves.
 cells:
 	@echo ⌛ writing the cells...
