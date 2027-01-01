@@ -34,9 +34,13 @@ const useSend = ({
 
     const kept = latest();
     const built = id
-      ? preset && floor({ preset, pick: randomSet })
+      ? preset && floor({ preset, pick: randomSet(Math.random) })
       : kept &&
-        floor({ preset: kept.preset, targets: kept.targets, pick: randomSet });
+        floor({
+          preset: kept.preset,
+          targets: kept.targets,
+          pick: randomSet(Math.random),
+        });
 
     // Nothing was sent, so arriving back at the root works out again what it plays.
     if (!built) {
@@ -60,7 +64,10 @@ const useSend = ({
       return preset
         ? hub.send({
             type: 'floor',
-            floor: { ...floor({ preset, pick: randomSet }), policy },
+            floor: {
+              ...floor({ preset, pick: randomSet(Math.random) }),
+              policy,
+            },
           })
         : null;
     },
