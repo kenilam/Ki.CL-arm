@@ -1,31 +1,24 @@
-from collections import deque
-
-import numpy as np
-
-
 class Bar:
-    """How well the steps a ladder counts are done (D376, D441): each step's last `window` jobs, which must pass `bar`
-    step by step, so an easy step can't make up for a hard one."""
+    """How the tests of the ladder's newest step go (D486): every `test` jobs that end are one test, which passes with
+    `bar` of them done, and the step is learned once `row` tests pass in a row, so one lucky test can't carry it."""
 
     def __init__(self, settings):
-        self.settings, self.windows = settings, {}
+        self.settings, self.jobs, self.row = settings, [], 0
 
-    def start(self, steps):
-        """Counts these steps from nothing."""
-        self.windows = {int(step): deque(maxlen=self.settings["window"]) for step in steps}
-
-    def count(self, steps, done):
-        for step, one in zip(steps, done):
-            if step in self.windows:
-                self.windows[step].append(bool(one))
+    def count(self, done):
+        for one in done:
+            self.jobs.append(bool(one))
+            if len(self.jobs) == self.settings["test"]:
+                self.row = self.row + 1 if sum(self.jobs) >= self.settings["bar"] * len(self.jobs) else 0
+                self.jobs = []
+            if self.passed():
+                return
 
     def passed(self):
-        return all(len(jobs) == jobs.maxlen and np.mean(jobs) >= self.settings["bar"] for jobs in self.windows.values())
+        return self.row >= self.settings["row"]
 
     def state(self):
-        return {step: list(jobs) for step, jobs in self.windows.items()}
+        return {"jobs": self.jobs, "row": self.row}
 
     def load(self, state):
-        self.start(state)
-        for step, jobs in state.items():
-            self.windows[step].extend(jobs)
+        self.jobs, self.row = list(state["jobs"]), state["row"]

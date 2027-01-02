@@ -29,15 +29,15 @@ class Jobs:
                        "delay": np.zeros(count, bool)}
 
     def take(self, worlds):
-        """Writes a new job into each of `worlds` in one batch (D335): a job drawn by level and its cell at the step
-        drawn, or its goal's start when it has fewer (D376, D382), values drawn at the ranges' turn, and the cell's
+        """Writes a new job into each of `worlds` in one batch (D335): a job drawn from the ladder and its cell at the
+        step drawn, or its goal's start when it has fewer (D376, D382), values drawn at the ranges' turn, and the cell's
         first record stood. Gives the jobs' goals as the tick's halves take them, and what each carries into its first
         tick beside where it stands."""
         copies, stock = self.copies, self.copies.stock
-        drawn, levels, steps = copies.levels.draw(len(worlds))
+        drawn, levels, steps = copies.ladder.draw(worlds >= copies.practising)
         jobs = [copies.set.jobs[at] for at in drawn]
         cells = [copies.set.cell(job[min(step, len(job)) - 1]) for job, step in zip(jobs, steps)]
-        values = ranges.draw(copies.levels.turn, len(worlds), len(stock.kinds["cases"]), self.lead.shape[1],
+        values = ranges.draw(copies.ladder.turn, len(worlds), len(stock.kinds["cases"]), self.lead.shape[1],
                              copies.settings, copies.generator)
         given = {world: {key: value[at] for key, value in values.items()} for at, world in enumerate(worlds)}
         placed = write(copies.scene, stock, copies.moving, dict(zip(worlds.tolist(), cells)), given)
@@ -63,11 +63,12 @@ class Jobs:
 
     def ended(self, verdict, reason):
         """The copies whose jobs ended on this tick, with the level each job came from, the step it started at, its
-        verdict and reason, and whether it had a tick of delay."""
+        verdict and reason, whether it had a tick of delay, and whether it was a test."""
         copies = np.flatnonzero(verdict.numpy())
         return {"copies": copies, "levels": self.level[copies].copy(), "steps": self.step[copies].copy(),
                 "verdicts": verdict.numpy()[copies],
-                "reasons": reason.numpy()[copies], "delays": self.values["delay"][copies].copy()}
+                "reasons": reason.numpy()[copies], "delays": self.values["delay"][copies].copy(),
+                "tests": copies >= self.copies.practising}
 
     def read(self, heights=False):
         """Every copy read as its controller reads its world (D344), with the ids its cell and its records give, but

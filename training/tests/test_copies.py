@@ -45,15 +45,17 @@ def test_a_delayed_copy_acts_on_the_numbers_of_the_tick_before():
     assert copies.carried["vacuum"].tolist() == pytest.approx([-0.8, -0.2])
 
 
-def test_a_missed_pick_fails_the_job_and_the_copy_takes_a_new_one_counted_in_its_levels_window():
+def test_a_missed_pick_fails_the_job_and_the_copy_takes_a_new_one_with_only_the_testers_counted():
     copies = built([0, 2])
+    copies.practising = 1
     opened = torch.tensor([[0, 0, 0, 0, 0, 2.0]] * 2)
     out = copies.step(opened)
     assert out["verdict"].tolist() == [VERDICTS.index("failed")] * 2
     assert out["reason"].tolist() == [REASONS.index("missed")] * 2
     assert out["score"]["failed"].tolist() == [-10, -10]
     assert (out["ended"]["copies"].tolist(), out["ended"]["levels"].tolist()) == ([0, 1], [4, 4])
-    assert sum(map(len, copies.levels.bar.windows.values())) == 2 and copies.carried["seconds"].tolist() == pytest.approx([SECONDS] * 2)
+    assert out["ended"]["tests"].tolist() == [False, True]
+    assert copies.carried["seconds"].tolist() == pytest.approx([SECONDS] * 2)
 
 
 def test_a_copy_left_still_stalls_and_its_score_is_its_time_and_the_failure():

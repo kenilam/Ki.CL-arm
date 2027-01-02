@@ -13,7 +13,7 @@ from loop.start import start
 
 def save(run, iteration, ppo, copies, report, settings):
     """A checkpoint (D353): the weights with their check from inputs spread over the last stretch, the report, then
-    the networks and the levels."""
+    the networks and the ladder."""
     began = time.monotonic()
     inputs = ppo.storage.observations["policy"].flatten(0, 1)
     picked = inputs[torch.linspace(0, len(inputs) - 1, settings["run"]["check"]).long()]
@@ -25,30 +25,31 @@ def save(run, iteration, ppo, copies, report, settings):
 
 
 def stretch(ppo, copies, report, observations, settings, first, stop):
-    """Every copy plays a stretch of ticks on the policy's draws, then the stretch's returns are worked out; the
-    execution's `first` stretch says when its first tick is done, the kernels' compiling included (D379). Once `stop`
-    is set, the stretch ends after the tick under way with nothing, its ticks dropped (D378)."""
-    device = settings["run"]["device"]
+    """Every copy plays a stretch of ticks, the practising ones on the policy's draws and the testers on its output
+    without noise (D486), then the practising ones' returns are worked out; the execution's `first` stretch says when
+    its first tick is done, the kernels' compiling included (D379). Once `stop` is set, the stretch ends after the tick
+    under way with nothing, its ticks dropped (D378)."""
+    device, own = settings["run"]["device"], copies.practising
     with torch.inference_mode():
         for tick in range(settings["loop"]["stretch"]):
-            numbers = ppo.act(observations)
+            numbers = torch.cat([ppo.act(observations[:own]), ppo.actor(observations[own:])])
             copies.clock.mark("network")
             out = copies.step(numbers.cpu())
             observations = batch(out["observations"], device)
             score = torch.stack(list(out["score"].values())).sum(0)
-            ppo.process_env_step(observations, score.to(device), (out["verdict"] != 0).to(device), {})
+            ppo.process_env_step(observations[:own], score[:own].to(device), (out["verdict"] != 0)[:own].to(device), {})
             report.tick(out)
             if first and not tick:
                 status.phase("First tick done")
             if stop.is_set():
                 return None
-        ppo.compute_returns(observations)
+        ppo.compute_returns(observations[:own])
     return observations
 
 
 def train(given):
-    """A training run (D353, D354, D357): every copy plays a stretch of ticks on the policy's draws, then the networks
-    learn from their scores (D441); a checkpoint every `checkpoint` minutes and at the end of the execution's hours.
+    """A training run (D353, D354, D357): every copy plays a stretch, then the networks learn from the practising
+    ones' scores (D441, D486); a checkpoint every `checkpoint` minutes and at the end of the execution's hours.
     A SIGTERM, as Cloud Run sends 10 s before it stops a task, saves the same way after the tick under way, then exits
     with 143, so the execution shows as failed (D378)."""
     stop = threading.Event()
@@ -67,7 +68,7 @@ def train(given):
         iteration += 1
         losses, figures = learn(ppo, iteration, settings["loop"])
         copies.clock.mark("network")
-        report.close(iteration, copies.levels, copies.clock.read(), losses, figures)
+        report.close(iteration, copies.ladder, copies.clock.read(), losses, figures)
         status.iteration(report.iterations[-1])
         if time.monotonic() - saved >= size["checkpoint"] * 60:
             save(run, iteration, ppo, copies, report, settings)

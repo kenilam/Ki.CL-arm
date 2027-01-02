@@ -1,5 +1,6 @@
 import json
 import re
+import threading
 
 import numpy as np
 import pytest
@@ -7,7 +8,10 @@ import torch
 
 from loop import weights
 from loop.folder import SAME, Run
-from loop.train import train
+from loop.networks import batch
+from loop.report import Report
+from loop.start import start
+from loop.train import stretch, train
 from tests.runs import given
 
 SHORT = ("--hours", "0.0001")
@@ -42,9 +46,23 @@ def test_a_run_says_each_start_phase_iteration_and_save(tmp_path, monkeypatch, c
     lines = [line for line in capsys.readouterr().out.splitlines() if re.match(r"\[|Iteration ", line)]
     assert [re.sub(r"^\[\d+\.\d s\] ", "", line) for line in lines[:4]] == [
         "Set reference read, 3 cells", "Copies built, 2", "Networks built", "First tick done"]
-    assert re.fullmatch(r"Iteration 1: level \d, step \d+, turn 0, jobs \d+ ended, \d+ done, \d+ dropped, "
-                        r"(progress -?\d+\.\d\d a job, score -?\d+\.\d\d a job, )?tick \d+\.\d\d s", lines[4])
+    assert re.fullmatch(r"Iteration 1: step \d+, turn 0, jobs \d+ ended, \d+ done, \d+ dropped, "
+                        r"(progress -?\d+\.\d\d a job, score -?\d+\.\d\d a job, )?"
+                        r"tests \d+ of \d+ done, \d+ passed in a row, tick \d+\.\d\d s", lines[4])
     assert re.fullmatch(rf"Iteration {iterations(tmp_path)[-1]} saved in \d+\.\d\d s", lines[-1])
+
+
+def test_the_copies_that_test_play_without_noise_and_nothing_learns_from_them(tmp_path, monkeypatch):
+    run = given(tmp_path, monkeypatch, "--copies", "8", loop={"spread": 0.5, "stretch": 2})
+    _, copies, ppo, _ = start(run)
+    seen = observations = batch(copies.observations(), "cpu")
+    played, step = [], copies.step
+    monkeypatch.setattr(copies, "step", lambda numbers: played.append(numbers) or step(numbers))
+    stretch(ppo, copies, Report(tmp_path / "report.json"), observations, run["settings"], False, threading.Event())
+    plain = ppo.actor(seen).detach()
+    assert copies.practising == 7 and ppo.storage.observations.batch_size[:2] == (2, 7)
+    torch.testing.assert_close(played[0][7:], plain[7:])
+    assert (played[0][:7] - plain[:7]).abs().max() > 0.1
 
 
 @pytest.mark.parametrize("changed", [{"extra": ("--copies", "3")}, {"loop": {"clip": 0.3}}])

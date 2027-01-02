@@ -22,7 +22,8 @@ def start(given):
     torch.manual_seed(size["seed"])
     copies = Copies(cells, size["copies"], device, settings, size["seed"])
     status.phase(f"Copies built, {size['copies']}")
-    ppo = networks(batch(copies.observations(), device), size["copies"], settings["loop"], device)
+    practised = batch(copies.observations(), device)[: copies.practising]
+    ppo = networks(practised, copies.practising, settings["loop"], device)
     if taught:
         copied.load(ppo, taught)
     iteration = checkpoint.resume(run.newest(), ppo, copies)

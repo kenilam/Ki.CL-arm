@@ -8,7 +8,7 @@ def test_a_profile_changes_its_own_values_and_an_execute_only_the_copies_hours_a
     run = arguments(["--profile", "cpu", "--run", "a", "--set", "first", "--hours", "2"])
     settings = run["settings"]
     assert settings["run"] == {**SETTINGS["run"], "copies": 8, "hours": 2.0, "device": "cpu"}
-    assert settings["levels"] == {**SETTINGS["levels"], "bar": 0, "window": 20}
+    assert settings["ladder"] == {**SETTINGS["ladder"], "bar": 0, "test": 2, "row": 1}
     assert settings["delay"] == {**SETTINGS["delay"], "rise": 0.5} and settings["score"] == SETTINGS["score"]
     assert arguments(["--run", "a", "--set", "first", "--seed", "3"])["settings"]["run"]["seed"] == 3
     assert run["overrides"] == {"hours": 2.0} and arguments(["--run", "a", "--set", "first"])["settings"] == SETTINGS
@@ -16,7 +16,7 @@ def test_a_profile_changes_its_own_values_and_an_execute_only_the_copies_hours_a
 
 def test_a_setting_the_defaults_dont_have_fails():
     with pytest.raises(KeyError, match="no setting barr"):
-        merged(SETTINGS, {"levels": {"barr": 0}})
+        merged(SETTINGS, {"ladder": {"barr": 0}})
     with pytest.raises(SystemExit):
         arguments(["--run", "a", "--set", "first", "--bar", "0"])
 

@@ -2,12 +2,12 @@
   "l4": {},
   "cpu": {
     "run": { "copies": 8, "hours": 0.5, "device": "cpu" },
-    "levels": { "bar": 0, "window": 20 },
+    "ladder": { "bar": 0, "test": 2, "row": 1 },
     "delay": { "rise": 0.5 },
     "loop": { "held": 2 }
   },
   "cpu-learn": {
     "run": { "copies": 8, "hours": 0.5, "device": "cpu" },
-    "levels": { "bar": 1 }
+    "ladder": { "bar": 1 }
   }
 }

@@ -17,13 +17,13 @@ def job(cell):
 
 class Set:
     """A set's cells, each kept as its own compressed bytes and parsed only as a copy takes it (D345), with each cell's
-    measures, which its level comes from (D309, D348), its job's cells by step from the end, the goal's start last
+    measures, which its level comes from (D309, D348), the floor it was taken on, its job's cells by step from the end, the goal's start last
     (D382), the scene and names their copies are built from, and the engine's build that wrote a finished set, which a
     run names (D353)."""
 
     def __init__(self, source, names, cells):
         self.source, self.names = source, names
-        self.packed, self.difficulty, self.steps, self.jobs = [], [], [], []
+        self.packed, self.difficulty, self.steps, self.jobs, self.floors = [], [], [], [], []
         self.build = None
         self.add(cells)
 
@@ -31,6 +31,7 @@ class Set:
         self.packed += [pack(cell) for cell in cells]
         self.difficulty += [cell["difficulty"] for cell in cells]
         self.steps += [job(cell) for cell in cells]
+        self.floors += [json.dumps(cell["origin"]["floor"], sort_keys=True) for cell in cells]
         grouped = {}
         for at, (name, step) in enumerate(self.steps):
             grouped.setdefault(name, []).append((step, at))
