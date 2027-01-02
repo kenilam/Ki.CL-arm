@@ -47,7 +47,7 @@ def test_a_run_starts_from_another_runs_newest_policy_and_its_own_spread_and_lad
     newest = max(kept.iterdir(), key=lambda path: int(path.stem))
     state = torch.load(newest, weights_only=False)
     state["actor_state_dict"]["distribution.std_param"].fill_(9)
-    state["levels"]["step"] = 7
+    state["ladder"]["step"] = 7
     torch.save(state, newest)
     torch.save({**state, "actor_state_dict": None}, kept / "0.pt")
     run = given(tmp_path, monkeypatch, *SHORT, "--from", "learned", loop={"held": 1000})
@@ -58,7 +58,7 @@ def test_a_run_starts_from_another_runs_newest_policy_and_its_own_spread_and_lad
     bias = state["actor_state_dict"]["mlp.0.bias"].numpy()
     np.testing.assert_array_equal(np.frombuffer((first / "policy.bin").read_bytes(), "<f4")[256 * 1971 :][:256], bias)
     began = json.loads((first / "report.json").read_text())["iterations"][0]
-    assert (began["iteration"], began["step"]) == (1, run["settings"]["levels"]["first"])
+    assert (began["iteration"], began["step"]) == (1, run["settings"]["ladder"]["first"])
     assert began["figures"]["spread"] == pytest.approx(run["settings"]["loop"]["spread"])
 
 

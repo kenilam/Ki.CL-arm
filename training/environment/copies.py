@@ -5,7 +5,7 @@ from environment.act import act
 from environment.clock import Clock
 from environment.critic import Critic
 from environment.jobs import Jobs
-from environment.levels import Levels
+from environment.ladder import Ladder
 from environment.rows import rows
 from environment.score import rested, score
 from policy.cast import Cast
@@ -20,16 +20,16 @@ KEPT = ("now", "measured")
 
 
 class Copies:
-    """Every copy playing jobs from a set's cells, a tick at a time (D343, D346): the numbers, held a tick in a copy
-    with delay, through the tick's second half, the valve and the ramped targets (D289), then every copy read, judged
-    and scored (D347); a copy whose job ended takes a new one from the levels. The clock splits the time (D346)."""
+    """Every copy playing jobs from a set's cells, a tick at a time (D343, D346), and taking a new job as one ends.
+    The copies from `practising` on test the policy, and nothing learns from them (D486)."""
 
-    def __init__(self, cells, copies, device, settings, seed, levels=None):
+    def __init__(self, cells, copies, device, settings, seed, ladder=None):
         self.set, self.settings, self.generator = cells, settings, np.random.default_rng(seed)
         self.scene = scene = Scene(cells.source, copies, device)
         self.stock = Stock(scene, cells.names)
         self.moving, self.read = Moving(scene, self.stock), Read(scene, self.stock, Cast(scene))
-        self.levels = levels or Levels.of(cells, settings["levels"], self.generator)
+        self.ladder = ladder or Ladder.of(cells, settings["ladder"], self.generator)
+        self.practising = copies - round(copies * settings["ladder"]["testers"])
         self.jobs, self.critic, self.clock = Jobs(self), Critic(self, settings["critic"]), Clock()
         self.carried = self.weighed = self.goal = self.observation = None
         self.last, self.acceleration = (torch.zeros(copies, self.jobs.lead.shape[1] + extra) for extra in (1, 0))
@@ -61,7 +61,7 @@ class Copies:
         self.carried, self.acceleration = carried, acceleration
         self.weighed, self.observation = {key: weighed[key] for key in KEPT}, {"policy": observation}
         ended = self.jobs.ended(verdict, reason)
-        self.levels.record(ended["levels"], ended["steps"], ended["verdicts"] == 1)
+        self.ladder.record(ended["tests"], ended["steps"], ended["verdicts"] == 1)
         self.clock.mark("reading")
         if len(ended["copies"]):
             self.take(ended["copies"])
